@@ -109,6 +109,8 @@ export function createNewGame(
     rentArrearsDays: 0,
     tempRentSurcharge: 0,
     tempRentSurchargeDays: 0,
+    travelBlockedDays: 0,
+    tradeBlockedDays: 0,
     stats: { ...char.startingStats },
     lifestyle: {
       meal: characterId === 'european_expat' ? 'food_court' : 'hawker',
@@ -402,6 +404,8 @@ export function advanceToNextDay(
     rentArrearsDays: arrears,
     tempRentSurcharge: nextTempAmount,
     tempRentSurchargeDays: nextTempDays,
+    travelBlockedDays: Math.max(0, (state.travelBlockedDays ?? 0) - 1),
+    tradeBlockedDays: Math.max(0, (state.tradeBlockedDays ?? 0) - 1),
     stats: nextStats,
     activeJob,
     lastNightSummary: completedSummary,

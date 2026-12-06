@@ -69,11 +69,17 @@ export function generateDailyMarkets(
 
       const vsBasePct = Math.round(((clampedBuy - item.basePrice) / item.basePrice) * 100);
 
+      const sellCap = isExpensiveLoc
+        ? 4 + Math.floor(rng() * 3)
+        : 5 + Math.floor(rng() * 4);
+
       locMarket[item.id] = {
         itemId: item.id,
         buyPrice: clampedBuy,
         sellPrice,
         stock,
+        sellCap,
+        soldToday: 0,
         demand,
         priceTrend,
         vsBasePct,

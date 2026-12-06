@@ -26,6 +26,8 @@ export function loadGameFromStorage(): GameState | null {
     }
     return {
       ...parsed,
+      travelBlockedDays: parsed.travelBlockedDays ?? 0,
+      tradeBlockedDays: parsed.tradeBlockedDays ?? 0,
       unlockedAchievements: parsed.unlockedAchievements ?? [],
       lifetimeStats: {
         ...parsed.lifetimeStats,

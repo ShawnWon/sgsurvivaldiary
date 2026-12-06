@@ -307,13 +307,13 @@ describe('Singapore Survival Diaries Engines', () => {
     const personaEvents = GAME_EVENTS.filter(
       (ev) => ev.allowedCharacters && ev.allowedCharacters.length > 0
     );
-    expect(personaEvents.length).toBe(25);
+    expect(personaEvents.length).toBe(38);
 
     for (const char of CHARACTER_LIST) {
       const ownEvents = personaEvents.filter((ev) =>
         ev.allowedCharacters?.includes(char.id)
       );
-      expect(ownEvents.length).toBe(5);
+      expect(ownEvents.length).toBeGreaterThanOrEqual(5);
 
       const state = {
         ...createNewGame(char.id, 'normal', undefined, createSeededRng(17)),
@@ -401,7 +401,7 @@ describe('Singapore Survival Diaries Engines', () => {
             score: 10000,
           },
           stats: { ...state.stats, reputation: 80 },
-          seenEventIds: ['ev_kopi_order'],
+          seenEventIds: ['ev_kopi_order', 'ev_toto_snowball'],
           npcs: Object.fromEntries(
             Object.entries(state.npcs).map(([id, npc]) => [id, { ...npc, relationship: 80 }])
           ),
@@ -607,5 +607,98 @@ describe('Singapore Survival Diaries Engines', () => {
     const easyScore = evaluateDay40Ending(easyExpat, 'en').score;
     const hardScore = evaluateDay40Ending(hardFilipino, 'en').score;
     expect(hardScore).toBeGreaterThan(easyScore);
+  });
+
+  it('blocks travel and market trading during pandemic/transit restriction days and clears after N days', () => {
+    const rng = createSeededRng(505);
+    let state = createNewGame('local_grad', 'normal', 'Ryan', rng);
+
+    const ev = GAME_EVENTS.find((e) => e.id === 'ev_pandemic_circuit_breaker')!;
+    const withModal = { ...state, pendingEvent: buildEventModal(state, ev, 'en') };
+    state = resolveEventChoice(withModal, 'comply_stock_up', 'en');
+    state = { ...state, pendingEvent: null };
+
+    expect(state.tradeBlockedDays).toBe(3);
+    expect(state.travelBlockedDays).toBe(2);
+
+    const blockedTravel = travelToLocation(state, 'orchard', 'en');
+    expect(blockedTravel.ok).toBe(false);
+
+    const blockedBuy = buyMarketItem(state, 'phone_accessories', 1, 'en');
+    expect(blockedBuy.ok).toBe(false);
+
+    // Advance 2 days: travel restriction clears, trade restriction still has 1 day left
+    state = advanceToNextDay(state, () => 0.99, 'en');
+    state = advanceToNextDay(state, () => 0.99, 'en');
+    expect(state.travelBlockedDays).toBe(0);
+    expect(state.tradeBlockedDays).toBe(1);
+
+    const openTravel = travelToLocation(state, 'orchard', 'en');
+    expect(openTravel.ok).toBe(true);
+    expect(buyMarketItem(openTravel.state, 'phone_accessories', 1, 'en').ok).toBe(false);
+
+    // Advance 1 more day: trade restriction clears
+    state = advanceToNextDay(openTravel.state, () => 0.99, 'en');
+    expect(state.tradeBlockedDays).toBe(0);
+  });
+
+  it('applies overnight market bubble surge and flash crash shocks across all districts', () => {
+    const rng = createSeededRng(606);
+    const base = createNewGame('european_expat', 'normal', 'Lukas', rng);
+    const beforeCollectible = base.marketsByLocation.orchard.collectibles.sellPrice;
+    const beforeElec = base.marketsByLocation.bugis.secondhand_electronics.sellPrice;
+
+    const surgeEv = GAME_EVENTS.find((e) => e.id === 'ev_market_bubble_surge')!;
+    const surged = resolveEventChoice(
+      { ...base, pendingEvent: buildEventModal(base, surgeEv, 'en') },
+      'ride_bubble_today',
+      'en'
+    );
+    expect(surged.marketsByLocation.orchard.collectibles.sellPrice).toBeGreaterThan(
+      beforeCollectible
+    );
+    expect(surged.marketsByLocation.orchard.collectibles.priceTrend).toBe('up');
+
+    const crashEv = GAME_EVENTS.find((e) => e.id === 'ev_market_overnight_crash')!;
+    const crashed = resolveEventChoice(
+      { ...base, pendingEvent: buildEventModal(base, crashEv, 'en') },
+      'absorb_market_crash',
+      'en'
+    );
+    expect(crashed.marketsByLocation.bugis.secondhand_electronics.sellPrice).toBeLessThan(
+      beforeElec
+    );
+    expect(crashed.marketsByLocation.bugis.secondhand_electronics.priceTrend).toBe('down');
+  });
+
+  it('enforces per-district daily sell caps and delivers NPC market rumors at high closeness', () => {
+    const rng = createSeededRng(707);
+    let state = createNewGame('malaysian', 'normal', 'Wei Jie', rng);
+    state = {
+      ...state,
+      inventory: {
+        phone_accessories: { itemId: 'phone_accessories', quantity: 10, avgBuyPrice: 20 },
+      },
+    };
+    const cap = state.marketsByLocation[state.currentLocation].phone_accessories.sellCap ?? 5;
+    const overCapSell = sellMarketItem(state, 'phone_accessories', cap + 1, 'en');
+    expect(overCapSell.ok).toBe(false);
+
+    const validSell = sellMarketItem(state, 'phone_accessories', cap, 'en');
+    expect(validSell.ok).toBe(true);
+    expect(sellMarketItem(validSell.state, 'phone_accessories', 1, 'en').ok).toBe(false);
+
+    // High-closeness NPC shares a Hot! market tip
+    const uncleState = {
+      ...state,
+      currentLocation: 'geylang' as const,
+      npcs: {
+        ...state.npcs,
+        uncle_tan: { ...state.npcs.uncle_tan, relationship: 65 },
+      },
+    };
+    const chat = meetNpc(uncleState, 'uncle_tan', false, 'en');
+    expect(chat.ok).toBe(true);
+    expect(chat.quote).toContain('Market Tip:');
   });
 });

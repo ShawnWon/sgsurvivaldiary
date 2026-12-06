@@ -12,6 +12,16 @@ export function travelToLocation(
   if (state.currentLocation === targetLocation) {
     return { state, ok: false, message: lang === 'zh' ? '你已经在这个区域了。' : 'You are already here.' };
   }
+  if ((state.travelBlockedDays ?? 0) > 0) {
+    return {
+      state,
+      ok: false,
+      message:
+        lang === 'zh'
+          ? `受交通或防疫管控影响，未来 ${state.travelBlockedDays} 天内暂无法跨区出行。`
+          : `Inter-district travel restricted for ${state.travelBlockedDays} more day(s).`,
+    };
+  }
 
   const transport = getLifestyleLocalized(lang).transport[state.lifestyle.transport];
   if (state.timeRemaining < transport.tripTime) {

@@ -7,6 +7,7 @@ import { EmploymentView } from './components/EmploymentView';
 import { EndingScreen } from './components/EndingScreen';
 import { HousingView } from './components/HousingView';
 import { InventoryView } from './components/InventoryView';
+import { MarinaBarrage3DModal } from './components/MarinaBarrage3DModal';
 import { MarketView } from './components/MarketView';
 import { EventModal, InterviewModal, NightSummaryModal } from './components/Modals';
 import { NewsTicker } from './components/NewsTicker';
@@ -57,7 +58,7 @@ import {
   saveGameToStorage,
 } from './engine/saveSystem';
 import { GAME_EVENTS } from './data/events';
-import { getHousingLocalized, getJobLocalized } from './i18n/localize';
+import { getHousingLocalized, getJobLocalized, getLocationLocalized, getNpcLocalized } from './i18n/localize';
 import {
   detectSystemLanguage,
   getSavedLanguage,
@@ -92,6 +93,25 @@ export default function App() {
   const [saveFeedback, setSaveFeedback] = useState<string | null>(null);
   const [showNightModal, setShowNightModal] = useState(false);
   const [achievementQueue, setAchievementQueue] = useState<UnlockedAchievementInfo[]>([]);
+  const [workAnim, setWorkAnim] = useState<{ id: number; text: string } | null>(null);
+  const [travelAnim, setTravelAnim] = useState<{
+    id: number;
+    fromName: string;
+    toName: string;
+    isGrab: boolean;
+    text: string;
+  } | null>(null);
+  const [npcAnim, setNpcAnim] = useState<{
+    id: number;
+    emoji: string;
+    avatar: string;
+    name: string;
+    title: string;
+    text: string;
+    isFavor: boolean;
+  } | null>(null);
+  const [napAnim, setNapAnim] = useState<{ id: number; text: string } | null>(null);
+  const [marinaJogAnim, setMarinaJogAnim] = useState<{ id: number; text: string } | null>(null);
 
   const t = UI_STRINGS[lang];
 
@@ -158,6 +178,51 @@ export default function App() {
     }, 4200);
     return () => clearTimeout(timer);
   }, [achievementQueue]);
+
+  useEffect(() => {
+    if (!workAnim) return;
+    const timer = setTimeout(() => {
+      notify(workAnim.text, 'ok');
+      setWorkAnim(null);
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, [workAnim]);
+
+  useEffect(() => {
+    if (!travelAnim) return;
+    const timer = setTimeout(() => {
+      notify(travelAnim.text, 'ok');
+      setTravelAnim(null);
+    }, 1300);
+    return () => clearTimeout(timer);
+  }, [travelAnim]);
+
+  useEffect(() => {
+    if (!npcAnim) return;
+    const timer = setTimeout(() => {
+      notify(npcAnim.text, 'ok');
+      setNpcAnim(null);
+    }, 1350);
+    return () => clearTimeout(timer);
+  }, [npcAnim]);
+
+  useEffect(() => {
+    if (!napAnim) return;
+    const timer = setTimeout(() => {
+      notify(napAnim.text, 'ok');
+      setNapAnim(null);
+    }, 1350);
+    return () => clearTimeout(timer);
+  }, [napAnim]);
+
+  useEffect(() => {
+    if (!marinaJogAnim) return;
+    const timer = setTimeout(() => {
+      notify(marinaJogAnim.text, 'ok');
+      setMarinaJogAnim(null);
+    }, 2400);
+    return () => clearTimeout(timer);
+  }, [marinaJogAnim]);
 
   const commitState = (nextState: GameState): GameState => {
     const { state: withAch, newlyUnlocked } = evaluateAchievements(nextState, lang);
@@ -239,13 +304,22 @@ export default function App() {
   }
 
   const handleTravel = (locId: LocationId) => {
+    const fromName = getLocationLocalized(gameState.currentLocation, lang).name;
+    const toName = getLocationLocalized(locId, lang).name;
+    const isGrab = gameState.lifestyle.transport === 'grab_taxi';
     const res = travelToLocation(gameState, locId, lang);
     if (!res.ok) {
       notify(res.message, 'warn');
       return;
     }
     commitState(res.state);
-    notify(res.message, 'ok');
+    setTravelAnim({
+      id: Date.now(),
+      fromName,
+      toName,
+      isGrab,
+      text: res.message,
+    });
   };
 
   const handleLocationAction = (actionId: string) => {
@@ -256,7 +330,11 @@ export default function App() {
     }
     const logged = appendDiaryLog(res.state, 'info', res.message);
     commitState(logged);
-    notify(res.message, 'ok');
+    if (actionId === 'mb_promenade') {
+      setMarinaJogAnim({ id: Date.now(), text: res.message });
+    } else {
+      notify(res.message, 'ok');
+    }
   };
 
   const handleBuyItem = (itemId: string, qty: number) => {
@@ -289,7 +367,7 @@ export default function App() {
     }
     const logged = appendDiaryLog(res.state, 'job', res.message);
     commitState(logged);
-    notify(res.message, 'ok');
+    setWorkAnim({ id: Date.now(), text: res.message });
   };
 
   const handleQuitJob = () => {
@@ -393,7 +471,23 @@ export default function App() {
     }
     const logged = appendDiaryLog(res.state, 'social', res.message);
     commitState(logged);
-    notify(res.message, 'ok');
+    const npcDef = getNpcLocalized(npcId, lang);
+    setNpcAnim({
+      id: Date.now(),
+      emoji: treatCoffee ? '☕' : '💬',
+      avatar: npcDef?.avatarEmoji ?? '🙂',
+      name: npcDef?.name ?? '',
+      title:
+        lang === 'zh'
+          ? treatCoffee
+            ? '请喝咖啡叙旧！'
+            : '街坊寒暄交流中！'
+          : treatCoffee
+          ? 'KOPI CATCH-UP!'
+          : 'CATCHING UP!',
+      text: res.message,
+      isFavor: false,
+    });
     return res.quote;
   };
 
@@ -405,7 +499,16 @@ export default function App() {
     }
     const logged = appendDiaryLog(res.state, 'social', res.message);
     commitState(logged);
-    notify(res.message, 'ok');
+    const npcDef = getNpcLocalized(npcId, lang);
+    setNpcAnim({
+      id: Date.now(),
+      emoji: '🤝',
+      avatar: npcDef?.avatarEmoji ?? '🙂',
+      name: npcDef?.name ?? '',
+      title: lang === 'zh' ? '好友出手相助！' : 'FAVOR GRANTED!',
+      text: res.message,
+      isFavor: true,
+    });
   };
 
   const handleRest = () => {
@@ -415,7 +518,7 @@ export default function App() {
       return;
     }
     commitState(res.state);
-    notify(res.message, 'ok');
+    setNapAnim({ id: Date.now(), text: res.message });
   };
 
   const handleEndDay = () => {
@@ -514,6 +617,23 @@ export default function App() {
               -${nightlyExpenses.total}
               {t.perDay}
             </span>
+
+            {(gameState.travelBlockedDays ?? 0) > 0 && (
+              <span className="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 border border-rose-300 font-semibold">
+                🚫{' '}
+                {lang === 'zh'
+                  ? `禁跨区 (${gameState.travelBlockedDays}天)`
+                  : `No Travel (${gameState.travelBlockedDays}d)`}
+              </span>
+            )}
+            {(gameState.tradeBlockedDays ?? 0) > 0 && (
+              <span className="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300 font-semibold">
+                🚫{' '}
+                {lang === 'zh'
+                  ? `禁交易 (${gameState.tradeBlockedDays}天)`
+                  : `No Trade (${gameState.tradeBlockedDays}d)`}
+              </span>
+            )}
           </div>
 
           <div className="flex items-center gap-2 ml-auto">
@@ -650,6 +770,142 @@ export default function App() {
             const narrative = gameState.pendingEvent?.resolvedOutcome?.narrative ?? '';
             const cleared = { ...gameState, pendingEvent: null };
             commitState(appendDiaryLog(cleared, 'event', `${title}: ${narrative}`));
+          }}
+        />
+      )}
+
+      {workAnim && (
+        <div
+          key={workAnim.id}
+          onClick={() => {
+            notify(workAnim.text, 'ok');
+            setWorkAnim(null);
+          }}
+          className="fixed inset-0 z-[75] flex items-center justify-center p-4 bg-slate-900/30 backdrop-blur-[2px] cursor-pointer"
+        >
+          <div className="animate-work-hustle bg-gradient-to-br from-slate-900 via-slate-800 to-teal-950 text-white border-2 border-amber-400/80 rounded-3xl px-8 py-6 shadow-2xl text-center max-w-sm w-full space-y-2.5">
+            <div className="flex items-center justify-center gap-3 text-5xl sm:text-6xl select-none">
+              <span className="animate-bounce">🔥</span>
+              <span className="animate-work-symbol">💼</span>
+              <span className="animate-bounce">⚡</span>
+            </div>
+            <div className="text-lg sm:text-xl font-extrabold tracking-wide text-amber-300">
+              {lang === 'zh' ? '全力搬砖中！' : 'HUSTLING HARD!'}
+            </div>
+            <p className="text-xs sm:text-sm font-semibold text-slate-100 leading-snug">
+              {workAnim.text}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {travelAnim && (
+        <div
+          key={travelAnim.id}
+          onClick={() => {
+            notify(travelAnim.text, 'ok');
+            setTravelAnim(null);
+          }}
+          className="fixed inset-0 z-[75] flex items-center justify-center p-4 bg-slate-900/30 backdrop-blur-[2px] cursor-pointer"
+        >
+          <div className="animate-work-hustle bg-gradient-to-br from-slate-900 via-slate-800 to-rose-950 text-white border-2 border-teal-400/80 rounded-3xl px-7 py-6 shadow-2xl text-center max-w-sm w-full space-y-3">
+            <div className="text-base sm:text-lg font-extrabold tracking-wide text-teal-300">
+              {lang === 'zh'
+                ? travelAnim.isGrab
+                  ? '专车疾驰前往中！'
+                  : '地铁全速前往中！'
+                : travelAnim.isGrab
+                ? 'GRAB ON THE WAY!'
+                : 'MRT IN TRANSIT!'}
+            </div>
+
+            <div className="relative py-2 px-3">
+              <div className="h-1 w-full border-b-2 border-dashed border-teal-400/60" />
+              <div className="relative h-10 overflow-hidden -mt-6">
+                <span className="animate-transit-glide inline-block text-3xl sm:text-4xl select-none">
+                  {travelAnim.isGrab ? '🚕' : '🚇'}
+                </span>
+              </div>
+              <div className="flex items-center justify-between text-[11px] font-bold text-slate-200 mt-1">
+                <span className="truncate max-w-[44%]">📍 {travelAnim.fromName}</span>
+                <span className="text-teal-400">→</span>
+                <span className="truncate max-w-[44%] text-amber-300">🏁 {travelAnim.toName}</span>
+              </div>
+            </div>
+
+            <p className="text-xs font-medium text-slate-200 leading-snug">{travelAnim.text}</p>
+          </div>
+        </div>
+      )}
+
+      {npcAnim && (
+        <div
+          key={npcAnim.id}
+          onClick={() => {
+            notify(npcAnim.text, 'ok');
+            setNpcAnim(null);
+          }}
+          className="fixed inset-0 z-[75] flex items-center justify-center p-4 bg-slate-900/30 backdrop-blur-[2px] cursor-pointer"
+        >
+          <div
+            className={`animate-work-hustle text-white border-2 rounded-3xl px-8 py-6 shadow-2xl text-center max-w-sm w-full space-y-2.5 ${
+              npcAnim.isFavor
+                ? 'bg-gradient-to-br from-emerald-950 via-slate-900 to-teal-950 border-emerald-400/80'
+                : 'bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 border-amber-300/80'
+            }`}
+          >
+            <div className="flex items-center justify-center gap-3 text-5xl select-none">
+              <span className="animate-bounce">{npcAnim.avatar}</span>
+              <span className="animate-work-symbol">{npcAnim.emoji}</span>
+            </div>
+            <div className="text-lg font-extrabold tracking-wide text-amber-300">
+              {npcAnim.title}
+            </div>
+            {npcAnim.name && (
+              <div className="text-xs font-bold text-teal-300 uppercase tracking-wider">
+                {npcAnim.name}
+              </div>
+            )}
+            <p className="text-xs sm:text-sm font-semibold text-slate-100 leading-snug">
+              {npcAnim.text}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {napAnim && (
+        <div
+          key={napAnim.id}
+          onClick={() => {
+            notify(napAnim.text, 'ok');
+            setNapAnim(null);
+          }}
+          className="fixed inset-0 z-[75] flex items-center justify-center p-4 bg-slate-950/35 backdrop-blur-[2px] cursor-pointer"
+        >
+          <div className="animate-work-hustle bg-gradient-to-br from-indigo-950 via-slate-900 to-teal-950 text-white border-2 border-indigo-400/75 rounded-3xl px-8 py-6 shadow-2xl text-center max-w-sm w-full space-y-2.5">
+            <div className="flex items-center justify-center gap-3 text-5xl select-none">
+              <span className="animate-bounce">🛏️</span>
+              <span className="animate-work-symbol">😴</span>
+              <span className="animate-pulse">💤</span>
+            </div>
+            <div className="text-lg font-extrabold tracking-wide text-indigo-300">
+              {lang === 'zh' ? '回房充电小憩中...' : 'POWER NAPPING...'}
+            </div>
+            <p className="text-xs sm:text-sm font-semibold text-slate-100 leading-snug">
+              {napAnim.text}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {marinaJogAnim && (
+        <MarinaBarrage3DModal
+          key={marinaJogAnim.id}
+          lang={lang}
+          text={marinaJogAnim.text}
+          onDismiss={() => {
+            notify(marinaJogAnim.text, 'ok');
+            setMarinaJogAnim(null);
           }}
         />
       )}

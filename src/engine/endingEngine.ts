@@ -15,9 +15,11 @@ export const DIFFICULTY_SCORE_MULTIPLIERS: Record<DifficultyId, number> = {
 export const PERSONA_SCORE_MULTIPLIERS: Record<CharacterId, number> = {
   european_expat: 0.95,
   indian_it: 1.0,
+  local_grad: 1.0,
   malaysian: 1.05,
   intl_student: 1.12,
   filipino_service: 1.18,
+  myanmar_exile: 1.22,
 };
 
 export function checkEarlyGameOver(state: GameState, lang: Language = 'en'): EndingResult | null {

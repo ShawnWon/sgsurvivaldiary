@@ -293,6 +293,11 @@ export function finalizeInterviewOffer(
     }
   }
 
+  const workReminder =
+    lang === 'zh'
+      ? ' 记得每天打开「今日行动 → 上班与求职应聘」点击打卡上班领薪！'
+      : ' Remember to open Take Action → Work & Find Jobs and click Work Shift every day to earn your pay!';
+
   return {
     ...state,
     activeJob: {
@@ -309,7 +314,7 @@ export function finalizeInterviewOffer(
     pendingInterview: {
       ...modal,
       stage: 'result',
-      resultMessage: message,
+      resultMessage: `${message}${workReminder}`,
     },
   };
 }

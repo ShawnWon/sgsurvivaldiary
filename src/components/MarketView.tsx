@@ -162,7 +162,13 @@ export const MarketView: React.FC<MarketViewProps> = ({ lang, state, onBuy, onSe
                           {listing.stock}
                         </div>
                         <div className="text-[10px] text-slate-400">
-                          {lang === 'zh' ? '库存' : 'avail'}
+                          {listing.sellCap !== undefined
+                            ? lang === 'zh'
+                              ? `可收 ${Math.max(0, listing.sellCap - (listing.soldToday ?? 0))}`
+                              : `cap ${Math.max(0, listing.sellCap - (listing.soldToday ?? 0))}`
+                            : lang === 'zh'
+                            ? '库存'
+                            : 'avail'}
                         </div>
                       </div>
 

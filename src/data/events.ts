@@ -2243,4 +2243,719 @@ export const GAME_EVENTS: GameEventDef[] = [
       },
     ],
   },
+  // Local Fresh Grad persona-specific events (5)
+  {
+    id: 'lg_mom_tupperware',
+    title: 'Mom’s Surprise Tupperware Drop-Off',
+    category: 'Social',
+    allowedCharacters: ['local_grad'],
+    description:
+      'Your mom shows up outside your MRT station with two stacked lunchboxes of homemade curry chicken and cut papaya, insisting "outside food got no nutrition."',
+    weight: 10,
+    choices: [
+      {
+        id: 'accept_tupperware',
+        label: 'Hug her, take the curry, and promise to eat properly',
+        hint: '+12 Energy, -10 Stress, +10 Happiness, +2 Health',
+        resolve: () => ({
+          narrative:
+            'Three meals of home-cooked curry chicken remind you why leaving home is tough—and how loved you are.',
+          energyDelta: 12,
+          stressDelta: -10,
+          happinessDelta: 10,
+          healthDelta: 2,
+        }),
+      },
+      {
+        id: 'treat_parents_zichar',
+        label: 'Insist on treating your parents to $28 zi char nearby',
+        hint: '-$28 cash, -8 Stress, +12 Happiness, +5 Reputation',
+        requireCash: 28,
+        resolve: () => ({
+          narrative:
+            'Seeing your parents smile when you pick up the bill makes every long shift worth it.',
+          cashDelta: -28,
+          stressDelta: -8,
+          happinessDelta: 12,
+          reputationDelta: 5,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'lg_bto_peer_pressure',
+    title: 'Uni Friends’ Salary & BTO Flex',
+    category: 'Funny',
+    allowedCharacters: ['local_grad'],
+    description:
+      'At an East Coast supper meetup, old classmates start comparing graduate starting salaries, BTO queue numbers, and investment portfolios.',
+    weight: 10,
+    choices: [
+      {
+        id: 'laugh_and_focus',
+        label: 'Laugh it off and stick to your own 40-day survival pace',
+        hint: '-6 Stress, +5 Happiness, +3 Skills',
+        resolve: () => ({
+          narrative:
+            'Everyone runs their own race. You go home calm and sharpen your own side hustle.',
+          stressDelta: -6,
+          happinessDelta: 5,
+          skillsDelta: 3,
+        }),
+      },
+      {
+        id: 'split_supper_tab',
+        label: 'Chip in $24 for sambal stingray and stay connected',
+        hint: '-$24 cash, +6 Reputation, +5 Happiness',
+        requireCash: 24,
+        resolve: () => ({
+          narrative:
+            'Between jokes, a friend drops a solid lead on freelance gigs and market demand.',
+          cashDelta: -24,
+          reputationDelta: 6,
+          happinessDelta: 5,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'lg_first_utility_bill',
+    title: 'Solo Living Reality Check: Laundry & Groceries',
+    category: 'Housing',
+    allowedCharacters: ['local_grad'],
+    description:
+      'Running out of detergent, dish soap, and snacks in the same week hits differently when your parents’ pantry isn’t ten steps away.',
+    weight: 10,
+    choices: [
+      {
+        id: 'meal_prep_sunday',
+        label: 'Learn budget meal-prep and batch-iron your own shirts',
+        hint: '-10 Energy, +4 Skills, -4 Stress',
+        resolve: () => ({
+          narrative:
+            'A Sunday afternoon of adulting leaves your week organized and your wallet intact.',
+          energyDelta: -10,
+          skillsDelta: 4,
+          stressDelta: -4,
+        }),
+      },
+      {
+        id: 'stock_up_tampines',
+        label: 'Grab bulk household essentials at a heartland value store',
+        hint: '-$32 cash, +1 Household Appliances',
+        requireCash: 32,
+        resolve: () => ({
+          narrative:
+            'You score a clearance mini kettle and household bundle you can keep or flip uptown.',
+          cashDelta: -32,
+          freeItem: { itemId: 'household_appliances', qty: 1 },
+        }),
+      },
+    ],
+  },
+  {
+    id: 'lg_alumni_referral',
+    title: 'Poly / Uni Alumni Referral Ping',
+    category: 'Career',
+    allowedCharacters: ['local_grad'],
+    description:
+      'A senior from your capstone group messages the alumni Telegram chat asking for reliable grads to interview or help on short sprints.',
+    weight: 10,
+    choices: [
+      {
+        id: 'polish_portfolio',
+        label: 'Stay up late polishing your portfolio and send it over',
+        hint: '-12 Energy, +5 Skills, +6 Reputation',
+        resolve: () => ({
+          narrative:
+            'Your clean case-study writeup gets shared straight to two hiring managers.',
+          energyDelta: -12,
+          skillsDelta: 5,
+          reputationDelta: 6,
+        }),
+      },
+      {
+        id: 'coffee_with_kelvin',
+        label: 'Meet Kelvin for $12 kopi and mock interview prep',
+        hint: '-$12 cash, -6 Stress, +4 Skills, +6 Kelvin Affinity',
+        requireCash: 12,
+        resolve: () => ({
+          narrative:
+            'Kelvin points out two blind spots in your resume and boosts your confidence.',
+          cashDelta: -12,
+          stressDelta: -6,
+          skillsDelta: 4,
+          npcId: 'kelvin',
+          npcRelDelta: 6,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'lg_roommate_chore_friction',
+    title: 'Shared Kitchen Chore Friction',
+    category: 'Social',
+    allowedCharacters: ['local_grad'],
+    description:
+      'After growing up with family rules, sharing a sink with three strangers who leave unwashed mugs overnight tests your patience.',
+    weight: 10,
+    choices: [
+      {
+        id: 'chill_chore_chart',
+        label: 'Buy $10 cleaning wipes and suggest a chill kitchen rota',
+        hint: '-$10 cash, -6 Stress, +5 Reputation',
+        requireCash: 10,
+        resolve: () => ({
+          narrative:
+            'Keeping it friendly instead of passive-aggressive turns your flatmates into allies.',
+          cashDelta: -10,
+          stressDelta: -6,
+          reputationDelta: 5,
+        }),
+      },
+      {
+        id: 'headphones_zen',
+        label: 'Put on noise-canceling headphones and let it go tonight',
+        hint: '+4 Stress, +3 Energy',
+        resolve: () => ({
+          narrative:
+            'You save your energy for tomorrow’s hustle, though the messy sink still bugs you.',
+          stressDelta: 4,
+          energyDelta: 3,
+        }),
+      },
+    ],
+  },
+  // Exiled Burmese Newcomer persona-specific events (5)
+  {
+    id: 'mm_peninsula_mohinga',
+    title: 'Sunday Mohinga at Peninsula Plaza',
+    category: 'Social',
+    allowedCharacters: ['myanmar_exile'],
+    description:
+      'On Sunday afternoon, compatriots gather near Peninsula Plaza over steaming bowls of mohinga, sharing job leads and quiet encouragement.',
+    weight: 10,
+    choices: [
+      {
+        id: 'share_mohinga',
+        label: 'Split a $10 bowl of mohinga and swap local job leads',
+        hint: '-$10 cash, -12 Stress, +12 Happiness, +5 Reputation',
+        requireCash: 10,
+        resolve: () => ({
+          narrative:
+            'Familiar lemongrass broth and shared resilience lift a heavy weight off your chest.',
+          cashDelta: -10,
+          stressDelta: -12,
+          happinessDelta: 12,
+          reputationDelta: 5,
+        }),
+      },
+      {
+        id: 'help_translate_form',
+        label: 'Help a newly arrived family fill out clinic paperwork',
+        hint: '-8 Energy, +6 Reputation, +8 Happiness',
+        resolve: () => ({
+          narrative:
+            'They thank you with tears in their eyes; helping someone else reminds you of your own strength.',
+          energyDelta: -8,
+          reputationDelta: 6,
+          happinessDelta: 8,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'mm_pass_renewal_anxiety',
+    title: 'Late-Night Document & Pass Check',
+    category: 'Health',
+    allowedCharacters: ['myanmar_exile'],
+    description:
+      'Memories of sudden border checks keep you awake at 1 AM, double-checking your passport expiry, Work Pass card, and digital backups.',
+    weight: 10,
+    choices: [
+      {
+        id: 'organize_docs',
+        label: 'Scan and back up every document neatly, then sleep',
+        hint: '-8 Energy, -8 Stress, +3 Skills',
+        resolve: () => ({
+          narrative:
+            'Having encrypted cloud copies and clean folders lets you finally exhale and rest.',
+          energyDelta: -8,
+          stressDelta: -8,
+          skillsDelta: 3,
+        }),
+      },
+      {
+        id: 'doomscroll_news',
+        label: 'Stay up scrolling news from Yangon until 3 AM',
+        hint: '-12 Energy, +12 Stress, -4 Happiness',
+        resolve: () => ({
+          narrative:
+            'Watching distant turmoil on a glowing screen leaves your eyes burning before sunrise.',
+          energyDelta: -12,
+          stressDelta: 12,
+          happinessDelta: -4,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'mm_hundi_transfer_delay',
+    title: 'Delayed Family Transfer Confirmation',
+    category: 'Financial',
+    allowedCharacters: ['myanmar_exile'],
+    description:
+      'Power cuts back home delay confirmation of the weekly support you sent to your parents, leaving your phone silent.',
+    weight: 10,
+    choices: [
+      {
+        id: 'use_licensed_counter',
+        label: 'Pay $15 extra via a reliable licensed remittance counter',
+        hint: '-$15 cash, -8 Stress, +6 Happiness',
+        requireCash: 15,
+        resolve: () => ({
+          narrative:
+            'Two hours later, your sister texts a receipt photo—everyone back home is safe and covered.',
+          cashDelta: -15,
+          stressDelta: -8,
+          happinessDelta: 6,
+        }),
+      },
+      {
+        id: 'wait_anxiously',
+        label: 'Hold your cash and wait nervously for signal to return',
+        hint: '+10 Stress, -4 Happiness',
+        resolve: () => ({
+          narrative:
+            'You pace your room checking your messages every ten minutes until confirmation finally trickles in.',
+          stressDelta: 10,
+          happinessDelta: -4,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'mm_burmese_tea_gift',
+    title: 'Lahpet Thoke & Tea Care Package',
+    category: 'Social',
+    allowedCharacters: ['myanmar_exile'],
+    description:
+      'A friend flying in from Bangkok brings you sealed packets of pickled tea leaves and Burmese milk-tea sachets.',
+    weight: 10,
+    choices: [
+      {
+        id: 'host_corridor_tea',
+        label: 'Toss a plate of lahpet thoke for your roommates',
+        hint: '-6 Energy, -8 Stress, +10 Happiness, +5 Reputation',
+        resolve: () => ({
+          narrative:
+            'Your flatmates fall in love with the crunchy roasted beans and tea-leaf salad.',
+          energyDelta: -6,
+          stressDelta: -8,
+          happinessDelta: 10,
+          reputationDelta: 5,
+        }),
+      },
+      {
+        id: 'sell_spare_packs',
+        label: 'Keep half and pack spare imported sachets for resale',
+        hint: '+1 Imported Snacks, +4 Happiness',
+        resolve: () => ({
+          narrative:
+            'Nostalgic specialty snacks are easy to trade across Chinatown or Bugis for extra cash.',
+          freeItem: { itemId: 'imported_snacks', qty: 1 },
+          happinessDelta: 4,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'mm_freelance_translation',
+    title: 'Urgent Community Translation Request',
+    category: 'Career',
+    allowedCharacters: ['myanmar_exile'],
+    description:
+      'A local legal clinic needs an urgent Burmese-to-English document translation overnight for a newly displaced worker.',
+    weight: 10,
+    choices: [
+      {
+        id: 'take_translation',
+        label: 'Burn an evening translating clearly for an honorarium',
+        hint: '-14 Energy, +$95 cash, +4 Skills, +6 Reputation',
+        resolve: () => ({
+          narrative:
+            'Your precise translation clears the worker’s paperwork, and the clinic pays you $95 gratefully.',
+          energyDelta: -14,
+          cashDelta: 95,
+          skillsDelta: 4,
+          reputationDelta: 6,
+        }),
+      },
+      {
+        id: 'decline_for_rest',
+        label: 'Refer another translator and protect your own sleep',
+        hint: '+8 Energy, -6 Stress',
+        resolve: () => ({
+          narrative:
+            'You connect them with a reliable friend and give your exhausted mind a quiet night.',
+          energyDelta: 8,
+          stressDelta: -6,
+        }),
+      },
+    ],
+  },
+  // Island-wide accident & restriction events (blocking travel / trading for N days)
+  {
+    id: 'ev_pandemic_circuit_breaker',
+    title: 'Public Health Circuit Breaker Alert',
+    category: 'Health',
+    isNegative: true,
+    minDay: 14,
+    description:
+      'A sudden respiratory outbreak triggers strict safe-distancing rules: street market meetups and non-essential inter-district travel are suspended.',
+    weight: 5,
+    choices: [
+      {
+        id: 'comply_stock_up',
+        label: 'Stock $45 of essentials and comply from your district',
+        hint: '-$45 cash, No trading for 3 days, No travel for 2 days, +6 Stress',
+        requireCash: 45,
+        resolve: () => ({
+          narrative:
+            'Queues clear out by nightfall. Trading and cross-island travel pause temporarily while clinics trace clusters.',
+          cashDelta: -45,
+          tradeBlockDays: 3,
+          travelBlockDays: 2,
+          stressDelta: 6,
+        }),
+      },
+      {
+        id: 'stay_put_bunk',
+        label: 'Stay put in your room without extra spending',
+        hint: 'No trading for 3 days, No travel for 3 days, +10 Stress, -4 Happiness',
+        resolve: () => ({
+          narrative:
+            'Three quiet days locked down in your district test your patience and halt market flipping.',
+          tradeBlockDays: 3,
+          travelBlockDays: 3,
+          stressDelta: 10,
+          happinessDelta: -4,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_mrt_signal_disruption',
+    title: 'Major MRT Signal Breakdown & Storm',
+    category: 'Housing',
+    isNegative: true,
+    minDay: 8,
+    description:
+      'A fierce monsoon storm triggers island-wide MRT signaling faults, shutting down cross-district transit until repairs finish.',
+    weight: 6,
+    choices: [
+      {
+        id: 'shelter_in_district',
+        label: 'Stay in your current district until trains resume tomorrow',
+        hint: 'No travel for 1 day, +4 Stress',
+        resolve: () => ({
+          narrative:
+            'You skip the chaotic shuttle bus queues and wait for overnight MRT repairs.',
+          travelBlockDays: 1,
+          stressDelta: 4,
+        }),
+      },
+      {
+        id: 'pay_surge_cab',
+        label: 'Pay $50 surge fare for an emergency private ride pass',
+        hint: '-$50 cash, +6 Stress, Keep travel open',
+        requireCash: 50,
+        resolve: () => ({
+          narrative:
+            'Your wallet takes a sharp hit, but you stay mobile while commuters wait at packed stations.',
+          cashDelta: -50,
+          stressDelta: 6,
+        }),
+      },
+    ],
+  },
+  // Market volatility accident events (surge today, crash overnight)
+  {
+    id: 'ev_market_bubble_surge',
+    title: 'Viral Collectibles Craze (+85% Surge Today)',
+    category: 'Financial',
+    minDay: 6,
+    description:
+      'A viral unboxing clip sets Carousell and Orchard collectors ablaze—Limited Collectibles jump +85% across Singapore today before tomorrow’s inevitable cool-off.',
+    weight: 6,
+    choices: [
+      {
+        id: 'ride_bubble_today',
+        label: 'Watch the +85% surge hit every district market today',
+        hint: 'Collectibles +85% price today (resets tomorrow), +4 Stress',
+        resolve: () => ({
+          narrative:
+            'Buyers are bidding wildly across Marina Bay and Orchard—if you hold or flip Collectibles today, cash in before tonight’s reset!',
+          marketShock: { itemId: 'collectibles', pct: 85 },
+          stressDelta: 4,
+        }),
+      },
+      {
+        id: 'stay_calm_observer',
+        label: 'Stay out of the FOMO frenzy and study market fundamentals',
+        hint: '-3 Stress, +3 Skills',
+        resolve: () => ({
+          narrative:
+            'You resist chasing overpriced hype and sharpen your long-term instincts instead.',
+          stressDelta: -3,
+          skillsDelta: 3,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_market_overnight_crash',
+    title: 'Overnight Electronics Flash Crash (-50%)',
+    category: 'Financial',
+    isNegative: true,
+    minDay: 10,
+    description:
+      'A warehouse liquidation floods Singapore overnight, crashing Secondhand Electronics prices by 50% across every district.',
+    weight: 6,
+    choices: [
+      {
+        id: 'absorb_market_crash',
+        label: 'Hold steady as electronics prices plunge -50% island-wide',
+        hint: 'Secondhand Electronics -50% today, +10 Stress, -4 Happiness',
+        resolve: () => ({
+          narrative:
+            'Resellers panic-dump inventory at half price. Anyone holding electronics takes a painful hit today.',
+          marketShock: { itemId: 'secondhand_electronics', pct: -50 },
+          stressDelta: 10,
+          happinessDelta: -4,
+        }),
+      },
+      {
+        id: 'buy_distressed_dip',
+        label: 'Snap up 1 distressed unit at $65 clearance during the crash',
+        hint: '-$65 cash, +1 Secondhand Electronics, Electronics -50% today, +6 Stress',
+        requireCash: 65,
+        resolve: () => ({
+          narrative:
+            'You grab a discounted unit right in the panic—tomorrow’s market rebound could pay off nicely.',
+          cashDelta: -65,
+          freeItem: { itemId: 'secondhand_electronics', qty: 1 },
+          marketShock: { itemId: 'secondhand_electronics', pct: -50 },
+          stressDelta: 6,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_cdc_vouchers',
+    title: 'CDC & Heartland Voucher Drop',
+    category: 'Financial',
+    allowedCharacters: ['local_grad'],
+    minDay: 5,
+    description:
+      'A fresh tranche of digital CDC Vouchers rolls out to Singaporean households, redeemable at heartland hawkers and supermarkets.',
+    weight: 7,
+    choices: [
+      {
+        id: 'offset_daily_bills',
+        label: 'Claim & apply vouchers toward groceries and daily essentials',
+        hint: '+$110 cash saved, -6 Stress',
+        resolve: () => ({
+          narrative:
+            'Redeeming your digital CDC Vouchers at neighborhood supermarkets frees up $110 in cash for rent and study loans.',
+          cashDelta: 110,
+          stressDelta: -6,
+        }),
+      },
+    ],
+  },
+  // 4D / Toto, Anti-Scam / Loan Shark, and Mid-Game Milestone Events
+  {
+    id: 'ev_toto_snowball',
+    title: '$8M Toto Snowball Queue at 6:55 PM',
+    category: 'Funny',
+    minDay: 7,
+    description:
+      'A massive $8 million Toto Hongbao snowball triggers a 40-person queue outside the neighborhood betting booth five minutes before draw cutoff.',
+    weight: 6,
+    choices: [
+      {
+        id: 'buy_quick_pick',
+        label: 'Queue up and buy a $10 Quick Pick ticket for the thrill',
+        hint: '-$10 cash, +6 Happiness, -4 Stress',
+        requireCash: 10,
+        resolve: () => ({
+          narrative:
+            'No $8M mansion tonight—though matching two numbers lands a $25 mini consolation (+$15 net) and peak Singapore bonding!',
+          cashDelta: 15,
+          happinessDelta: 6,
+          stressDelta: -4,
+        }),
+      },
+      {
+        id: 'skip_toto_line',
+        label: 'Smile at the queue and keep your $10 for dinner',
+        hint: '+2 Skills, -2 Stress',
+        resolve: () => ({
+          narrative:
+            'You let everyone else dream of Sentosa Cove and grab a crisp $4 plate of chicken rice instead.',
+          skillsDelta: 2,
+          stressDelta: -2,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_scamshield_trap',
+    title: 'Suspicious "Bank & Parcel Verify" SMS',
+    category: 'Financial',
+    isNegative: true,
+    minDay: 6,
+    description:
+      'While rushing between MRT transfers, an urgent SMS claims your bank card is suspended unless you verify a $2.90 parcel fee immediately.',
+    weight: 6,
+    choices: [
+      {
+        id: 'report_scamshield',
+        label: 'Pause, check your official banking app, and report the scam',
+        hint: '-4 Energy, +6 Reputation, +4 Happiness',
+        resolve: () => ({
+          narrative:
+            'Zero loss! Reporting the spoofed sender on ScamShield protects dozens of other commuters too.',
+          energyDelta: -4,
+          reputationDelta: 6,
+          happinessDelta: 4,
+        }),
+      },
+      {
+        id: 'tap_link_rushed',
+        label: 'Tap the link half-asleep before realizing it’s a phishing trap',
+        hint: '-$140 cash, +12 Stress, -6 Happiness',
+        resolve: () => ({
+          narrative:
+            'An unauthorized transfer slips through before you freeze your account. Painful lesson—never click SMS links!',
+          cashDelta: -140,
+          stressDelta: 12,
+          happinessDelta: -6,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_ah_long_flyer',
+    title: '"Instant Cash, No Docs" Flyer',
+    category: 'Financial',
+    isNegative: true,
+    minDay: 12,
+    description:
+      'A sleek WhatsApp message promises "$250 fast cash in 10 minutes, zero paperwork"—with fine print hiding brutal daily interest.',
+    weight: 5,
+    choices: [
+      {
+        id: 'block_and_ignore',
+        label: 'Block the number and stick strictly to licensed banks',
+        hint: '+4 Reputation, -2 Stress',
+        resolve: () => ({
+          narrative:
+            'You block and report the unlicensed lender immediately. Slow and steady beats predatory debt.',
+          reputationDelta: 4,
+          stressDelta: -2,
+        }),
+      },
+      {
+        id: 'take_predatory_cash',
+        label: 'Grab $250 emergency cash (adds $360 to your total debt)',
+        hint: '+$250 cash, +$360 Debt, +14 Stress, -6 Reputation',
+        resolve: () => ({
+          narrative:
+            'The cash hits fast, but your total debt balloons by $360 overnight.',
+          cashDelta: 250,
+          debtDelta: 360,
+          stressDelta: 14,
+          reputationDelta: -6,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_pass_renewal_review',
+    title: 'Mid-Run Work Pass & Performance Review',
+    category: 'Career',
+    requireEmployed: true,
+    allowedCharacters: ['malaysian', 'indian_it', 'filipino_service', 'european_expat', 'myanmar_exile'],
+    minDay: 18,
+    maxDay: 26,
+    description:
+      'HR schedules a mid-cycle Work Pass & quota review to evaluate whether your team deserves a retention bump.',
+    weight: 7,
+    choices: [
+      {
+        id: 'present_track_record',
+        label: 'Present your strong local reputation & shift record (55+ Rep)',
+        hint: 'Requires 55+ Reputation · +10% Salary, +6 Reputation, -6 Stress',
+        requireStat: { key: 'reputation', min: 55 },
+        resolve: () => ({
+          narrative:
+            'Your supervisor endorses your pass renewal with a clean 10% retention raise!',
+          raiseSalaryPct: 10,
+          reputationDelta: 6,
+          stressDelta: -6,
+        }),
+      },
+      {
+        id: 'commit_extra_hustle',
+        label: 'Commit to extra weekend coverage to secure your spot',
+        hint: '-12 Energy, +8 Stress, +4 Reputation',
+        resolve: () => ({
+          narrative:
+            'Your pass paperwork clears smoothly, though the extra commitment adds pressure.',
+          energyDelta: -12,
+          stressDelta: 8,
+          reputationDelta: 4,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_ict_reservist_notice',
+    title: 'Civic Duty & ICT Call-Up Week',
+    category: 'Social',
+    allowedCharacters: ['local_grad'],
+    minDay: 16,
+    maxDay: 28,
+    description:
+      'Your annual call-up notification arrives right in the middle of your independent hustle—time to balance duty, work handoffs, and old camp mates.',
+    weight: 7,
+    choices: [
+      {
+        id: 'serve_and_network',
+        label: 'Report smoothly and reconnect with old squadmates',
+        hint: '-10 Energy, +6 Reputation, +4 Happiness',
+        resolve: () => ({
+          narrative:
+            'Catching up over cookhouse kopi with your platoon mates lifts your spirits.',
+          energyDelta: -10,
+          reputationDelta: 6,
+          happinessDelta: 4,
+        }),
+      },
+      {
+        id: 'prep_clean_handoff',
+        label: 'Stay up wrapping clean work handoffs before reporting',
+        hint: '-14 Energy, +4 Skills, +4 Reputation',
+        resolve: () => ({
+          narrative:
+            'Your manager appreciates the spotless handover checklist.',
+          energyDelta: -14,
+          skillsDelta: 4,
+          reputationDelta: 4,
+        }),
+      },
+    ],
+  },
 ];

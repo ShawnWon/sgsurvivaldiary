@@ -134,6 +134,15 @@ export const ACHIEVEMENTS: AchievementDef[] = [
       'Completed all 40 days in Singapore and achieved a victorious ending.',
     check: (state) => state.phase === 'ended' && Boolean(state.ending?.isVictory),
   },
+  {
+    id: 'toto_queue_survivor',
+    tier: 'common',
+    icon: '🎟️',
+    title: 'Queueing at 6:55 PM',
+    description:
+      'Braved the neighborhood Toto snowball queue five minutes before cutoff.',
+    check: (state) => state.seenEventIds.includes('ev_toto_snowball'),
+  },
 ];
 
 export const ACHIEVEMENTS_BY_ID: Record<string, AchievementDef> = Object.fromEntries(

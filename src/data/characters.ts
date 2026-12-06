@@ -259,6 +259,100 @@ export const CHARACTERS: Record<CharacterId, CharacterPreset> = {
     ],
     perkId: 'venture_capital',
   },
+
+  local_grad: {
+    id: 'local_grad',
+    title: 'The Local Fresh Grad',
+    subtitle: 'Moving out of parents’ HDB with a diploma, study loan, and pride',
+    defaultName: 'Ryan',
+    passType: 'Singapore Citizen',
+    badgeColor: '#7c3aed',
+    startingCash: 1600,
+    startingDebt: 2400,
+    startingLocation: 'tampines',
+    startingHousing: 'shared_room',
+    dailyRemittanceObligation: 0,
+    startingStats: {
+      health: 86,
+      energy: 92,
+      stress: 24,
+      reputation: 52,
+      skills: 52,
+      happiness: 64,
+    },
+    strengths: [
+      'Zero Work Pass restrictions — eligible for every formal job and side venture',
+      'Strong local fluency & street cred (+52 starting Reputation)',
+      'Solid starting Skills (52) from polytechnic / university capstone projects',
+    ],
+    challenges: [
+      'First time paying full market rent & bills instead of living with parents',
+      'Modest starting savings ($1,600) alongside a $2,400 tuition study loan',
+    ],
+    backstory:
+      'After years of sharing a Tampines HDB flat with your parents, you packed two bags and swore to pay your own rent, clear your study loan, and stand on your own two feet.',
+    passRulesNote:
+      'Singapore Citizen: unrestricted access to every career track, promotion, and freelance or online venture island-wide.',
+    eligibleJobCategories: [
+      'restaurant_crew',
+      'retail_assistant',
+      'warehouse_worker',
+      'delivery_worker',
+      'admin_assistant',
+      'customer_service',
+      'it_support',
+      'software_developer',
+      'marketing_exec',
+      'freelance_designer',
+      'online_business',
+    ],
+    perkId: 'heartland_roots',
+  },
+
+  myanmar_exile: {
+    id: 'myanmar_exile',
+    title: 'The Exiled Burmese Newcomer',
+    subtitle: 'Left everything behind in Yangon to rebuild a life from zero',
+    defaultName: 'Kyaw Min',
+    passType: 'Work Permit / S Pass',
+    badgeColor: '#0d9488',
+    startingCash: 1350,
+    startingDebt: 2900,
+    startingLocation: 'chinatown',
+    startingHousing: 'shared_room',
+    dailyRemittanceObligation: 15,
+    startingStats: {
+      health: 80,
+      energy: 86,
+      stress: 34,
+      reputation: 38,
+      skills: 48,
+      happiness: 52,
+    },
+    strengths: [
+      'Fierce resilience & grit — built to adapt under extreme pressure',
+      'Solid bilingual, admin, and tech-support foundation (48 starting Skills)',
+      'Strong mutual-aid community around Peninsula Plaza & Chinatown',
+    ],
+    challenges: [
+      'Lowest starting cash ($1,350) alongside $15/day support sent back home',
+      'Higher starting Stress (34) and $2,900 emergency relocation debt',
+    ],
+    backstory:
+      'After fleeing Myanmar for safety, you arrived in Singapore with one carry-on bag and a battered laptop. Every dollar counts—for your own bunk here and the family still waiting back home.',
+    passRulesNote:
+      'Work Permit / S Pass track: eligible for F&B, retail, logistics, admin, customer service, and IT support roles.',
+    eligibleJobCategories: [
+      'restaurant_crew',
+      'retail_assistant',
+      'warehouse_worker',
+      'delivery_worker',
+      'admin_assistant',
+      'customer_service',
+      'it_support',
+    ],
+    perkId: 'resilient_restart',
+  },
 };
 
 export const CHARACTER_LIST: CharacterPreset[] = Object.values(CHARACTERS);

@@ -28,6 +28,16 @@ export function buyMarketItem(
   quantity: number,
   lang: Language = 'en'
 ): { state: GameState; ok: boolean; message: string } {
+  if ((state.tradeBlockedDays ?? 0) > 0) {
+    return {
+      state,
+      ok: false,
+      message:
+        lang === 'zh'
+          ? `受管控措施影响，未来 ${state.tradeBlockedDays} 天内暂停市集交易。`
+          : `Market trading suspended for ${state.tradeBlockedDays} more day(s).`,
+    };
+  }
   const qty = Math.floor(quantity);
   if (qty <= 0) {
     return { state, ok: false, message: lang === 'zh' ? '无效数量。' : 'Invalid quantity.' };
@@ -137,6 +147,17 @@ export function sellMarketItem(
   lang: Language = 'en'
 ): { state: GameState; ok: boolean; message: string; profit: number } {
   const qty = Math.floor(quantity);
+  if ((state.tradeBlockedDays ?? 0) > 0) {
+    return {
+      state,
+      ok: false,
+      message:
+        lang === 'zh'
+          ? `受管控措施影响，未来 ${state.tradeBlockedDays} 天内暂停市集交易。`
+          : `Market trading suspended for ${state.tradeBlockedDays} more day(s).`,
+      profit: 0,
+    };
+  }
   if (qty <= 0) {
     return { state, ok: false, message: lang === 'zh' ? '无效数量。' : 'Invalid quantity.', profit: 0 };
   }
@@ -151,6 +172,21 @@ export function sellMarketItem(
       message: lang === 'zh' ? '持有库存不足，无法卖出。' : 'Insufficient inventory to sell.',
       profit: 0,
     };
+  }
+
+  if (listing.sellCap !== undefined) {
+    const remainingBuyers = Math.max(0, listing.sellCap - (listing.soldToday ?? 0));
+    if (qty > remainingBuyers) {
+      return {
+        state,
+        ok: false,
+        message:
+          lang === 'zh'
+            ? `该区今日买家最多只能再收 ${remainingBuyers} 件，换个街区卖吧！`
+            : `Local buyers here can only take ${remainingBuyers} more unit(s) today — try another district!`,
+        profit: 0,
+      };
+    }
   }
 
   const tradeActionKey = `trade_${state.currentLocation}`;
@@ -189,6 +225,7 @@ export function sellMarketItem(
         [itemId]: {
           ...listing,
           stock: listing.stock + qty,
+          soldToday: (listing.soldToday ?? 0) + qty,
         },
       },
     },

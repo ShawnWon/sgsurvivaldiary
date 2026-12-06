@@ -1,9 +1,11 @@
+import { LOCATION_LIST } from '../data/locations';
 import { DIFFICULTIES } from '../data/characters';
 import { GAME_EVENTS } from '../data/events';
 import { MARKET_ITEMS_BY_ID } from '../data/items';
 import {
   getEventChoiceNarrative,
   getEventLocalized,
+  getItemLocalized,
   getLocationLocalized,
   getNpcLocalized,
 } from '../i18n/localize';
@@ -162,6 +164,32 @@ export function resolveEventChoice(
   const cashGain = (outcome.cashDelta ?? 0) > 0 ? outcome.cashDelta ?? 0 : 0;
   const cashSpent = (outcome.cashDelta ?? 0) < 0 ? Math.abs(outcome.cashDelta ?? 0) : 0;
 
+  let nextMarkets = state.marketsByLocation;
+  if (outcome.marketShock) {
+    const { itemId: shockItemId, pct } = outcome.marketShock;
+    const factor = Math.max(0.25, 1 + pct / 100);
+    const updatedMarkets = { ...state.marketsByLocation };
+    for (const locKey of Object.keys(updatedMarkets) as Array<keyof typeof updatedMarkets>) {
+      const locMarket = updatedMarkets[locKey];
+      const listing = locMarket?.[shockItemId];
+      if (!listing) continue;
+      const newBuy = Math.max(5, Math.round(listing.buyPrice * factor));
+      const newSell = Math.max(4, Math.round(listing.sellPrice * factor));
+      updatedMarkets[locKey] = {
+        ...locMarket,
+        [shockItemId]: {
+          ...listing,
+          buyPrice: newBuy,
+          sellPrice: newSell,
+          priceTrend: pct >= 0 ? 'up' : 'down',
+          demand: pct >= 0 ? 'Hot!' : 'Low',
+          vsBasePct: Math.round(listing.vsBasePct + pct),
+        },
+      };
+    }
+    nextMarkets = updatedMarkets;
+  }
+
   return {
     ...state,
     cash: nextCash,
@@ -169,10 +197,13 @@ export function resolveEventChoice(
     debt: nextDebt,
     timeRemaining: nextTime,
     inventory: nextInventory,
+    marketsByLocation: nextMarkets,
     npcs: nextNpcs,
     activeJob: nextJob,
     tempRentSurcharge: outcome.rentSpikeAmount ?? state.tempRentSurcharge,
     tempRentSurchargeDays: outcome.rentSpikeDays ?? state.tempRentSurchargeDays,
+    travelBlockedDays: Math.max(state.travelBlockedDays ?? 0, outcome.travelBlockDays ?? 0),
+    tradeBlockedDays: Math.max(state.tradeBlockedDays ?? 0, outcome.tradeBlockDays ?? 0),
     seenEventIds: state.seenEventIds.includes(ev.id) ? state.seenEventIds : [...state.seenEventIds, ev.id],
     stats: applyStatsDelta(state.stats, {
       health: outcome.healthDelta ?? 0,
@@ -252,7 +283,31 @@ export function meetNpc(
 
   const tierQuotes =
     newRel >= 60 ? def.quotes.high : newRel >= 35 ? def.quotes.mid : def.quotes.low;
-  const quote = tierQuotes[npcState.metCount % tierQuotes.length];
+  let quote = tierQuotes[npcState.metCount % tierQuotes.length];
+
+  if (newRel >= 60) {
+    let bestTip: { locId: typeof LOCATION_LIST[number]['id']; itemId: string; sellPrice: number } | null = null;
+    for (const loc of LOCATION_LIST) {
+      const m = state.marketsByLocation[loc.id];
+      if (!m) continue;
+      for (const listing of Object.values(m)) {
+        if (listing.demand === 'Hot!' && (!bestTip || listing.sellPrice > bestTip.sellPrice)) {
+          bestTip = { locId: loc.id, itemId: listing.itemId, sellPrice: listing.sellPrice };
+        }
+      }
+    }
+    if (bestTip) {
+      const tipLoc = getLocationLocalized(bestTip.locId, lang);
+      const tipItem = getItemLocalized(bestTip.itemId, lang);
+      if (tipItem) {
+        const rumor =
+          lang === 'zh'
+            ? `（内线消息：今天${tipLoc.name}的「${tipItem.name}」行情火热，回收价 $${bestTip.sellPrice}！）`
+            : ` (Market Tip: ${tipItem.name} is Hot! in ${tipLoc.name} today at $${bestTip.sellPrice}!)`;
+        quote = `${quote}${rumor}`;
+      }
+    }
+  }
 
   return {
     state: {

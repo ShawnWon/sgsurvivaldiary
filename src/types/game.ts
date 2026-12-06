@@ -5,14 +5,17 @@ export type CharacterId =
   | 'indian_it'
   | 'filipino_service'
   | 'intl_student'
-  | 'european_expat';
+  | 'european_expat'
+  | 'local_grad'
+  | 'myanmar_exile';
 
 export type WorkPassType =
   | 'Work Permit / S Pass'
   | 'Employment Pass'
   | 'S Pass (Hospitality)'
   | 'Student Pass (16h/wk limit)'
-  | 'EP / EntrePass';
+  | 'EP / EntrePass'
+  | 'Singapore Citizen';
 
 export type LocationId =
   | 'jurong_east'
@@ -160,6 +163,8 @@ export interface LocationMarketListing {
   buyPrice: number;
   sellPrice: number;
   stock: number;
+  sellCap?: number;
+  soldToday?: number;
   demand: DemandLevel;
   priceTrend: 'up' | 'down' | 'flat';
   /** Percentage vs basePrice */
@@ -311,6 +316,9 @@ export interface EventOutcome {
   raiseSalaryPct?: number;
   rentSpikeDays?: number;
   rentSpikeAmount?: number;
+  travelBlockDays?: number;
+  tradeBlockDays?: number;
+  marketShock?: { itemId: string; pct: number };
   loseJob?: boolean;
 }
 
@@ -467,6 +475,8 @@ export interface GameState {
   rentArrearsDays: number;
   tempRentSurcharge: number;
   tempRentSurchargeDays: number;
+  travelBlockedDays: number;
+  tradeBlockedDays: number;
 
   stats: PlayerStats;
   lifestyle: {
