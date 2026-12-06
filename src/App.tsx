@@ -7,7 +7,7 @@ import { EmploymentView } from './components/EmploymentView';
 import { EndingScreen } from './components/EndingScreen';
 import { HousingView } from './components/HousingView';
 import { InventoryView } from './components/InventoryView';
-import { MarinaBarrage3DModal } from './components/MarinaBarrage3DModal';
+import { LocationActivity3DModal } from './components/LocationActivity3DModal';
 import { MarketView } from './components/MarketView';
 import { EventModal, InterviewModal, NightSummaryModal } from './components/Modals';
 import { NewsTicker } from './components/NewsTicker';
@@ -111,7 +111,13 @@ export default function App() {
     isFavor: boolean;
   } | null>(null);
   const [napAnim, setNapAnim] = useState<{ id: number; text: string } | null>(null);
-  const [marinaJogAnim, setMarinaJogAnim] = useState<{ id: number; text: string } | null>(null);
+  const [activityAnim, setActivityAnim] = useState<{
+    id: number;
+    actionId: string;
+    title: string;
+    districtName: string;
+    text: string;
+  } | null>(null);
 
   const t = UI_STRINGS[lang];
 
@@ -216,13 +222,13 @@ export default function App() {
   }, [napAnim]);
 
   useEffect(() => {
-    if (!marinaJogAnim) return;
+    if (!activityAnim) return;
     const timer = setTimeout(() => {
-      notify(marinaJogAnim.text, 'ok');
-      setMarinaJogAnim(null);
-    }, 2400);
+      notify(activityAnim.text, 'ok');
+      setActivityAnim(null);
+    }, 2200);
     return () => clearTimeout(timer);
-  }, [marinaJogAnim]);
+  }, [activityAnim]);
 
   const commitState = (nextState: GameState): GameState => {
     const { state: withAch, newlyUnlocked } = evaluateAchievements(nextState, lang);
@@ -330,11 +336,15 @@ export default function App() {
     }
     const logged = appendDiaryLog(res.state, 'info', res.message);
     commitState(logged);
-    if (actionId === 'mb_promenade') {
-      setMarinaJogAnim({ id: Date.now(), text: res.message });
-    } else {
-      notify(res.message, 'ok');
-    }
+    const loc = getLocationLocalized(gameState.currentLocation, lang);
+    const actionDef = loc.actions.find((a) => a.id === actionId);
+    setActivityAnim({
+      id: Date.now(),
+      actionId,
+      title: actionDef?.label ?? loc.name,
+      districtName: loc.name,
+      text: res.message,
+    });
   };
 
   const handleBuyItem = (itemId: string, qty: number) => {
@@ -898,14 +908,17 @@ export default function App() {
         </div>
       )}
 
-      {marinaJogAnim && (
-        <MarinaBarrage3DModal
-          key={marinaJogAnim.id}
+      {activityAnim && (
+        <LocationActivity3DModal
+          key={activityAnim.id}
           lang={lang}
-          text={marinaJogAnim.text}
+          actionId={activityAnim.actionId}
+          title={activityAnim.title}
+          districtName={activityAnim.districtName}
+          text={activityAnim.text}
           onDismiss={() => {
-            notify(marinaJogAnim.text, 'ok');
-            setMarinaJogAnim(null);
+            notify(activityAnim.text, 'ok');
+            setActivityAnim(null);
           }}
         />
       )}
