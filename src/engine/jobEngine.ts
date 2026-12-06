@@ -1,0 +1,554 @@
+import { DIFFICULTIES } from '../data/characters';
+import { JOBS } from '../data/jobs';
+import { LOCATIONS } from '../data/locations';
+import { getCharLocalized, getJobLocalized, getSideGigLocalized } from '../i18n/localize';
+import type { Language } from '../i18n/ui';
+import type { GameState, InterviewModalState, JobDef } from '../types/game';
+import { applyStatsDelta, getEffectiveReputation } from './characterEngine';
+import type { RngFn } from './economyEngine';
+
+export interface JobEligibilityResult {
+  eligible: boolean;
+  reasons: string[];
+}
+
+export function checkJobEligibility(
+  state: GameState,
+  job: JobDef,
+  lang: Language = 'en'
+): JobEligibilityResult {
+  const reasons: string[] = [];
+  const char = getCharLocalized(state.characterId, lang);
+  const effectiveRep = getEffectiveReputation(state);
+
+  if (!job.allowedCharacters.includes(state.characterId)) {
+    if (state.characterId === 'intl_student' && !job.isPartTimeFriendly) {
+      reasons.push(
+        lang === 'zh'
+          ? '学生准证禁止全职受雇（仅限兼职与创意类自由项目）。'
+          : 'Student Pass prohibits full-time employment (part-time & creative roles only).'
+      );
+    } else {
+      reasons.push(
+        lang === 'zh'
+          ? `不符合「${char.passType}」准证任职资格。`
+          : `Not eligible under ${char.passType} pass rules.`
+      );
+    }
+  }
+
+  if (state.stats.skills < job.minSkills) {
+    reasons.push(
+      lang === 'zh'
+        ? `需要技能 ${job.minSkills}（当前 ${state.stats.skills}）。`
+        : `Requires Skills ${job.minSkills} (you have ${state.stats.skills}).`
+    );
+  }
+
+  if (effectiveRep < job.minReputation) {
+    reasons.push(
+      lang === 'zh'
+        ? `需要声望 ${job.minReputation}（当前 ${effectiveRep}）。`
+        : `Requires Reputation ${job.minReputation} (you have ${effectiveRep}).`
+    );
+  }
+
+  const cooldownUntil = state.rejectedJobCooldowns[job.id];
+  if (cooldownUntil && state.day < cooldownUntil) {
+    reasons.push(
+      lang === 'zh'
+        ? `需等到第 ${cooldownUntil} 天方可重新申请。`
+        : `Reapply available on Day ${cooldownUntil}.`
+    );
+  }
+
+  return {
+    eligible: reasons.length === 0,
+    reasons,
+  };
+}
+
+export function getAvailableJobsForPlayer(state: GameState): JobDef[] {
+  const loc = LOCATIONS[state.currentLocation];
+  return [...JOBS].sort((a, b) => {
+    const aLocal = loc.availableJobCategories.includes(a.category) ? 1 : 0;
+    const bLocal = loc.availableJobCategories.includes(b.category) ? 1 : 0;
+    if (aLocal !== bLocal) return bLocal - aLocal;
+    return b.dailyPay - a.dailyPay;
+  });
+}
+
+const INTERVIEW_QUESTIONS_EN = [
+  'The hiring manager leans forward: "Why do you want to work in Singapore, and how do you handle high-pressure deadlines?"',
+  'The interviewer taps your CV: "Tell me about a time you dealt with a difficult customer or tight turnaround."',
+  'HR asks briskly: "Our team moves fast and wears many hats. What makes you reliable from Day 1?"',
+];
+
+const INTERVIEW_QUESTIONS_ZH = [
+  '招聘经理身体前倾问道：“你为什么选择来新加坡工作，面对高压截止期限通常如何应对？”',
+  '面试官轻点你的简历：“分享一次你处理棘手客户或紧急交付任务的经历。”',
+  '人事干脆地提问：“我们团队节奏很快且经常身兼数职，为什么第一天就能放心地把任务交给你？”',
+];
+
+export function startJobInterview(
+  state: GameState,
+  jobId: string,
+  rng: RngFn = Math.random,
+  lang: Language = 'en'
+): { state: GameState; ok: boolean; message: string } {
+  const job = getJobLocalized(jobId, lang);
+  if (!job) {
+    return { state, ok: false, message: lang === 'zh' ? '未找到该招聘岗位。' : 'Job listing not found.' };
+  }
+
+  const elig = checkJobEligibility(state, job, lang);
+  if (!elig.eligible) {
+    return { state, ok: false, message: elig.reasons[0] };
+  }
+
+  if (state.timeRemaining < 2) {
+    return {
+      state,
+      ok: false,
+      message: lang === 'zh' ? '参加面试需要 2 点行动力。' : 'Need 2 AP to attend an interview.',
+    };
+  }
+  if (state.stats.energy < 15) {
+    return {
+      state,
+      ok: false,
+      message: lang === 'zh' ? '太疲惫了（至少需要 15 点精力）才能发挥正常水平。' : 'Too exhausted (need 15+ Energy) to interview well.',
+    };
+  }
+
+  const pool = lang === 'zh' ? INTERVIEW_QUESTIONS_ZH : INTERVIEW_QUESTIONS_EN;
+  const prompt = pool[Math.floor(rng() * pool.length)];
+
+  const modal: InterviewModalState = {
+    jobId: job.id,
+    jobTitle: job.title,
+    companyName: job.companyName,
+    stage: 'question',
+    questionPrompt: prompt,
+    options:
+      lang === 'zh'
+        ? [
+            {
+              id: 'opt_confident',
+              label: '用具体业绩指标展示你的适应力与即战力',
+              style: 'confident',
+              bonusChance: 0.14,
+            },
+            {
+              id: 'opt_practical',
+              label: '给出一个脚踏实地的真实问题解决案例',
+              style: 'practical',
+              bonusChance: 0.18,
+            },
+            {
+              id: 'opt_humble',
+              label: '强调团队配合、学习意愿与长期稳定承诺',
+              style: 'humble',
+              bonusChance: 0.12,
+            },
+          ]
+        : [
+            {
+              id: 'opt_confident',
+              label: 'Highlight concrete metrics, adaptability, and immediate readiness',
+              style: 'confident',
+              bonusChance: 0.14,
+            },
+            {
+              id: 'opt_practical',
+              label: 'Give a grounded real-life problem-solving example',
+              style: 'practical',
+              bonusChance: 0.18,
+            },
+            {
+              id: 'opt_humble',
+              label: 'Emphasise teamwork, coachability, and long-term commitment',
+              style: 'humble',
+              bonusChance: 0.12,
+            },
+          ],
+  };
+
+  return {
+    state: {
+      ...state,
+      timeRemaining: state.timeRemaining - 2,
+      stats: applyStatsDelta(state.stats, { energy: -10, stress: 5 }),
+      pendingInterview: modal,
+    },
+    ok: true,
+    message: lang === 'zh' ? `正在前往 ${job.companyName} 面试...` : `Attending interview at ${job.companyName}...`,
+  };
+}
+
+export function resolveInterviewAnswer(
+  state: GameState,
+  optionId: string,
+  rng: RngFn = Math.random,
+  lang: Language = 'en'
+): GameState {
+  const modal = state.pendingInterview;
+  if (!modal) return state;
+  const job = getJobLocalized(modal.jobId, lang);
+  if (!job) return { ...state, pendingInterview: null };
+
+  const chosen = modal.options.find((o) => o.id === optionId) ?? modal.options[0];
+  const effectiveRep = getEffectiveReputation(state);
+
+  const skillEdge = Math.max(0, (state.stats.skills - job.minSkills) * 0.008);
+  const repEdge = Math.max(0, (effectiveRep - job.minReputation) * 0.006);
+  const fatiguePenalty = state.stats.energy < 25 ? 0.12 : 0;
+  const passChance = Math.min(0.95, Math.max(0.35, 0.6 + skillEdge + repEdge + chosen.bonusChance - fatiguePenalty));
+
+  const passed = rng() < passChance;
+  const diff = DIFFICULTIES[state.difficulty];
+  const baseOffer = Math.round(job.dailyPay * diff.salaryMultiplier);
+
+  if (passed) {
+    return {
+      ...state,
+      pendingInterview: {
+        ...modal,
+        stage: 'negotiate',
+        passed: true,
+        offerSalary: baseOffer,
+        resultMessage:
+          lang === 'zh'
+            ? `好消息！${job.companyName} 愿意录用你，开出每班 $${baseOffer} 的薪资。要直接接受还是尝试谈薪？`
+            : `Great news! ${job.companyName} wants to offer you $${baseOffer}/shift. Will you accept or try negotiating?`,
+      },
+    };
+  }
+
+  return {
+    ...state,
+    rejectedJobCooldowns: {
+      ...state.rejectedJobCooldowns,
+      [job.id]: state.day + 2,
+    },
+    stats: applyStatsDelta(state.stats, { happiness: -6, stress: 6 }),
+    pendingInterview: {
+      ...modal,
+      stage: 'result',
+      passed: false,
+      resultMessage:
+        lang === 'zh'
+          ? `${job.companyName} 最终选择了另一位候选人（“我们会将你的简历保留在人才库”）。2天后可再次申请，或先提升技能与声望。`
+          : `${job.companyName} went with another candidate ("We’ll keep your CV on file"). You can reapply in 2 days or boost your Skills/Reputation.`,
+    },
+  };
+}
+
+export function finalizeInterviewOffer(
+  state: GameState,
+  negotiate: boolean,
+  rng: RngFn = Math.random,
+  lang: Language = 'en'
+): GameState {
+  const modal = state.pendingInterview;
+  if (!modal || !modal.passed) return { ...state, pendingInterview: null };
+  const job = getJobLocalized(modal.jobId, lang);
+  if (!job) return { ...state, pendingInterview: null };
+
+  let bonusPct = 0;
+  let message =
+    lang === 'zh'
+      ? `已签约入职 ${job.companyName}，薪资 $${modal.offerSalary}/班！`
+      : `Signed offer with ${job.companyName} at $${modal.offerSalary}/shift!`;
+
+  if (negotiate) {
+    const rep = getEffectiveReputation(state);
+    const negChance = 0.45 + (rep / 100) * 0.35;
+    if (rng() < negChance) {
+      bonusPct = 10;
+      const bumped = Math.round((modal.offerSalary ?? job.dailyPay) * 1.1);
+      message =
+        lang === 'zh'
+          ? `谈薪成功！${job.companyName} 同意将薪资上调 10%（每班 $${bumped}）！`
+          : `Smooth negotiation! ${job.companyName} bumped your pay by +10% ($${bumped}/shift)!`;
+    } else if (rng() < 0.25) {
+      return {
+        ...state,
+        stats: applyStatsDelta(state.stats, { happiness: -8, stress: 8 }),
+        pendingInterview: {
+          ...modal,
+          stage: 'result',
+          passed: false,
+          resultMessage:
+            lang === 'zh'
+              ? '可惜——人事认为你的期望薪资超出预算，撤回了录用通知。就当吸取一次经验吧。'
+              : 'Ouch — HR felt the salary counter was above budget and withdrew the offer. Good lesson for next time.',
+        },
+      };
+    } else {
+      message =
+        lang === 'zh'
+          ? `人事坚持 $${modal.offerSalary}/班的标准报价，但欣赏你的自信，正式确认录用！`
+          : `HR held firm at $${modal.offerSalary}/shift, but respected your confidence and confirmed your hire!`;
+    }
+  }
+
+  return {
+    ...state,
+    activeJob: {
+      jobId: job.id,
+      daysWorked: 0,
+      shiftsCompletedTotal: 0,
+      salaryBonusPct: bonusPct,
+      workedToday: false,
+      performanceScore: 70,
+      salaryDelayedDays: 0,
+      pendingDelayedPay: 0,
+    },
+    stats: applyStatsDelta(state.stats, { happiness: 10, reputation: 4, stress: -6 }),
+    pendingInterview: {
+      ...modal,
+      stage: 'result',
+      resultMessage: message,
+    },
+  };
+}
+
+export function workJobShift(
+  state: GameState,
+  lang: Language = 'en'
+): { state: GameState; ok: boolean; message: string } {
+  if (!state.activeJob) {
+    return {
+      state,
+      ok: false,
+      message: lang === 'zh' ? '你目前还没有工作，请先申请面试！' : 'You do not have an active job. Apply for one first!',
+    };
+  }
+  const job = getJobLocalized(state.activeJob.jobId, lang);
+  if (!job) return { state, ok: false, message: 'Job definition missing.' };
+
+  if (state.activeJob.workedToday) {
+    return {
+      state,
+      ok: false,
+      message: lang === 'zh' ? '今天已经上过班了。' : 'You already completed today’s shift.',
+    };
+  }
+
+  if (state.characterId === 'intl_student' && state.studentHoursWorkedThisCycle >= 16 && job.stability !== 'Self-Employed') {
+    return {
+      state,
+      ok: false,
+      message:
+        lang === 'zh'
+          ? '本5天周期的学生准证兼职合法上限（16小时）已满。可尝试市集倒卖、学习或创意自由接单！'
+          : 'Student Pass legal cap reached (16h this 5-day cycle). Try trading, studying, or freelance creative gigs instead!',
+    };
+  }
+
+  if (state.timeRemaining < job.shiftTimeCost) {
+    return {
+      state,
+      ok: false,
+      message:
+        lang === 'zh'
+          ? `完成一班工作需要 ${job.shiftTimeCost} 点行动力。`
+          : `Need ${job.shiftTimeCost} AP to work a full shift.`,
+    };
+  }
+  if (state.stats.health < 30) {
+    return {
+      state,
+      ok: false,
+      message:
+        lang === 'zh'
+          ? '身体太虚弱了（健康需至少 30），请先去诊所看病或休息恢复再上班！'
+          : 'Too sick to work a full shift (need 30+ Health). Visit a clinic or rest first!',
+    };
+  }
+  if (state.stats.energy < job.energyCost) {
+    return {
+      state,
+      ok: false,
+      message:
+        lang === 'zh'
+          ? `太疲惫了！至少需要 ${job.energyCost} 点精力。`
+          : `Too tired! Need at least ${job.energyCost} Energy.`,
+    };
+  }
+
+  const diff = DIFFICULTIES[state.difficulty];
+  const basePay = job.dailyPay * diff.salaryMultiplier * (1 + state.activeJob.salaryBonusPct / 100);
+  const selfEmployedFatigue = state.stats.energy < 35 && job.stability === 'Self-Employed' ? 0.85 : 1.0;
+  const burnoutFactor = state.stats.stress >= 85 ? 0.8 : 1.0;
+  const shiftPay = Math.round(basePay * selfEmployedFatigue * burnoutFactor);
+
+  const isDelayed = state.activeJob.salaryDelayedDays > 0;
+  const cashPaidNow = isDelayed ? 0 : shiftPay;
+  const pendingAdded = isDelayed ? shiftPay : 0;
+
+  let promotedJobId = state.activeJob.jobId;
+  let promoMsg = '';
+  const nextShifts = state.activeJob.shiftsCompletedTotal + 1;
+  if (
+    job.promotionTargetId &&
+    job.promotionDaysRequired &&
+    nextShifts >= job.promotionDaysRequired
+  ) {
+    const target = getJobLocalized(job.promotionTargetId, lang);
+    if (target && target.allowedCharacters.includes(state.characterId)) {
+      promotedJobId = target.id;
+      promoMsg = lang === 'zh' ? ` 恭喜晋升为「${target.title}」！` : ` PROMOTED to ${target.title}!`;
+    }
+  }
+
+  const addedStudentHours =
+    state.characterId === 'intl_student' && job.stability !== 'Self-Employed' ? 5 : 0;
+
+  const nextState: GameState = {
+    ...state,
+    cash: state.cash + cashPaidNow,
+    timeRemaining: state.timeRemaining - job.shiftTimeCost,
+    studentHoursWorkedThisCycle: state.studentHoursWorkedThisCycle + addedStudentHours,
+    activeJob: {
+      ...state.activeJob,
+      jobId: promotedJobId,
+      daysWorked: state.activeJob.daysWorked + 1,
+      shiftsCompletedTotal: nextShifts,
+      workedToday: true,
+      performanceScore: Math.min(100, state.activeJob.performanceScore + 4),
+      pendingDelayedPay: state.activeJob.pendingDelayedPay + pendingAdded,
+    },
+    stats: applyStatsDelta(state.stats, {
+      energy: -job.energyCost,
+      stress: job.stressGain,
+      skills: job.skillGainPerShift,
+      reputation: job.repGainPerShift,
+      happiness: promoMsg ? 12 : -2,
+    }),
+    todayLedger: {
+      ...state.todayLedger,
+      incomeWork: state.todayLedger.incomeWork + cashPaidNow,
+    },
+    lifetimeStats: {
+      ...state.lifetimeStats,
+      totalEarnedWork: state.lifetimeStats.totalEarnedWork + cashPaidNow,
+      shiftsWorked: state.lifetimeStats.shiftsWorked + 1,
+    },
+  };
+
+  const burnoutNote =
+    burnoutFactor < 1
+      ? lang === 'zh'
+        ? '（高压过劳导致产出打八折）'
+        : ' (Burnout reduced pay by 20%)'
+      : '';
+
+  return {
+    state: nextState,
+    ok: true,
+    message: isDelayed
+      ? lang === 'zh'
+        ? `在 ${job.companyName} 完成工作，薪资 $${shiftPay} 因系统延迟暂记待发。${promoMsg}${burnoutNote}`
+        : `Completed shift at ${job.companyName}. $${shiftPay} queued (payroll delay).${promoMsg}${burnoutNote}`
+      : lang === 'zh'
+      ? `在 ${job.companyName} 完成班次！收入 $${shiftPay}。${promoMsg}${burnoutNote}`
+      : `Completed shift at ${job.companyName}! Earned $${shiftPay}.${promoMsg}${burnoutNote}`,
+  };
+}
+
+export function quitCurrentJob(state: GameState): GameState {
+  if (!state.activeJob) return state;
+  return {
+    ...state,
+    activeJob: null,
+    stats: applyStatsDelta(state.stats, { stress: -8 }),
+  };
+}
+
+export function performSideGig(
+  state: GameState,
+  gigId: string,
+  rng: RngFn = Math.random,
+  lang: Language = 'en'
+): { state: GameState; ok: boolean; message: string } {
+  const gig = getSideGigLocalized(gigId, lang);
+  if (!gig) return { state, ok: false, message: lang === 'zh' ? '未找到该零工。' : 'Side gig not found.' };
+
+  if (state.sideGigsDoneToday >= 2) {
+    return {
+      state,
+      ok: false,
+      message: lang === 'zh' ? '每天最多接 2 单临时零工。' : 'Max 2 side gigs per day reached.',
+    };
+  }
+  if (gig.locations !== 'any' && !gig.locations.includes(state.currentLocation)) {
+    return {
+      state,
+      ok: false,
+      message: lang === 'zh' ? '该零工不在你当前所在的区域。' : 'This gig is not available in your current district.',
+    };
+  }
+  if (state.stats.skills < gig.minSkills) {
+    return {
+      state,
+      ok: false,
+      message: lang === 'zh' ? `需要技能 ${gig.minSkills}。` : `Requires Skills ${gig.minSkills}.`,
+    };
+  }
+  if (getEffectiveReputation(state) < gig.minReputation) {
+    return {
+      state,
+      ok: false,
+      message: lang === 'zh' ? `需要声望 ${gig.minReputation}。` : `Requires Reputation ${gig.minReputation}.`,
+    };
+  }
+  if (state.timeRemaining < gig.timeCost) {
+    return {
+      state,
+      ok: false,
+      message: lang === 'zh' ? `需要 ${gig.timeCost} 点行动力。` : `Need ${gig.timeCost} AP.`,
+    };
+  }
+  if (state.stats.energy < gig.energyCost) {
+    return {
+      state,
+      ok: false,
+      message: lang === 'zh' ? `需要 ${gig.energyCost} 点精力。` : `Need ${gig.energyCost} Energy.`,
+    };
+  }
+
+  const diff = DIFFICULTIES[state.difficulty];
+  const rawPay = gig.payMin + rng() * (gig.payMax - gig.payMin);
+  const pay = Math.round(rawPay * diff.salaryMultiplier);
+
+  return {
+    state: {
+      ...state,
+      cash: state.cash + pay,
+      timeRemaining: state.timeRemaining - gig.timeCost,
+      sideGigsDoneToday: state.sideGigsDoneToday + 1,
+      stats: applyStatsDelta(state.stats, {
+        energy: -gig.energyCost,
+        stress: gig.stressGain,
+        skills: gig.skillGain,
+        reputation: gig.repGain,
+      }),
+      todayLedger: {
+        ...state.todayLedger,
+        incomeWork: state.todayLedger.incomeWork + pay,
+      },
+      lifetimeStats: {
+        ...state.lifetimeStats,
+        totalEarnedWork: state.lifetimeStats.totalEarnedWork + pay,
+        gigsCompleted: state.lifetimeStats.gigsCompleted + 1,
+      },
+    },
+    ok: true,
+    message:
+      lang === 'zh'
+        ? `完成「${gig.title}」，赚取 $${pay}！`
+        : `Completed "${gig.title}" and earned $${pay}!`,
+  };
+}

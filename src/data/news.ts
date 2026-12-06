@@ -1,0 +1,18 @@
+export const NEWS_TICKER_HEADLINES: string[] = [
+  'COE prices rise again. Walking suddenly becomes a luxury.',
+  'Newcomer discovers that air-conditioning is a financial commitment.',
+  'Local kopi uncle recognises you as a regular. You have finally made it.',
+  'Salary credited. Rent deducted. Balance: emotional damage.',
+  'Weather forecast: 34°C sun at 1 PM, torrential monsoon the moment you forget an umbrella.',
+  'Cai fan uncle charges $6.50 because "that brinjal got minced meat inside, count as meat".',
+  'Commuter enters wrong MRT carriage; arrives at Marina South Pier questioning life choices.',
+  'Carousell buyer asks "best price fast deal $10?" on a $200 laptop.',
+  'Study confirms 78% of Singapore office conversations begin with "Have you eaten?"',
+  'Landlord reminds tenants: "Washing machine only once a week, water is liquid gold."',
+  'Bubble tea inflation hits hard; locals switch back to $1.40 kopi-O kosong.',
+  'Expo warehouse clearance sparks 300-metre queue — participants unsure what is even on sale.',
+  'HDB lift stops at every floor between 14 and 2. Residents form lifelong friendships.',
+  'Tourist pays $18 for chili crab bun; heartlanders quietly order $4 chicken rice.',
+  'Friday night Marina Bay skyline remains free to stare at, experts confirm.',
+  'Peak hour Circle Line train achieves quantum compression.',
+];

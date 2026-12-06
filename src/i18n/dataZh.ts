@@ -1,0 +1,1786 @@
+import type { CharacterId, DifficultyId, EndingId, HousingTierId, LocationId, MealTier, MobilePlanTier, TransportTier } from '../types/game';
+
+export const DIFFICULTIES_ZH: Record<DifficultyId, { label: string; tagline: string }> = {
+  easy: {
+    label: '简单（软着陆）',
+    tagline: '初始存款更宽裕，利息温和，日常账单压力更小。',
+  },
+  normal: {
+    label: '普通（真实新加坡）',
+    tagline: '约 2,000 新元积蓄与 3,000 新元债务起步，体验真实生活成本。',
+  },
+  hard: {
+    label: '困难（草根硬扛）',
+    tagline: '现金紧张、债务更重、物价上涨、突发状况更具挑战。',
+  },
+};
+
+export const CHARACTERS_ZH: Record<
+  CharacterId,
+  {
+    title: string;
+    subtitle: string;
+    defaultName: string;
+    passType: string;
+    strengths: string[];
+    challenges: string[];
+    backstory: string;
+    passRulesNote: string;
+  }
+> = {
+  malaysian: {
+    title: '马来西亚赴新打拼者',
+    subtitle: '背着双肩包跨过柔佛长堤，怀抱落地生根的希望',
+    defaultName: '伟杰',
+    passType: '工作准证 / S 准证',
+    strengths: [
+      '熟悉本地咖啡店文化与南洋生活习惯（声望开局较高）',
+      '经兀兰关口返乡探亲成本低，能大幅缓解压力并恢复心情',
+      '零售、餐饮、行政与服务业岗位选择面广',
+    ],
+    challenges: [
+      '中层 S 准证岗位与配额竞争激烈',
+      '初始储蓄一般，且背负跨国安家债务',
+    ],
+    backstory:
+      '清晨六点挤上越堤巴士时，你带着两箱行李和对更好生活的承诺来到新加坡。一切看似熟悉，物价却足足翻了三倍。',
+    passRulesNote: '持有工作准证 / S 准证，可合法受雇于服务、物流、零售与办公室岗位。',
+  },
+  indian_it: {
+    title: '印度 IT 工程师',
+    subtitle: '技术功底扎实，背负不轻的赴新安家贷款',
+    defaultName: '阿俊',
+    passType: '就业准证 (EP)',
+    strengths: [
+      '初始技术技能高达 62，开局即可冲击高薪 IT 与软件开发岗位',
+      '开局即入住独立小单间，不必挤在多人上下铺',
+      '在小印度社区拥有便利的平价餐饮与生活支持',
+    ],
+    challenges: [
+      '房租起点较高，且赴新安家债务达 3,400 新元',
+      '初期本地人脉圈较小，需要时间建立职场推荐关系',
+    ],
+    backstory:
+      '在老家修完无数企业级系统后，你拿到了新加坡就业准证面试机会。当务之急是在下一个交租日前站稳脚跟。',
+    passRulesNote: '就业准证持有人可申请科技、企业与专业白领岗位；兼职私活受准证限制，仅可从事合规工作与个人物品转卖。',
+  },
+  filipino_service: {
+    title: '菲律宾服务业专员',
+    subtitle: '经验丰富的待客好手，肩负全家人的寄望',
+    defaultName: '克拉丽莎',
+    passType: 'S 准证（酒店与服务）',
+    strengths: [
+      '专业待客经验带来出色职业口碑（初始声望 50，社交亲和力强）',
+      '与同事和邻里建立信任的速度更快',
+      '在餐饮、零售与客服领域适应力极强',
+    ],
+    challenges: [
+      '每天需预留 25 新元家庭汇款目标，现金流较为吃紧',
+      '初始现金仅 1,700 新元，抗风险缓冲较薄',
+    ],
+    backstory:
+      '飞往樟宜机场前，全家人为你举办了温暖的送别晚餐。每个周末寄回家的汇款都至关重要——同时你也要确保自己吃得上一碗鸡饭、搭得起地铁。',
+    passRulesNote: 'S 准证服务业路径：可合法从事餐饮、零售、客服、行政与物流岗位。',
+  },
+  intl_student: {
+    title: '国际留学生',
+    subtitle: '在学费压力、课程作业与兼职时长限制间寻找平衡',
+    defaultName: '林轩',
+    passType: '学生准证（每周限16小时）',
+    strengths: [
+      '在金文泰校园周边学习提升技能更快、成本更低',
+      '精力充沛（92），适合数字创意与灵活微项目',
+      '擅长低买高卖二手学生用品及开展合规线上小项目',
+    ],
+    challenges: [
+      '受限于学生准证法规，每5天周期内正规兼职不得超过16小时',
+      '学费分期与住宿开销持续带来现金流压力',
+    ],
+    backstory:
+      '收到大学录取通知书曾像一张金色门票——直到你把宿舍费和教材账单换算成新元。现在只能一边认真读书，一边聪明搞钱。',
+    passRulesNote: '遵守学生准证规定：正规兼职每5天周期上限为3个班次（约16小时），创意自由职业与个人交易不受此限。',
+  },
+  european_expat: {
+    title: '年轻欧洲外派青年',
+    subtitle: '手握较高启动资金，也要面对高生活门槛与文化磨合',
+    defaultName: '卢卡斯',
+    passType: '就业准证 / 创业准证',
+    strengths: [
+      '拥有全场最高的 3,200 新元启动资金，利于批发倒卖与创业',
+      '开局入住带冷气的精装组屋房间',
+      '可直接角逐金融区营销、科技与线上创业项目',
+    ],
+    challenges: [
+      '每日 48 新元的高起点房租，一旦待业会迅速失血',
+      '初来乍到对邻里小贩文化不熟，前期容易花冤枉钱',
+    ],
+    backstory:
+      '你带着创业梦想、一笔搬迁贷款以及“15新元牛油果吐司只是暂时的”乐观心态飞抵狮城。很快，新加坡的房租账单会给你上一课。',
+    passRulesNote: '就业 / 创业准证路径：可从事企业白领、科技、营销及注册线上电商创业工作。',
+  },
+};
+
+export const LOCATIONS_ZH: Record<
+  LocationId,
+  {
+    name: string;
+    tagline: string;
+    description: string;
+    actions: Record<string, { label: string; description: string }>;
+  }
+> = {
+  jurong_east: {
+    name: '裕廊东',
+    tagline: '工业仓储重镇、大型商场与实惠邻里美食',
+    description: '西部最繁忙的换乘枢纽，仓库临时工、工厂清货尾货与廉价杂菜饭并存。',
+    actions: {
+      je_hawker: {
+        label: '吃 3.5 新元经济杂菜饭',
+        description: '裕廊东中心后巷分量十足的邻里杂菜饭摊。',
+      },
+      je_warehouse_temp: {
+        label: '仓库打包临时短工',
+        description: '4小时包裹分拣零工，现结现金。',
+      },
+    },
+  },
+  woodlands: {
+    name: '兀兰',
+    tagline: '柔佛长堤门户、跨境好货与安静组屋区',
+    description: '紧邻马新关卡。各类进口零食低价涌入，通勤族天天在这里交流省钱秘籍。',
+    actions: {
+      wd_causeway_trip: {
+        label: '快速越堤去新山逛一圈',
+        description: '过长堤吃顿平价宵夜、探望亲友并大幅减压。',
+      },
+      wd_kopitiam: {
+        label: '在长堤坊喝杯冰咖啡',
+        description: '歇脚顺便和跨境通勤的老手聊聊天。',
+      },
+    },
+  },
+  clementi: {
+    name: '金文泰',
+    tagline: '大学城商圈、学生合租房与二手宝藏',
+    description: '邻近多所高校，毕业离校季总有学生低价甩卖折叠自行车、电脑和电器。',
+    actions: {
+      cl_study_hub: {
+        label: '去校园图书馆自习充电',
+        description: '免费冷气与安静环境，高效提升职业技能。',
+      },
+      cl_supper: {
+        label: '448 小贩中心吃鸡饭',
+        description: '金文泰经典平价美食，最抚凡人心。',
+      },
+    },
+  },
+  little_india: {
+    name: '小印度',
+    tagline: '24小时慕斯达法平价百货、热心社区与汇款街',
+    description: '从凌晨两点的充电器到平价高压锅，这里是新移民最可靠的平价补给站。',
+    actions: {
+      li_remit_clinic: {
+        label: '平价社区诊所看病拿药',
+        description: '收费合理的全科诊所，快速恢复身体健康。',
+      },
+      li_teh_tarik: {
+        label: '竹脚市场拉茶配印度煎饼',
+        description: '不到5新元就能享受酥脆煎饼与香浓拉茶。',
+      },
+    },
+  },
+  bugis: {
+    name: '武吉士',
+    tagline: '街头潮牌、文艺咖啡巷与活跃零售市场',
+    description: '武吉士街小摊、独立工作室与国家图书馆交汇处，潮流配饰和潮玩流转极快。',
+    actions: {
+      bg_library: {
+        label: '国家图书馆参加技能工作坊',
+        description: '维多利亚街晚间数字技能公开课，充实履历。',
+      },
+      bg_street_stroll: {
+        label: '哈芝巷散心逛街',
+        description: '在涂鸦墙与街头音乐间喘口气——饮料偏贵但很解压。',
+      },
+    },
+  },
+  orchard: {
+    name: '乌节路',
+    tagline: '旗舰奢侈品商圈、精致职场气场与高价咖啡',
+    description: '冷气十足的购物天堂。时尚品与电子设备在这里卖出高价，但午餐也贵得吓人。',
+    actions: {
+      or_cafe: {
+        label: '喝杯手作冰抹茶歇脚',
+        description: '一杯 9.5 新元，发朋友圈很有面子，还莫名提升自信。',
+      },
+      or_brand_showcase: {
+        label: '橱窗考察消费风向',
+        description: '免费观察高端商圈当下最热卖的商品趋势。',
+      },
+    },
+  },
+  chinatown: {
+    name: '牛车水',
+    tagline: '传统老字号、滋补药材与传奇熟食中心',
+    description: '汇集老牌商号、汇款中心与米其林级平价小贩摊位，四块钱依然能吃得体面。',
+    actions: {
+      ct_temple: {
+        label: '佛牙寺静心祈福片刻',
+        description: '暂时远离城市喧嚣，免费平复焦虑心情。',
+      },
+      ct_hawker: {
+        label: '牛车水大厦大饱口福',
+        description: '经典油鸡面配甘蔗汁，能量瞬间回满。',
+      },
+    },
+  },
+  raffles_place: {
+    name: '莱佛士坊',
+    tagline: '金融中心摩天楼、工牌白领圈与职场跃迁',
+    description: '新加坡金融心脏。高薪岗位云集、考核严苛、14新元的轻食沙拉以及无数社交局。',
+    actions: {
+      rp_networking: {
+        label: '参加驳船码头下班社交酒会',
+        description: '结识金融区猎头与创业者，拓展职场声望。',
+      },
+      rp_mom_centre: {
+        label: '访问职业与准证咨询中心',
+        description: '了解正规劳动合约权益与准证政策。',
+      },
+    },
+  },
+  marina_bay: {
+    name: '滨海湾',
+    tagline: '天际线夜景、高端峰会与昂贵的梦想',
+    description: '璀璨高楼与海滨步道。消费翻倍，但数字服务与限量收藏品在这里极受青睐。',
+    actions: {
+      mb_promenade: {
+        label: '滨海堤坝夜跑吹海风',
+        description: '免费的天际线海风，提醒自己当初为何出发。',
+      },
+      mb_summit: {
+        label: '科技与创投路演之夜',
+        description: '接触创始人和投资人，提升技能与人脉声望。',
+      },
+    },
+  },
+  paya_lebar: {
+    name: '巴耶利峇',
+    tagline: '东部商业十字路口、中小企业办公楼与社区聚会',
+    description: '快速崛起的新兴商圈，写字楼白领、汇款门店与周末同乡聚会热闹非凡。',
+    actions: {
+      pl_remit_cafe: {
+        label: '商圈咖啡聚会叙旧',
+        description: '和同在异乡打拼的朋友一起吃咖椰吐司聊近况。',
+      },
+      pl_cowork: {
+        label: '共享办公日票冲刺',
+        description: '高速网络配免费黑咖啡，集中打磨作品集或网店。',
+      },
+    },
+  },
+  geylang: {
+    name: '芽笼',
+    tagline: '平价单间、五金小店与传奇深夜宵夜',
+    description: '市井烟火气最浓的平价生存地。二手家具、五金工具与凌晨田鸡粥支撑着无数打工人。',
+    actions: {
+      gy_supper: {
+        label: '深夜点心与砂锅田鸡粥',
+        description: '芽笼招牌宵夜，瞬间恢复精力和好心情。',
+      },
+      gy_fleamarket: {
+        label: '逛巷弄二手跳蚤摊',
+        description: '练就一双挑货火眼金睛，顺便提升实战技能。',
+      },
+    },
+  },
+  tampines: {
+    name: '淡滨尼',
+    tagline: '东部成熟大市镇、邻里商铺与宜居生活',
+    description: '功能齐全的东部区域中心，零售消费稳定、公园整洁，适合过踏实的邻里日子。',
+    actions: {
+      tm_hub: {
+        label: '淡滨尼天地跑步游泳',
+        description: '公共体育中心低价健身，强身又解压。',
+      },
+      tm_clinic: {
+        label: '综合诊疗所挂号体检',
+        description: '排队久一点但药费很便宜，稳步恢复健康。',
+      },
+    },
+  },
+};
+
+export const ITEMS_ZH: Record<string, { name: string; description: string }> = {
+  phone_accessories: { name: '手机壳与氮化镓快充头', description: '体积小、周转快的充电线、钢化膜与快充配件。' },
+  imported_snacks: { name: '进口网红手工零食', description: '咸蛋黄鱼皮、特色曲奇与跨境爆款零食礼盒。' },
+  fashion_accessories: { name: '街头潮牌与时尚配饰', description: '从武吉士淘来的帆布包、墨镜和潮帽，市区很好卖。' },
+  health_supplements: { name: '传统草本滋补品与维他命', description: '深受加班白领欢迎的养生冲剂与保健套装。' },
+  collectibles: { name: '限量盲盒与潮流周边', description: '价格随商圈热度剧烈波动的高弹性收藏品。' },
+  household_appliances: { name: '迷你家用小电器', description: '适合狭小租屋的空气炸锅、电水壶与除湿机。' },
+  bicycles: { name: '二手折叠自行车', description: '占用较多储物空间，但外卖骑手和骑行族很抢手。' },
+  used_furniture: { name: '翻新平板拆装家具', description: '书桌与置物架——比较占房间空间，利润率稳定。' },
+  secondhand_electronics: { name: '二手翻新笔记本与平板', description: '单价高、跨区差价可观的数码设备。' },
+  digital_services: { name: '数字模板与自由职业服务包', description: '软件授权套件与模板服务包，商业区与滨海湾需求极高。' },
+};
+
+export const HOUSING_ZH: Record<HousingTierId, { name: string; description: string; perks: string[] }> = {
+  shared_room: {
+    name: '多人合租上下铺',
+    description: '拉着薄布帘的合租床位，共用卫生间，伴随此起彼伏的呼噜声。',
+    perks: ['租金最低（24新元/天）', '10 格储物空间', '押金门槛最低'],
+  },
+  small_hdb: {
+    name: '小型组屋普通房',
+    description: '属于自己的9平米小单间，有吊扇、衣柜，和一位爱唠叨的房东。',
+    perks: ['独立房门（36新元/天）', '15 格储物空间', '每晚额外恢复 +6 精力'],
+  },
+  furnished_hdb: {
+    name: '精装冷气组屋房间',
+    description: '救命的冷气机、像样的书桌，以及只和一位爱干净室友共用的厕所。',
+    perks: ['冷气安眠（50新元/天）', '20 格储物空间', '每晚 +12 精力、-4 压力'],
+  },
+  shared_condo: {
+    name: '合租私人公寓套房',
+    description: '带保安亭、泳池与健身房，烧烤台旁还能偶遇外派邻里顺便社交。',
+    perks: ['泳池健身房（72新元/天）', '26 格储物空间', '声望上限 +10，每晚 +7 心情'],
+  },
+  private_studio: {
+    name: '独立一室户公寓',
+    description: '在新加坡真正拥有私密空间：独立厨房、午夜安静与搞事业的底气。',
+    perks: ['完全独立（105新元/天）', '34 格储物空间', '舒适度与体面感拉满'],
+  },
+};
+
+export const GEAR_ZH: Record<string, { name: string; description: string }> = {
+  storage_rack: { name: '重型钢制储物架', description: '为任意租房增加 +6 格货品储物容量。' },
+  standing_fan: { name: '大风力落地扇', description: '热带生存刚需：每晚 +5 精力，-2 压力。' },
+  rice_cooker: { name: '多功能电饭煲', description: '自己煮简单饭菜，每日省下 4 新元伙食费并提升心情。' },
+  ergonomic_chair: { name: '人体工学网椅', description: '拯救连上10小时班和熬夜搞副业的老腰。' },
+  portable_aircon: { name: '移动变频冷气机', description: '把33°C闷热夜晚变成深度睡眠（每晚 +10 精力，-6 压力）。' },
+  refurb_monitor: { name: '27寸生产力显示器', description: '让接私活与盯盘像专业工作室一样顺手（+2 储物格）。' },
+};
+
+export const LIFESTYLE_ZH: {
+  meal: Record<MealTier, { label: string; description: string }>;
+  transport: Record<TransportTier, { label: string; description: string }>;
+  mobile: Record<MobilePlanTier, { label: string; description: string }>;
+} = {
+  meal: {
+    hawker: { label: '小贩中心 / 杂菜饭', description: '一日三餐吃平价小贩与黑咖啡，省钱又接地气。' },
+    food_court: { label: '冷气食阁', description: '吹着冷气吃饭、偶尔来杯奶茶，营养更均衡。' },
+    restaurant: { label: '精品咖啡馆与餐厅', description: '早午餐配手冲咖啡，体面省心但钱包流血。' },
+  },
+  transport: {
+    mrt_bus: { label: '地铁与巴士', description: '准时便宜，早高峰挤成沙丁鱼。每趟 1 行动力 / 2 新元。' },
+    grab_taxi: { label: '网约车 / 德士', description: '点对点冷气直达，高峰溢价肉痛（每趟 14 新元）。' },
+  },
+  mobile: {
+    sim_only: { label: '平价纯流量卡', description: '折合 2 新元/天，够用的本地 4G 网络。' },
+    standard_5g: { label: '5G + 国际通话套餐', description: '5 新元/天，高速网速且方便随时给家里打电话。' },
+  },
+};
+
+export const JOBS_ZH: Record<string, { title: string; companyName: string; description: string }> = {
+  job_restaurant_crew: {
+    title: '咖啡店 / 餐厅服务员',
+    companyName: '南洋咖啡小厨',
+    description: '午市高峰点单收碗、擦桌迎客，在热火朝天的餐饮节奏中站稳脚跟。',
+  },
+  job_restaurant_supervisor: {
+    title: '餐饮值班主管',
+    companyName: '南洋咖啡小厨',
+    description: '统筹排班、安抚挑剔食客，稳住后厨出餐流水线。',
+  },
+  job_retail_assistant: {
+    title: '零售门店销售顾问',
+    companyName: '乌节武吉士风尚公司',
+    description: '叠衣服补货，保持礼貌微笑冲刺周末门店业绩。',
+  },
+  job_retail_lead: {
+    title: '高级精品店主管',
+    companyName: '乌节武吉士风尚公司',
+    description: '负责橱窗陈列、贵宾客户接待及门店盘点。',
+  },
+  job_warehouse_worker: {
+    title: '物流仓库分拣员',
+    companyName: '裕廊西物流中心',
+    description: '扫描托盘、分拣电商包裹，靠体力吃饭，没有办公室政治。',
+  },
+  job_delivery_worker: {
+    title: '全岛即时配送骑手',
+    companyName: '狮城速递物流',
+    description: '顶着热带阵雨穿梭组屋电梯厅，准时送达热餐与包裹。',
+  },
+  job_admin_assistant: {
+    title: '行政与运营协调员',
+    companyName: '巴耶利峇中小企业服务',
+    description: '做表格、开发票、预约快递，礼貌催客户确认付款。',
+  },
+  job_customer_service: {
+    title: '客户体验专员',
+    companyName: '鱼尾狮金融服务中心',
+    description: '用温和耐心的专业英语高效解决账单咨询与投诉。',
+  },
+  job_it_support: {
+    title: 'IT 运维与系统支持工程师',
+    companyName: '莱佛士云端服务',
+    description: '修 VPN 故障、重置账号密码，在全员大会前拯救焦头烂额的主管。',
+  },
+  job_software_dev: {
+    title: '全栈软件工程师',
+    companyName: '滨海金融科技实验室',
+    description: '开发核心微服务、挺过迭代复盘会，享受金融区体面薪资。',
+  },
+  job_marketing_exec: {
+    title: '区域市场营销专员',
+    companyName: '圣淘沙品牌策划行',
+    description: '撰写活动方案、对接博主合作，并参加滨海湾客户午餐会。',
+  },
+  job_freelance_designer: {
+    title: '独立 UI/UX 与品牌设计师',
+    companyName: '个人自由工作室',
+    description: '按自己的时间接设计单——做菜单、商业企划书和落地页。',
+  },
+  job_online_business: {
+    title: '跨境电商网店店主',
+    companyName: 'Carousell 与 Shopee 精品小店',
+    description: '选品拍照、回复“能不能再便宜”的私信，自己打包发全岛快递。',
+  },
+};
+
+export const SIDE_GIGS_ZH: Record<string, { title: string; description: string; legalNote: string }> = {
+  gig_moving_helper: {
+    title: '周末帮人搬房间打包',
+    description: '帮熟人把纸箱搬下组屋电梯，还包一盒香喷喷的鸡饭！',
+    legalNote: '邻里互助型零工 / 合规临时帮忙。',
+  },
+  gig_tutor_notes: {
+    title: '整理学习笔记与同伴辅导',
+    description: '在金文泰或武吉士整理高分复习资料并辅导学弟妹。',
+    legalNote: '符合学生学术互助规范。',
+  },
+  gig_event_usher: {
+    title: '展会与峰会现场礼仪引导',
+    description: '在滨海湾或莱佛士坊会场扫码签到、引导参会嘉宾。',
+    legalNote: '合规短期活动协助。',
+  },
+  gig_carousell_flip: {
+    title: '二手平台代拍修图上架',
+    description: '帮忙碌的邻居擦洗物品、拍精致照片并代挂二手交易平台。',
+    legalNote: '个人闲置代售与微佣金。',
+  },
+};
+
+export const NPCS_ZH: Record<
+  string,
+  {
+    name: string;
+    role: string;
+    personality: string;
+    background: string;
+    quotes: { low: string[]; mid: string[]; high: string[] };
+    favorTitle: string;
+    favorDescription: string;
+  }
+> = {
+  uncle_tan: {
+    name: '陈伯 (Uncle Tan)',
+    role: '新加坡本地房东',
+    personality: '精打细算、嘴硬心软，只要准时交租就对你格外照顾。',
+    background: '名下有两套老组屋，判断租客品行全看你出门有没有顺手关热水器和冷气。',
+    quotes: {
+      low: [
+        '“哎哟，冷气开关还亮着？你当新能源集团是我阿公开的啊？”',
+        '“房租一定要准时交，不要跟我讲故事，知道吗？”',
+      ],
+      mid: [
+        '“不错啦，你房间收拾得蛮干净。保持下去我不会乱涨租。”',
+        '“要衣架或拖把去储藏室拿，不用出去买浪费钱。”',
+      ],
+      high: [
+        '“诶，我顺路多买了两个叉烧包，拿去当早饭再去上班！”',
+        '“你很靠得住啦，下次想换大一点的房间我给你算老租客友情价。”',
+      ],
+    },
+    favorTitle: '房租返现 ($30)',
+    favorDescription: '陈伯看在你是模范租客的份上，直接给你减免/补贴 30 新元现金。',
+  },
+  mei_ling: {
+    name: '美玲',
+    role: '马来西亚同乡同事',
+    personality: '精明能干、全靠咖啡续命，掌握全岛最全 3.5 新元午餐地图。',
+    background: '来新打工四年，每两周回一趟新山，手机里存着全岛便宜杂菜饭 Excel 表。',
+    quotes: {
+      low: [
+        '“第一条守则：除非这周发奖金，否则杂菜饭千万别夹鱼肉。”',
+        '“刚来头一个月都会懵的，记住喊黑咖啡无糖加冰，别只说咖啡！”',
+      ],
+      mid: [
+        '“哇，你比我当年适应得快多了！改天带你吃金文泰神级鸡饭。”',
+        '“想进便宜零食转卖？兀兰批发阿姨每天早上都有新鲜货。”',
+      ],
+      high: [
+        '“走啦，今晚请你吃宵夜！我朋友公司正好招靠谱的人，我帮你美言几句。”',
+        '“大家离乡背井要互相照应，这张多出来的地铁充值券你拿去用。”',
+      ],
+    },
+    favorTitle: '内推情报与免费工作餐',
+    favorDescription: '美玲请你吃平价大餐并传授职场技巧（+12 精力，-8 压力，+4 声望）。',
+  },
+  muthu: {
+    name: '穆图 (Muthu)',
+    role: '印度黄姜饭摊主',
+    personality: '热心厚道、自带人生哲学，记得住每位熟客的吃辣程度。',
+    background: '在竹脚市场旁经营黄姜饭与拉茶摊，早六晚九，见证了一波又一波新移民的成长。',
+    quotes: {
+      low: [
+        '“坐下来慢慢吃！拉茶要拉得透才香，在新加坡生活急不得。”',
+        '“今天要辣还是微辣？看你脸色今天需要多淋一勺咖喱汁。”',
+      ],
+      mid: [
+        '“朋友，你眼光不错。不过要顾好身体——这里进医院账单可不是开玩笑的！”',
+        '“哪天下班太晚没吃上热饭，我摊位亮着灯就随时过来。”',
+      ],
+      high: [
+        '“老朋友，今天这盘黄姜饭我请客！快跟我讲讲最近计划顺不顺？”',
+        '“刚才供货商在我这放了电器清仓传单——今天快去慕斯达法看看价！”',
+      ],
+    },
+    favorTitle: '免费热腾腾黄姜饭',
+    favorDescription: '穆图为你端上一份豪华热餐补身子（+22 精力，+8 健康，+6 心情）。',
+  },
+  mateo: {
+    name: '马特奥 (Mateo)',
+    role: '菲律宾室友',
+    personality: '乐观开朗、人脉灵通，每逢周日傍晚总在客厅弹木吉他。',
+    background: '在酒店前台轮班，每月准时汇款回家，熟悉全岛最划算的汇款点和周末聚会。',
+    quotes: {
+      low: [
+        '“嗨！要用晾衣架吗？记得给我工作服留个位置就好。”',
+        '“第一周觉得孤单很正常，周日来巴耶利峇跟我们一起喝下午茶吧！”',
+      ],
+      mid: [
+        '“寄钱前先对比幸运商业中心和小印度的汇率，能省下好几个百分点！”',
+        '“今天连上两班累坏了，晚上咱俩拼一份 10 新元披萨？”',
+      ],
+      high: [
+        '“在这座城市你早就跟家人一样了。撑住，我们都会熬出头的！”',
+        '“我表哥朋友找人周末搬货给现金，我把联系方式转给你！”',
+      ],
+    },
+    favorTitle: '吉他解压与私活介绍',
+    favorDescription: '马特奥帮你舒缓情绪并牵线一笔快钱零工（+45 现金，-12 压力，+10 心情）。',
+  },
+  bernard: {
+    name: '伯纳德 (Bernard)',
+    role: '严苛的办公室主管',
+    personality: 'KPI 至上、满口英文商业缩写，只认结果不听借口。',
+    background: '在莱佛士坊摸爬滚打十五年，开会犀利无比，但对靠谱能干的下属绝不吝啬提拔。',
+    quotes: {
+      low: [
+        '“等你这份方案真的有可落地的数据指标，我们再复盘，好吗？”',
+        '“在金融区，没人会为苦劳买单，大家只为交付速度付钱。”',
+      ],
+      mid: [
+        '“你上次交的那份成果其实很扎实。保持这个水准，老板都看在眼里。”',
+        '“忠告一句：别默默扛到崩溃，学会在周五前管理预期。”',
+      ],
+      high: [
+        '“听着，有个资深招聘经理问我谁靠得住，我第一个提了你的名字。”',
+        '“这杯咖啡算我的。你有在新加坡真正拼出来的劲头，我佩服。”',
+      ],
+    },
+    favorTitle: '高管职场背书',
+    favorDescription: '伯纳德在金融区圈子为你实名推荐（+8 声望，+4 技能）。',
+  },
+  raju: {
+    name: '拉朱 (Raju)',
+    role: '资深外籍老员工',
+    personality: '沉稳敏锐，熟知所有劳动法规与防坑指南。',
+    background: '在新加坡物流与工程领域工作八年，帮过几十位新人避开无良中介与租房陷阱。',
+    quotes: {
+      low: [
+        '“工资单一定要留底，收据拍照保存。凡事信任但要留一手。”',
+        '“永远不要向无牌放贷人借钱——哪怕明天就交房租也绝对不行。”',
+      ],
+      mid: [
+        '“裕廊仓库工作日早上常有小家电尾货甩卖，顺手转卖很香。”',
+        '“护好腰和膝盖。钱能再赚回来，身体垮了就全没了。”',
+      ],
+      high: [
+        '“你做事稳重。真遇到周转困难缺进货钱，我可以先搭把手。”',
+        '“来，我带你认识裕廊批发主管——那边的班次既稳又厚道。”',
+      ],
+    },
+    favorTitle: '老前辈救急清货通道',
+    favorDescription: '拉朱帮你搞到一笔稳赚尾货并送来补品（+60 现金，+5 健康）。',
+  },
+  kelvin: {
+    name: '凯文 (Kelvin)',
+    role: '资深猎头顾问',
+    personality: '语速飞快、同时盯两部手机，对各行业薪资带宽如数家珍。',
+    background: '常年对接乌节路零售、金融区科技和巴耶利峇中小企业职位，最看重候选人专业度。',
+    quotes: {
+      low: [
+        '“老弟/姐妹，你这份简历不够抓眼球！HR 平均只看4秒钟。”',
+        '“这季度准证名额收紧，先把技能练高一点再来找我。”',
+      ],
+      mid: [
+        '“不错，现在你的履历很有竞争力了！面试记得稳住底薪谈判。”',
+        '“只要声望过 50，乌节路旗舰品牌给的提成和待遇都很可观。”',
+      ],
+      high: [
+        '“VIP 内推提醒！我跟客户打过招呼免了初筛——快去投！”',
+        '“你是我这个月最看好的候选人之一，咱们冲一把更好的职位。”',
+      ],
+    },
+    favorTitle: '一对一面试与简历精修',
+    favorDescription: '凯文帮你打磨履历并模拟谈薪（+6 声望，+3 技能）。',
+  },
+  auntie_lim: {
+    name: '林阿姨 (Auntie Lim)',
+    role: '热心本地邻居',
+    personality: '爱聊天、超级暖心，熟知哪家超市晚上七点半打黄标折。',
+    background: '住在同一层走廊的退休书记，最喜欢给独自打拼的异乡年轻人送莲藕排骨汤。',
+    quotes: {
+      low: [
+        '“哎呀，怎么瘦成这样？是不是又天天吃快熟面了？”',
+        '“平价超市晚上七点后生鲜打折，记得去抢啊！”',
+      ],
+      mid: [
+        '“我炖了一锅莲藕老火汤，晚点拿碗来装一碗回去喝！”',
+        '“我外甥有张结实书桌便宜转卖，你是要自己用还是拿去转卖？”',
+      ],
+      high: [
+        '“新加坡有时候让人觉得冷冰冰啦，但你在这里已经有个照顾你的阿姨了。”',
+        '“这个 38 新元小红包拿着讨个吉利——不许跟阿姨客气！”',
+      ],
+    },
+    favorTitle: '爱心老火汤与吉利红包',
+    favorDescription: '林阿姨给你端来滋补老火汤并塞了个红包（+38 现金，+10 健康，+10 心情）。',
+  },
+  chloe: {
+    name: '克洛伊 (Chloe)',
+    role: '野心勃勃的创业者',
+    personality: '精力爆棚、嗅觉敏锐，满脑子快闪店和电商新点子。',
+    background: '在武吉士和滨海湾市集经营独立生活品牌，最喜欢和有行动力的同行交换市场情报。',
+    quotes: {
+      low: [
+        '“别瞎进货——多盯紧乌节路和滨海湾白领真正愿意买单的东西！”',
+        '“利润就藏在邻里批发价和商业区便利溢价的夹缝里。”',
+      ],
+      mid: [
+        '“这周盲盒和数字模板服务包简直印钞，看准时机出手。”',
+        '“要不要周末合租一个武吉士快闪摊位？我看好你的执行力。”',
+      ],
+      high: [
+        '“合伙人！我有个企业客户急需数字服务包——这单 90 新元佣金归你！”',
+        '“说真的，你有创业者的直觉，别一直困在单纯打工模式里。”',
+      ],
+    },
+    favorTitle: '周末快闪摊位合作分红',
+    favorDescription: '克洛伊拉你入伙一单快闪联名项目（+90 现金，+4 技能，-4 压力）。',
+  },
+};
+
+export const EVENTS_ZH: Record<
+  string,
+  {
+    title: string;
+    description: string;
+    choices: Record<string, { label: string; hint: string; narrative: string }>;
+  }
+> = {
+  ev_kopi_order: {
+    title: '咖啡店点单词汇伏击',
+    description:
+      '早上迷糊着走到咖啡摊，你脱口说出“我要冰咖啡”而不是本地行话“Kopi-O Kosong Peng”。大叔淡定倒入炼乳、淡奶和白糖——顺便按特调价收了你一笔。',
+    choices: {
+      pay_smile: {
+        label: '默默付 5.5 新元并暗自记下黑话',
+        hint: '-5 现金，+2 声望，+2 心情（高糖提神！）',
+        narrative: '你一边喝着甜到发晕的冰咖啡，一边在心里默念少糖无奶的暗号。大叔满意地点了点头。',
+      },
+      ask_teach: {
+        label: '虚心请教大叔地道点单口诀',
+        hint: '-4 现金，+4 声望，+4 心情，+2 技能',
+        narrative: '大叔哈哈大笑，花90秒给你上了一堂南洋咖啡术语速成课，你彻底打通了本地生存任督二脉。',
+      },
+    },
+  },
+  ev_cai_fan_paradise: {
+    title: '3.5 新元神仙杂菜饭',
+    description:
+      '美玲把你拉进组屋走廊尽头一家不起眼的小摊：两菜一肉加一大勺卤肉汁只要 3.5 新元。你的世界观瞬间刷新。',
+    choices: {
+      buy_two: {
+        label: '当场吃一盒再打包一盒当晚饭 ($7)',
+        hint: '-7 现金，+18 精力，+8 心情，-5 压力',
+        narrative: '在新加坡花 7 新元解决两顿硬菜，简直像找到了生活系统的漏洞。你走出去时神清气爽。',
+      },
+      thank_colleague: {
+        label: '吃一盘并顺便请美玲喝杯咖啡 ($5)',
+        hint: '-5 现金，+12 精力，美玲好感度 +8',
+        narrative: '“下次我再带你吃 2.5 新元的云吞面！”美玲笑逐颜开。本周最值的 5 块钱投资。',
+      },
+    },
+  },
+  ev_wrong_mrt_line: {
+    title: '坐反地铁的崩溃45分钟',
+    description: '你没看指示牌一头冲进车厢。45分钟后在陌生终点站醒来，怀疑人生怎么从东西线坐到了南北线。',
+    choices: {
+      ride_back: {
+        label: '叹气坐地铁老老实实返程',
+        hint: '-1 行动力，-2 车费，+5 压力',
+        narrative: '你紧贴着别人的大雨伞一路站了回去。至少把换乘站背熟了。',
+      },
+      explore_station: {
+        label: '顺路买个蛋挞当成迷你观光',
+        hint: '-6 现金，-1 行动力，-4 压力，+5 心情',
+        narrative: '你在地铁口买了只热蛋挞看组屋夕阳，觉得偶尔迷路也没那么糟。',
+      },
+    },
+  },
+  ev_landlord_cleaning_fee: {
+    title: '神秘的“走廊灰尘费”',
+    description: '房东发来一张鞋架旁有三粒灰尘的模糊照片，宣布本月增收“强制走廊卫生维护费”45新元。',
+    choices: {
+      negotiate_clean: {
+        label: '主动提出自己拿拖把彻底打扫一遍',
+        hint: '-12 精力，+4 声望，陈伯好感 +5',
+        narrative: '二十分钟消毒水猛拖之后，陈伯嘟囔一句“算了啦，你这个租客还算懂事”，取消了收费。',
+      },
+      pay_fee: {
+        label: '直接转账 45 新元图个耳根清净',
+        hint: '-45 现金，+6 压力，-4 心情',
+        narrative: '你强颜欢笑扫码付钱，银行余额提醒仿佛在轻声叹息。',
+      },
+      cite_tenancy: {
+        label: '礼貌截出书面租约条款据理力争',
+        hint: '需声望 >= 40；省下 45 新元，+2 声望，陈伯好感 -3',
+        narrative: '你冷静发去合约条款截图。房东回道：“好啦好啦，下次自己扫干净点。”费用免除！',
+      },
+    },
+  },
+  ev_moving_chicken_rice: {
+    title: '报酬是一盘鸡饭的搬家局',
+    description: '熟人问你周六下午能不能帮忙搬四个衣柜和18个纸箱，“搬完请你吃烧鸡饭！”',
+    choices: {
+      help_move: {
+        label: '撸起袖子帮忙扛箱子（鸡饭+人情）',
+        hint: '-22 精力，-1 行动力，+25 红包车费，+8 声望，马特奥好感 +7',
+        narrative: '胳膊酸得像面条，但那盘加辣烧鸡饭真香——对方还硬塞给你 25 新元搭车费。',
+      },
+      decline_politely: {
+        label: '礼貌婉拒——你的腰椎需要休息',
+        hint: '+4 精力，-2 声望',
+        narrative: '你发了个礼貌的“不好意思今天有事”表情包，安稳度过下午。',
+      },
+    },
+  },
+  ev_carousell_lowballer: {
+    title: '“兄弟今晚 15 块快交易行不行？”',
+    description: '你在二手平台挂了个成色极佳的 85 新元数码配件，4分钟内收到私信：“哥们 15 块今晚11点文礼地铁站面交，学生求让。”',
+    choices: {
+      counter_offer: {
+        label: '展现二手交易宗师级砍价定力',
+        hint: '技能 >= 40 可 +75 现金，+2 技能',
+        narrative: '你冷静坚持实价并补拍高清图，一小时后另一位爽快买家直接拍下！（若技能不足则被鸽，但也长了经验。）',
+      },
+      block_ignore: {
+        label: '回复“不议价谢谢”然后静音通知',
+        hint: '-3 压力，守护内心平静',
+        narrative: '保住了好心情。晚上九点后绝不跟砍价党较劲。',
+      },
+    },
+  },
+  ev_salary_delayed: {
+    title: '发薪日遇到“系统升级”',
+    description: '人事部发来一封热情洋溢的邮件，埋在第四段的小字写着：本月工资发放将顺延两天。',
+    choices: {
+      absorb_calmly: {
+        label: '咬牙勒紧裤腰带硬撑两天',
+        hint: '工资延迟2天，+8 压力，+3 声望',
+        narrative: '你切换成泡面加杂菜饭省钱模式。管理层对你的大局观表示赞赏。',
+      },
+      request_advance: {
+        label: '坦诚房租压力，申请 120 新元备用金垫付',
+        hint: '先领 +120 现金，延迟1天，-2 声望',
+        narrative: '虽然有点尴尬，但人事批了 120 新元备用金，保住了房租底线。',
+      },
+    },
+  },
+  ev_rent_hike_notice: {
+    title: '房东突然提起“市场行情”',
+    description: '房东随手发来附近招租截图：“什么都在涨啦，未来5天水电费每天加收 10 新元。”',
+    choices: {
+      accept_surcharge: {
+        label: '无奈接受这5天的水电涨价',
+        hint: '未来5天日租 +10 新元，陈伯好感 +3',
+        narrative: '心里肉痛，但至少没和房东撕破脸，稳住了落脚处。',
+      },
+      offer_upkeep: {
+        label: '主动帮修松动门铰链与除垢以换取不涨价',
+        hint: '-20 精力，-1 行动力，0 涨价！',
+        narrative: '你把电水壶除垢又修好了柜门，房东咕哝一句“算了维持原价吧”。',
+      },
+    },
+  },
+  ev_below_market_find: {
+    title: '街角店铺结业清仓捡漏！',
+    description: '楼下小店准备撤柜，未拆封的快充套装按半价现金清仓。',
+    choices: {
+      buy_bundle: {
+        label: '当场花 55 新元扫下 4 盒货',
+        hint: '-55 现金，获得 4 件手机配件（估值 112+ 新元）',
+        narrative: '稳赚！你把四盒全新快充塞进包里，准备带去乌节路或莱佛士坊高卖。',
+      },
+      tip_off_chloe: {
+        label: '把消息直接转给克洛伊',
+        hint: '+20 介绍费，克洛伊好感 +8',
+        narrative: '克洛伊一口气全吃下，转头立刻给你发了 20 新元茶水费。',
+      },
+    },
+  },
+  ev_phone_breaks: {
+    title: '闸机口手机碎屏惨案',
+    description: '刷交通卡过闸机时手机滑落，屏幕瞬间变成蜘蛛网，半边触控失灵。',
+    choices: {
+      sim_lim_repair: {
+        label: '去小印度/森林广场花 85 新元速修',
+        hint: '-85 现金，-1 行动力，迅速修好',
+        narrative: '老师傅 35 分钟帮你换好新屏，危机解除！',
+      },
+      cracked_limp: {
+        label: '贴张透明胶带先凑合用',
+        hint: '0 花费，+10 压力，-6 心情，-3 声望',
+        narrative: '每次扫码付款要点四遍还刮手指，好在保住了现金。',
+      },
+    },
+  },
+  ev_medical_bill: {
+    title: '冷热交替引发的重感冒',
+    description: '室外 34°C 走进 17°C 的冷气房，你突然发烧咳嗽。硬撑可能会彻底拖垮健康。',
+    choices: {
+      proper_gp: {
+        label: '去社区全科诊所看病开药 ($45)',
+        hint: '-45 现金，+16 健康，-6 压力',
+        narrative: '三包西药加上病假单，睡一觉发完汗整个人活过来了。',
+      },
+      herbal_rest: {
+        label: '喝枇杷膏凉茶早早休息 ($10)',
+        hint: '-10 现金，-1 行动力，+5 健康，-10 精力',
+        narrative: '传统凉茶勉强压住症状，但恢复得比较慢。',
+      },
+      power_through: {
+        label: '不管不顾咬牙硬扛',
+        hint: '-14 健康，-12 精力，+10 压力',
+        narrative: '糟糕的决定。你发着抖撑完一下午，状态直线下滑。',
+      },
+    },
+  },
+  ev_business_opportunity: {
+    title: '公司茶水间临时零食大单',
+    description: '一家写字楼行政明天大会急需 6 盒精品进口零食，开价每盒 35 新元。',
+    choices: {
+      source_and_flip: {
+        label: '垫付 110 批发价今晚亲自送货',
+        hint: '-110 本金 -> 当场净赚 +100 利润，-2 行动力',
+        narrative: '你火速从经销商处调货并赶在下班前交付，净落 100 新元！',
+      },
+      pass_for_now: {
+        label: '眼下手头太紧——先放弃这单',
+        hint: '不花钱，保留精力',
+        narrative: '稳妥为主，留得青山在。',
+      },
+    },
+  },
+  ev_supper_invite: {
+    title: '深夜拉茶煎饼宵夜局',
+    description: '忙完一天，同事吆喝去芽笼或惹兰加由吃宵夜。钱包在说别去，灵魂在说想去。',
+    choices: {
+      join_supper: {
+        label: '一起去吃煎饼平摊账单 ($14)',
+        hint: '-14 现金，+12 心情，-12 压力，+5 声望，美玲好感 +6',
+        narrative: '晚上11点啃着酥脆煎饼吐槽奇葩房东，你忽然觉得这座城市也有了温度。',
+      },
+      just_drink: {
+        label: '只点一杯 2 新元青柠冰红茶陪聊',
+        hint: '-2 现金，+6 心情，-6 压力，+3 声望',
+        narrative: '聪明的折中！只花两块钱就收获一小时欢声笑语。',
+      },
+      skip_sleep: {
+        label: '直接回家睡觉省钱',
+        hint: '+10 精力，-3 心情',
+        narrative: '省下了每一分钱，躺上床静静看着吊扇转了一会儿。',
+      },
+    },
+  },
+  ev_family_remit_call: {
+    title: '深夜家乡的视频来电',
+    description: '家里打来视频电话。大家嘴上都说很好，但你无意间听到妈妈提起老家屋顶或医药费的一笔意外开销。',
+    choices: {
+      send_extra_120: {
+        label: '立刻多汇 120 新元回家应急',
+        hint: '-120 现金，+14 心情，+4 声望，-6 压力',
+        narrative: '看着屏幕那头家人瞬间松了一口气的表情，觉得加班再累都值了。',
+      },
+      send_50: {
+        label: '先汇 50 新元并承诺发薪再补',
+        hint: '-50 现金，+6 心情，+3 压力',
+        narrative: '你在不危及房租的前提下尽力支持，他们反复叮嘱你自己要吃饱。',
+      },
+      explain_tight: {
+        label: '如实说明这周手头确实很紧',
+        hint: '0 花费，+8 压力，-8 心情',
+        narrative: '家人温柔地安慰你，但挂断后愧疚感依然久久未散。',
+      },
+    },
+  },
+  ev_homesickness: {
+    title: '周日雨夜的淡淡思乡潮',
+    description: '窗外下起热带暴雨，隔壁邻居家飘来团圆饭香味。那一刻，新加坡显得既喧嚣又遥远。',
+    choices: {
+      cook_comfort_meal: {
+        label: '买家乡食材煮一顿慰藉晚餐 ($16)',
+        hint: '-16 现金，+14 心情，-14 压力，+4 健康，林阿姨好感 +6',
+        narrative: '你把热腾腾的菜分给马特奥和林阿姨，一间租来的小屋也有了家的味道。',
+      },
+      walk_free: {
+        label: '去公园散步并给老朋友发语音 ($0)',
+        hint: '0 花费，-8 压力，+7 心情',
+        narrative: '雨树下的晚风和老友的一句玩笑，让心跳重新平稳下来。',
+      },
+    },
+  },
+  ev_helpful_contact: {
+    title: '地铁排队时的小小善意',
+    description: '列车微延误时，你帮一位手忙脚乱的陌生人捡起散落一地的设计画板，对方正好在接外包项目。',
+    choices: {
+      exchange_linkedin: {
+        label: '热情寒暄并互换联系方式',
+        hint: '+30 现金推荐费，+6 声望，+3 技能，克洛伊好感 +6',
+        narrative: '到站前你们相谈甚欢，还顺手拿到了一笔 30 新元的小介绍费。',
+      },
+      quick_nod: {
+        label: '礼貌递过去点点头',
+        hint: '+3 声望，+3 心情',
+        narrative: '早高峰狮城里微小却真实的善意瞬间。',
+      },
+    },
+  },
+  ev_manager_overtime: {
+    title: '主管临时急喊加班',
+    description: '主管问你今晚能不能留下救场一份加急发货单/报告，加班费给得爽快，但很耗精力。',
+    choices: {
+      accept_ot: {
+        label: '接下加班任务（+95 新元）',
+        hint: '+95 现金，-24 精力，+12 压力，+5 声望，伯纳德好感 +4',
+        narrative: '熬到晚上九点半眼睛发酸，但 95 新元立刻落袋，主管也记住了你的担当。',
+      },
+      decline_ot: {
+        label: '说明今晚已有安排准点下班',
+        hint: '-2 压力，保住健康与精力',
+        narrative: '守住了工作与生活的边界，明天的精力同样宝贵。',
+      },
+    },
+  },
+  ev_salary_raise_review: {
+    title: '试用期 / 阶段工作复盘谈话',
+    description: '经理把你叫进玻璃会议室，开展一次突击工作表现评估。',
+    choices: {
+      pitch_raise: {
+        label: '展示成绩单并尝试申请加薪 10%',
+        hint: '声望 >= 45 或技能 >= 55 时大概率成功',
+        narrative: '表现达标的话经理会当场拍板涨薪 10%；若火候未到也赞许了你的主动性。',
+      },
+      ask_training: {
+        label: '顺势申请资深前辈培训机会',
+        hint: '+5 技能，+4 声望，-3 压力',
+        narrative: '经理安排了资深骨干带你实战演练，你的专业技能明显上涨！',
+      },
+    },
+  },
+  ev_freelance_commission: {
+    title: '熟人咖啡馆的加急私活',
+    description: '附近小店老板今晚急需重排电子菜单和表格，开价 110 新元。',
+    choices: {
+      do_commission: {
+        label: '今晚熬夜接下这单加急活',
+        hint: '+110 现金，-1 行动力，-18 精力，+3 技能',
+        narrative: '两小时专注搞定，老板爽快扫码转来 110 新元还发了一串点赞。',
+      },
+      refer_friend: {
+        label: '转介给凯文/同行朋友赚人情',
+        hint: '+25 返佣，凯文好感 +7，+4 声望',
+        narrative: '顺利撮合对接，白拿 25 新元介绍费还留出了今晚休息时间。',
+      },
+    },
+  },
+  ev_burnout_warning: {
+    title: '精力透支的危险信号',
+    description: '你迷迷糊糊拿房间钥匙去刷地铁闸机——压力条已经飙到红线了。',
+    choices: {
+      take_spa_rest: {
+        label: '花 35 新元做个足底与肩颈放松按摩',
+        hint: '-35 现金，-22 压力，+20 精力，+10 心情，+5 健康',
+        narrative: '一小时专业按压让紧绷的神经彻底重启，整个人焕然一新。',
+      },
+      park_breather: {
+        label: '去滨海或东海岸草坪免费吹风放空 ($0)',
+        hint: '-1 行动力，-12 压力，+8 精力，+5 心情',
+        narrative: '看着海面上的货轮发呆一小时，暂时屏蔽所有工作消息。',
+      },
+    },
+  },
+  ev_loc_mustafa: {
+    title: '凌晨两点的慕斯达法购物黑洞',
+    description: '你本只想花 3 块钱买支牙刷，走出来时却抱着打折巧克力、转换插头和特价小货架。',
+    choices: {
+      flip_snack_box: {
+        label: '顺手拿下 3 盒超低价进口零食去转卖 ($30)',
+        hint: '-30 现金，获得 3 盒进口零食',
+        narrative: '眼尖发现批发表促销，果断进货准备明天高价卖出！',
+      },
+      visit_muthu: {
+        label: '克制剁手，去穆图摊上喝杯 3 元拉茶',
+        hint: '-3 现金，+10 精力，穆图好感 +6',
+        narrative: '穆图笑着夸你学会精打细算，特意给你拉出超厚奶泡。',
+      },
+    },
+  },
+  ev_loc_orchard_sticker: {
+    title: '乌节路街头问卷突袭',
+    description: '商场外热情洋溢的推销员拦住你送“免费护肤小样”，话锋一转就是二十分钟贵宾套餐推销。',
+    choices: {
+      use_singapore_no: {
+        label: '使出本地绝学“赶时间先走啦！”',
+        hint: '+3 声望，+3 心情，零耗时脱身',
+        narrative: '眼神坚定、步速如风，潇洒突围，都市生存满分。',
+      },
+      observe_sales: {
+        label: '旁听五分钟偷师对方销售话术',
+        hint: '-1 行动力，+4 技能，顺走一份时尚小礼品',
+        narrative: '礼貌拒绝对方套餐后，你不仅记下沟通技巧，还白得一份时尚配饰。',
+      },
+    },
+  },
+  ev_loc_woodlands_jam: {
+    title: '长堤关卡外的低价转让',
+    description: '刚过关的旅客行李超重，正在兀兰站外急着低价脱手未拆封的滋补礼盒。',
+    choices: {
+      buy_excess: {
+        label: '花 40 新元收下 2 盒草本滋补品',
+        hint: '-40 现金，获得 2 盒滋补品（估值 110+ 新元）',
+        narrative: '妥妥的跨境差价！拿去牛车水或金融区转手就是翻倍利润。',
+      },
+      just_chat: {
+        label: '打听关卡避堵攻略后离开',
+        hint: '美玲好感 +4，+2 心情',
+        narrative: '掌握了避开周五晚高峰堵车的实用技巧。',
+      },
+    },
+  },
+  ev_loc_cbd_pitch: {
+    title: '莱佛士坊电梯偶遇',
+    description: '在写字楼大堂等咖啡时，一位初创公司总监随口问你在新加坡做什么。',
+    choices: {
+      sharp_pitch: {
+        label: '自信完成 20 秒精准自我介绍',
+        hint: '+6 声望，+4 技能，伯纳德好感 +5',
+        narrative: '对方递来一张名片，邀你下次有空缺时直接联系他。',
+      },
+      humble_chat: {
+        label: '幽默吐槽金融区 16 元一份的沙拉',
+        hint: '+6 现金（被请咖啡），+4 心情，-4 压力，+3 声望',
+        narrative: '对方被你的段子逗乐，主动帮你买了单。',
+      },
+    },
+  },
+  ev_loc_clementi_grad: {
+    title: '毕业学长甩卖二手神车',
+    description: '明天就要飞回国的毕业生在公告栏喊价：八成新折叠自行车今晚超低价甩卖。',
+    choices: {
+      snag_bike: {
+        label: '75 新元拿下折叠自行车',
+        hint: '-75 现金，获得 1 辆折叠自行车（占3格，可卖165+）',
+        narrative: '刹车灵敏、折叠顺滑！拿去市中心或东部能赚上一大笔。',
+      },
+      help_pack_free: {
+        label: '顺手帮忙打包行李换个充电头',
+        hint: '-10 精力，获得 1 个手机快充配件，+3 声望',
+        narrative: '对方连声道谢，送了你一个全新备用的快充头。',
+      },
+    },
+  },
+  my_causeway_jam: {
+    title: '长堤清晨两小时龟速大堵车',
+    description: '清晨柔佛长堤车流一路堵过兀兰关卡，主管已经在群里连环追问你还有多久到岗。',
+    choices: {
+      walk_causeway: {
+        label: '直接下车暴走过堤转乘地铁',
+        hint: '-15 精力，+5 压力，+4 声望',
+        narrative: '顶着湿热晨风徒步通关再冲上红线地铁，你居然准时赶上了早会，主管默默点了点头。',
+      },
+      grab_carpool: {
+        label: '通关后和同路打工人拼私家车进城',
+        hint: '-28 现金，-3 压力，+2 精力',
+        narrative: '四个人平摊车费，既保住了双腿又舒舒服服吹着冷气到公司。',
+      },
+      honest_leave: {
+        label: '拍下实时拥堵截图申请半天年假',
+        hint: '-35 现金，-6 压力，+5 心情',
+        narrative: '主管看到照片表示理解，你顺道在马西岭点份慢悠悠的咖椰吐司放自己半天松。',
+      },
+    },
+  },
+  my_weekend_snack_haul: {
+    title: '新山周末返程补货顺风车',
+    description: '周末回家一趟，你发现新山批发价的本地咖啡和节日零嘴正是新加坡同事天天求代的抢手货。',
+    choices: {
+      bring_snacks: {
+        label: '按海关合规额度背两批零嘴回来转手',
+        hint: '-42 现金，获得 2 份进口热门零食',
+        narrative: '背包稳稳通过海关，群里同事已经排队等着跟你收货了。',
+      },
+      home_cooked_break: {
+        label: '不折腾带货，安心吃顿家里热饭',
+        hint: '+10 精力，-12 压力，+10 心情',
+        narrative: '一顿家常饭加上轻装回城的好心情，让你整个人彻底充饱电。',
+      },
+    },
+  },
+  in_oncall_outage: {
+    title: '凌晨两点生产环境告警狂响',
+    description: '亚太区服务在客户评审前突发内存飙高，工作群里立刻问谁能马上上线救火。',
+    choices: {
+      solo_hotfix: {
+        label: '独自熬夜定位修复，拿一笔紧急加班奖金',
+        hint: '-18 精力，+12 压力，+5 技能，+7 声望，+120 现金',
+        narrative: '凌晨三点四十终于揪出连接池泄漏并上线补丁，管理层爽快发了一笔即时奖金。',
+      },
+      pair_with_raju: {
+        label: '叫上拉朱一起连麦排查，早上顺便喝茶',
+        hint: '-10 精力，+2 技能，+4 心情，拉朱好感 +6',
+        narrative: '两个人二十分钟就找到错误配置，拉朱还顺手请你吃了顿热乎早餐。',
+      },
+      clean_handoff: {
+        label: '先稳住告警并整理清晰的交接手册',
+        hint: '-8 精力，+3 技能，+4 声望',
+        narrative: '不逞个人英雄，严谨的回滚清单守住了可用率，也保住了后半夜睡眠。',
+      },
+    },
+  },
+  in_deepavali_tiffin: {
+    title: '竹脚熟人送来家常多层铁饭盒',
+    description: '经过小印度的亲友顺路给你拎来一提温热的不锈钢饭盒，里面装满现煮香饭、扁豆糊和甜点。',
+    choices: {
+      share_tiffin: {
+        label: '买点冰饮邀室友邻居一起开饭',
+        hint: '-15 现金，-10 压力，+10 心情，+5 声望，+8 精力',
+        narrative: '楼下带几罐冰茶回来，整条走廊的邻居围坐一起大快朵颐，气氛格外融洽。',
+      },
+      savor_alone: {
+        label: '分装留作接下来三天的元气午餐',
+        hint: '+12 精力，-8 压力，+7 心情，+2 健康',
+        narrative: '地道的家乡香料远胜匆忙的食阁快餐，连着几天都精气神十足。',
+      },
+    },
+  },
+  ph_remittance_rate: {
+    title: '幸运商业中心难得好汇率窗口',
+    description: '家里正值开学交费季，幸运商业中心几家汇款柜台突然挂出少见的高汇率牌价。',
+    choices: {
+      send_home: {
+        label: '趁高汇率立即寄回 120 新元家用',
+        hint: '-120 现金，-12 压力，+14 心情，+6 声望',
+        narrative: '家人收到款项后很快发来道谢消息，心头一块大石终于落地。',
+      },
+      pool_balikbayan: {
+        label: '拉上马特奥和同事团购拼箱零食礼包',
+        hint: '-55 现金，获得 1 份进口热门零食，+8 心情，马特奥好感 +5',
+        narrative: '拼单摊薄了成本，包里多出一份热门零食，也跟同乡伙伴更铁了。',
+      },
+      hold_buffer: {
+        label: '这周先留住新加坡这边的房租缓冲金',
+        hint: '+4 压力，+2 技能',
+        narrative: '跟家里耐心沟通好时间安排，先守住手头的现金安全垫。',
+      },
+    },
+  },
+  ph_sunday_choir: {
+    title: '周日同乡草坪野餐吉他局',
+    description: '连站六天服务业班表后，同乡朋友们约你在乌节路旁草坪带着吉他和家常菜聚会合唱。',
+    choices: {
+      join_jam: {
+        label: '拎上冰饮去合唱到日落',
+        hint: '-22 现金，-16 压力，+14 心情，+6 精力，马特奥好感 +5',
+        narrative: '熟悉的家乡菜、欢笑与吉他老歌，一扫整周面对顾客的疲惫。',
+      },
+      rest_dorm: {
+        label: '留在宿舍洗衣补觉彻底恢复',
+        hint: '+16 精力，-8 压力，+3 健康',
+        narrative: '安安静静睡足一整天，双脚在周一轮班前彻底缓了过来。',
+      },
+    },
+  },
+  stu_parttime_cap: {
+    title: '学期每周十六小时兼职合规核查',
+    description: '学校学生事务处发来核查提醒，重申学生准证在学期期间每周兼职不得超过十六小时。',
+    choices: {
+      campus_tutoring: {
+        label: '严格守住工时上限，改为校内辅导学弟妹',
+        hint: '+45 现金，-4 压力，+4 技能，+4 声望',
+        narrative: '工时记录干干净净通过审核，学弟妹还爽快付了你一笔考前辅导费。',
+      },
+      package_notes: {
+        label: '把实验笔记整理成可售卖的数字资料包',
+        hint: '-10 精力，+3 技能，获得 1 份数字技术服务',
+        narrative: '你把图表和代码模板梳理成精致成品，随时能在各区卖给需要的人。',
+      },
+      grind_labs: {
+        label: '暂停校外兼职，全力闭关冲刺实验课',
+        hint: '-12 精力，+6 技能，+5 压力',
+        narrative: '泡在实验室狂啃专业课让技术功底猛涨，只是肩膀略微发紧。',
+      },
+    },
+  },
+  stu_hall_supper: {
+    title: '金文泰午夜项目组宵夜局',
+    description: '项目小组终于在十一点四十五分改完最后一个程序漏洞，大家起哄要去吃二十四小时印度煎饼配拉茶。',
+    choices: {
+      join_supper: {
+        label: '一起去拼芝士煎饼和姜味拉茶',
+        hint: '-12 现金，-12 压力，+10 心情，+4 精力，+3 声望',
+        narrative: '午夜热气腾腾的煎饼把快崩溃的队友变成了过命交情。',
+      },
+      sleep_early: {
+        label: '直接回宿舍踏踏实实睡够八小时',
+        hint: '+15 精力，+4 健康，-6 压力',
+        narrative: '忍住高热量夜宵的诱惑，第二天早八醒来头脑格外清醒。',
+      },
+    },
+  },
+  eu_aircon_shock: {
+    title: '季度电费单带来的冷气震撼',
+    description: '武吉士的采光小公寓住着惬意，直到连续几周下午开足冷气后的季度新能源账单寄到信箱。',
+    choices: {
+      pay_and_audit: {
+        label: '乖乖缴清账单并改用风扇加定时省电模式',
+        hint: '-110 现金，+3 技能，-4 压力',
+        narrative: '钱包肉痛了一下，但学会智能定时省电后，再也不用提心吊胆了。',
+      },
+      cowork_library: {
+        label: '先交部分款项，白天改去公共图书馆蹭冷气办公',
+        hint: '-45 现金，+3 技能，+4 心情',
+        narrative: '既省下电费，又顺便发现市中心几间安静好坐的历史馆阅览室。',
+      },
+      defer_bill: {
+        label: '先拖到下笔自由职业尾款到账再交',
+        hint: '+10 压力，-6 心情，-3 声望',
+        narrative: '催缴提示单静静躺在厨房台面上，每天早上看着都有点心烦。',
+      },
+    },
+  },
+  eu_design_pitch: {
+    title: '甘榜格南精品咖啡提案急单',
+    description: '克洛伊介绍认识的一位创意主理人约你在哈芝巷喝杯小白咖啡，临时要一份快闪品牌视觉情绪板。',
+    choices: {
+      deliver_deck: {
+        label: '一下午赶出精致提案赚取即时顾问费',
+        hint: '-14 精力，+180 现金，+4 技能，+6 声望，克洛伊好感 +5',
+        narrative: '利落的版式设计当场拿下单子，克洛伊也把你列进她最信任的自由合作名单。',
+      },
+      barter_studio_gear: {
+        label: '用轻咨询换取工作室富余的潮流配饰样品',
+        hint: '-8 精力，获得 1 件潮牌饰品，克洛伊好感 +4',
+        narrative: '对方爽快塞给你一套高品质限量配饰，拿去乌节路或滨海湾转手利润可观。',
+      },
+    },
+  },
+  my_kopitiam_fluency: {
+    title: '咖啡店点单暗号神救援',
+    description: '午市高峰排队挤满人，两位刚来的外籍新人对着语速飞快的茶水阿叔彻底愣住，后面队伍开始焦躁。',
+    choices: {
+      translate_orders: {
+        label: '顺手帮忙翻译成地道少糖加冰黑咖啡口诀',
+        hint: '-6 精力，+6 声望，+8 心情，陈阿叔好感 +5',
+        narrative: '茶水阿叔笑着夸你点单利落，还多往你的小碟里塞了一块咖椰吐司。',
+      },
+      treat_teh_chat: {
+        label: '花 3 新元点杯拉茶和阿叔用方言闲聊几句',
+        hint: '-3 现金，-8 压力，+6 心情，陈阿叔好感 +6',
+        narrative: '几句熟悉亲切的方言寒暄，瞬间让你找回长堤对岸的家乡松弛感。',
+      },
+    },
+  },
+  my_spass_quota_squeeze: {
+    title: '季度准证名额收紧风声',
+    description: '人事部悄悄透露本季度工作准证名额吃紧，续签时会优先保留多岗技能员工。',
+    choices: {
+      cross_train: {
+        label: '主动学习收银与仓储系统做跨岗替补',
+        hint: '-14 精力，+6 压力，+5 技能，+7 声望',
+        narrative: '能同时顶住两块业务后，你在名额评估表上的位置瞬间稳如泰山。',
+      },
+      evening_course: {
+        label: '买本表格与运营实战手册下班恶补',
+        hint: '-38 现金，+6 技能，+4 声望',
+        narrative: '你做出的自动排班表在周一例会上立刻让管理层眼前一亮。',
+      },
+      stay_steady: {
+        label: '稳住本职节奏，不透支身体硬卷',
+        hint: '+4 精力，-4 压力',
+        narrative: '踏踏实实把手头工作做到位，既省心又护住了精力条。',
+      },
+    },
+  },
+  my_bak_kwa_errand: {
+    title: '顺路帮同事带肉干的跑腿费',
+    description: '本地同事听说你要回家一趟，拜托你顺道带一盒真空包装节日肉干回来，还坚持要给你跑腿补贴。',
+    choices: {
+      deliver_favor: {
+        label: '顺手带回礼盒并收下答谢补贴',
+        hint: '-10 精力，+25 现金，获得 1 份进口热门零食，+5 声望',
+        narrative: '同事报销了车马辛苦费，还非让你把多买的一袋密封零食留着自己解馋。',
+      },
+      polite_raincheck: {
+        label: '婉拒带货请求，这周轻装过关',
+        hint: '+4 精力，-3 压力',
+        narrative: '两手空空过关口通道，连排队安检都快了二十分钟。',
+      },
+    },
+  },
+  in_mustafa_midnight: {
+    title: '慕斯达法午夜清仓扫货',
+    description: '晚上十一点半路过赛阿威路，二十四小时百货底层正把一批转换插头、充电宝和草本按摩膏贴上特价标。',
+    choices: {
+      grab_electronics: {
+        label: '收下一套特价全新封膜数码充电配件包',
+        hint: '-85 现金，-6 精力，获得 1 件二手数码产品',
+        narrative: '在白炽灯下仔仔细细验完封口，这批实用货转头去市中心就能稳赚一笔。',
+      },
+      herbal_balm: {
+        label: '买罐印度红茶和清凉肩颈膏回房放松',
+        hint: '-18 现金，+6 健康，-8 压力',
+        narrative: '回家泡杯热姜茶再抹上药膏，久坐写代码的僵硬脖子很快松快下来。',
+      },
+      window_shop: {
+        label: '在热闹灯火里逛一圈空手散步回家',
+        hint: '-5 压力，+4 心情',
+        narrative: '一分钱不花，只在小印度午夜烟火气里逛了一圈就把烦恼抛到脑后。',
+      },
+    },
+  },
+  in_cert_voucher: {
+    title: '云计算认证考试补贴名额',
+    description: '技术主管发来通知，部门月底有一批限时补贴的云架构师认证考位即将过期。',
+    choices: {
+      cram_and_sit: {
+        label: '自付部分报名费突击刷题直接拿下认证',
+        hint: '-60 现金，-16 精力，+6 压力，+8 技能，+8 声望',
+        narrative: '顺利过线拿到徽章！主管当场把成绩单转发给了大区管理层。',
+      },
+      study_group_raju: {
+        label: '叫上拉朱周末一起白板刷架构模拟题',
+        hint: '-10 精力，+5 技能，拉朱好感 +5',
+        narrative: '两人在咖啡店餐巾纸上推演分布式架构，实战手感一下练了出来。',
+      },
+      skip_cycle: {
+        label: '先把现金留稳，等下个季度再考',
+        hint: '+6 精力，-4 压力',
+        narrative: '保住周末睡眠和钱包厚度，步伐照样稳健。',
+      },
+    },
+  },
+  in_cricket_turf: {
+    title: '周日清晨加冷草坪板球局',
+    description: '实龙岗路一带的球友约好天亮后去加冷草坪打场网球版板球，赶在正午烈日晒人前收工。',
+    choices: {
+      play_match: {
+        label: '亲自上阵投六个快球外加全场扑救',
+        hint: '-12 精力，+6 健康，-14 压力，+12 心情，穆图好感 +5',
+        narrative: '两次飞身接杀引来全场喝彩，穆图散场后大手一挥请全队吃薄饼。',
+      },
+      spectate_chai: {
+        label: '拎上冰青柠汁在树荫下帮忙记分呐喊',
+        hint: '-10 现金，-8 压力，+8 心情，穆图好感 +4',
+        narrative: '坐在树荫里记分吹风，既交了朋友又完全不伤膝盖。',
+      },
+    },
+  },
+  ph_double_shift_vip: {
+    title: '旅行团扎堆提前入住突发状况',
+    description: '人手本来就紧的下午突然提前到两车旅游团，大堂瞬间被拖着行李的旅客挤满。',
+    choices: {
+      lead_floor: {
+        label: '顶上前台主导快速分流办理并拿加班激励',
+        hint: '-16 精力，+8 压力，+85 现金，+8 声望',
+        narrative: '好几位客人专门记下你的名字点赞，值班经理顺手批了一笔服务奖金。',
+      },
+      team_huddle: {
+        label: '和马特奥搭档分工贴行李牌、顺畅疏导排队',
+        hint: '-10 精力，+5 声望，+6 心情，马特奥好感 +4',
+        narrative: '默契配合把差点炸锅的大堂在二十分钟内理得井井有条。',
+      },
+    },
+  },
+  ph_balut_karaoke_night: {
+    title: '发薪夜卡拉欢唱配烤串局',
+    description: '发薪日刚到账，巴耶利峇这帮同乡伙伴就订了间小包厢，端出炒粉和烤串邀你一展歌喉。',
+    choices: {
+      host_round: {
+        label: '一起凑份子吃喝尽兴，连唱拿手金曲',
+        hint: '-28 现金，-18 压力，+15 心情，马特奥好感 +5',
+        narrative: '两个小时笑声伴着合唱不断，大家走出门口时整个人都轻快了。',
+      },
+      drop_by_briefly: {
+        label: '露面唱一首、小拼一盘烤串就节制收场',
+        hint: '-8 现金，-8 压力，+8 心情',
+        narrative: '既捧了场又没超支，开心和预算两边都顾到了。',
+      },
+      video_call_home: {
+        label: '留在住处边吃晚饭边和家里视频连线',
+        hint: '+8 精力，-6 压力，+10 心情',
+        narrative: '听着屏幕那头家人叽叽喳喳讲笑话，一分钱不花照样满血复活。',
+      },
+    },
+  },
+  ph_standing_shift_care: {
+    title: '十小时连班足弓救护计划',
+    description: '连续在大理石地面站班让你脚跟隐隐作痛，偏偏明天又要接新一轮周末长班。',
+    choices: {
+      orthopedic_insoles: {
+        label: '买双减震鞋垫和冰感舒缓凝胶',
+        hint: '-32 现金，+10 健康，+8 精力，-6 压力',
+        narrative: '第二天穿进工鞋瞬间像换了双脚，接下来整周站班都轻松不少。',
+      },
+      hot_salt_soak: {
+        label: '睡前用温盐水认真泡脚加拉伸小腿',
+        hint: '+6 健康，+10 精力，-5 压力',
+        narrative: '安静泡足二十分钟再做几组拉伸，酸胀感很快散了一大半。',
+      },
+    },
+  },
+  stu_cca_fair: {
+    title: '校园社团招新与商业案例大赛',
+    description: '教学楼连廊摆满社团摊位，校际创业路演正招募熟悉多语种的现场统筹助手。',
+    choices: {
+      join_organizing: {
+        label: '接下控场执行位，顺便与凯文对接评委嘉宾',
+        hint: '-12 精力，+4 技能，+7 声望，凯文好感 +5',
+        narrative: '干练的现场控时让你和两位行业评委以及凯文都混成了熟脸。',
+      },
+      grab_freebies: {
+        label: '沿路领取赞助商帆布袋和全新快充数据线',
+        hint: '-4 精力，获得 1 个手机快充配件，+4 心情',
+        narrative: '别人逛完一圈只拿传单，你精准薅回一条原装全新编织快充线。',
+      },
+      skip_crowds: {
+        label: '钻进安静的自习隔间躲开人潮喘口气',
+        hint: '+5 精力，-6 压力',
+        narrative: '远离喇叭和传单声安静待一小时，脑子清爽了不少。',
+      },
+    },
+  },
+  stu_textbook_flip: {
+    title: '毕业学长离校甩卖书桌好物',
+    description: '即将离校的毕业生在宿舍群里打包出科学计算器、台灯和实验配件，一共只要三十新元。',
+    choices: {
+      buy_and_resell: {
+        label: '火速拿下整套设备，自留或转手新生都划算',
+        hint: '-30 现金，+3 技能，获得 1 件二手数码产品',
+        narrative: '单是那台几乎全新的编程计算器，市价就顶你掏出的四倍了。',
+      },
+      borrow_library: {
+        label: '继续啃图书馆电子馆藏，稳稳省下三十块',
+        hint: '+3 技能，-2 压力',
+        narrative: '花十分钟在学校数据库里下全电子教材，钱包一毛未少。',
+      },
+    },
+  },
+  stu_dengue_fogging: {
+    title: '宿舍区骨痛热防蚊喷雾大检查',
+    description: '金文泰周边连续通报两起病例，环境局工作人员傍晚进驻宿舍楼逐层排查并喷洒浓烟。',
+    choices: {
+      repellent_net: {
+        label: '自费买香茅贴并彻底清理阳台积水托盘',
+        hint: '-14 现金，+6 健康，+4 声望',
+        narrative: '巡检员看着你门口干干净净直点头，夜里再没听见蚊子嗡嗡响。',
+      },
+      library_shelter: {
+        label: '带着电脑躲进中央图书馆吹冷气刷题到晚间',
+        hint: '-6 精力，+4 技能，+2 健康',
+        narrative: '完美避开刺鼻烟雾，还顺手把整套高数作业写得干干净净。',
+      },
+    },
+  },
+  eu_networking_rooftop: {
+    title: '驳船码头创意机构社交酒会',
+    description: '克洛伊转发来一场河畔露台创意沙龙邀请函，不少独立工作室主理人都会到场找合作外援。',
+    choices: {
+      attend_open_bar: {
+        label: '点杯精酿苏打水，主动向三位主理人自荐',
+        hint: '-40 现金，-8 精力，+8 声望，克洛伊好感 +6',
+        narrative: '散场前就有两位创始人找你要联系方式，克洛伊还把你引荐给了整桌圈内人。',
+      },
+      coffee_followup: {
+        label: '避开昂贵酒水单，改约明早简短咖啡碰面',
+        hint: '-4 精力，+4 声望，克洛伊好感 +4',
+        narrative: '清晨九点清醒深聊反而更让人印象深刻，花销还不到酒会零头。',
+      },
+      evening_walk: {
+        label: '独自沿着新加坡河散步看夜景放空',
+        hint: '-10 压力，+8 心情',
+        narrative: '看着驳船缓缓划过灯火辉煌的老店屋，突然又想起自己飞来南洋的初衷。',
+      },
+    },
+  },
+  eu_tropical_rain_ruin: {
+    title: '凌晨暴风雨掀湿百叶窗台',
+    description: '一阵猛烈的黎明热带飑线把雨水斜斜灌进武吉士老店屋百叶窗缝隙，墙角渗出一片水渍。',
+    choices: {
+      buy_dehumidifier: {
+        label: '买齐吸湿盒和防渗封条彻底封好窗缝',
+        hint: '-48 现金，+5 健康，-6 压力，+3 声望',
+        narrative: '屋里迅速恢复干爽不生霉斑，房东路过检查时也赞不绝口。',
+      },
+      wipe_and_ventilate: {
+        label: '立刻拿毛巾擦干并开窗对流吹干一上午',
+        hint: '-12 精力，+2 健康，-3 压力',
+        narrative: '赶在午后湿气再度返潮前保住了地毯，靠双手省下一笔维修钱。',
+      },
+    },
+  },
+  eu_kopi_challenge: {
+    title: '挑战咖啡店阿叔的终极点单口诀',
+    description: '受够了动辄八新元的精品拿铁，你决定亲自站上组屋咖啡摊前，用现学南洋黑话点一杯冰咖啡。',
+    choices: {
+      order_kopi_c_kosong: {
+        label: '一口气稳稳喊出“加淡奶无糖少冰打包”',
+        hint: '-2 现金，-6 压力，+8 心情，+5 声望',
+        narrative: '茶水阿叔挑起眉毛露出赞许神色，两新元就递来一杯冰爽顺滑的本地灵魂饮品。',
+      },
+      ask_bernard_tip: {
+        label: '笑着请排在前面的伯纳德现场教两句暗号',
+        hint: '-4 压力，+6 心情，伯纳德好感 +4',
+        narrative: '伯纳德六十秒给你拆解清楚少糖加厚全套术语，笑得差点捧腹。',
+      },
+    },
+  },
+  ev_company_restructuring: {
+    title: '公司突然架构重组裁员',
+    description: '管理层临时召开全员大会，宣布部门立即缩编降本。',
+    choices: {
+      take_paycut: {
+        label: '接受降薪百分之十五先保住饭碗',
+        hint: '薪资 -15%，+12 压力，-10 精力',
+        narrative: '岗位算是保住了，但每次发薪看着少了百分之十五还是心里堵得慌。',
+      },
+      accept_severance: {
+        label: '拿 180 新元遣散费离开并重新求职',
+        hint: '+180 现金，失去当前工作，+10 压力',
+        narrative: '收好工作电脑和 180 新元补偿干脆离开，你得赶紧找下一份出路。',
+      },
+      leverage_reputation: {
+        label: '凭高口碑据理力争保住全额薪资（需声望 60+）',
+        hint: '需 60+ 声望 · -12 精力，+8 压力，全薪留任',
+        narrative: '平时攒下的好口碑在关键时刻护住了你的完整合同。',
+      },
+    },
+  },
+  ev_flu_outbreak: {
+    title: '地铁与办公室流感爆发',
+    description: '车厢和工位周围咳声一片，到了下午你也开始发冷发热。',
+    choices: {
+      gp_and_rest: {
+        label: '去社区诊所正规看病拿药休息',
+        hint: '-55 现金，-10 精力，+4 健康',
+        narrative: '诊费肉痛，但及时吃药把高烧压了下去。',
+      },
+      otc_meds: {
+        label: '药房买点润喉糖和退烧贴硬撑',
+        hint: '-18 现金，-4 健康，+5 压力',
+        narrative: '勉强扛过今天的工作，但嗓子依然又干又哑。',
+      },
+      ignore_flu: {
+        label: '不花一分钱硬扛过去',
+        hint: '-18 健康，-10 精力，+8 压力',
+        narrative: '顶着高烧挤湿热地铁，健康值瞬间掉了一大截。',
+      },
+    },
+  },
+  ev_lease_renewal_shock: {
+    title: '租约中期水电房租调价',
+    description: '房东发来电费账单与冷气维护通知，要求租客分摊大幅上涨的费用。',
+    choices: {
+      absorb_weekly_hike: {
+        label: '接下来七天每天多交 14 新元附加费',
+        hint: '未来 7 天日租 +14 新元，+6 压力',
+        narrative: '未来一整周的每日刚性房租支出瞬间加重。',
+      },
+      pay_lump_settlement: {
+        label: '一次性结清 95 新元水电补贴以锁定原租',
+        hint: '-95 现金，+3 压力',
+        narrative: '今天钱包大出血，但至少日租没有继续往上跳。',
+      },
+    },
+  },
+  ev_market_crackdown: {
+    title: '街头面交摆摊突击合规检查',
+    description: '市镇巡查员路过你的路边二手交货点，指出缺少临时摊位申报手续。',
+    choices: {
+      pay_compliance_fine: {
+        label: '交 65 新元行政罚款低调息事宁人',
+        hint: '-65 现金，+4 压力',
+        narrative: '肉痛交了罚款，对方当场结案没有留下额外记录。',
+      },
+      eat_rep_hit: {
+        label: '赶紧收摊吃下口头警告',
+        hint: '-8 声望，+10 压力',
+        narrative: '消息传进邻里群里，你的本地口碑受到不小影响。',
+      },
+    },
+  },
+};
+
+export const NEWS_ZH: string[] = [
+  '拥车证价格再度飙升，步行突然成为一种轻奢生活方式。',
+  '新来打工人惊觉：开冷气原来是一项沉重的长期财务承诺。',
+  '楼下咖啡摊大叔已经记得你的点单口诀，你终于算半个本地人了。',
+  '工资到账，房租扣款，账户余额：精神暴击。',
+  '天气预报：下午一点34度暴晒，忘记带伞的那一秒准时倾盆暴雨。',
+  '杂菜饭摊主坚持认为“茄子里有肉末，所以这勺算肉菜”。',
+  '通勤族搭反地铁线路，抵达滨海南码头后开始思考人生意义。',
+  '二手平台买家对 200 新元笔记本留言：“学生党诚心 10 块今晚自提行不行？”',
+  '调查显示 78% 的新加坡职场问候语以“吃饱了吗？”开场。',
+  '房东温馨提醒租客：“洗衣机一周只能开一次，水费比油价还贵。”',
+  '奶茶通胀居高不下，打工人纷纷回归 1.4 新元无糖黑咖啡。',
+  '博览中心特卖会排起三百米长龙，队列末尾没人知道里面到底在打什么折。',
+  '组屋电梯从14楼层层停靠到2楼，同梯邻里结下了深厚革命友谊。',
+  '游客花 18 新元买辣椒螃蟹包，本地打工人默默点了一盘 4 元鸡饭。',
+  '专家确认：周五晚上去滨海湾看免费夜景依然是全岛性价比最高活动。',
+  '早高峰环线车厢再次实现空间物理极限压缩。',
+];
+
+export const ENDINGS_ZH: Record<
+  EndingId | 'medical_exit' | 'eviction_exit',
+  { title: string; subtitle: string; badge: string; summary: string; epilogue: string }
+> = {
+  medical_exit: {
+    title: '健康亮红灯提前告别',
+    subtitle: '身体在第40天前替你按下了强制暂停键',
+    badge: '🏥 过劳倒下',
+    summary: '长期无视疲惫与病痛最终引发高额急诊账单，你不得不提前飞回家乡休养。',
+    epilogue: '在新加坡拼搏，身体垮了一切归零。你带着教训收拾行李——下次一定要先顾好健康。',
+  },
+  eviction_exit: {
+    title: '欠租违约被迫退租',
+    subtitle: '连续三天未能凑齐基本房租水电导致租约终止',
+    badge: '🚪 退租告别',
+    summary: '连续三天现金与银行存款都无法支付每日基本住房开销，房东收回了房间。',
+    epilogue: '坐在樟宜机场候机厅看着窗外暴雨，你明白留在狮城有时更需要提前压缩开销、稳扎稳打。',
+  },
+  financial_disaster: {
+    title: '财务危机黯然退场',
+    subtitle: '被高息债务与新加坡生活成本彻底压垮',
+    badge: '💸 债务危机',
+    summary: '40天艰难周转后，高额负债与持续账单拖垮了你的现金流。',
+    epilogue: '你带着干瘪的钱包和写满教训的记事本踏上归途。下一次，你一定能算出更聪明的生存公式。',
+  },
+  barely_surviving: {
+    title: '勉强撑过四十天',
+    subtitle: '靠着交通卡里的零钱和咬牙坚持留了下来',
+    badge: '🍜 惊险过关',
+    summary: '你咬牙熬完了整整40天，虽仍显拮据疲惫，却成功在这座城市站住了脚。',
+    epilogue: '每一分钱都在房租、杂菜饭和利息间精打细算。最难的一关过去了，明天会轻松一些。',
+  },
+  stable_worker: {
+    title: '安稳扎根打工人',
+    subtitle: '房租稳交、债务缩水，兜里还剩 20 块吃顿好鸡饭',
+    badge: '💼 稳步前行',
+    summary: '你以稳健的正向净资产走完40天挑战，并收获了可靠的本地朋友与职场口碑。',
+    epilogue: '虽然还没买公寓，但房租不愁、家里收到了汇款，周五晚上一盘鸡饭吃出了胜利的滋味。',
+  },
+  successful_entrepreneur: {
+    title: '精明创业实干家',
+    subtitle: '靠跨区倒卖与自由副业杀出一条独立财路',
+    badge: '🚀 搞钱先锋',
+    summary: '凭借敏锐的市场差价嗅觉与创业收入，你证明了不用只靠死工资也能在新加坡活得漂亮。',
+    epilogue: '从地铁站间扛箱子跑差价，到掌握整本客户与供应商通讯录，你已经练就真正的生意直觉。',
+  },
+  comfortable_expat: {
+    title: '体面中产新生活',
+    subtitle: '公寓微风、高薪履历与从容的滨海湾夜晚',
+    badge: '🥂 都市赢家',
+    summary: '第40天结算时你的净资产与职业高度双双领跑，迈入了新加坡舒适体面的中产阶层。',
+    epilogue: '点早午餐再也不用按计算器，存款每日滚息，周末去滨海湾吹风慢跑惬意又从容。',
+  },
+  permanent_home: {
+    title: '在新加坡真正安家',
+    subtitle: '零负债、有知己、有口碑，把异乡活成故乡',
+    badge: '🏡 狮城安家',
+    summary: '债务彻底清零！丰厚的净资产、升级的住所、深厚的人脉与高声望，让你真正融入了小红点。',
+    epilogue: '咖啡摊大叔熟记你的口味，陈伯逢人就夸你是好租客，朋友宵夜总给你留座位。你不只留了下来——你在这里建起了家。',
+  },
+};
+
+export const ACHIEVEMENTS_ZH: Record<string, { title: string; description: string }> = {
+  first_1500_deposit: {
+    title: '首次缴交 1,500 新元押金',
+    description: '欢迎体验新加坡租房仪式：钱包刚刚领教了累计 1,500 新元房租与押金的威力。',
+  },
+  kopi_language_certified: {
+    title: '咖啡店点单十级证书',
+    description: '面不改色喊出“加冰乌咖啡无糖”，顺利赢得茶水阿叔的认可。',
+  },
+  survived_rental_increase: {
+    title: '又扛过一轮房租暴涨',
+    description: '房东半路通知临时加租，而你依然稳稳守住了住处没有欠租。',
+  },
+  salary_in_salary_gone: {
+    title: '工资刚到账，转眼全花光',
+    description: '辛苦打工累计入账超过 180 新元，交完房租账单与还债后手头现金却只剩不到 80 块。',
+  },
+  hawker_stall_pr: {
+    title: '最爱熟食摊的永久居民',
+    description: '不用开口点单，摊主阿姨已经默默往你的盘子里多加了一勺招牌辣椒。',
+  },
+  cai_fan_economist: {
+    title: '杂菜饭精算大师',
+    description: '精准拿捏两菜一肉不踩“海鲜时价”的街头经济学。',
+  },
+  mrt_circle_tourist: {
+    title: '全岛地铁换乘达人',
+    description: '踏足至少六个新加坡街区，在多美歌换乘也没迷路。',
+  },
+  chope_specialist: {
+    title: '纸巾占座认证专员',
+    description: '深谙本地食阁规矩，在全岛街坊与职场圈攒出 70 点以上声望。',
+  },
+  carousell_flip_king: {
+    title: '全岛倒卖小能手',
+    description: '低买高卖穿梭全岛，靠二手与特产倒腾累计营收突破 1,000 新元。',
+  },
+  kampong_spirit: {
+    title: '真·甘榜精神',
+    description: '在狮城与至少三位本地好友建立 70 点以上深厚交情。',
+  },
+  workaholic_ot: {
+    title: '莱佛士坊加班之王',
+    description: '咬牙完成十五次全职班次，打工魂熊熊燃烧。',
+  },
+  zero_debt_freedom: {
+    title: '无债一身轻',
+    description: '把背井离乡的债务一分不剩全部清零。',
+  },
+  condo_pool_club: {
+    title: '公寓泳池自由',
+    description: '告别上下铺，住进带泳池安保的公寓套房或独立单间。',
+  },
+  lion_city_survivor: {
+    title: '狮城四十天幸存者',
+    description: '顶住高物价与生活起伏，圆满完成四十天生存挑战并迎来正向结局。',
+  },
+};

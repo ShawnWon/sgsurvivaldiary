@@ -1,0 +1,253 @@
+import { HOUSING_TIERS, MARKET_ITEMS_BY_ID, ROOM_GEAR } from '../data/items';
+import { getGearLocalized, getItemLocalized } from '../i18n/localize';
+import type { Language } from '../i18n/ui';
+import type { GameState } from '../types/game';
+
+export function getMaxStorageCapacity(state: GameState): number {
+  const base = HOUSING_TIERS[state.housingId].storageCapacity;
+  const gearBonus = state.ownedGearIds.reduce((sum, gid) => {
+    const g = ROOM_GEAR.find((x) => x.id === gid);
+    return sum + (g?.storageBonus ?? 0);
+  }, 0);
+  return base + gearBonus;
+}
+
+export function getUsedStorage(state: GameState): number {
+  let used = 0;
+  for (const entry of Object.values(state.inventory)) {
+    const item = MARKET_ITEMS_BY_ID[entry.itemId];
+    if (!item || entry.quantity <= 0) continue;
+    used += entry.quantity * item.storageUnit;
+  }
+  return used;
+}
+
+export function buyMarketItem(
+  state: GameState,
+  itemId: string,
+  quantity: number,
+  lang: Language = 'en'
+): { state: GameState; ok: boolean; message: string } {
+  const qty = Math.floor(quantity);
+  if (qty <= 0) {
+    return { state, ok: false, message: lang === 'zh' ? '无效数量。' : 'Invalid quantity.' };
+  }
+
+  const item = getItemLocalized(itemId, lang);
+  const listing = state.marketsByLocation[state.currentLocation]?.[itemId];
+  if (!item || !listing) {
+    return { state, ok: false, message: lang === 'zh' ? '此货品当前地区暂无供应。' : 'Item unavailable here.' };
+  }
+
+  if (qty > listing.stock) {
+    return {
+      state,
+      ok: false,
+      message:
+        lang === 'zh'
+          ? `当地仅剩 ${listing.stock} 件库存。`
+          : `Only ${listing.stock} units available here.`,
+    };
+  }
+
+  const totalCost = listing.buyPrice * qty;
+  if (totalCost > state.cash) {
+    return {
+      state,
+      ok: false,
+      message:
+        lang === 'zh'
+          ? `现金不足（需要 $${totalCost}）。`
+          : `Not enough cash ($${totalCost} needed).`,
+    };
+  }
+
+  const freeSpace = getMaxStorageCapacity(state) - getUsedStorage(state);
+  const spaceNeeded = item.storageUnit * qty;
+  if (spaceNeeded > freeSpace) {
+    return {
+      state,
+      ok: false,
+      message:
+        lang === 'zh'
+          ? `房间储物空间不足！需要 ${spaceNeeded} 格，仅剩 ${freeSpace} 格。`
+          : `Not enough room storage! Need ${spaceNeeded} slots, have ${freeSpace}.`,
+    };
+  }
+
+  const tradeActionKey = `trade_${state.currentLocation}`;
+  const costsTime = !state.actionsDoneToday.includes(tradeActionKey);
+  if (costsTime && state.timeRemaining < 1) {
+    return {
+      state,
+      ok: false,
+      message: lang === 'zh' ? '今天剩余行动力不足，无法再谈交易。' : 'No time left today to negotiate deals.',
+    };
+  }
+
+  const existing = state.inventory[itemId];
+  const prevQty = existing?.quantity ?? 0;
+  const prevTotalCost = prevQty * (existing?.avgBuyPrice ?? 0);
+  const newQty = prevQty + qty;
+  const newAvg = Math.round(((prevTotalCost + totalCost) / newQty) * 100) / 100;
+
+  const updatedState: GameState = {
+    ...state,
+    cash: state.cash - totalCost,
+    timeRemaining: costsTime ? state.timeRemaining - 1 : state.timeRemaining,
+    actionsDoneToday: costsTime ? [...state.actionsDoneToday, tradeActionKey] : state.actionsDoneToday,
+    inventory: {
+      ...state.inventory,
+      [itemId]: {
+        itemId,
+        quantity: newQty,
+        avgBuyPrice: newAvg,
+      },
+    },
+    marketsByLocation: {
+      ...state.marketsByLocation,
+      [state.currentLocation]: {
+        ...state.marketsByLocation[state.currentLocation],
+        [itemId]: {
+          ...listing,
+          stock: listing.stock - qty,
+        },
+      },
+    },
+    lifetimeStats: {
+      ...state.lifetimeStats,
+      totalTradingSpent: state.lifetimeStats.totalTradingSpent + totalCost,
+    },
+  };
+
+  return {
+    state: updatedState,
+    ok: true,
+    message:
+      lang === 'zh'
+        ? `以 $${totalCost} 购入 ${qty} 件 ${item.name}。`
+        : `Bought ${qty}x ${item.name} for $${totalCost}.`,
+  };
+}
+
+export function sellMarketItem(
+  state: GameState,
+  itemId: string,
+  quantity: number,
+  lang: Language = 'en'
+): { state: GameState; ok: boolean; message: string; profit: number } {
+  const qty = Math.floor(quantity);
+  if (qty <= 0) {
+    return { state, ok: false, message: lang === 'zh' ? '无效数量。' : 'Invalid quantity.', profit: 0 };
+  }
+
+  const item = getItemLocalized(itemId, lang);
+  const listing = state.marketsByLocation[state.currentLocation]?.[itemId];
+  const owned = state.inventory[itemId];
+  if (!item || !listing || !owned || owned.quantity < qty) {
+    return {
+      state,
+      ok: false,
+      message: lang === 'zh' ? '持有库存不足，无法卖出。' : 'Insufficient inventory to sell.',
+      profit: 0,
+    };
+  }
+
+  const tradeActionKey = `trade_${state.currentLocation}`;
+  const costsTime = !state.actionsDoneToday.includes(tradeActionKey);
+  if (costsTime && state.timeRemaining < 1) {
+    return {
+      state,
+      ok: false,
+      message: lang === 'zh' ? '今天剩余行动力不足，无法成交。' : 'No time left today to close a sale.',
+      profit: 0,
+    };
+  }
+
+  const revenue = listing.sellPrice * qty;
+  const costBasis = Math.round(owned.avgBuyPrice * qty);
+  const profit = revenue - costBasis;
+  const remainingQty = owned.quantity - qty;
+
+  const nextInventory = { ...state.inventory };
+  if (remainingQty <= 0) {
+    delete nextInventory[itemId];
+  } else {
+    nextInventory[itemId] = { ...owned, quantity: remainingQty };
+  }
+
+  const updatedState: GameState = {
+    ...state,
+    cash: state.cash + revenue,
+    timeRemaining: costsTime ? state.timeRemaining - 1 : state.timeRemaining,
+    actionsDoneToday: costsTime ? [...state.actionsDoneToday, tradeActionKey] : state.actionsDoneToday,
+    inventory: nextInventory,
+    marketsByLocation: {
+      ...state.marketsByLocation,
+      [state.currentLocation]: {
+        ...state.marketsByLocation[state.currentLocation],
+        [itemId]: {
+          ...listing,
+          stock: listing.stock + qty,
+        },
+      },
+    },
+    todayLedger: {
+      ...state.todayLedger,
+      incomeTrading: state.todayLedger.incomeTrading + revenue,
+    },
+    lifetimeStats: {
+      ...state.lifetimeStats,
+      totalEarnedTrading: state.lifetimeStats.totalEarnedTrading + revenue,
+    },
+  };
+
+  return {
+    state: updatedState,
+    ok: true,
+    profit,
+    message:
+      lang === 'zh'
+        ? `卖出 ${qty} 件 ${item.name}，进账 $${revenue}（对比成本 ${profit >= 0 ? '+' : ''}$${profit}）。`
+        : `Sold ${qty}x ${item.name} for $${revenue} (${profit >= 0 ? '+' : ''}$${profit} vs cost).`,
+  };
+}
+
+export function buyRoomGear(
+  state: GameState,
+  gearId: string,
+  lang: Language = 'en'
+): { state: GameState; ok: boolean; message: string } {
+  const gear = getGearLocalized(gearId, lang);
+  if (!gear) return { state, ok: false, message: lang === 'zh' ? '未找到该装备。' : 'Gear not found.' };
+  if (state.ownedGearIds.includes(gearId)) {
+    return { state, ok: false, message: lang === 'zh' ? '你已经拥有这件物品了。' : 'You already own this item.' };
+  }
+  if (state.cash < gear.price) {
+    return {
+      state,
+      ok: false,
+      message:
+        lang === 'zh'
+          ? `需要 $${gear.price} 现金才能购买 ${gear.name}。`
+          : `Need $${gear.price} cash to buy ${gear.name}.`,
+    };
+  }
+
+  return {
+    state: {
+      ...state,
+      cash: state.cash - gear.price,
+      ownedGearIds: [...state.ownedGearIds, gearId],
+      stats: {
+        ...state.stats,
+        happiness: Math.min(100, state.stats.happiness + 4),
+      },
+    },
+    ok: true,
+    message:
+      lang === 'zh'
+        ? `花费 $${gear.price} 购入 ${gear.name}！已安装在房间内。`
+        : `Purchased ${gear.name} for $${gear.price}! Installed in your room.`,
+  };
+}

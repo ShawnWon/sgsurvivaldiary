@@ -1,0 +1,2246 @@
+import type { GameEventDef } from '../types/game';
+
+export const GAME_EVENTS: GameEventDef[] = [
+  // FUNNY EVENTS
+  {
+    id: 'ev_kopi_order',
+    title: 'The Kopi Vocabulary Ambush',
+    category: 'Funny',
+    description:
+      'Half-asleep at the kopitiam, you order "iced coffee" instead of "kopi-O kosong peng". The uncle pours condensed milk, evaporated milk, sugar, and judgment into a cup—and rings up an artisanal surcharge.',
+    weight: 10,
+    choices: [
+      {
+        id: 'pay_smile',
+        label: 'Pay $5.50 quietly and learn the lingo',
+        hint: '-$5 cash, +2 Reputation, +2 Happiness (sweet caffeine!) ',
+        resolve: () => ({
+          narrative:
+            'You sip the sugar-bomb quietly while rehearsing "kopi-C siew dai" in your head. The uncle nods approvingly at your humility.',
+          cashDelta: -5,
+          reputationDelta: 2,
+          happinessDelta: 2,
+          energyDelta: 6,
+        }),
+      },
+      {
+        id: 'ask_teach',
+        label: 'Ask the uncle to teach you proper ordering',
+        hint: '-$4 cash, +4 Reputation, +4 Happiness, +2 Skills',
+        resolve: () => ({
+          narrative:
+            'Uncle laughs and gives you a 90-second crash course in Kopi, Teh, C, O, Kosong, and Peng. You unlock true local survival literacy.',
+          cashDelta: -4,
+          reputationDelta: 4,
+          happinessDelta: 4,
+          skillsDelta: 2,
+          energyDelta: 5,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_cai_fan_paradise',
+    title: 'The $3.50 Cai Fan Miracle',
+    category: 'Funny',
+    description:
+      'Mei Ling drags you down an unassuming HDB corridor to a hidden economy-rice stall. Two veg, one generous ladle of braised pork, and curry gravy — all for $3.50. Your worldview shifts.',
+    weight: 10,
+    choices: [
+      {
+        id: 'buy_two',
+        label: 'Eat one now and dabao dinner too ($7)',
+        hint: '-$7 cash, +18 Energy, +8 Happiness, -5 Stress',
+        requireCash: 7,
+        resolve: () => ({
+          narrative:
+            'Two full meals for $7 in Singapore feels like finding an exploit in the matrix. You walk out glowing.',
+          cashDelta: -7,
+          energyDelta: 18,
+          happinessDelta: 8,
+          stressDelta: -5,
+          npcId: 'mei_ling',
+          npcRelDelta: 5,
+        }),
+      },
+      {
+        id: 'thank_colleague',
+        label: 'Eat one plate and treat Mei Ling to kopi ($5)',
+        hint: '-$5 cash, +12 Energy, +8 Relationship with Mei Ling',
+        requireCash: 5,
+        resolve: () => ({
+          narrative:
+            '"Next time I show you the $2.50 wanton mee!" Mei Ling grins. Best $5 investment this week.',
+          cashDelta: -5,
+          energyDelta: 12,
+          happinessDelta: 6,
+          npcId: 'mei_ling',
+          npcRelDelta: 8,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_wrong_mrt_line',
+    title: 'Wrong MRT Platform Blues',
+    category: 'Funny',
+    description:
+      'You dash onto a waiting train without checking the signboard. 45 minutes later you emerge blinking at an unfamiliar terminal wondering how East-West became North-South.',
+    weight: 9,
+    choices: [
+      {
+        id: 'ride_back',
+        label: 'Sigh and take the MRT all the way back',
+        hint: '-1 Time (AP), -$2 fare, +5 Stress',
+        resolve: () => ({
+          narrative:
+            'You stand squished beside someone’s giant umbrella all the way back. At least you memorised the interchange map.',
+          timeDelta: -1,
+          cashDelta: -2,
+          stressDelta: 5,
+          happinessDelta: -3,
+        }),
+      },
+      {
+        id: 'explore_station',
+        label: 'Grab a snack & turn it into mini sightseeing',
+        hint: '-$6 cash, -1 Time, -4 Stress, +5 Happiness',
+        requireCash: 6,
+        resolve: () => ({
+          narrative:
+            'You buy an egg tart near the exit, watch a sunset over HDB blocks, and decide getting lost isn’t the worst.',
+          timeDelta: -1,
+          cashDelta: -6,
+          stressDelta: -4,
+          happinessDelta: 5,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_landlord_cleaning_fee',
+    title: 'The Mysterious "Corridor Dust Fee"',
+    category: 'Funny',
+    isNegative: true,
+    description:
+      'Your landlord texts a blurry photo of three grains of dust near the shoe rack and announces a "mandatory monthly corridor sanitation levy" of $45.',
+    weight: 8,
+    choices: [
+      {
+        id: 'negotiate_clean',
+        label: 'Offer to scrub the corridor yourself instead',
+        hint: '-12 Energy, +4 Reputation, Uncle Tan +5 Relationship',
+        resolve: () => ({
+          narrative:
+            'Twenty minutes with a mop and Dettol later, Uncle Tan mutters "okay lah, good tenant" and drops the fee.',
+          energyDelta: -12,
+          reputationDelta: 4,
+          stressDelta: 4,
+          npcId: 'uncle_tan',
+          npcRelDelta: 5,
+        }),
+      },
+      {
+        id: 'pay_fee',
+        label: 'Just pay the $45 to avoid drama',
+        hint: '-$45 cash, +6 Stress, -4 Happiness',
+        requireCash: 45,
+        resolve: () => ({
+          narrative:
+            'You PayNow $45 with a tight smile. Your bank app whispers "emotional damage".',
+          cashDelta: -45,
+          stressDelta: 6,
+          happinessDelta: -4,
+        }),
+      },
+      {
+        id: 'cite_tenancy',
+        label: 'Politely point out your written tenancy agreement',
+        hint: 'Requires Reputation >= 40; saves $45, +2 Rep, -3 Uncle Tan rel',
+        requireStat: { key: 'reputation', min: 40 },
+        resolve: () => ({
+          narrative:
+            'You screenshot the exact clause calmly. Landlord replies "Okay lah, next time sweep properly hor." Fee waived!',
+          reputationDelta: 2,
+          happinessDelta: 4,
+          npcId: 'uncle_tan',
+          npcRelDelta: -3,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_moving_chicken_rice',
+    title: 'Paid in Chicken Rice',
+    category: 'Funny',
+    description:
+      'An acquaintance asks if you can spend your Saturday afternoon helping them move four wardrobes and 18 boxes. "Can belanja you roasted chicken rice after!"',
+    weight: 8,
+    choices: [
+      {
+        id: 'help_move',
+        label: 'Help haul the boxes (for chicken rice & goodwill)',
+        hint: '-22 Energy, -2 Time, +8 Reputation, +6 Social/Mateo rel, +6 Happiness',
+        resolve: () => ({
+          narrative:
+            'Your arms feel like noodles, but the roasted chicken rice with extra chili hits different—and they insist on slipping you $25 for Grab.',
+          energyDelta: -22,
+          timeDelta: -1,
+          cashDelta: 25,
+          reputationDelta: 8,
+          happinessDelta: 6,
+          npcId: 'mateo',
+          npcRelDelta: 7,
+        }),
+      },
+      {
+        id: 'decline_politely',
+        label: 'Politely decline — your spine needs rest',
+        hint: '+4 Energy, -2 Reputation',
+        resolve: () => ({
+          narrative:
+            'You send a polite "sorry got errands" sticker and enjoy your afternoon in peace.',
+          energyDelta: 4,
+          reputationDelta: -2,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_carousell_lowballer',
+    title: '"Bro Can $15 Fast Deal Tonight?"',
+    category: 'Funny',
+    isNegative: true,
+    description:
+      'You listed a perfectly good gadget online for $85. Within 4 minutes, someone messages: "Hi bro $15 cash fast deal at Boon Lay MRT 11pm? Student pls."',
+    weight: 8,
+    choices: [
+      {
+        id: 'counter_offer',
+        label: 'Haggle calmly like a Carousell grandmaster',
+        hint: '+$75 cash if Skills >= 40, +2 Skills',
+        resolve: ({ stats }) => {
+          if (stats.skills >= 40) {
+            return {
+              narrative:
+                'You counter at $78 firm, attach crisp photos, and another buyer snaps it up within an hour!',
+              cashDelta: 75,
+              skillsDelta: 2,
+              happinessDelta: 5,
+            };
+          }
+          return {
+            narrative:
+              'You go back and forth for 20 messages before they ghost you. At least you learned negotiation patience.',
+            stressDelta: 4,
+            skillsDelta: 2,
+          };
+        },
+      },
+      {
+        id: 'block_ignore',
+        label: 'Reply "no thanks" and mute notifications',
+        hint: '-3 Stress, protect your peace',
+        resolve: () => ({
+          narrative: 'Peace of mind preserved. Never argue with lowballers after 9 PM.',
+          stressDelta: -3,
+        }),
+      },
+    ],
+  },
+
+  // FINANCIAL EVENTS
+  {
+    id: 'ev_salary_delayed',
+    title: 'Payroll "System Upgrade" Delay',
+    category: 'Financial',
+    isNegative: true,
+    description:
+      'HR sends a cheerful email titled "Exciting Payroll Migration!" — buried in paragraph four is news that your next salary payout is delayed by 2 days.',
+    requireEmployed: true,
+    weight: 8,
+    choices: [
+      {
+        id: 'absorb_calmly',
+        label: 'Budget tightly and wait out the delay',
+        hint: 'Salary delayed 2 days, +8 Stress, +3 Reputation',
+        resolve: () => ({
+          narrative:
+            'You switch to instant noodles and cai fan spreadsheets for two days. Management appreciates your composure.',
+          salaryDelayDays: 2,
+          stressDelta: 8,
+          reputationDelta: 3,
+          happinessDelta: -5,
+        }),
+      },
+      {
+        id: 'request_advance',
+        label: 'Politely ask HR for a partial $120 advance',
+        hint: '+$120 cash now, salary delayed 1 day, -2 Reputation',
+        resolve: () => ({
+          narrative:
+            'You explain your rent cycle clearly. HR approves a $120 cash advance from petty cash—awkward, but rent is safe.',
+          cashDelta: 120,
+          salaryDelayDays: 1,
+          reputationDelta: -2,
+          stressDelta: 3,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_rent_hike_notice',
+    title: 'Landlord Mentions "Market Rates"',
+    category: 'Financial',
+    isNegative: true,
+    description:
+      'Your landlord casually sends a screenshot of property listings nearby. "Everything going up lah, next 5 days utility surcharge +$12/day unless we adjust."',
+    weight: 7,
+    choices: [
+      {
+        id: 'accept_surcharge',
+        label: 'Accept the temporary +$10/day utility adjustment',
+        hint: '+$10/day rent for 5 days, Uncle Tan +3 rel',
+        resolve: () => ({
+          narrative:
+            'It stings, though you keep the roof over your head without burning bridges.',
+          rentSpikeAmount: 10,
+          rentSpikeDays: 5,
+          stressDelta: 6,
+          npcId: 'uncle_tan',
+          npcRelDelta: 3,
+        }),
+      },
+      {
+        id: 'offer_upkeep',
+        label: 'Offer bulk cleaning & minor fixes to freeze rent',
+        hint: '-20 Energy, -1 Time, +$0 rent hike!',
+        resolve: () => ({
+          narrative:
+            'You descale the kettle, fix a squeaky hinge, and clean the fan blades. Landlord grunts "okay okay, keep old rate."',
+          energyDelta: -20,
+          timeDelta: -1,
+          skillsDelta: 2,
+          happinessDelta: 5,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_below_market_find',
+    title: 'Clearance Crate Treasure!',
+    category: 'Financial',
+    description:
+      'A small shop shutting down near your block is clearing unopened GaN chargers and phone accessories at half price—cash only, right now.',
+    weight: 9,
+    choices: [
+      {
+        id: 'buy_bundle',
+        label: 'Buy 4 packs at wholesale ($55)',
+        hint: '-$55 cash, get 4 Phone Accessories (worth ~$112+)',
+        requireCash: 55,
+        resolve: () => ({
+          narrative:
+            'Score! You pack 4 brand-new charger sets into your bag, ready to flip in Orchard or Raffles Place.',
+          cashDelta: -55,
+          freeItem: { itemId: 'phone_accessories', qty: 4 },
+          happinessDelta: 6,
+        }),
+      },
+      {
+        id: 'tip_off_chloe',
+        label: 'Pass the tip to Chloe instead',
+        hint: '+$20 finder fee, +8 Relationship with Chloe',
+        resolve: () => ({
+          narrative:
+            'Chloe sweeps the whole shelf and Venmos/PayNows you a $20 thank-you cut immediately.',
+          cashDelta: 20,
+          npcId: 'chloe',
+          npcRelDelta: 8,
+          reputationDelta: 2,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_phone_breaks',
+    title: 'Cracked Screen Disaster',
+    category: 'Financial',
+    isNegative: true,
+    description:
+      'Your phone slips while tapping your EZ-Link card at the gantry. Spiderweb glass—and half the touchscreen refuses to register PayNow.',
+    weight: 8,
+    choices: [
+      {
+        id: 'sim_lim_repair',
+        label: 'Budget screen repair in Little India / Sim Lim ($85)',
+        hint: '-$85 cash, -1 Time, fixed fast',
+        requireCash: 85,
+        resolve: () => ({
+          narrative:
+            'A friendly technician swaps the glass in 35 minutes for $85. Crisis averted!',
+          cashDelta: -85,
+          timeDelta: -1,
+          stressDelta: 4,
+        }),
+      },
+      {
+        id: 'cracked_limp',
+        label: 'Put clear tape over it and endure',
+        hint: '$0 spent, +10 Stress, -6 Happiness, -3 Reputation',
+        resolve: () => ({
+          narrative:
+            'Every QR payment takes four tries and a mild cut on your thumb, but your wallet stays intact.',
+          stressDelta: 10,
+          happinessDelta: -6,
+          reputationDelta: -3,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_medical_bill',
+    title: 'Sudden Tropical Flu & Clinic Visit',
+    category: 'Health',
+    isNegative: true,
+    description:
+      'Going from 34°C humid heat into 17°C office air-con gave you a splitting fever and cough. Ignoring it could tank your health.',
+    weight: 8,
+    choices: [
+      {
+        id: 'proper_gp',
+        label: 'Visit neighbourhood GP & buy meds ($45)',
+        hint: '-$45 cash, +16 Health, -6 Stress',
+        requireCash: 45,
+        resolve: () => ({
+          narrative:
+            'Three packets of pills and an official MC later, you sweat out the fever and wake up human again.',
+          cashDelta: -45,
+          healthDelta: 16,
+          stressDelta: -6,
+        }),
+      },
+      {
+        id: 'herbal_rest',
+        label: 'Drink Pei Pa Koa, herbal tea & sleep early ($10)',
+        hint: '-$10 cash, -1 Time, +5 Health, -10 Energy',
+        requireCash: 10,
+        resolve: () => ({
+          narrative:
+            'Cheap traditional remedies take the edge off, though recovery is slower.',
+          cashDelta: -10,
+          timeDelta: -1,
+          healthDelta: 5,
+          energyDelta: -10,
+        }),
+      },
+      {
+        id: 'power_through',
+        label: 'Ignore it and push through',
+        hint: '-14 Health, -12 Energy, +10 Stress',
+        resolve: () => ({
+          narrative:
+            'Bad call. You shiver through the afternoon and lose productivity all day.',
+          healthDelta: -14,
+          energyDelta: -12,
+          stressDelta: 10,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_business_opportunity',
+    title: 'Pop-Up Bulk Snack Order',
+    category: 'Financial',
+    description:
+      'A local office pantry coordinator wants 6 boxes of artisanal snacks before tomorrow’s townhall—and offers $35 per box if you can source them.',
+    weight: 7,
+    choices: [
+      {
+        id: 'source_and_flip',
+        label: 'Front $110 wholesale and deliver tonight',
+        hint: '-$110 cash -> immediate +$210 revenue (+$100 profit!), -2 Time',
+        requireCash: 110,
+        resolve: () => ({
+          narrative:
+            'You grab cartons from a distributor, deliver them before closing, and pocket $100 net profit on the spot!',
+          cashDelta: 100,
+          timeDelta: -2,
+          energyDelta: -14,
+          reputationDelta: 4,
+          skillsDelta: 2,
+        }),
+      },
+      {
+        id: 'pass_for_now',
+        label: 'Too stretched right now — skip it',
+        hint: 'No cost, save energy',
+        resolve: () => ({
+          narrative: 'You let the lead pass. Live to hustle another day.',
+        }),
+      },
+    ],
+  },
+
+  // SOCIAL EVENTS
+  {
+    id: 'ev_supper_invite',
+    title: 'Late-Night Prata & Teh Tarik Invite',
+    category: 'Social',
+    description:
+      'After a long day, local colleagues ask: "Eh, going Jalan Kayu / Geylang for supper lah. Come or not?" Your wallet whispers no, your soul whispers yes.',
+    weight: 10,
+    choices: [
+      {
+        id: 'join_supper',
+        label: 'Go for supper and split the bill ($14)',
+        hint: '-$14 cash, +12 Happiness, -12 Stress, +5 Reputation, +6 Mei Ling rel',
+        requireCash: 14,
+        resolve: () => ({
+          narrative:
+            'Over crispy tissue prata at 11 PM, everyone trades landlord horror stories. You realise you’re not alone in this city.',
+          cashDelta: -14,
+          happinessDelta: 12,
+          stressDelta: -12,
+          reputationDelta: 5,
+          energyDelta: 6,
+          npcId: 'mei_ling',
+          npcRelDelta: 6,
+        }),
+      },
+      {
+        id: 'just_drink',
+        label: 'Come along for just $2 Teh O Limau',
+        hint: '-$2 cash, +6 Happiness, -6 Stress, +3 Reputation',
+        requireCash: 2,
+        resolve: () => ({
+          narrative:
+            'Smart compromise! You spend $2, laugh for an hour, and still protect your budget.',
+          cashDelta: -2,
+          happinessDelta: 6,
+          stressDelta: -6,
+          reputationDelta: 3,
+        }),
+      },
+      {
+        id: 'skip_sleep',
+        label: 'Stay home and sleep early',
+        hint: '+10 Energy, -3 Happiness',
+        resolve: () => ({
+          narrative: 'You save every cent and crash early, staring briefly at the ceiling fan.',
+          energyDelta: 10,
+          happinessDelta: -3,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_family_remit_call',
+    title: 'Late-Night Video Call from Home',
+    category: 'Social',
+    description:
+      'Your family calls on WhatsApp video. Everyone says they’re fine, though you catch your mother mentioning a sudden roof/medical bill back home.',
+    weight: 8,
+    choices: [
+      {
+        id: 'send_extra_120',
+        label: 'Send an extra $120 home right away',
+        hint: '-$120 cash, +14 Happiness, +4 Reputation, -6 Stress',
+        requireCash: 120,
+        resolve: () => ({
+          narrative:
+            'Watching their shoulders drop with relief over video makes every overtime hour feel worth it.',
+          cashDelta: -120,
+          happinessDelta: 14,
+          reputationDelta: 4,
+          stressDelta: -6,
+        }),
+      },
+      {
+        id: 'send_50',
+        label: 'Send $50 and promise more after payday',
+        hint: '-$50 cash, +6 Happiness, +3 Stress',
+        requireCash: 50,
+        resolve: () => ({
+          narrative:
+            'You transfer what you can safely spare without risking eviction. They tell you to eat properly first.',
+          cashDelta: -50,
+          happinessDelta: 6,
+          stressDelta: 3,
+        }),
+      },
+      {
+        id: 'explain_tight',
+        label: 'Be honest about tight finances this week',
+        hint: '$0 spent, +8 Stress, -8 Happiness',
+        resolve: () => ({
+          narrative:
+            'They reassure you gently, yet the guilt lingers after the call ends.',
+          stressDelta: 8,
+          happinessDelta: -8,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_homesickness',
+    title: 'The Quiet Sunday Homesickness Wave',
+    category: 'Social',
+    description:
+      'Sunday rain patters against the HDB window while neighbours cook family dinner next door. For a moment, Singapore feels vast, loud, and impossibly far from home.',
+    weight: 9,
+    choices: [
+      {
+        id: 'cook_comfort_meal',
+        label: 'Buy home ingredients & cook a comfort dish ($16)',
+        hint: '-$16 cash, +14 Happiness, -14 Stress, +4 Health',
+        requireCash: 16,
+        resolve: () => ({
+          narrative:
+            'You share a portion with Mateo and Auntie Lim. Good food turns a rented room into a tiny home.',
+          cashDelta: -16,
+          happinessDelta: 14,
+          stressDelta: -14,
+          healthDelta: 4,
+          npcId: 'auntie_lim',
+          npcRelDelta: 6,
+        }),
+      },
+      {
+        id: 'walk_free',
+        label: 'Walk through the park & call an old friend',
+        hint: '$0 spent, -8 Stress, +7 Happiness',
+        resolve: () => ({
+          narrative:
+            'An hour under tropical rain trees and a funny voice note from home steady your heartbeat.',
+          stressDelta: -8,
+          happinessDelta: 7,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_helpful_contact',
+    title: 'Connection at the MRT Queue',
+    category: 'Social',
+    description:
+      'During a minor train delay, you help a stressed-out stranger retrieve a dropped folder of design boards. Turns out they run freelance projects nearby.',
+    weight: 7,
+    choices: [
+      {
+        id: 'exchange_linkedin',
+        label: 'Chat warmly & exchange contacts',
+        hint: '+6 Reputation, +3 Skills, +6 Chloe rel',
+        resolve: () => ({
+          narrative:
+            'By the time the train arrives, you’ve landed a warm contact and a neat $30 micro-referral.',
+          cashDelta: 30,
+          reputationDelta: 6,
+          skillsDelta: 3,
+          npcId: 'chloe',
+          npcRelDelta: 6,
+        }),
+      },
+      {
+        id: 'quick_nod',
+        label: 'Hand it over with a polite smile',
+        hint: '+3 Reputation, +3 Happiness',
+        resolve: () => ({
+          narrative: 'A tiny moment of kindness in rush-hour Singapore.',
+          reputationDelta: 3,
+          happinessDelta: 3,
+        }),
+      },
+    ],
+  },
+
+  // CAREER EVENTS
+  {
+    id: 'ev_manager_overtime',
+    title: 'Urgent Overtime Request',
+    category: 'Career',
+    description:
+      'Your supervisor asks if you can stay late to rescue an urgent client shipment/report. Overtime pays well—if your energy holds.',
+    requireEmployed: true,
+    weight: 9,
+    choices: [
+      {
+        id: 'accept_ot',
+        label: 'Take the overtime shift (+$95)',
+        hint: '+$95 cash, -24 Energy, +12 Stress, +5 Reputation, +4 Bernard rel',
+        resolve: () => ({
+          narrative:
+            'By 9:30 PM your eyes blur, but the extra $95 hits immediately and management remembers who stepped up.',
+          cashDelta: 95,
+          energyDelta: -24,
+          stressDelta: 12,
+          reputationDelta: 5,
+          skillsDelta: 2,
+          npcId: 'bernard',
+          npcRelDelta: 4,
+        }),
+      },
+      {
+        id: 'decline_ot',
+        label: 'Explain you have personal commitments tonight',
+        hint: '-2 Stress, protect health & energy',
+        resolve: () => ({
+          narrative: 'You set a healthy boundary and leave on time. Tomorrow’s energy matters too.',
+          stressDelta: -2,
+          happinessDelta: 3,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_salary_raise_review',
+    title: 'Mid-Contract Performance Check-In',
+    category: 'Career',
+    description:
+      'Your manager pulls you into a glass meeting room for an impromptu performance review.',
+    requireEmployed: true,
+    minDay: 6,
+    weight: 6,
+    choices: [
+      {
+        id: 'pitch_raise',
+        label: 'Present your track record & ask for a 10% raise',
+        hint: 'Succeeds if Reputation >= 45 or Skills >= 55',
+        resolve: ({ stats }) => {
+          if (stats.reputation >= 45 || stats.skills >= 55) {
+            return {
+              narrative:
+                'Your manager checks your metrics and nods: "Fair point—we’ll bump your daily rate by 10% starting today!"',
+              raiseSalaryPct: 10,
+              happinessDelta: 10,
+              reputationDelta: 4,
+            };
+          }
+          return {
+            narrative:
+              'Manager smiles awkwardly: "Let’s hit a few more milestones first, okay?" Still, they appreciate the initiative.',
+            reputationDelta: 1,
+            stressDelta: 4,
+          };
+        },
+      },
+      {
+        id: 'ask_training',
+        label: 'Ask for mentorship & skill training instead',
+        hint: '+5 Skills, +4 Reputation, -3 Stress',
+        resolve: () => ({
+          narrative:
+            'Your manager pairs you with a senior lead for a hands-on workshop. Skills surge!',
+          skillsDelta: 5,
+          reputationDelta: 4,
+          stressDelta: -3,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_freelance_commission',
+    title: 'Surprise Side Commission',
+    category: 'Career',
+    description:
+      'An acquaintance running a small neighbourhood cafe needs someone to fix their menu/spreadsheet/site urgently tonight for $110.',
+    weight: 8,
+    choices: [
+      {
+        id: 'do_commission',
+        label: 'Take the rush job tonight',
+        hint: '+$110 cash, -1 Time, -18 Energy, +3 Skills',
+        resolve: () => ({
+          narrative:
+            'Two hours of laser focus over iced kopi and the cafe owner PayNows $110 with three fire emojis.',
+          cashDelta: 110,
+          timeDelta: -1,
+          energyDelta: -18,
+          stressDelta: 6,
+          skillsDelta: 3,
+          reputationDelta: 3,
+        }),
+      },
+      {
+        id: 'refer_friend',
+        label: 'Refer Mateo/Kelvin for goodwill',
+        hint: '+$25 referral cut, +7 Kelvin rel, +4 Reputation',
+        resolve: () => ({
+          narrative:
+            'You connect them seamlessly and earn a $25 referral thank-you while keeping your evening free.',
+          cashDelta: 25,
+          reputationDelta: 4,
+          npcId: 'kelvin',
+          npcRelDelta: 7,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_burnout_warning',
+    title: 'Running on Fumes',
+    category: 'Health',
+    isNegative: true,
+    description:
+      'You catch yourself trying to tap your room key against the MRT gantry. Your stress levels are flashing red.',
+    minStress: 60,
+    weight: 10,
+    choices: [
+      {
+        id: 'take_spa_rest',
+        label: 'Book a proper rest & foot reflexology ($35)',
+        hint: '-$35 cash, -22 Stress, +20 Energy, +10 Happiness',
+        requireCash: 35,
+        resolve: () => ({
+          narrative:
+            'One hour of shoulder massage and quiet breathing resets your nervous system completely.',
+          cashDelta: -35,
+          stressDelta: -22,
+          energyDelta: 20,
+          happinessDelta: 10,
+          healthDelta: 5,
+        }),
+      },
+      {
+        id: 'park_breather',
+        label: 'Sit quietly at East Coast / Marina lawn ($0)',
+        hint: '-1 Time, -12 Stress, +8 Energy, +5 Happiness',
+        resolve: () => ({
+          narrative:
+            'Sea breeze, container ships on the horizon, zero notifications for an hour.',
+          timeDelta: -1,
+          stressDelta: -12,
+          energyDelta: 8,
+          happinessDelta: 5,
+        }),
+      },
+    ],
+  },
+
+  // LOCATION-SPECIFIC EVENTS
+  {
+    id: 'ev_loc_mustafa',
+    title: '2 AM Mustafa Shopping Spiral',
+    category: 'Funny',
+    locations: ['little_india'],
+    description:
+      'You walked into Mustafa Centre for a $3 toothbrush and emerged holding bulk chocolates, a voltage adapter, and a surprisingly well-priced appliance.',
+    weight: 11,
+    choices: [
+      {
+        id: 'flip_snack_box',
+        label: 'Grab 3 discounted snack packs to resell ($30)',
+        hint: '-$30 cash, +3 Imported Snacks',
+        requireCash: 30,
+        resolve: () => ({
+          narrative:
+            'You spot an unbelievable bulk promotion and bag 3 snack boxes before heading out!',
+          cashDelta: -30,
+          freeItem: { itemId: 'imported_snacks', qty: 3 },
+          happinessDelta: 5,
+        }),
+      },
+      {
+        id: 'visit_muthu',
+        label: 'Stop by Muthu’s stall for $3 Teh Tarik instead',
+        hint: '-$3 cash, +10 Energy, +6 Muthu rel',
+        requireCash: 3,
+        resolve: () => ({
+          narrative:
+            'Muthu laughs at your shopping restraint and pulls an extra-frothy cup.',
+          cashDelta: -3,
+          energyDelta: 10,
+          happinessDelta: 6,
+          npcId: 'muthu',
+          npcRelDelta: 6,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_loc_orchard_sticker',
+    title: 'Orchard Street Survey Ambush',
+    category: 'Funny',
+    locations: ['orchard', 'bugis'],
+    description:
+      'A hyper-enthusiastic promo team corners you outside Ngee Ann City offering a "free skincare sample" that turns into a 20-minute VIP package pitch.',
+    weight: 10,
+    choices: [
+      {
+        id: 'use_singapore_no',
+        label: 'Master the polite Singaporean "Cannot, rushing!"',
+        hint: '+3 Reputation, +3 Happiness, zero time wasted',
+        resolve: () => ({
+          narrative:
+            'With a crisp nod and rapid walking speed, you glide past untouched. Peak urban skill.',
+          reputationDelta: 3,
+          happinessDelta: 3,
+        }),
+      },
+      {
+        id: 'observe_sales',
+        label: 'Listen for 5 mins to study their sales pitch',
+        hint: '-1 Time, +4 Skills, free fashion sample!',
+        resolve: () => ({
+          narrative:
+            'You decline the upsell cleanly yet walk away with sharp persuasion notes and a free accessory gift.',
+          timeDelta: -1,
+          skillsDelta: 4,
+          freeItem: { itemId: 'fashion_accessories', qty: 1 },
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_loc_woodlands_jam',
+    title: 'Causeway Queue Intel',
+    category: 'Financial',
+    locations: ['woodlands'],
+    description:
+      'Cross-border shoppers outside Woodlands MRT are offloading unopened Malaysian biscuits and supplements because their bags are too heavy.',
+    weight: 11,
+    choices: [
+      {
+        id: 'buy_excess',
+        label: 'Buy 2 health tonic packs at distress price ($40)',
+        hint: '-$40 cash, +2 Health Supplements (worth ~$110+)',
+        requireCash: 40,
+        resolve: () => ({
+          narrative:
+            'Instant arbitrage! You stash two sealed boxes of herbal tonics to sell in Chinatown or CBD.',
+          cashDelta: -40,
+          freeItem: { itemId: 'health_supplements', qty: 2 },
+          happinessDelta: 6,
+        }),
+      },
+      {
+        id: 'just_chat',
+        label: 'Trade traffic tips & move on',
+        hint: '+4 Mei Ling rel, +2 Happiness',
+        resolve: () => ({
+          narrative: 'Useful tips on avoiding Friday 6 PM checkpoint gridlock.',
+          npcId: 'mei_ling',
+          npcRelDelta: 4,
+          happinessDelta: 2,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_loc_cbd_pitch',
+    title: 'Raffles Place Elevator Pitch',
+    category: 'Career',
+    locations: ['raffles_place', 'marina_bay'],
+    description:
+      'While waiting for coffee in a CBD lobby, a startup director asks what you do in Singapore.',
+    weight: 10,
+    choices: [
+      {
+        id: 'sharp_pitch',
+        label: 'Deliver a crisp 20-second pitch',
+        hint: '+6 Reputation, +4 Skills, +5 Bernard rel',
+        resolve: () => ({
+          narrative:
+            'They hand you a business card and invite you to message next time roles open.',
+          reputationDelta: 6,
+          skillsDelta: 4,
+          npcId: 'bernard',
+          npcRelDelta: 5,
+          happinessDelta: 5,
+        }),
+      },
+      {
+        id: 'humble_chat',
+        label: 'Chat casually about surviving CBD lunch prices',
+        hint: '+4 Happiness, -4 Stress, +3 Reputation',
+        resolve: () => ({
+          narrative:
+            'They laugh at your $16 salad joke and insist on buying your coffee.',
+          happinessDelta: 4,
+          stressDelta: -4,
+          reputationDelta: 3,
+          cashDelta: 6,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_loc_clementi_grad',
+    title: 'Graduating Senior Moving-Out Sale',
+    category: 'Financial',
+    locations: ['clementi', 'jurong_east'],
+    description:
+      'An international senior flying home tomorrow posts on the dorm board: foldable bicycle + study gear going ultra-cheap tonight.',
+    weight: 11,
+    choices: [
+      {
+        id: 'snag_bike',
+        label: 'Buy the foldable bike for $75',
+        hint: '-$75 cash, +1 Foldable Bike (takes 3 storage, sells ~$165+)',
+        requireCash: 75,
+        resolve: () => ({
+          narrative:
+            'Brakes work great, folds cleanly! You can flip it in Marina Bay or Paya Lebar for solid profit.',
+          cashDelta: -75,
+          freeItem: { itemId: 'bicycles', qty: 1 },
+          happinessDelta: 6,
+        }),
+      },
+      {
+        id: 'help_pack_free',
+        label: 'Help them pack and get a free charger',
+        hint: '-10 Energy, +1 Phone Accessory',
+        resolve: () => ({
+          narrative:
+            'They thank you profusely and hand you a brand-new spare GaN charger.',
+          energyDelta: -10,
+          freeItem: { itemId: 'phone_accessories', qty: 1 },
+          reputationDelta: 3,
+        }),
+      },
+    ],
+  },
+  // Persona-specific events (2 per character preset)
+  {
+    id: 'my_causeway_jam',
+    title: 'Causeway Two-Hour Crawl',
+    category: 'Funny',
+    allowedCharacters: ['malaysian'],
+    description:
+      'Morning traffic across the Causeway stalls past Woodlands Checkpoint, and your supervisor texts asking for an ETA.',
+    weight: 10,
+    choices: [
+      {
+        id: 'walk_causeway',
+        label: 'Power-walk across the link and sprint for the MRT',
+        hint: '-15 Energy, +5 Stress, +4 Reputation',
+        resolve: () => ({
+          narrative:
+            'You clear immigration on foot in humid air and still clock in before standup. Your boss nods with respect.',
+          energyDelta: -15,
+          stressDelta: 5,
+          reputationDelta: 4,
+        }),
+      },
+      {
+        id: 'grab_carpool',
+        label: 'Split a cross-border carpool ride once past customs',
+        hint: '-$28 cash, -3 Stress, +2 Energy',
+        requireCash: 28,
+        resolve: () => ({
+          narrative:
+            'Splitting the fare with three fellow commuters saves your legs and gets you in dry and calm.',
+          cashDelta: -28,
+          stressDelta: -3,
+          energyDelta: 2,
+        }),
+      },
+      {
+        id: 'honest_leave',
+        label: 'Send a timestamped traffic photo and take half-day leave',
+        hint: '-$35 cash, -6 Stress, +5 Happiness',
+        requireCash: 35,
+        resolve: () => ({
+          narrative:
+            'Your manager accepts the photo proof. You grab slow kaya toast at Marsiling instead of stressing on the highway.',
+          cashDelta: -35,
+          stressDelta: -6,
+          happinessDelta: 5,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'my_weekend_snack_haul',
+    title: 'Johor Bahru Weekend Restock',
+    category: 'Financial',
+    allowedCharacters: ['malaysian'],
+    description:
+      'During a quick trip home across the border, you spot wholesale coffee packs and festive snacks that colleagues in Singapore always ask for.',
+    weight: 10,
+    choices: [
+      {
+        id: 'bring_snacks',
+        label: 'Pack two duty-compliant batches for resale',
+        hint: '-$42 cash, +2 Imported Snacks',
+        requireCash: 42,
+        resolve: () => ({
+          narrative:
+            'Everything clears customs cleanly inside your backpack. Office mates are already eyeing your stash.',
+          cashDelta: -42,
+          freeItem: { itemId: 'imported_snacks', qty: 2 },
+        }),
+      },
+      {
+        id: 'home_cooked_break',
+        label: 'Skip reselling and enjoy home-cooked dinner with family',
+        hint: '+10 Energy, -12 Stress, +10 Happiness',
+        resolve: () => ({
+          narrative:
+            'A warm home meal and zero luggage weight leave you genuinely recharged for the week ahead.',
+          energyDelta: 10,
+          stressDelta: -12,
+          happinessDelta: 10,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'in_oncall_outage',
+    title: '2 AM Production Pager Alert',
+    category: 'Career',
+    allowedCharacters: ['indian_it'],
+    description:
+      'Your regional cluster throws memory spikes right before a client review, and Slack lights up asking who can jump on the incident bridge.',
+    weight: 10,
+    choices: [
+      {
+        id: 'solo_hotfix',
+        label: 'Ship the hotfix solo overnight for an emergency bonus',
+        hint: '-18 Energy, +12 Stress, +5 Skills, +7 Reputation, +$120 cash',
+        resolve: () => ({
+          narrative:
+            'You trace the connection pool leak at 3:40 AM and deploy a clean patch. Management sends a spot bonus.',
+          energyDelta: -18,
+          stressDelta: 12,
+          skillsDelta: 5,
+          reputationDelta: 7,
+          cashDelta: 120,
+        }),
+      },
+      {
+        id: 'pair_with_raju',
+        label: 'Ring Raju to debug it together over masala tea',
+        hint: '-10 Energy, +2 Skills, +4 Happiness, +6 Raju Affinity',
+        resolve: () => ({
+          narrative:
+            'Two pairs of eyes spot the bad config in twenty minutes, and Raju insists on treating you at breakfast.',
+          energyDelta: -10,
+          skillsDelta: 2,
+          happinessDelta: 4,
+          npcId: 'raju',
+          npcRelDelta: 6,
+        }),
+      },
+      {
+        id: 'clean_handoff',
+        label: 'Stabilize alerts and hand off a tidy runbook',
+        hint: '-8 Energy, +3 Skills, +4 Reputation',
+        resolve: () => ({
+          narrative:
+            'No heroics needed—your disciplined rollback checklist keeps SLA intact and protects your sleep.',
+          energyDelta: -8,
+          skillsDelta: 3,
+          reputationDelta: 4,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'in_deepavali_tiffin',
+    title: 'Tekka Home-Cooked Tiffin Drop',
+    category: 'Social',
+    allowedCharacters: ['indian_it'],
+    description:
+      'A family friend passing through Little India drops off a stacked steel tiffin filled with fresh biryani, dhal, and gulab jamun.',
+    weight: 10,
+    choices: [
+      {
+        id: 'share_tiffin',
+        label: 'Host a flatmate potluck around the tiffin',
+        hint: '-$15 cash for drinks, -10 Stress, +10 Happiness, +5 Reputation, +8 Energy',
+        requireCash: 15,
+        resolve: () => ({
+          narrative:
+            'You pick up cold drinks downstairs and everyone gathers around the table. Your whole corridor is in a better mood.',
+          cashDelta: -15,
+          stressDelta: -10,
+          happinessDelta: 10,
+          reputationDelta: 5,
+          energyDelta: 8,
+        }),
+      },
+      {
+        id: 'savor_alone',
+        label: 'Portion it neatly for three days of comfort lunches',
+        hint: '+12 Energy, -8 Stress, +7 Happiness, +2 Health',
+        resolve: () => ({
+          narrative:
+            'Proper home spices beat hurried food-court meals all week long, lifting your energy and mood.',
+          energyDelta: 12,
+          stressDelta: -8,
+          happinessDelta: 7,
+          healthDelta: 2,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ph_remittance_rate',
+    title: 'Lucky Plaza Strong Exchange Window',
+    category: 'Financial',
+    allowedCharacters: ['filipino_service'],
+    description:
+      'Remittance counters at Lucky Plaza post a rare spike in the peso rate just as school fees and family bills come due back home.',
+    weight: 10,
+    choices: [
+      {
+        id: 'send_home',
+        label: 'Remit $120 while the rate is at its peak',
+        hint: '-$120 cash, -12 Stress, +14 Happiness, +6 Reputation',
+        requireCash: 120,
+        resolve: () => ({
+          narrative:
+            'Your family texts a relieved thank-you minutes after pickup. Knowing they are covered lifts a huge weight off your shoulders.',
+          cashDelta: -120,
+          stressDelta: -12,
+          happinessDelta: 14,
+          reputationDelta: 6,
+        }),
+      },
+      {
+        id: 'pool_balikbayan',
+        label: 'Split a care parcel batch with Mateo and coworkers',
+        hint: '-$55 cash, +1 Imported Snacks, +8 Happiness, +5 Mateo Affinity',
+        requireCash: 55,
+        resolve: () => ({
+          narrative:
+            'Buying treats in bulk leaves extra snacks in your bag and cements strong camaraderie with your crew.',
+          cashDelta: -55,
+          freeItem: { itemId: 'imported_snacks', qty: 1 },
+          happinessDelta: 8,
+          npcId: 'mateo',
+          npcRelDelta: 5,
+        }),
+      },
+      {
+        id: 'hold_buffer',
+        label: 'Keep your Singapore rent buffer intact this week',
+        hint: '+4 Stress, +2 Skills',
+        resolve: () => ({
+          narrative:
+            'You explain the timing to family and protect your cash reserve against upcoming rent.',
+          stressDelta: 4,
+          skillsDelta: 2,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ph_sunday_choir',
+    title: 'Sunday Lawn Potluck & Jam',
+    category: 'Social',
+    allowedCharacters: ['filipino_service'],
+    description:
+      'After six straight shifts on your feet, community friends invite you to an afternoon picnic with acoustic guitar, adobo, and karaoke.',
+    weight: 10,
+    choices: [
+      {
+        id: 'join_jam',
+        label: 'Bring iced drinks and sing until sunset',
+        hint: '-$22 cash, -16 Stress, +14 Happiness, +6 Energy, +5 Mateo Affinity',
+        requireCash: 22,
+        resolve: () => ({
+          narrative:
+            'Laughter, home-style dishes, and acoustic classics wipe away an entire week of customer-service fatigue.',
+          cashDelta: -22,
+          stressDelta: -16,
+          happinessDelta: 14,
+          energyDelta: 6,
+          npcId: 'mateo',
+          npcRelDelta: 5,
+        }),
+      },
+      {
+        id: 'rest_dorm',
+        label: 'Stay in for quiet laundry and deep sleep',
+        hint: '+16 Energy, -8 Stress, +3 Health',
+        resolve: () => ({
+          narrative:
+            'Uninterrupted rest lets your feet recover completely before Monday morning roster starts.',
+          energyDelta: 16,
+          stressDelta: -8,
+          healthDelta: 3,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'stu_parttime_cap',
+    title: 'Term-Time Work Hour Audit',
+    category: 'Career',
+    allowedCharacters: ['intl_student'],
+    description:
+      'Student services emails a compliance check reminding Student Pass holders not to exceed the 16-hour weekly term-time part-time limit.',
+    weight: 10,
+    choices: [
+      {
+        id: 'campus_tutoring',
+        label: 'Keep shifts strictly within cap and tutor underclassmen',
+        hint: '+$45 cash, -4 Stress, +4 Skills, +4 Reputation',
+        resolve: () => ({
+          narrative:
+            'Your hour logs pass cleanly and your junior tutees gladly pay for a clean exam walkthrough.',
+          cashDelta: 45,
+          stressDelta: -4,
+          skillsDelta: 4,
+          reputationDelta: 4,
+        }),
+      },
+      {
+        id: 'package_notes',
+        label: 'Turn your lab notes into a sellable digital study pack',
+        hint: '-10 Energy, +3 Skills, +1 Digital Services',
+        resolve: () => ({
+          narrative:
+            'You polish diagrams and code snippets into a crisp template bundle ready to sell across the island.',
+          energyDelta: -10,
+          skillsDelta: 3,
+          freeItem: { itemId: 'digital_services', qty: 1 },
+        }),
+      },
+      {
+        id: 'grind_labs',
+        label: 'Pause side shifts and focus wholly on graded lab prep',
+        hint: '-12 Energy, +6 Skills, +5 Stress',
+        resolve: () => ({
+          narrative:
+            'Intense library hours boost your technical mastery sharply, though your shoulders feel the tension.',
+          energyDelta: -12,
+          skillsDelta: 6,
+          stressDelta: 5,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'stu_hall_supper',
+    title: 'Midnight Clementi Supper Run',
+    category: 'Health',
+    allowedCharacters: ['intl_student'],
+    description:
+      'Your project group finally fixes the last bug at 11:45 PM and votes to hit the 24-hour prata and teh tarik stall.',
+    weight: 10,
+    choices: [
+      {
+        id: 'join_supper',
+        label: 'Split crispy cheese prata and teh halia with the crew',
+        hint: '-$12 cash, -12 Stress, +10 Happiness, +4 Energy, +3 Reputation',
+        requireCash: 12,
+        resolve: () => ({
+          narrative:
+            'Warm prata at midnight turns stressed teammates into lifelong friends.',
+          cashDelta: -12,
+          stressDelta: -12,
+          happinessDelta: 10,
+          energyDelta: 4,
+          reputationDelta: 3,
+        }),
+      },
+      {
+        id: 'sleep_early',
+        label: 'Head straight back to hostel for eight real hours of sleep',
+        hint: '+15 Energy, +4 Health, -6 Stress',
+        resolve: () => ({
+          narrative:
+            'Skipping greasy midnight snacks pays off at 8 AM when you wake up sharp and refreshed.',
+          energyDelta: 15,
+          healthDelta: 4,
+          stressDelta: -6,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'eu_aircon_shock',
+    title: 'SP Utilities Sticker Shock',
+    category: 'Housing',
+    allowedCharacters: ['european_expat'],
+    description:
+      'Your bright Bugis apartment felt breezy until the quarterly electricity bill arrives after running the air-con through humid afternoons.',
+    weight: 10,
+    choices: [
+      {
+        id: 'pay_and_audit',
+        label: 'Settle the bill and switch to standing fan plus timer mode',
+        hint: '-$110 cash, +3 Skills, -4 Stress',
+        requireCash: 110,
+        resolve: () => ({
+          narrative:
+            'Ouch—but setting smart sleep timers cuts future burn fast without losing sleep.',
+          cashDelta: -110,
+          skillsDelta: 3,
+          stressDelta: -4,
+        }),
+      },
+      {
+        id: 'cowork_library',
+        label: 'Trim utility usage by working out of public libraries',
+        hint: '-$45 cash, +3 Skills, +4 Happiness',
+        requireCash: 45,
+        resolve: () => ({
+          narrative:
+            'You pay a partial installment and discover quiet heritage reading rooms with free cold air.',
+          cashDelta: -45,
+          skillsDelta: 3,
+          happinessDelta: 4,
+        }),
+      },
+      {
+        id: 'defer_bill',
+        label: 'Defer payment until your next client retainer clears',
+        hint: '+10 Stress, -6 Happiness, -3 Reputation',
+        resolve: () => ({
+          narrative:
+            'The overdue reminder sits awkwardly on your kitchen counter, nagging at you every morning.',
+          stressDelta: 10,
+          happinessDelta: -6,
+          reputationDelta: -3,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'eu_design_pitch',
+    title: 'Kampong Glam Boutique Coffee Pitch',
+    category: 'Career',
+    allowedCharacters: ['european_expat'],
+    description:
+      'A creative founder Chloe introduced you to asks for a fast brand moodboard deck over flat whites along Haji Lane.',
+    weight: 10,
+    choices: [
+      {
+        id: 'deliver_deck',
+        label: 'Sprint an afternoon deck for an immediate consulting fee',
+        hint: '-14 Energy, +$180 cash, +4 Skills, +6 Reputation, +5 Chloe Affinity',
+        resolve: () => ({
+          narrative:
+            'Your clean typography lands the brief on the spot, and Chloe adds you to her go-to freelance roster.',
+          energyDelta: -14,
+          cashDelta: 180,
+          skillsDelta: 4,
+          reputationDelta: 6,
+          npcId: 'chloe',
+          npcRelDelta: 5,
+        }),
+      },
+      {
+        id: 'barter_studio_gear',
+        label: 'Trade quick direction for surplus studio fashion samples',
+        hint: '-8 Energy, +1 Fashion Accessories, +4 Chloe Affinity',
+        resolve: () => ({
+          narrative:
+            'They happily swap a boutique tote and accessory pack worth plenty in Orchard or Marina Bay.',
+          energyDelta: -8,
+          freeItem: { itemId: 'fashion_accessories', qty: 1 },
+          npcId: 'chloe',
+          npcRelDelta: 4,
+        }),
+      },
+    ],
+  },
+  // Additional persona-specific events (3 more per character preset = 5 each)
+  {
+    id: 'my_kopitiam_fluency',
+    title: 'Kopitiam Ordering Wizardry',
+    category: 'Social',
+    allowedCharacters: ['malaysian'],
+    description:
+      'During lunch rush, two bewildered newcomers freeze in front of a fast-talking drink stall uncle while the queue grows restless.',
+    weight: 10,
+    choices: [
+      {
+        id: 'translate_orders',
+        label: 'Translate their requests into crisp kopi-o kosong peng',
+        hint: '-6 Energy, +6 Reputation, +8 Happiness, +5 Uncle Tan Affinity',
+        resolve: () => ({
+          narrative:
+            'The uncle grins at your speed and slips an extra piece of kaya toast onto your saucer.',
+          energyDelta: -6,
+          reputationDelta: 6,
+          happinessDelta: 8,
+          npcId: 'uncle_tan',
+          npcRelDelta: 5,
+        }),
+      },
+      {
+        id: 'treat_teh_chat',
+        label: 'Buy a $3 teh tarik and swap hometown banter with the uncle',
+        hint: '-$3 cash, -8 Stress, +6 Happiness, +6 Uncle Tan Affinity',
+        requireCash: 3,
+        resolve: () => ({
+          narrative:
+            'Five minutes of easy Hokkien-and-Malay banter feels just like home across the border.',
+          cashDelta: -3,
+          stressDelta: -8,
+          happinessDelta: 6,
+          npcId: 'uncle_tan',
+          npcRelDelta: 6,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'my_spass_quota_squeeze',
+    title: 'S Pass Quota Renewal Crunch',
+    category: 'Career',
+    allowedCharacters: ['malaysian'],
+    description:
+      'HR quietly warns that S Pass headcount quotas are tightening this quarter, so versatile multi-role staff get priority at renewal.',
+    weight: 10,
+    choices: [
+      {
+        id: 'cross_train',
+        label: 'Volunteer to master POS and warehouse stock software',
+        hint: '-14 Energy, +6 Stress, +5 Skills, +7 Reputation',
+        resolve: () => ({
+          narrative:
+            'Covering two extra stations makes you indispensable when the quota spreadsheet is reviewed.',
+          energyDelta: -14,
+          stressDelta: 6,
+          skillsDelta: 5,
+          reputationDelta: 7,
+        }),
+      },
+      {
+        id: 'evening_course',
+        label: 'Buy a certified spreadsheet & ops handbook for night study',
+        hint: '-$38 cash, +6 Skills, +4 Reputation',
+        requireCash: 38,
+        resolve: () => ({
+          narrative:
+            'Your automated shift tracker catches management’s eye the very next Monday.',
+          cashDelta: -38,
+          skillsDelta: 6,
+          reputationDelta: 4,
+        }),
+      },
+      {
+        id: 'stay_steady',
+        label: 'Keep a steady pace and avoid burning out mid-week',
+        hint: '+4 Energy, -4 Stress',
+        resolve: () => ({
+          narrative:
+            'You stick cleanly to your duties without volunteering away your health.',
+          energyDelta: 4,
+          stressDelta: -4,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'my_bak_kwa_errand',
+    title: 'Festive Bak Kwa Courier Favor',
+    category: 'Financial',
+    allowedCharacters: ['malaysian'],
+    description:
+      'A Singapore teammate begs you to bring back a sealed gift box of roasted snacks on your return trip and insists on paying an errand bonus.',
+    weight: 10,
+    choices: [
+      {
+        id: 'deliver_favor',
+        label: 'Pick up the parcel and collect the errand bonus',
+        hint: '-10 Energy, +$25 cash, +1 Imported Snacks, +5 Reputation',
+        resolve: () => ({
+          narrative:
+            'Your teammate covers your transport tip and insists you keep the spare factory-sealed pack for yourself.',
+          energyDelta: -10,
+          cashDelta: 25,
+          freeItem: { itemId: 'imported_snacks', qty: 1 },
+          reputationDelta: 5,
+        }),
+      },
+      {
+        id: 'polite_raincheck',
+        label: 'Decline politely to travel light this week',
+        hint: '+4 Energy, -3 Stress',
+        resolve: () => ({
+          narrative:
+            'Walking through customs hands-free saves you twenty minutes in the bus bay.',
+          energyDelta: 4,
+          stressDelta: -3,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'in_mustafa_midnight',
+    title: 'Midnight Clearance at Mustafa',
+    category: 'Financial',
+    allowedCharacters: ['indian_it'],
+    description:
+      'Strolling down Syed Alwi Road at 11:30 PM, you notice boxed power banks, travel adapters, and herbal desk balms marked down.',
+    weight: 10,
+    choices: [
+      {
+        id: 'grab_electronics',
+        label: 'Snag a discounted boxed power-gear bundle',
+        hint: '-$85 cash, -6 Energy, +1 Secondhand Electronics',
+        requireCash: 85,
+        resolve: () => ({
+          narrative:
+            'You inspect the seals under fluorescent lights and score hardware ready to flip uptown.',
+          cashDelta: -85,
+          energyDelta: -6,
+          freeItem: { itemId: 'secondhand_electronics', qty: 1 },
+        }),
+      },
+      {
+        id: 'herbal_balm',
+        label: 'Pick up masala tea tins and temple-grade neck balm',
+        hint: '-$18 cash, +6 Health, -8 Stress',
+        requireCash: 18,
+        resolve: () => ({
+          narrative:
+            'Ten minutes after getting home, warm ginger chai and balm melt away your monitor stiffness.',
+          cashDelta: -18,
+          healthDelta: 6,
+          stressDelta: -8,
+        }),
+      },
+      {
+        id: 'window_shop',
+        label: 'Browse the vibrant aisles and head home empty-handed',
+        hint: '-5 Stress, +4 Happiness',
+        resolve: () => ({
+          narrative:
+            'Just soaking in midnight Little India without spending a cent resets your mood.',
+          stressDelta: -5,
+          happinessDelta: 4,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'in_cert_voucher',
+    title: 'Cloud Certification Exam Window',
+    category: 'Career',
+    allowedCharacters: ['indian_it'],
+    description:
+      'Your engineering lead announces subsidized exam slots for a cloud architecture certification expiring at the end of the month.',
+    weight: 10,
+    choices: [
+      {
+        id: 'cram_and_sit',
+        label: 'Pay the co-pay, cram practice labs, and sit the exam',
+        hint: '-$60 cash, -16 Energy, +6 Stress, +8 Skills, +8 Reputation',
+        requireCash: 60,
+        resolve: () => ({
+          narrative:
+            'Pass badge unlocked! Your team lead forwards your score straight to senior leadership.',
+          cashDelta: -60,
+          energyDelta: -16,
+          stressDelta: 6,
+          skillsDelta: 8,
+          reputationDelta: 8,
+        }),
+      },
+      {
+        id: 'study_group_raju',
+        label: 'Run free whiteboard mock drills with Raju instead',
+        hint: '-10 Energy, +5 Skills, +5 Raju Affinity',
+        resolve: () => ({
+          narrative:
+            'Sketching distributed architectures on cafe napkins sharpens both of your interview instincts.',
+          energyDelta: -10,
+          skillsDelta: 5,
+          npcId: 'raju',
+          npcRelDelta: 5,
+        }),
+      },
+      {
+        id: 'skip_cycle',
+        label: 'Save your cash and defer to next quarter',
+        hint: '+6 Energy, -4 Stress',
+        resolve: () => ({
+          narrative:
+            'You protect your weekend sleep and keep your budget steady.',
+          energyDelta: 6,
+          stressDelta: -4,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'in_cricket_turf',
+    title: 'Sunday Kallang Tennis-Ball Cricket',
+    category: 'Health',
+    allowedCharacters: ['indian_it'],
+    description:
+      'Neighbors from Serangoon Road book a dawn open-field match near Kallang before the afternoon sun gets brutal.',
+    weight: 10,
+    choices: [
+      {
+        id: 'play_match',
+        label: 'Bowl six brisk overs and sprint the boundary',
+        hint: '-12 Energy, +6 Health, -14 Stress, +12 Happiness, +5 Muthu Affinity',
+        resolve: () => ({
+          narrative:
+            'Two diving catches draw loud cheers, and Muthu invites the whole squad for dosai afterwards.',
+          energyDelta: -12,
+          healthDelta: 6,
+          stressDelta: -14,
+          happinessDelta: 12,
+          npcId: 'muthu',
+          npcRelDelta: 5,
+        }),
+      },
+      {
+        id: 'spectate_chai',
+        label: 'Bring cold lime juice and keep score from the shade',
+        hint: '-$10 cash, -8 Stress, +8 Happiness, +4 Muthu Affinity',
+        requireCash: 10,
+        resolve: () => ({
+          narrative:
+            'Keeping the scoreboard lively under the trees feels refreshing without straining your knees.',
+          cashDelta: -10,
+          stressDelta: -8,
+          happinessDelta: 8,
+          npcId: 'muthu',
+          npcRelDelta: 4,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ph_double_shift_vip',
+    title: 'Tour Group Check-In Crunch',
+    category: 'Career',
+    allowedCharacters: ['filipino_service'],
+    description:
+      'Two tour buses arrive ahead of schedule during a short-staffed afternoon, filling the lobby with tired travelers.',
+    weight: 10,
+    choices: [
+      {
+        id: 'lead_floor',
+        label: 'Take charge of express check-ins and earn overtime incentive',
+        hint: '-16 Energy, +8 Stress, +$85 cash, +8 Reputation',
+        resolve: () => ({
+          narrative:
+            'Guests compliment your warmth by name, and the duty manager logs a crisp service bonus.',
+          energyDelta: -16,
+          stressDelta: 8,
+          cashDelta: 85,
+          reputationDelta: 8,
+        }),
+      },
+      {
+        id: 'team_huddle',
+        label: 'Split baggage tags and queue triage cleanly with Mateo’s crew',
+        hint: '-10 Energy, +5 Reputation, +6 Happiness, +4 Mateo Affinity',
+        resolve: () => ({
+          narrative:
+            'Working in sync turns potential chaos into a smooth twenty-minute turnaround.',
+          energyDelta: -10,
+          reputationDelta: 5,
+          happinessDelta: 6,
+          npcId: 'mateo',
+          npcRelDelta: 4,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ph_balut_karaoke_night',
+    title: 'Payday Karaoke & Skewers Night',
+    category: 'Social',
+    allowedCharacters: ['filipino_service'],
+    description:
+      'Your Paya Lebar circle books a cozy karaoke room for grilled skewers, pancit noodles, and classic power ballads.',
+    weight: 10,
+    choices: [
+      {
+        id: 'host_round',
+        label: 'Chip in for the full spread and belt out top hits',
+        hint: '-$28 cash, -18 Stress, +15 Happiness, +5 Mateo Affinity',
+        requireCash: 28,
+        resolve: () => ({
+          narrative:
+            'Two hours of laughter and choruses send everyone back with lighter hearts.',
+          cashDelta: -28,
+          stressDelta: -18,
+          happinessDelta: 15,
+          npcId: 'mateo',
+          npcRelDelta: 5,
+        }),
+      },
+      {
+        id: 'drop_by_briefly',
+        label: 'Stop by for one song and split a small snack plate',
+        hint: '-$8 cash, -8 Stress, +8 Happiness',
+        requireCash: 8,
+        resolve: () => ({
+          narrative:
+            'You catch the best company without overspending your weekly allowance.',
+          cashDelta: -8,
+          stressDelta: -8,
+          happinessDelta: 8,
+        }),
+      },
+      {
+        id: 'video_call_home',
+        label: 'Stay in and share dinner over video call with family',
+        hint: '+8 Energy, -6 Stress, +10 Happiness',
+        resolve: () => ({
+          narrative:
+            'Hearing everyone’s jokes from back home recharges you for zero dollars.',
+          energyDelta: 8,
+          stressDelta: -6,
+          happinessDelta: 10,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ph_standing_shift_care',
+    title: 'Ten-Hour Shift Arch Relief',
+    category: 'Health',
+    allowedCharacters: ['filipino_service'],
+    description:
+      'Back-to-back shifts on marble floors leave your heels throbbing right before another busy weekend roster.',
+    weight: 10,
+    choices: [
+      {
+        id: 'orthopedic_insoles',
+        label: 'Pick up cushioned insoles and cooling muscle gel',
+        hint: '-$32 cash, +10 Health, +8 Energy, -6 Stress',
+        requireCash: 32,
+        resolve: () => ({
+          narrative:
+            'Your shoes feel brand new the next morning, sparing your knees all week.',
+          cashDelta: -32,
+          healthDelta: 10,
+          energyDelta: 8,
+          stressDelta: -6,
+        }),
+      },
+      {
+        id: 'hot_salt_soak',
+        label: 'Do a warm Epsom salt foot soak and calf stretches',
+        hint: '+6 Health, +10 Energy, -5 Stress',
+        resolve: () => ({
+          narrative:
+            'Twenty quiet minutes with warm water and stretching eases the tightness fast.',
+          healthDelta: 6,
+          energyDelta: 10,
+          stressDelta: -5,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'stu_cca_fair',
+    title: 'Campus Club & Case Comp Rush',
+    category: 'Social',
+    allowedCharacters: ['intl_student'],
+    description:
+      'Student club booths line the concourse, recruiting coordinators for an inter-university startup showcase with industry judges.',
+    weight: 10,
+    choices: [
+      {
+        id: 'join_organizing',
+        label: 'Step up as logistics lead and network with Kelvin',
+        hint: '-12 Energy, +4 Skills, +7 Reputation, +5 Kelvin Affinity',
+        resolve: () => ({
+          narrative:
+            'Running the stage timer puts you on first-name terms with two hiring panelists and Kelvin.',
+          energyDelta: -12,
+          skillsDelta: 4,
+          reputationDelta: 7,
+          npcId: 'kelvin',
+          npcRelDelta: 5,
+        }),
+      },
+      {
+        id: 'grab_freebies',
+        label: 'Grab sponsor tote bags and spare USB-C cables at the booths',
+        hint: '-4 Energy, +1 Phone Accessories, +4 Happiness',
+        resolve: () => ({
+          narrative:
+            'Freshmen leave empty-handed while you walk away with a mint branded fast-charging cable.',
+          energyDelta: -4,
+          freeItem: { itemId: 'phone_accessories', qty: 1 },
+          happinessDelta: 4,
+        }),
+      },
+      {
+        id: 'skip_crowds',
+        label: 'Slip into a quiet study pod to catch your breath',
+        hint: '+5 Energy, -6 Stress',
+        resolve: () => ({
+          narrative:
+            'An hour away from flyers and megaphones clears your mind nicely.',
+          energyDelta: 5,
+          stressDelta: -6,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'stu_textbook_flip',
+    title: 'Graduating Senior’s Study Desk Deal',
+    category: 'Financial',
+    allowedCharacters: ['intl_student'],
+    description:
+      'A departing final-year student posts a scientific calculator, desk lamp, and clean lab kit in the hall group for $30.',
+    weight: 10,
+    choices: [
+      {
+        id: 'buy_and_resell',
+        label: 'Pick up the bundle right away for resale or lab use',
+        hint: '-$30 cash, +3 Skills, +1 Secondhand Electronics',
+        requireCash: 30,
+        resolve: () => ({
+          narrative:
+            'The programmable calculator alone is worth quadruple what you paid.',
+          cashDelta: -30,
+          skillsDelta: 3,
+          freeItem: { itemId: 'secondhand_electronics', qty: 1 },
+        }),
+      },
+      {
+        id: 'borrow_library',
+        label: 'Stick to university library e-reserves and save the $30',
+        hint: '+3 Skills, -2 Stress',
+        resolve: () => ({
+          narrative:
+            'You bookmark every digital course pack in ten minutes without spending a cent.',
+          skillsDelta: 3,
+          stressDelta: -2,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'stu_dengue_fogging',
+    title: 'Hostel Block Dengue Fogging',
+    category: 'Health',
+    allowedCharacters: ['intl_student'],
+    description:
+      'Two dengue cases near Clementi trigger mandatory corridor checks and dense late-afternoon estate fogging.',
+    weight: 10,
+    choices: [
+      {
+        id: 'repellent_net',
+        label: 'Buy lemongrass patches and clear potted saucers thoroughly',
+        hint: '-$14 cash, +6 Health, +4 Reputation',
+        requireCash: 14,
+        resolve: () => ({
+          narrative:
+            'Inspectors give your doorway a clean nod, and mosquito bites stop overnight.',
+          cashDelta: -14,
+          healthDelta: 6,
+          reputationDelta: 4,
+        }),
+      },
+      {
+        id: 'library_shelter',
+        label: 'Camp in the air-conditioned central library until fogging clears',
+        hint: '-6 Energy, +4 Skills, +2 Health',
+        resolve: () => ({
+          narrative:
+            'You dodge every whiff of fogging smoke and finish an entire problem set in comfort.',
+          energyDelta: -6,
+          skillsDelta: 4,
+          healthDelta: 2,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'eu_networking_rooftop',
+    title: 'Boat Quay Creative Agency Mixer',
+    category: 'Social',
+    allowedCharacters: ['european_expat'],
+    description:
+      'Chloe forwards an invite to a breezy riverside agency mixer where independent founders trade briefs and referrals.',
+    weight: 10,
+    choices: [
+      {
+        id: 'attend_open_bar',
+        label: 'Join for craft sodas and pitch three creative leads',
+        hint: '-$40 cash, -8 Energy, +8 Reputation, +6 Chloe Affinity',
+        requireCash: 40,
+        resolve: () => ({
+          narrative:
+            'Two founders ask for your card before dessert, and Chloe introduces you around the whole terrace.',
+          cashDelta: -40,
+          energyDelta: -8,
+          reputationDelta: 8,
+          npcId: 'chloe',
+          npcRelDelta: 6,
+        }),
+      },
+      {
+        id: 'coffee_followup',
+        label: 'Skip the pricey bar tab and book morning coffee chats instead',
+        hint: '-4 Energy, +4 Reputation, +4 Chloe Affinity',
+        resolve: () => ({
+          narrative:
+            'Quiet 9 AM chats prove far more memorable—and cost a fraction of riverside bar prices.',
+          energyDelta: -4,
+          reputationDelta: 4,
+          npcId: 'chloe',
+          npcRelDelta: 4,
+        }),
+      },
+      {
+        id: 'evening_walk',
+        label: 'Take a solo sunset walk along the quay to unwind',
+        hint: '-10 Stress, +8 Happiness',
+        resolve: () => ({
+          narrative:
+            'Watching bumboats glide past lit shophouses reminds you why you moved here.',
+          stressDelta: -10,
+          happinessDelta: 8,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'eu_tropical_rain_ruin',
+    title: 'Sumatra Squall Window Leak',
+    category: 'Housing',
+    allowedCharacters: ['european_expat'],
+    description:
+      'A fierce pre-dawn Sumatra squall drives sideways rain against your Bugis louvre windows, leaving damp edges along the sill.',
+    weight: 10,
+    choices: [
+      {
+        id: 'buy_dehumidifier',
+        label: 'Buy moisture-trap tubs and weather-sealing tape',
+        hint: '-$48 cash, +5 Health, -6 Stress, +3 Reputation',
+        requireCash: 48,
+        resolve: () => ({
+          narrative:
+            'Your flat stays crisp and mold-free, and the landlord appreciates your proactive upkeep.',
+          cashDelta: -48,
+          healthDelta: 5,
+          stressDelta: -6,
+          reputationDelta: 3,
+        }),
+      },
+      {
+        id: 'wipe_and_ventilate',
+        label: 'Mop up immediately and run cross-ventilation all morning',
+        hint: '-12 Energy, +2 Health, -3 Stress',
+        resolve: () => ({
+          narrative:
+            'Elbow grease saves your rug just before the afternoon humidity climbs again.',
+          energyDelta: -12,
+          healthDelta: 2,
+          stressDelta: -3,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'eu_kopi_challenge',
+    title: 'Mastering the Kopitiam Uncle Test',
+    category: 'Funny',
+    allowedCharacters: ['european_expat'],
+    description:
+      'Refusing to pay $8 for another boutique flat white, you step up to a brisk neighborhood kopi stall to test your local vocabulary.',
+    weight: 10,
+    choices: [
+      {
+        id: 'order_kopi_c_kosong',
+        label: 'Call out "Kopi-C kosong peng, dabao!" without blinking',
+        hint: '-$2 cash, -6 Stress, +8 Happiness, +5 Reputation',
+        requireCash: 2,
+        resolve: () => ({
+          narrative:
+            'The uncle raises an approving eyebrow and hands over icy evaporated-milk perfection for two dollars.',
+          cashDelta: -2,
+          stressDelta: -6,
+          happinessDelta: 8,
+          reputationDelta: 5,
+        }),
+      },
+      {
+        id: 'ask_bernard_tip',
+        label: 'Laugh and ask Bernard in queue to coach your order',
+        hint: '-4 Stress, +6 Happiness, +4 Bernard Affinity',
+        resolve: () => ({
+          narrative:
+            'Bernard breaks down "siew dai" versus "ga dai" in sixty seconds flat while laughing heartily.',
+          stressDelta: -4,
+          happinessDelta: 6,
+          npcId: 'bernard',
+          npcRelDelta: 4,
+        }),
+      },
+    ],
+  },
+  // Routine-disrupting negative curveball events
+  {
+    id: 'ev_company_restructuring',
+    title: 'Sudden Company Restructuring',
+    category: 'Career',
+    isNegative: true,
+    requireEmployed: true,
+    minDay: 12,
+    description:
+      'Management calls a sudden town hall: your department is downsizing immediately to cut quarterly burn.',
+    weight: 7,
+    choices: [
+      {
+        id: 'take_paycut',
+        label: 'Accept a 15% temporary pay cut to keep your seat',
+        hint: '-15% Salary, +12 Stress, -10 Energy',
+        resolve: () => ({
+          narrative:
+            'Your role survives the ax, though seeing 15% shaved off every shift stings.',
+          raiseSalaryPct: -15,
+          stressDelta: 12,
+          energyDelta: -10,
+        }),
+      },
+      {
+        id: 'accept_severance',
+        label: 'Take $180 severance and start hunting for a better role',
+        hint: '+$180 cash, Lose current job, +10 Stress',
+        resolve: () => ({
+          narrative:
+            'You pack your laptop cleanly with $180 severance in hand—time to pivot fast.',
+          cashDelta: 180,
+          loseJob: true,
+          stressDelta: 10,
+        }),
+      },
+      {
+        id: 'leverage_reputation',
+        label: 'Pitch your cross-team impact to protect full pay (60+ Rep)',
+        hint: 'Requires 60+ Reputation · -12 Energy, +8 Stress, Keep full salary',
+        requireStat: { key: 'reputation', min: 60 },
+        resolve: () => ({
+          narrative:
+            'Your solid reputation saves your full contract while others are reassigned.',
+          energyDelta: -12,
+          stressDelta: 8,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_flu_outbreak',
+    title: 'Office & MRT Flu Wave',
+    category: 'Health',
+    isNegative: true,
+    minDay: 8,
+    description:
+      'Half your MRT carriage and office floor is coughing, and by afternoon you wake up with a feverish chill.',
+    weight: 8,
+    choices: [
+      {
+        id: 'gp_and_rest',
+        label: 'See a neighborhood GP for proper meds and rest',
+        hint: '-$55 cash, -10 Energy, +4 Health',
+        requireCash: 55,
+        resolve: () => ({
+          narrative:
+            'Expensive consultation, but you nip the flu early before it wrecks your week.',
+          cashDelta: -55,
+          energyDelta: -10,
+          healthDelta: 4,
+        }),
+      },
+      {
+        id: 'otc_meds',
+        label: 'Grab pharmacy lozenges and keep pushing lightly',
+        hint: '-$18 cash, -4 Health, +5 Stress',
+        requireCash: 18,
+        resolve: () => ({
+          narrative:
+            'Symptomatic relief helps you limp through the day, though your throat stays scratchy.',
+          cashDelta: -18,
+          healthDelta: -4,
+          stressDelta: 5,
+        }),
+      },
+      {
+        id: 'ignore_flu',
+        label: 'Ignore the fever and tough it out without spending',
+        hint: '-18 Health, -10 Energy, +8 Stress',
+        resolve: () => ({
+          narrative:
+            'Running a fever through humid commutes knocks your health sharply downward.',
+          healthDelta: -18,
+          energyDelta: -10,
+          stressDelta: 8,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_lease_renewal_shock',
+    title: 'Mid-Lease Utility & Rent Adjustment',
+    category: 'Housing',
+    isNegative: true,
+    minDay: 18,
+    description:
+      'Your landlord texts a utility tariff notice: electricity and air-con servicing jumped, and they want tenants to cover the difference.',
+    weight: 7,
+    choices: [
+      {
+        id: 'absorb_weekly_hike',
+        label: 'Accept a +$14/day rent surcharge for 7 days',
+        hint: '+$14/day rent for 7 days, +6 Stress',
+        resolve: () => ({
+          narrative:
+            'Daily living expenses just got noticeably heavier for the next week.',
+          rentSpikeDays: 7,
+          rentSpikeAmount: 14,
+          stressDelta: 6,
+        }),
+      },
+      {
+        id: 'pay_lump_settlement',
+        label: 'Pay a $95 one-time utility settlement to freeze rent',
+        hint: '-$95 cash, +3 Stress',
+        requireCash: 95,
+        resolve: () => ({
+          narrative:
+            'Your wallet hurts today, but at least your nightly rent stays predictable.',
+          cashDelta: -95,
+          stressDelta: 3,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_market_crackdown',
+    title: 'Unlicensed Pop-Up Compliance Check',
+    category: 'Financial',
+    isNegative: true,
+    minDay: 10,
+    description:
+      'An estate inspector checks your sidewalk resale meetup and flags missing vendor paperwork.',
+    weight: 6,
+    choices: [
+      {
+        id: 'pay_compliance_fine',
+        label: 'Settle the $65 administrative fee quietly',
+        hint: '-$65 cash, +4 Stress',
+        requireCash: 65,
+        resolve: () => ({
+          narrative:
+            'Painful fine, but the inspector closes the case on the spot without further trouble.',
+          cashDelta: -65,
+          stressDelta: 4,
+        }),
+      },
+      {
+        id: 'eat_rep_hit',
+        label: 'Pack up fast and take a formal warning',
+        hint: '-8 Reputation, +10 Stress',
+        resolve: () => ({
+          narrative:
+            'Word spreads around the neighborhood chat, bruising your local standing.',
+          reputationDelta: -8,
+          stressDelta: 10,
+        }),
+      },
+    ],
+  },
+];

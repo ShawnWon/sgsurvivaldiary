@@ -1,0 +1,689 @@
+import { AlertTriangle, CheckCircle2, Trophy, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { AchievementsView } from './components/AchievementsView';
+import { BankView } from './components/BankView';
+import { DiaryView } from './components/DiaryView';
+import { EmploymentView } from './components/EmploymentView';
+import { EndingScreen } from './components/EndingScreen';
+import { HousingView } from './components/HousingView';
+import { InventoryView } from './components/InventoryView';
+import { MarketView } from './components/MarketView';
+import { EventModal, InterviewModal, NightSummaryModal } from './components/Modals';
+import { NewsTicker } from './components/NewsTicker';
+import { SetupScreen } from './components/SetupScreen';
+import { SidebarNav } from './components/SidebarNav';
+import { SingaporeMapView } from './components/SingaporeMapView';
+import { SocialView } from './components/SocialView';
+import { TopDashboard } from './components/TopDashboard';
+import { restInRoom } from './engine/characterEngine';
+import {
+  calculateNetWorth,
+  depositToBank,
+  getDailyExpensesBreakdown,
+  repayDebt,
+  withdrawFromBank,
+} from './engine/economyEngine';
+import { evaluateDay40Ending, checkEarlyGameOver } from './engine/endingEngine';
+import { evaluateAchievements, type UnlockedAchievementInfo } from './engine/achievementEngine';
+import { askNpcFavor, meetNpc, resolveEventChoice, buildEventModal } from './engine/eventEngine';
+import {
+  advanceToNextDay,
+  appendDiaryLog,
+  createNewGame,
+  updateLifestyle,
+  upgradeHousing,
+} from './engine/gameController';
+import {
+  buyMarketItem,
+  buyRoomGear,
+  getMaxStorageCapacity,
+  getUsedStorage,
+  sellMarketItem,
+} from './engine/inventoryEngine';
+import {
+  finalizeInterviewOffer,
+  performSideGig,
+  quitCurrentJob,
+  resolveInterviewAnswer,
+  startJobInterview,
+  workJobShift,
+} from './engine/jobEngine';
+import { performLocationAction, travelToLocation } from './engine/locationEngine';
+import { clearSavedGame, loadGameFromStorage, saveGameToStorage } from './engine/saveSystem';
+import { GAME_EVENTS } from './data/events';
+import { getHousingLocalized, getJobLocalized } from './i18n/localize';
+import {
+  detectSystemLanguage,
+  getSavedLanguage,
+  hasSavedLanguageOverride,
+  saveLanguage,
+  UI_STRINGS,
+  type Language,
+} from './i18n/ui';
+import type {
+  CharacterId,
+  DifficultyId,
+  GameState,
+  HousingTierId,
+  LocationId,
+  MealTier,
+  MobilePlanTier,
+  NavTab,
+  TransportTier,
+} from './types/game';
+
+export default function App() {
+  const [lang, setLang] = useState<Language>(() => getSavedLanguage());
+  const [gameState, setGameState] = useState<GameState | null>(null);
+  const [savedSnapshot, setSavedSnapshot] = useState<GameState | null>(() => loadGameFromStorage());
+  const [activeTab, setActiveTab] = useState<NavTab | null>(null);
+  const [statusMessage, setStatusMessage] = useState<{
+    id: number;
+    text: string;
+    tone: 'ok' | 'warn';
+  } | null>(null);
+  const [saveFeedback, setSaveFeedback] = useState<string | null>(null);
+  const [showNightModal, setShowNightModal] = useState(false);
+  const [achievementQueue, setAchievementQueue] = useState<UnlockedAchievementInfo[]>([]);
+
+  const t = UI_STRINGS[lang];
+
+  useEffect(() => {
+    document.title = t.appTitle;
+  }, [t.appTitle]);
+
+  useEffect(() => {
+    const onSystemLangChange = () => {
+      if (!hasSavedLanguageOverride()) {
+        setLang(detectSystemLanguage());
+      }
+    };
+    window.addEventListener('languagechange', onSystemLangChange);
+    return () => window.removeEventListener('languagechange', onSystemLangChange);
+  }, []);
+
+  const handleToggleLang = () => {
+    const nextLang: Language = lang === 'en' ? 'zh' : 'en';
+    setLang(nextLang);
+    saveLanguage(nextLang);
+
+    // Re-localize any open modal/ending cleanly so switching mid-modal never leaves mixed text
+    if (gameState) {
+      let updated = { ...gameState };
+      if (updated.pendingEvent) {
+        const ev = GAME_EVENTS.find((e) => e.id === updated.pendingEvent?.eventId);
+        if (ev) {
+          const rebuilt = buildEventModal(updated, ev, nextLang);
+          updated = { ...updated, pendingEvent: rebuilt };
+        }
+      }
+      if (updated.phase === 'ended' && updated.ending) {
+        const refreshedEnding = updated.ending.isEarlyGameOver
+          ? checkEarlyGameOver(updated, nextLang)
+          : evaluateDay40Ending(updated, nextLang);
+        if (refreshedEnding) updated = { ...updated, ending: refreshedEnding };
+      }
+      setGameState(updated);
+    }
+    setStatusMessage(null);
+  };
+
+  const notify = (text: string, tone: 'ok' | 'warn' = 'ok') => {
+    setStatusMessage({ id: Date.now() + Math.random(), text, tone });
+  };
+
+  useEffect(() => {
+    if (!statusMessage) return;
+    const timer = setTimeout(() => setStatusMessage(null), 2800);
+    return () => clearTimeout(timer);
+  }, [statusMessage]);
+
+  useEffect(() => {
+    if (!saveFeedback) return;
+    const timer = setTimeout(() => setSaveFeedback(null), 2200);
+    return () => clearTimeout(timer);
+  }, [saveFeedback]);
+
+  useEffect(() => {
+    if (achievementQueue.length === 0) return;
+    const timer = setTimeout(() => {
+      setAchievementQueue((prev) => prev.slice(1));
+    }, 4200);
+    return () => clearTimeout(timer);
+  }, [achievementQueue]);
+
+  const commitState = (nextState: GameState): GameState => {
+    const { state: withAch, newlyUnlocked } = evaluateAchievements(nextState, lang);
+    setGameState(withAch);
+    if (newlyUnlocked.length > 0) {
+      setAchievementQueue((prev) => [...prev, ...newlyUnlocked]);
+    }
+    return withAch;
+  };
+
+  const handleStartNew = (characterId: CharacterId, difficulty: DifficultyId, playerName: string) => {
+    const fresh = createNewGame(characterId, difficulty, playerName, Math.random, lang);
+    setGameState(fresh);
+    setActiveTab(null);
+    setShowNightModal(false);
+    notify(t.welcomeToast, 'ok');
+    saveGameToStorage(fresh);
+  };
+
+  const handleContinueSaved = () => {
+    const loaded = loadGameFromStorage();
+    if (loaded) {
+      setGameState(loaded);
+      setActiveTab(null);
+      notify(t.loadedToast, 'ok');
+    }
+  };
+
+  const handleSave = () => {
+    if (!gameState) return;
+    const ok = saveGameToStorage(gameState);
+    setSaveFeedback(ok ? t.saved : t.saveFailed);
+  };
+
+  const handleRestartToSetup = () => {
+    setSavedSnapshot(loadGameFromStorage());
+    setGameState(null);
+    setShowNightModal(false);
+    setStatusMessage(null);
+  };
+
+  if (!gameState) {
+    const summary =
+      savedSnapshot && savedSnapshot.phase === 'playing'
+        ? {
+            playerName: savedSnapshot.playerName,
+            day: savedSnapshot.day,
+            cash: savedSnapshot.cash,
+            netWorth: calculateNetWorth(savedSnapshot),
+          }
+        : null;
+
+    return (
+      <SetupScreen
+        lang={lang}
+        onToggleLang={handleToggleLang}
+        hasSavedGame={Boolean(summary)}
+        savedSummary={summary}
+        onStartNew={handleStartNew}
+        onContinueSaved={handleContinueSaved}
+      />
+    );
+  }
+
+  if (gameState.phase === 'ended' && gameState.ending) {
+    return (
+      <EndingScreen
+        lang={lang}
+        onToggleLang={handleToggleLang}
+        state={gameState}
+        onRestart={() => {
+          clearSavedGame();
+          setSavedSnapshot(null);
+          setGameState(null);
+        }}
+      />
+    );
+  }
+
+  const handleTravel = (locId: LocationId) => {
+    const res = travelToLocation(gameState, locId, lang);
+    if (!res.ok) {
+      notify(res.message, 'warn');
+      return;
+    }
+    commitState(res.state);
+    notify(res.message, 'ok');
+  };
+
+  const handleLocationAction = (actionId: string) => {
+    const res = performLocationAction(gameState, actionId, Math.random, lang);
+    if (!res.ok) {
+      notify(res.message, 'warn');
+      return;
+    }
+    const logged = appendDiaryLog(res.state, 'info', res.message);
+    commitState(logged);
+    notify(res.message, 'ok');
+  };
+
+  const handleBuyItem = (itemId: string, qty: number) => {
+    const res = buyMarketItem(gameState, itemId, qty, lang);
+    if (!res.ok) {
+      notify(res.message, 'warn');
+      return;
+    }
+    const logged = appendDiaryLog(res.state, 'money', res.message);
+    commitState(logged);
+    notify(res.message, 'ok');
+  };
+
+  const handleSellItem = (itemId: string, qty: number) => {
+    const res = sellMarketItem(gameState, itemId, qty, lang);
+    if (!res.ok) {
+      notify(res.message, 'warn');
+      return;
+    }
+    const logged = appendDiaryLog(res.state, 'money', res.message);
+    commitState(logged);
+    notify(res.message, 'ok');
+  };
+
+  const handleWorkShift = () => {
+    const res = workJobShift(gameState, lang);
+    if (!res.ok) {
+      notify(res.message, 'warn');
+      return;
+    }
+    const logged = appendDiaryLog(res.state, 'job', res.message);
+    commitState(logged);
+    notify(res.message, 'ok');
+  };
+
+  const handleQuitJob = () => {
+    const next = appendDiaryLog(quitCurrentJob(gameState), 'job', t.resignedToast);
+    commitState(next);
+    notify(t.resignedToast, 'warn');
+  };
+
+  const handleApplyJob = (jobId: string) => {
+    const res = startJobInterview(gameState, jobId, Math.random, lang);
+    if (!res.ok) {
+      notify(res.message, 'warn');
+      return;
+    }
+    setGameState(res.state);
+  };
+
+  const handleDoSideGig = (gigId: string) => {
+    const res = performSideGig(gameState, gigId, Math.random, lang);
+    if (!res.ok) {
+      notify(res.message, 'warn');
+      return;
+    }
+    const logged = appendDiaryLog(res.state, 'money', res.message);
+    commitState(logged);
+    notify(res.message, 'ok');
+  };
+
+  const handleUpgradeHousing = (id: HousingTierId) => {
+    const res = upgradeHousing(gameState, id, lang);
+    if (!res.ok) {
+      notify(res.message, 'warn');
+      return;
+    }
+    const logged = appendDiaryLog(res.state, 'info', res.message);
+    commitState(logged);
+    notify(res.message, 'ok');
+  };
+
+  const handleBuyGear = (gearId: string) => {
+    const res = buyRoomGear(gameState, gearId, lang);
+    if (!res.ok) {
+      notify(res.message, 'warn');
+      return;
+    }
+    const logged = appendDiaryLog(res.state, 'money', res.message);
+    commitState(logged);
+    notify(res.message, 'ok');
+  };
+
+  const handleUpdateLifestyle = (patch: {
+    meal?: MealTier;
+    transport?: TransportTier;
+    mobile?: MobilePlanTier;
+    dailyRemittance?: number;
+  }) => {
+    commitState(updateLifestyle(gameState, patch));
+    notify(t.lifestyleUpdated, 'ok');
+  };
+
+  const handleDeposit = (amount: number) => {
+    const next = depositToBank(gameState, amount);
+    if (next === gameState) {
+      notify(t.unableAmount, 'warn');
+      return;
+    }
+    commitState(next);
+    notify(`${t.depositedToast} ($${amount})`, 'ok');
+  };
+
+  const handleWithdraw = (amount: number) => {
+    const next = withdrawFromBank(gameState, amount);
+    if (next === gameState) {
+      notify(t.unableAmount, 'warn');
+      return;
+    }
+    commitState(next);
+    notify(`${t.withdrewToast} ($${amount})`, 'ok');
+  };
+
+  const handleRepayDebt = (amount: number, source: 'cash' | 'bank') => {
+    const next = repayDebt(gameState, amount, source);
+    if (next === gameState) {
+      notify(t.unableDebt, 'warn');
+      return;
+    }
+    const logMsg =
+      lang === 'zh'
+        ? `偿还债务 $${amount}。`
+        : `Repaid $${amount} of debt via ${source}.`;
+    const logged = appendDiaryLog(next, 'money', logMsg);
+    commitState(logged);
+    notify(`${t.repaidToast} ($${amount})`, 'ok');
+  };
+
+  const handleMeetNpc = (npcId: string, treatCoffee: boolean): string | null => {
+    const res = meetNpc(gameState, npcId, treatCoffee, lang);
+    if (!res.ok) {
+      notify(res.message, 'warn');
+      return null;
+    }
+    const logged = appendDiaryLog(res.state, 'social', res.message);
+    commitState(logged);
+    notify(res.message, 'ok');
+    return res.quote;
+  };
+
+  const handleAskFavor = (npcId: string) => {
+    const res = askNpcFavor(gameState, npcId, lang);
+    if (!res.ok) {
+      notify(res.message, 'warn');
+      return;
+    }
+    const logged = appendDiaryLog(res.state, 'social', res.message);
+    commitState(logged);
+    notify(res.message, 'ok');
+  };
+
+  const handleRest = () => {
+    const res = restInRoom(gameState, lang);
+    if (!res.ok) {
+      notify(res.message, 'warn');
+      return;
+    }
+    commitState(res.state);
+    notify(res.message, 'ok');
+  };
+
+  const handleEndDay = () => {
+    const next = advanceToNextDay(gameState, Math.random, lang);
+    const committed = commitState(next);
+    saveGameToStorage(committed);
+    if (committed.phase === 'playing') {
+      setShowNightModal(true);
+    }
+  };
+
+  const nightlyExpenses = getDailyExpensesBreakdown(gameState);
+  const currentHousing = getHousingLocalized(gameState.housingId, lang);
+  const currentJob = gameState.activeJob ? getJobLocalized(gameState.activeJob.jobId, lang) : null;
+  const usedStorage = getUsedStorage(gameState);
+  const maxStorage = getMaxStorageCapacity(gameState);
+  const dayProgressPct = Math.min(100, Math.round((gameState.day / gameState.maxDays) * 100));
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      <NewsTicker lang={lang} day={gameState.day} rentArrears={gameState.rentArrearsDays} />
+
+      <div className="p-2 sm:p-4 max-w-7xl w-full mx-auto flex flex-col gap-3 flex-1">
+        <TopDashboard
+          lang={lang}
+          onToggleLang={handleToggleLang}
+          state={gameState}
+          saveFeedback={saveFeedback}
+          onSave={handleSave}
+          onRestart={handleRestartToSetup}
+          onEndDay={handleEndDay}
+          actionBar={
+            <SidebarNav
+              lang={lang}
+              activeTab={activeTab}
+              onSelectTab={setActiveTab}
+              onRest={handleRest}
+              canRest={gameState.timeRemaining >= 2}
+              hasJob={Boolean(gameState.activeJob)}
+              rentArrears={gameState.rentArrearsDays}
+            />
+          }
+        />
+
+      {statusMessage && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 pointer-events-none">
+          <div
+            role="status"
+            aria-live="polite"
+            className={`pointer-events-auto animate-toast-pop w-full max-w-md px-5 py-4 rounded-2xl text-sm sm:text-base font-bold border-2 flex items-center gap-3.5 shadow-2xl backdrop-blur-md ${
+              statusMessage.tone === 'warn'
+                ? 'bg-rose-600/95 border-rose-200 text-white'
+                : 'bg-slate-900/95 border-emerald-400 text-white'
+            }`}
+          >
+            {statusMessage.tone === 'warn' ? (
+              <AlertTriangle className="w-5 h-5 text-amber-200 shrink-0" />
+            ) : (
+              <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
+            )}
+            <span className="flex-1 leading-snug">{statusMessage.text}</span>
+            <button
+              type="button"
+              aria-label="Dismiss notification"
+              onClick={() => setStatusMessage(null)}
+              className="text-xs font-bold p-1 rounded-lg bg-white/10 hover:bg-white/25 text-white cursor-pointer shrink-0"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
+
+        {/* Compact Status Strip Directly Below Header */}
+        <section className="win-panel px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="win-panel-inset px-2.5 py-1 font-semibold text-slate-900">
+              🏠 {currentHousing.name}{' '}
+              <span className="font-mono-num text-[11px] text-slate-500">
+                ({usedStorage}/{maxStorage})
+              </span>
+            </span>
+
+            <span
+              className={`win-panel-inset px-2.5 py-1 font-semibold ${
+                currentJob ? 'text-teal-700' : 'text-amber-700'
+              }`}
+            >
+              💼 {currentJob ? currentJob.title : t.footerNoJob}
+            </span>
+
+            <span className="win-panel-inset px-2.5 py-1 font-mono-num font-bold text-rose-600">
+              -${nightlyExpenses.total}
+              {t.perDay}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2 ml-auto">
+            <span className="text-[11px] font-medium text-slate-500 font-mono-num">
+              {t.footerProgress} {dayProgressPct}%
+            </span>
+            <div className="w-24 sm:w-28 h-1.5 bg-slate-200 rounded-full overflow-hidden">
+              <div
+                className="h-full bg-gradient-to-r from-rose-600 to-teal-500 rounded-full transition-all"
+                style={{ width: `${dayProgressPct}%` }}
+              />
+            </div>
+          </div>
+        </section>
+
+        {/* Selected Section Popup Modal on Top of Main Section */}
+        {activeTab !== null && (
+          <div
+            className="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-2 sm:p-5"
+            onClick={() => setActiveTab(null)}
+          >
+            <div
+              className="w-full max-w-6xl max-h-[90vh] win-panel overflow-hidden flex flex-col shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="win-titlebar px-5 py-3 flex items-center justify-between shrink-0">
+                <div className="font-bold text-sm sm:text-base">{t.nav[activeTab]}</div>
+                <button
+                  type="button"
+                  aria-label={t.closeBtn}
+                  onClick={() => setActiveTab(null)}
+                  className="bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-lg px-3 py-1 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                  <span>{t.closeBtn}</span>
+                </button>
+              </div>
+
+              <main className="p-3 sm:p-5 overflow-y-auto flex-1 bg-slate-50/70">
+                {activeTab === 'map' && (
+                  <SingaporeMapView
+                    lang={lang}
+                    state={gameState}
+                    onTravel={handleTravel}
+                    onLocationAction={handleLocationAction}
+                    onJumpToSocial={() => setActiveTab('social')}
+                    onJumpToMarket={() => setActiveTab('market')}
+                  />
+                )}
+                {activeTab === 'market' && (
+                  <MarketView lang={lang} state={gameState} onBuy={handleBuyItem} onSell={handleSellItem} />
+                )}
+                {activeTab === 'employment' && (
+                  <EmploymentView
+                    lang={lang}
+                    state={gameState}
+                    onWorkShift={handleWorkShift}
+                    onQuitJob={handleQuitJob}
+                    onApplyJob={handleApplyJob}
+                    onDoSideGig={handleDoSideGig}
+                  />
+                )}
+                {activeTab === 'inventory' && (
+                  <InventoryView lang={lang} state={gameState} onJumpToMarket={() => setActiveTab('market')} />
+                )}
+                {activeTab === 'housing' && (
+                  <HousingView
+                    lang={lang}
+                    state={gameState}
+                    onUpgradeHousing={handleUpgradeHousing}
+                    onBuyGear={handleBuyGear}
+                    onUpdateLifestyle={handleUpdateLifestyle}
+                  />
+                )}
+                {activeTab === 'bank' && (
+                  <BankView
+                    lang={lang}
+                    state={gameState}
+                    onDeposit={handleDeposit}
+                    onWithdraw={handleWithdraw}
+                    onRepayDebt={handleRepayDebt}
+                  />
+                )}
+                {activeTab === 'social' && (
+                  <SocialView
+                    lang={lang}
+                    state={gameState}
+                    onMeetNpc={handleMeetNpc}
+                    onAskFavor={handleAskFavor}
+                    onTravelTo={handleTravel}
+                  />
+                )}
+                {activeTab === 'diary' && <DiaryView lang={lang} state={gameState} />}
+                {activeTab === 'achievements' && <AchievementsView lang={lang} state={gameState} />}
+              </main>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {showNightModal && gameState.lastNightSummary && !gameState.pendingEvent && (
+        <NightSummaryModal
+          lang={lang}
+          summary={gameState.lastNightSummary}
+          onClose={() => setShowNightModal(false)}
+        />
+      )}
+
+      {gameState.pendingInterview && (
+        <InterviewModal
+          lang={lang}
+          interview={gameState.pendingInterview}
+          onAnswer={(optId) =>
+            setGameState(resolveInterviewAnswer(gameState, optId, Math.random, lang))
+          }
+          onNegotiate={(tryRaise) =>
+            setGameState(finalizeInterviewOffer(gameState, tryRaise, Math.random, lang))
+          }
+          onClose={() => {
+            const msg = gameState.pendingInterview?.resultMessage;
+            const cleared = { ...gameState, pendingInterview: null };
+            setGameState(msg ? appendDiaryLog(cleared, 'job', msg) : cleared);
+          }}
+        />
+      )}
+
+      {gameState.pendingEvent && (
+        <EventModal
+          lang={lang}
+          event={gameState.pendingEvent}
+          onSelectChoice={(choiceId) => commitState(resolveEventChoice(gameState, choiceId, lang))}
+          onCloseResolved={() => {
+            const title = gameState.pendingEvent?.title ?? '';
+            const narrative = gameState.pendingEvent?.resolvedOutcome?.narrative ?? '';
+            const cleared = { ...gameState, pendingEvent: null };
+            commitState(appendDiaryLog(cleared, 'event', `${title}: ${narrative}`));
+          }}
+        />
+      )}
+
+      {achievementQueue.length > 0 && (
+        <div className="fixed top-4 right-4 z-[70] max-w-sm w-[calc(100vw-2rem)] pointer-events-auto animate-toast-pop">
+          {(() => {
+            const ach = achievementQueue[0];
+            const isLegendary = ach.tier === 'legendary';
+            return (
+              <div
+                className={`rounded-2xl border-2 px-4 py-3.5 shadow-2xl backdrop-blur-md flex items-start gap-3 ${
+                  isLegendary
+                    ? 'bg-gradient-to-r from-amber-950 via-amber-900 to-stone-900 border-amber-400 text-amber-50'
+                    : 'bg-slate-900/95 border-amber-300/80 text-white'
+                }`}
+              >
+                <div className="w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-xl shrink-0">
+                  {ach.icon}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-300">
+                    <Trophy className="w-3.5 h-3.5 shrink-0" />
+                    <span>
+                      {isLegendary ? t.achievementLegendaryBadge : t.achievementBadge}
+                    </span>
+                  </div>
+                  <div className="font-bold text-sm leading-snug mt-0.5">{ach.title}</div>
+                  <p className="text-[11px] text-slate-200/90 mt-0.5 line-clamp-2">
+                    {ach.description}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  aria-label="Dismiss achievement"
+                  onClick={() => setAchievementQueue((prev) => prev.slice(1))}
+                  className="p-1 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer shrink-0"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            );
+          })()}
+        </div>
+      )}
+    </div>
+  );
+}

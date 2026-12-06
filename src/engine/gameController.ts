@@ -1,0 +1,469 @@
+import { CHARACTERS, DIFFICULTIES } from '../data/characters';
+import {
+  HOUSING_ORDER,
+  HOUSING_TIERS,
+  MEAL_OPTIONS,
+  MOBILE_OPTIONS,
+  ROOM_GEAR,
+} from '../data/items';
+import { NPCS } from '../data/npcs';
+import { getCharLocalized, getHousingLocalized } from '../i18n/localize';
+import type { Language } from '../i18n/ui';
+import type {
+  CharacterId,
+  DailyLedger,
+  DiaryLogEntry,
+  DifficultyId,
+  GameState,
+  HousingTierId,
+  MealTier,
+  MobilePlanTier,
+  NpcState,
+  TransportTier,
+} from '../types/game';
+import { applyStatsDelta } from './characterEngine';
+import { generateDailyMarkets, getDailyExpensesBreakdown, type RngFn } from './economyEngine';
+import { checkEarlyGameOver, evaluateDay40Ending } from './endingEngine';
+import { buildEventModal, pickRandomEvent } from './eventEngine';
+
+export function createEmptyLedger(day: number): DailyLedger {
+  return {
+    day,
+    incomeWork: 0,
+    incomeTrading: 0,
+    incomeOther: 0,
+    expenseRent: 0,
+    expenseFood: 0,
+    expenseTransport: 0,
+    expenseBills: 0,
+    expenseRemittance: 0,
+    expenseDebtPaid: 0,
+    expenseOther: 0,
+    debtInterestAdded: 0,
+    bankInterestEarned: 0,
+    netCashChange: 0,
+    notes: [],
+  };
+}
+
+export function appendDiaryLog(
+  state: GameState,
+  type: DiaryLogEntry['type'],
+  text: string
+): GameState {
+  const entry: DiaryLogEntry = {
+    id: `d${state.day}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+    day: state.day,
+    timeLabel: `${12 - state.timeRemaining}h`,
+    type,
+    text,
+  };
+  return {
+    ...state,
+    diary: [entry, ...state.diary].slice(0, 120),
+  };
+}
+
+export function createNewGame(
+  characterId: CharacterId,
+  difficulty: DifficultyId,
+  customName?: string,
+  rng: RngFn = Math.random,
+  lang: Language = 'en'
+): GameState {
+  const char = CHARACTERS[characterId];
+  const locChar = getCharLocalized(characterId, lang);
+  const diff = DIFFICULTIES[difficulty];
+
+  const startingCash = Math.round(char.startingCash * diff.cashMultiplier);
+  const startingDebt = Math.round(char.startingDebt * diff.debtMultiplier);
+
+  const npcs: Record<string, NpcState> = {};
+  for (const n of NPCS) {
+    npcs[n.id] = {
+      relationship: n.initialRelationship + (characterId === 'filipino_service' ? 5 : 0),
+      metCount: 0,
+      lastMetDay: 0,
+      lastFavorDay: 0,
+    };
+  }
+
+  const markets = generateDailyMarkets(null, 1, rng);
+  const finalName = customName?.trim() || locChar.defaultName;
+
+  return {
+    version: 1,
+    phase: 'playing',
+    playerName: finalName,
+    characterId,
+    difficulty,
+    day: 1,
+    maxDays: 40,
+    timeRemaining: 12,
+    maxTimePerDay: 12,
+    currentLocation: char.startingLocation,
+    homeLocation: char.startingLocation,
+    cash: startingCash,
+    bankSavings: 0,
+    debt: startingDebt,
+    rentArrearsDays: 0,
+    tempRentSurcharge: 0,
+    tempRentSurchargeDays: 0,
+    stats: { ...char.startingStats },
+    lifestyle: {
+      meal: characterId === 'european_expat' ? 'food_court' : 'hawker',
+      transport: 'mrt_bus',
+      mobile: 'sim_only',
+      dailyRemittance: char.dailyRemittanceObligation,
+    },
+    housingId: char.startingHousing,
+    ownedGearIds: [],
+    inventory: {},
+    marketsByLocation: markets,
+    activeJob: null,
+    jobOffersBlockedToday: [],
+    rejectedJobCooldowns: {},
+    sideGigsDoneToday: 0,
+    studentHoursWorkedThisCycle: 0,
+    npcs,
+    actionsDoneToday: [],
+    seenEventIds: [],
+    pendingEvent: null,
+    pendingInterview: null,
+    lifetimeStats: {
+      totalEarnedWork: 0,
+      totalEarnedTrading: 0,
+      totalTradingSpent: 0,
+      totalRentPaid: 0,
+      totalRemitted: 0,
+      totalDebtPaid: 0,
+      eventsResolved: 0,
+      tripsTaken: 0,
+      shiftsWorked: 0,
+      gigsCompleted: 0,
+      hawkerMealsCount: 0,
+      rentHikesSurvived: 0,
+      visitedLocations: [char.startingLocation],
+    },
+    unlockedAchievements: [],
+    todayLedger: createEmptyLedger(1),
+    lastNightSummary: null,
+    diary: [
+      {
+        id: 'init_1',
+        day: 1,
+        timeLabel: '08:00',
+        type: 'info',
+        text:
+          lang === 'zh'
+            ? `以「${locChar.title}」身份抵达新加坡，名字：${finalName}。初始现金：$${startingCash}，债务：$${startingDebt}。40天生存挑战正式开始！`
+            : `Arrived in Singapore as ${finalName} (${locChar.title}). Starting Cash: $${startingCash}, Debt: $${startingDebt}. 40 days to make it work!`,
+      },
+    ],
+    ending: null,
+    lastSavedAt: null,
+  };
+}
+
+export function upgradeHousing(
+  state: GameState,
+  targetHousingId: HousingTierId,
+  lang: Language = 'en'
+): { state: GameState; ok: boolean; message: string } {
+  if (state.housingId === targetHousingId) {
+    return { state, ok: false, message: lang === 'zh' ? '你目前就住在这里。' : 'You already live here.' };
+  }
+  const currentIdx = HOUSING_ORDER.indexOf(state.housingId);
+  const targetIdx = HOUSING_ORDER.indexOf(targetHousingId);
+  const targetTier = getHousingLocalized(targetHousingId, lang);
+
+  const movingUp = targetIdx > currentIdx;
+  const depositNeeded = movingUp ? targetTier.depositCost : 0;
+
+  if (state.cash < depositNeeded) {
+    return {
+      state,
+      ok: false,
+      message:
+        lang === 'zh'
+          ? `需要 $${depositNeeded} 现金支付押金与搬家费。`
+          : `Need $${depositNeeded} cash for security deposit & moving cost.`,
+    };
+  }
+
+  return {
+    state: {
+      ...state,
+      cash: state.cash - depositNeeded,
+      housingId: targetHousingId,
+      homeLocation: state.currentLocation,
+      stats: applyStatsDelta(state.stats, {
+        happiness: movingUp ? 10 : -5,
+        stress: movingUp ? -8 : 3,
+      }),
+      todayLedger: {
+        ...state.todayLedger,
+        expenseOther: state.todayLedger.expenseOther + depositNeeded,
+      },
+    },
+    ok: true,
+    message: movingUp
+      ? lang === 'zh'
+        ? `升级入住「${targetTier.name}」（-$${depositNeeded} 押金）！`
+        : `Upgraded housing to ${targetTier.name} (-$${depositNeeded} deposit)!`
+      : lang === 'zh'
+      ? `搬入「${targetTier.name}」以节省每日房租。`
+      : `Downsized housing to ${targetTier.name} to cut daily rent.`,
+  };
+}
+
+export function updateLifestyle(
+  state: GameState,
+  patch: Partial<{
+    meal: MealTier;
+    transport: TransportTier;
+    mobile: MobilePlanTier;
+    dailyRemittance: number;
+  }>
+): GameState {
+  return {
+    ...state,
+    lifestyle: {
+      ...state.lifestyle,
+      ...patch,
+    },
+  };
+}
+
+export function advanceToNextDay(
+  state: GameState,
+  rng: RngFn = Math.random,
+  lang: Language = 'en'
+): GameState {
+  const diff = DIFFICULTIES[state.difficulty];
+  const expenses = getDailyExpensesBreakdown(state);
+  const housing = HOUSING_TIERS[state.housingId];
+  const notes: string[] = [];
+
+  let cash = state.cash;
+  let bank = state.bankSavings;
+  let debt = state.debt;
+  let arrears = state.rentArrearsDays;
+
+  let activeJob = state.activeJob ? { ...state.activeJob } : null;
+  let releasedSalary = 0;
+  if (activeJob) {
+    if (activeJob.salaryDelayedDays > 0) {
+      activeJob.salaryDelayedDays -= 1;
+      if (activeJob.salaryDelayedDays === 0 && activeJob.pendingDelayedPay > 0) {
+        releasedSalary = activeJob.pendingDelayedPay;
+        cash += releasedSalary;
+        activeJob.pendingDelayedPay = 0;
+        notes.push(
+          lang === 'zh'
+            ? `延迟薪资到账：+$${releasedSalary}`
+            : `Delayed payroll arrived: +$${releasedSalary}`
+        );
+      }
+    }
+    activeJob.workedToday = false;
+  }
+
+  const mandatoryLivingCost = expenses.rent + expenses.food + expenses.transport + expenses.bills;
+  let totalPaidLiving = 0;
+
+  if (cash >= mandatoryLivingCost) {
+    cash -= mandatoryLivingCost;
+    totalPaidLiving = mandatoryLivingCost;
+    arrears = 0;
+  } else {
+    const shortfall = mandatoryLivingCost - cash;
+    if (bank >= shortfall) {
+      bank -= shortfall;
+      cash = 0;
+      totalPaidLiving = mandatoryLivingCost;
+      arrears = 0;
+      notes.push(
+        lang === 'zh'
+          ? `手头现金不足，已从银行储蓄自动扣款 $${shortfall} 补足账单。`
+          : `Auto-withdrew $${shortfall} from Bank Savings to cover bills.`
+      );
+    } else {
+      totalPaidLiving = cash + bank;
+      cash = 0;
+      bank = 0;
+      arrears += 1;
+      notes.push(
+        lang === 'zh'
+          ? `资金不足支付全额日常房租水电！欠租警告（${arrears}/3）。`
+          : `Insufficient funds for full daily rent/bills! Rent arrears warning (${arrears}/3).`
+      );
+    }
+  }
+
+  let paidRemittance = 0;
+  let remittanceMissed = false;
+  if (expenses.remittance > 0) {
+    if (cash >= expenses.remittance) {
+      cash -= expenses.remittance;
+      paidRemittance = expenses.remittance;
+    } else {
+      remittanceMissed = true;
+      notes.push(
+        lang === 'zh'
+          ? '现金不足，未能寄出今日的家庭汇款。'
+          : 'Could not send today’s family remittance due to low cash.'
+      );
+    }
+  }
+
+  const bankInterest = bank > 0 ? Math.max(1, Math.floor(bank * 0.004)) : 0;
+  bank += bankInterest;
+
+  const debtInterest = debt > 0 ? Math.max(1, Math.round(debt * diff.dailyDebtInterestRate)) : 0;
+  debt += debtInterest;
+
+  const gearEnergy = state.ownedGearIds.reduce(
+    (s, id) => s + (ROOM_GEAR.find((g) => g.id === id)?.nightlyEnergyBonus ?? 0),
+    0
+  );
+  const gearStressRed = state.ownedGearIds.reduce(
+    (s, id) => s + (ROOM_GEAR.find((g) => g.id === id)?.nightlyStressReduction ?? 0),
+    0
+  );
+  const gearHappiness = state.ownedGearIds.reduce(
+    (s, id) => s + (ROOM_GEAR.find((g) => g.id === id)?.nightlyHappinessBonus ?? 0),
+    0
+  );
+
+  const mealInfo = MEAL_OPTIONS[state.lifestyle.meal];
+  const mobileInfo = MOBILE_OPTIONS[state.lifestyle.mobile];
+
+  const stressPenalty = state.stats.stress >= 75 ? -10 : 0;
+  const energyRecovery = 44 + housing.nightlyEnergyBonus + gearEnergy + stressPenalty;
+  const stressChange =
+    housing.nightlyStressDelta -
+    gearStressRed +
+    (arrears > 0 ? 14 : 0) +
+    (remittanceMissed ? 8 : 0) -
+    4;
+  const happinessChange =
+    housing.nightlyHappinessDelta +
+    gearHappiness +
+    mealInfo.happinessDelta +
+    mobileInfo.happinessDelta -
+    (arrears > 0 ? 12 : 0) -
+    (remittanceMissed ? 8 : 0);
+
+  const healthChange =
+    mealInfo.healthDelta +
+    (state.stats.stress >= 85 ? -6 : 1) +
+    (arrears > 0 ? -4 : 0);
+
+  const nextStats = applyStatsDelta(state.stats, {
+    energy: energyRecovery,
+    stress: stressChange,
+    happiness: happinessChange,
+    health: healthChange,
+  });
+
+  const completedSummary: DailyLedger = {
+    ...state.todayLedger,
+    incomeWork: state.todayLedger.incomeWork + releasedSalary,
+    expenseRent: expenses.rent,
+    expenseFood: expenses.food,
+    expenseTransport: expenses.transport,
+    expenseBills: expenses.bills,
+    expenseRemittance: paidRemittance,
+    debtInterestAdded: debtInterest,
+    bankInterestEarned: bankInterest,
+    netCashChange:
+      state.todayLedger.incomeWork +
+      releasedSalary +
+      state.todayLedger.incomeTrading +
+      state.todayLedger.incomeOther -
+      totalPaidLiving -
+      paidRemittance -
+      state.todayLedger.expenseDebtPaid -
+      state.todayLedger.expenseOther,
+    notes,
+  };
+
+  const nextTempDays = Math.max(0, state.tempRentSurchargeDays - 1);
+  const nextTempAmount = nextTempDays === 0 ? 0 : state.tempRentSurcharge;
+  const survivedSurcharge = state.tempRentSurcharge > 0 && arrears === 0 ? 1 : 0;
+  const hawkerMealToday = state.lifestyle.meal === 'hawker' ? 1 : 0;
+
+  const provisionalState: GameState = {
+    ...state,
+    cash,
+    bankSavings: bank,
+    debt,
+    rentArrearsDays: arrears,
+    tempRentSurcharge: nextTempAmount,
+    tempRentSurchargeDays: nextTempDays,
+    stats: nextStats,
+    activeJob,
+    lastNightSummary: completedSummary,
+    lifetimeStats: {
+      ...state.lifetimeStats,
+      totalRentPaid: state.lifetimeStats.totalRentPaid + expenses.rent,
+      totalRemitted: state.lifetimeStats.totalRemitted + paidRemittance,
+      hawkerMealsCount: (state.lifetimeStats.hawkerMealsCount ?? 0) + hawkerMealToday,
+      rentHikesSurvived: (state.lifetimeStats.rentHikesSurvived ?? 0) + survivedSurcharge,
+    },
+  };
+
+  const earlyFail = checkEarlyGameOver(provisionalState, lang);
+  if (earlyFail) {
+    return {
+      ...provisionalState,
+      phase: 'ended',
+      ending: earlyFail,
+    };
+  }
+
+  if (state.day >= state.maxDays) {
+    const ending = evaluateDay40Ending(provisionalState, lang);
+    return {
+      ...provisionalState,
+      phase: 'ended',
+      ending,
+    };
+  }
+
+  const nextDay = state.day + 1;
+  const nextMarkets = generateDailyMarkets(state.marketsByLocation, nextDay, rng);
+  const resetStudentCycle = nextDay % 5 === 1 ? 0 : state.studentHoursWorkedThisCycle;
+
+  let nextState: GameState = {
+    ...provisionalState,
+    day: nextDay,
+    timeRemaining: state.maxTimePerDay,
+    actionsDoneToday: [],
+    sideGigsDoneToday: 0,
+    studentHoursWorkedThisCycle: resetStudentCycle,
+    marketsByLocation: nextMarkets,
+    todayLedger: createEmptyLedger(nextDay),
+  };
+
+  if (rng() < 0.74) {
+    const ev = pickRandomEvent(nextState, rng);
+    if (ev) {
+      nextState = {
+        ...nextState,
+        pendingEvent: buildEventModal(nextState, ev, lang),
+      };
+    }
+  }
+
+  nextState = appendDiaryLog(
+    nextState,
+    arrears > 0 ? 'warning' : 'info',
+    lang === 'zh'
+      ? `第 ${nextDay} 天开始。昨日生活支出：$${totalPaidLiving + paidRemittance}。现金：$${cash}，债务：$${debt}。`
+      : `Day ${nextDay} begins. Yesterday's living expenses: $${totalPaidLiving + paidRemittance}. Cash: $${cash}, Debt: $${debt}.`
+  );
+
+  return nextState;
+}

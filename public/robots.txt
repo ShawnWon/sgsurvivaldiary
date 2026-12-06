@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sg-survival-diaries.pages.dev/sitemap.xml

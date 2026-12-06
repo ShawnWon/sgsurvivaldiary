@@ -1,0 +1,385 @@
+import { DIFFICULTIES } from '../data/characters';
+import { GAME_EVENTS } from '../data/events';
+import { MARKET_ITEMS_BY_ID } from '../data/items';
+import {
+  getEventChoiceNarrative,
+  getEventLocalized,
+  getLocationLocalized,
+  getNpcLocalized,
+} from '../i18n/localize';
+import type { Language } from '../i18n/ui';
+import type { ActiveEventModal, GameEventDef, GameState } from '../types/game';
+import { applyStatsDelta } from './characterEngine';
+import type { RngFn } from './economyEngine';
+import { getMaxStorageCapacity, getUsedStorage } from './inventoryEngine';
+
+export function pickRandomEvent(
+  state: GameState,
+  rng: RngFn = Math.random
+): GameEventDef | null {
+  const candidates = GAME_EVENTS.filter((ev) => {
+    if (ev.allowedCharacters && !ev.allowedCharacters.includes(state.characterId)) {
+      return false;
+    }
+    if (ev.locations && !ev.locations.includes(state.currentLocation)) return false;
+    if (ev.minDay && state.day < ev.minDay) return false;
+    if (ev.maxDay && state.day > ev.maxDay) return false;
+    if (ev.requireEmployed && !state.activeJob) return false;
+    if (ev.minStress && state.stats.stress < ev.minStress) return false;
+    return true;
+  });
+
+  if (candidates.length === 0) return null;
+
+  const diff = DIFFICULTIES[state.difficulty];
+  const weighted = candidates.map((ev) => {
+    const base = ev.isNegative ? ev.weight * diff.negativeEventWeightMultiplier : ev.weight;
+    return {
+      ev,
+      w: state.seenEventIds.includes(ev.id) ? base * 0.25 : base,
+    };
+  });
+
+  const totalWeight = weighted.reduce((sum, x) => sum + x.w, 0);
+  let roll = rng() * totalWeight;
+  for (const item of weighted) {
+    roll -= item.w;
+    if (roll <= 0) return item.ev;
+  }
+  return weighted[0].ev;
+}
+
+export function buildEventModal(
+  state: GameState,
+  ev: GameEventDef,
+  lang: Language = 'en'
+): ActiveEventModal {
+  const locEv = getEventLocalized(ev.id, lang) ?? ev;
+  return {
+    eventId: ev.id,
+    title: locEv.title,
+    category: ev.category,
+    description: locEv.description,
+    choices: locEv.choices.map((c) => {
+      let disabled = false;
+      let disabledReason: string | undefined;
+      if (c.requireCash !== undefined && state.cash < c.requireCash) {
+        disabled = true;
+        disabledReason = lang === 'zh' ? `需要 $${c.requireCash} 现金` : `Need $${c.requireCash} cash`;
+      } else if (c.requireStat && state.stats[c.requireStat.key] < c.requireStat.min) {
+        disabled = true;
+        disabledReason =
+          lang === 'zh'
+            ? `需要属性 >= ${c.requireStat.min}`
+            : `Need ${c.requireStat.key} >= ${c.requireStat.min}`;
+      }
+      return {
+        id: c.id,
+        label: c.label,
+        hint: c.hint,
+        disabled,
+        disabledReason,
+      };
+    }),
+  };
+}
+
+export function resolveEventChoice(
+  state: GameState,
+  choiceId: string,
+  lang: Language = 'en'
+): GameState {
+  const modal = state.pendingEvent;
+  if (!modal) return state;
+
+  const ev = GAME_EVENTS.find((e) => e.id === modal.eventId);
+  if (!ev) return { ...state, pendingEvent: null };
+
+  const choice = ev.choices.find((c) => c.id === choiceId);
+  if (!choice) return state;
+
+  const rawOutcome = choice.resolve({
+    day: state.day,
+    cash: state.cash,
+    stats: state.stats,
+    difficulty: state.difficulty,
+  });
+
+  const outcome = {
+    ...rawOutcome,
+    narrative: getEventChoiceNarrative(ev.id, choiceId, rawOutcome.narrative, lang),
+  };
+
+  const nextCash = Math.max(0, state.cash + (outcome.cashDelta ?? 0));
+  const nextBank = Math.max(0, state.bankSavings + (outcome.bankDelta ?? 0));
+  const nextDebt = Math.max(0, state.debt + (outcome.debtDelta ?? 0));
+  const nextTime = Math.max(0, Math.min(state.maxTimePerDay, state.timeRemaining + (outcome.timeDelta ?? 0)));
+
+  const nextInventory = { ...state.inventory };
+  if (outcome.freeItem) {
+    const def = MARKET_ITEMS_BY_ID[outcome.freeItem.itemId];
+    if (def) {
+      const freeSpace = getMaxStorageCapacity(state) - getUsedStorage(state);
+      const maxFit = def.storageUnit === 0 ? outcome.freeItem.qty : Math.floor(freeSpace / def.storageUnit);
+      const addQty = Math.min(outcome.freeItem.qty, Math.max(0, maxFit));
+      if (addQty > 0) {
+        const cur = nextInventory[def.id];
+        const prevQty = cur?.quantity ?? 0;
+        nextInventory[def.id] = {
+          itemId: def.id,
+          quantity: prevQty + addQty,
+          avgBuyPrice: cur ? cur.avgBuyPrice : Math.round(def.basePrice * 0.4),
+        };
+      }
+    }
+  }
+
+  const nextNpcs = { ...state.npcs };
+  if (outcome.npcId && nextNpcs[outcome.npcId]) {
+    const curNpc = nextNpcs[outcome.npcId];
+    const relBoost =
+      state.characterId === 'filipino_service' && (outcome.npcRelDelta ?? 0) > 0
+        ? Math.round((outcome.npcRelDelta ?? 0) * 1.3)
+        : outcome.npcRelDelta ?? 0;
+    nextNpcs[outcome.npcId] = {
+      ...curNpc,
+      relationship: Math.max(-20, Math.min(100, curNpc.relationship + relBoost)),
+    };
+  }
+
+  let nextJob = state.activeJob ? { ...state.activeJob } : null;
+  if (nextJob && outcome.loseJob) {
+    nextJob = null;
+  } else if (nextJob) {
+    if (outcome.salaryDelayDays) {
+      nextJob.salaryDelayedDays = Math.max(nextJob.salaryDelayedDays, outcome.salaryDelayDays);
+    }
+    if (outcome.raiseSalaryPct) {
+      nextJob.salaryBonusPct = Math.max(-40, nextJob.salaryBonusPct + outcome.raiseSalaryPct);
+    }
+  }
+
+  const cashGain = (outcome.cashDelta ?? 0) > 0 ? outcome.cashDelta ?? 0 : 0;
+  const cashSpent = (outcome.cashDelta ?? 0) < 0 ? Math.abs(outcome.cashDelta ?? 0) : 0;
+
+  return {
+    ...state,
+    cash: nextCash,
+    bankSavings: nextBank,
+    debt: nextDebt,
+    timeRemaining: nextTime,
+    inventory: nextInventory,
+    npcs: nextNpcs,
+    activeJob: nextJob,
+    tempRentSurcharge: outcome.rentSpikeAmount ?? state.tempRentSurcharge,
+    tempRentSurchargeDays: outcome.rentSpikeDays ?? state.tempRentSurchargeDays,
+    seenEventIds: state.seenEventIds.includes(ev.id) ? state.seenEventIds : [...state.seenEventIds, ev.id],
+    stats: applyStatsDelta(state.stats, {
+      health: outcome.healthDelta ?? 0,
+      energy: outcome.energyDelta ?? 0,
+      stress: outcome.stressDelta ?? 0,
+      reputation: outcome.reputationDelta ?? 0,
+      skills: outcome.skillsDelta ?? 0,
+      happiness: outcome.happinessDelta ?? 0,
+    }),
+    todayLedger: {
+      ...state.todayLedger,
+      incomeOther: state.todayLedger.incomeOther + cashGain,
+      expenseOther: state.todayLedger.expenseOther + cashSpent,
+    },
+    lifetimeStats: {
+      ...state.lifetimeStats,
+      eventsResolved: state.lifetimeStats.eventsResolved + 1,
+    },
+    pendingEvent: {
+      ...modal,
+      resolvedOutcome: outcome,
+    },
+  };
+}
+
+export function meetNpc(
+  state: GameState,
+  npcId: string,
+  treatCoffee: boolean,
+  lang: Language = 'en'
+): { state: GameState; ok: boolean; message: string; quote: string } {
+  const def = getNpcLocalized(npcId, lang);
+  const npcState = state.npcs[npcId];
+  if (!def || !npcState) {
+    return { state, ok: false, message: lang === 'zh' ? '未找到该联系人。' : 'Contact not found.', quote: '' };
+  }
+  if (state.currentLocation !== def.homeLocation) {
+    const loc = getLocationLocalized(def.homeLocation, lang);
+    return {
+      state,
+      ok: false,
+      message: lang === 'zh' ? `${def.name} 常驻在${loc.name}。` : `${def.name} is usually at ${loc.name}.`,
+      quote: '',
+    };
+  }
+  if (state.timeRemaining < 1) {
+    return {
+      state,
+      ok: false,
+      message: lang === 'zh' ? '叙旧需要 1 点行动力。' : 'Need 1 AP to catch up.',
+      quote: '',
+    };
+  }
+  if (npcState.lastMetDay === state.day) {
+    return {
+      state,
+      ok: false,
+      message: lang === 'zh' ? `今天已经和 ${def.name} 聊过了。` : `You already caught up with ${def.name} today.`,
+      quote: '',
+    };
+  }
+
+  const cost = treatCoffee ? 6 : 0;
+  if (state.cash < cost) {
+    return {
+      state,
+      ok: false,
+      message: lang === 'zh' ? '请喝咖啡需要 $6 现金。' : 'Need $6 cash to treat them to coffee.',
+      quote: '',
+    };
+  }
+
+  const baseGain = treatCoffee ? 9 : 4;
+  const perkMult = state.characterId === 'filipino_service' ? 1.3 : 1.0;
+  const relGain = Math.round(baseGain * perkMult);
+  const newRel = Math.min(100, npcState.relationship + relGain);
+
+  const tierQuotes =
+    newRel >= 60 ? def.quotes.high : newRel >= 35 ? def.quotes.mid : def.quotes.low;
+  const quote = tierQuotes[npcState.metCount % tierQuotes.length];
+
+  return {
+    state: {
+      ...state,
+      cash: state.cash - cost,
+      timeRemaining: state.timeRemaining - 1,
+      npcs: {
+        ...state.npcs,
+        [npcId]: {
+          ...npcState,
+          relationship: newRel,
+          metCount: npcState.metCount + 1,
+          lastMetDay: state.day,
+        },
+      },
+      stats: applyStatsDelta(state.stats, {
+        happiness: treatCoffee ? 5 : 2,
+        stress: -4,
+        reputation: treatCoffee ? 2 : 1,
+      }),
+      todayLedger: {
+        ...state.todayLedger,
+        expenseOther: state.todayLedger.expenseOther + cost,
+      },
+    },
+    ok: true,
+    quote,
+    message:
+      lang === 'zh'
+        ? `与 ${def.name} 交流一番（+${relGain} 好感度 -> ${newRel}）。`
+        : `Chatted with ${def.name} (+${relGain} Relationship -> ${newRel}).`,
+  };
+}
+
+export function askNpcFavor(
+  state: GameState,
+  npcId: string,
+  lang: Language = 'en'
+): { state: GameState; ok: boolean; message: string } {
+  const def = getNpcLocalized(npcId, lang);
+  const npcState = state.npcs[npcId];
+  if (!def || !npcState) {
+    return { state, ok: false, message: lang === 'zh' ? '未找到该联系人。' : 'NPC not found.' };
+  }
+
+  if (npcState.relationship < def.favorThreshold) {
+    return {
+      state,
+      ok: false,
+      message:
+        lang === 'zh'
+          ? `需要与 ${def.name} 好感度达到 ${def.favorThreshold}（当前 ${npcState.relationship}）。`
+          : `Need Relationship >= ${def.favorThreshold} with ${def.name} (currently ${npcState.relationship}).`,
+    };
+  }
+
+  const daysSince = state.day - npcState.lastFavorDay;
+  if (npcState.lastFavorDay > 0 && daysSince < def.favorCooldownDays) {
+    return {
+      state,
+      ok: false,
+      message:
+        lang === 'zh'
+          ? `还需等待 ${def.favorCooldownDays - daysSince} 天才能再次请 ${def.name} 帮忙。`
+          : `Wait ${def.favorCooldownDays - daysSince} more day(s) before asking ${def.name} again.`,
+    };
+  }
+
+  let cashDelta = 0;
+  let statDelta: Partial<GameState['stats']> = {};
+
+  switch (npcId) {
+    case 'uncle_tan':
+      cashDelta = 30;
+      statDelta = { stress: -4, happiness: 4 };
+      break;
+    case 'mei_ling':
+      statDelta = { energy: 12, stress: -8, reputation: 4, happiness: 5 };
+      break;
+    case 'muthu':
+      statDelta = { energy: 22, health: 8, happiness: 6 };
+      break;
+    case 'mateo':
+      cashDelta = 45;
+      statDelta = { stress: -12, happiness: 10 };
+      break;
+    case 'bernard':
+      statDelta = { reputation: 8, skills: 4 };
+      break;
+    case 'raju':
+      cashDelta = 60;
+      statDelta = { health: 5 };
+      break;
+    case 'kelvin':
+      statDelta = { reputation: 6, skills: 3 };
+      break;
+    case 'auntie_lim':
+      cashDelta = 38;
+      statDelta = { health: 10, happiness: 10 };
+      break;
+    case 'chloe':
+      cashDelta = 90;
+      statDelta = { skills: 4, stress: -4 };
+      break;
+  }
+
+  return {
+    state: {
+      ...state,
+      cash: state.cash + cashDelta,
+      npcs: {
+        ...state.npcs,
+        [npcId]: {
+          ...npcState,
+          lastFavorDay: state.day,
+        },
+      },
+      stats: applyStatsDelta(state.stats, statDelta),
+      todayLedger: {
+        ...state.todayLedger,
+        incomeOther: state.todayLedger.incomeOther + cashDelta,
+      },
+    },
+    ok: true,
+    message:
+      lang === 'zh'
+        ? `${def.name} 帮了你一个大忙：${def.favorTitle}！`
+        : `${def.name} helped out: ${def.favorTitle}!`,
+  };
+}

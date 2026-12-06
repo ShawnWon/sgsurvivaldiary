@@ -1,0 +1,507 @@
+export type DifficultyId = 'easy' | 'normal' | 'hard';
+
+export type CharacterId =
+  | 'malaysian'
+  | 'indian_it'
+  | 'filipino_service'
+  | 'intl_student'
+  | 'european_expat';
+
+export type WorkPassType =
+  | 'Work Permit / S Pass'
+  | 'Employment Pass'
+  | 'S Pass (Hospitality)'
+  | 'Student Pass (16h/wk limit)'
+  | 'EP / EntrePass';
+
+export type LocationId =
+  | 'jurong_east'
+  | 'woodlands'
+  | 'tampines'
+  | 'paya_lebar'
+  | 'bugis'
+  | 'chinatown'
+  | 'little_india'
+  | 'orchard'
+  | 'raffles_place'
+  | 'marina_bay'
+  | 'geylang'
+  | 'clementi';
+
+export type NavTab =
+  | 'map'
+  | 'market'
+  | 'employment'
+  | 'inventory'
+  | 'housing'
+  | 'bank'
+  | 'social'
+  | 'diary'
+  | 'achievements';
+
+export type MealTier = 'hawker' | 'food_court' | 'restaurant';
+export type TransportTier = 'mrt_bus' | 'grab_taxi';
+export type MobilePlanTier = 'sim_only' | 'standard_5g';
+
+export type HousingTierId =
+  | 'shared_room'
+  | 'small_hdb'
+  | 'furnished_hdb'
+  | 'shared_condo'
+  | 'private_studio';
+
+export type DemandLevel = 'Low' | 'Normal' | 'High' | 'Hot!';
+
+export interface PlayerStats {
+  health: number; // 0-100
+  energy: number; // 0-100
+  stress: number; // 0-100
+  reputation: number; // 0-100
+  skills: number; // 0-100
+  happiness: number; // 0-100
+}
+
+export interface CharacterPreset {
+  id: CharacterId;
+  title: string;
+  subtitle: string;
+  defaultName: string;
+  passType: WorkPassType;
+  badgeColor: string;
+  startingCash: number;
+  startingDebt: number;
+  startingLocation: LocationId;
+  startingHousing: HousingTierId;
+  dailyRemittanceObligation: number;
+  startingStats: PlayerStats;
+  strengths: string[];
+  challenges: string[];
+  backstory: string;
+  passRulesNote: string;
+  eligibleJobCategories: JobCategory[];
+  /** Character-specific bonus e.g. cheaper Woodlands causeway visit or hospitality boost */
+  perkId: string;
+}
+
+export interface DifficultyConfig {
+  id: DifficultyId;
+  label: string;
+  tagline: string;
+  cashMultiplier: number;
+  debtMultiplier: number;
+  expenseMultiplier: number;
+  dailyDebtInterestRate: number;
+  salaryMultiplier: number;
+  eventSeverityMultiplier: number;
+  negativeEventWeightMultiplier: number;
+}
+
+export interface LocationAction {
+  id: string;
+  label: string;
+  description: string;
+  costCash: number;
+  timeCost: number;
+  energyDelta: number;
+  healthDelta?: number;
+  stressDelta?: number;
+  happinessDelta?: number;
+  skillsDelta?: number;
+  reputationDelta?: number;
+  oncePerDay?: boolean;
+  /** Optional bonus tag for special effects */
+  specialEffect?:
+    | 'causeway_visit'
+    | 'clinic_checkup'
+    | 'skills_course'
+    | 'networking_mixer'
+    | 'mom_advisory'
+    | 'remittance_centre'
+    | 'temple_relax'
+    | 'supper_deal'
+    | 'campus_library';
+}
+
+export interface SingaporeLocation {
+  id: LocationId;
+  name: string;
+  chineseName: string;
+  mrtLines: ('EW' | 'NS' | 'NE' | 'DT' | 'CC' | 'TE')[];
+  zone: 'West' | 'North' | 'East' | 'Central' | 'CBD';
+  /** Coordinates on 1000x580 SVG map */
+  mapX: number;
+  mapY: number;
+  tagline: string;
+  description: string;
+  rentModifier: number; // multiplier on housing cost if living/moving here or district vibe
+  foodCostModifier: number;
+  /** Item IDs cheaper or pricier here */
+  cheapItems: string[];
+  expensiveItems: string[];
+  availableJobCategories: JobCategory[];
+  actions: LocationAction[];
+}
+
+export interface MarketItemDef {
+  id: string;
+  name: string;
+  category: 'Goods' | 'Service' | 'Specialty';
+  basePrice: number;
+  minPrice: number;
+  maxPrice: number;
+  storageUnit: number;
+  volatility: number; // 0.15 - 0.55
+  description: string;
+  icon: string;
+}
+
+export interface LocationMarketListing {
+  itemId: string;
+  buyPrice: number;
+  sellPrice: number;
+  stock: number;
+  demand: DemandLevel;
+  priceTrend: 'up' | 'down' | 'flat';
+  /** Percentage vs basePrice */
+  vsBasePct: number;
+}
+
+export interface InventoryEntry {
+  itemId: string;
+  quantity: number;
+  avgBuyPrice: number;
+}
+
+export type JobCategory =
+  | 'restaurant_crew'
+  | 'retail_assistant'
+  | 'warehouse_worker'
+  | 'delivery_worker'
+  | 'admin_assistant'
+  | 'customer_service'
+  | 'it_support'
+  | 'software_developer'
+  | 'marketing_exec'
+  | 'freelance_designer'
+  | 'online_business';
+
+export interface JobDef {
+  id: string;
+  category: JobCategory;
+  title: string;
+  companyName: string;
+  description: string;
+  dailyPay: number;
+  shiftTimeCost: number; // AP per shift
+  energyCost: number;
+  stressGain: number;
+  minSkills: number;
+  minReputation: number;
+  stability: 'Casual' | 'Contract' | 'Full-Time' | 'Self-Employed';
+  isPartTimeFriendly: boolean; // Student Pass compliant
+  /** Passes allowed to hold this formal role */
+  allowedCharacters: CharacterId[];
+  promotionTargetId?: string;
+  promotionDaysRequired?: number;
+  skillGainPerShift: number;
+  repGainPerShift: number;
+}
+
+export interface ActiveJobState {
+  jobId: string;
+  daysWorked: number;
+  shiftsCompletedTotal: number;
+  salaryBonusPct: number;
+  workedToday: boolean;
+  performanceScore: number; // 0-100
+  contractRenewalWarning?: boolean;
+  salaryDelayedDays: number;
+  pendingDelayedPay: number;
+}
+
+export interface SideGigDef {
+  id: string;
+  title: string;
+  description: string;
+  payMin: number;
+  payMax: number;
+  timeCost: number;
+  energyCost: number;
+  stressGain: number;
+  minSkills: number;
+  minReputation: number;
+  locations: LocationId[] | 'any';
+  skillGain: number;
+  repGain: number;
+  /** Respects student pass / general freelance eligibility */
+  legalNote: string;
+}
+
+export interface HousingTier {
+  id: HousingTierId;
+  name: string;
+  dailyRent: number;
+  storageCapacity: number;
+  nightlyEnergyBonus: number;
+  nightlyStressDelta: number;
+  nightlyHappinessDelta: number;
+  reputationBonus: number;
+  depositCost: number;
+  description: string;
+  perks: string[];
+}
+
+export interface RoomGearDef {
+  id: string;
+  name: string;
+  price: number;
+  storageBonus: number;
+  nightlyEnergyBonus: number;
+  nightlyStressReduction: number;
+  nightlyHappinessBonus: number;
+  dailyFoodSavings: number;
+  description: string;
+  icon: string;
+}
+
+export interface NpcDef {
+  id: string;
+  name: string;
+  role: string;
+  homeLocation: LocationId;
+  personality: string;
+  background: string;
+  avatarEmoji: string;
+  initialRelationship: number;
+  quotes: {
+    low: string[];
+    mid: string[];
+    high: string[];
+  };
+  favorTitle: string;
+  favorThreshold: number;
+  favorDescription: string;
+  favorCooldownDays: number;
+}
+
+export interface NpcState {
+  relationship: number; // -20 to 100
+  metCount: number;
+  lastMetDay: number;
+  lastFavorDay: number;
+}
+
+export interface EventOutcome {
+  narrative: string;
+  cashDelta?: number;
+  bankDelta?: number;
+  debtDelta?: number;
+  healthDelta?: number;
+  energyDelta?: number;
+  stressDelta?: number;
+  reputationDelta?: number;
+  skillsDelta?: number;
+  happinessDelta?: number;
+  timeDelta?: number;
+  npcId?: string;
+  npcRelDelta?: number;
+  freeItem?: { itemId: string; qty: number };
+  salaryDelayDays?: number;
+  raiseSalaryPct?: number;
+  rentSpikeDays?: number;
+  rentSpikeAmount?: number;
+  loseJob?: boolean;
+}
+
+export interface EventChoice {
+  id: string;
+  label: string;
+  hint: string;
+  /** Optional minimum cash or stat check */
+  requireCash?: number;
+  requireStat?: { key: keyof PlayerStats; min: number };
+  resolve: (ctx: {
+    day: number;
+    cash: number;
+    stats: PlayerStats;
+    difficulty: DifficultyId;
+  }) => EventOutcome;
+}
+
+export interface GameEventDef {
+  id: string;
+  title: string;
+  category: 'Funny' | 'Financial' | 'Social' | 'Career' | 'Health' | 'Housing';
+  description: string;
+  locations?: LocationId[];
+  allowedCharacters?: CharacterId[];
+  minDay?: number;
+  maxDay?: number;
+  requireEmployed?: boolean;
+  minStress?: number;
+  isNegative?: boolean;
+  weight: number;
+  choices: EventChoice[];
+}
+
+export interface ActiveEventModal {
+  eventId: string;
+  title: string;
+  category: GameEventDef['category'];
+  description: string;
+  choices: {
+    id: string;
+    label: string;
+    hint: string;
+    disabled: boolean;
+    disabledReason?: string;
+  }[];
+  resolvedOutcome?: EventOutcome;
+}
+
+export interface InterviewModalState {
+  jobId: string;
+  jobTitle: string;
+  companyName: string;
+  stage: 'question' | 'negotiate' | 'result';
+  questionPrompt: string;
+  options: {
+    id: string;
+    label: string;
+    style: 'confident' | 'practical' | 'humble';
+    bonusChance: number;
+  }[];
+  passed?: boolean;
+  offerSalary?: number;
+  resultMessage?: string;
+}
+
+export interface DailyLedger {
+  day: number;
+  incomeWork: number;
+  incomeTrading: number;
+  incomeOther: number;
+  expenseRent: number;
+  expenseFood: number;
+  expenseTransport: number;
+  expenseBills: number;
+  expenseRemittance: number;
+  expenseDebtPaid: number;
+  expenseOther: number;
+  debtInterestAdded: number;
+  bankInterestEarned: number;
+  netCashChange: number;
+  notes: string[];
+}
+
+export interface DiaryLogEntry {
+  id: string;
+  day: number;
+  timeLabel: string;
+  type: 'info' | 'money' | 'event' | 'job' | 'social' | 'warning';
+  text: string;
+}
+
+export type EndingId =
+  | 'financial_disaster'
+  | 'barely_surviving'
+  | 'stable_worker'
+  | 'successful_entrepreneur'
+  | 'comfortable_expat'
+  | 'permanent_home';
+
+export type AchievementTier = 'common' | 'rare' | 'epic' | 'legendary';
+
+export interface AchievementDef {
+  id: string;
+  tier: AchievementTier;
+  icon: string;
+  title: string;
+  description: string;
+  check: (state: GameState) => boolean;
+}
+
+export interface EndingResult {
+  id: EndingId;
+  title: string;
+  subtitle: string;
+  badge: string;
+  isVictory: boolean;
+  isEarlyGameOver: boolean;
+  summary: string;
+  epilogue: string;
+  finalNetWorth: number;
+  score: number;
+}
+
+export interface GameState {
+  version: number;
+  phase: 'setup' | 'playing' | 'ended';
+  playerName: string;
+  characterId: CharacterId;
+  difficulty: DifficultyId;
+  day: number;
+  maxDays: number;
+  timeRemaining: number; // AP per day (max 12)
+  maxTimePerDay: number;
+
+  currentLocation: LocationId;
+  homeLocation: LocationId;
+
+  cash: number;
+  bankSavings: number;
+  debt: number;
+  /** Accumulated unpaid rent / bill warnings */
+  rentArrearsDays: number;
+  tempRentSurcharge: number;
+  tempRentSurchargeDays: number;
+
+  stats: PlayerStats;
+  lifestyle: {
+    meal: MealTier;
+    transport: TransportTier;
+    mobile: MobilePlanTier;
+    dailyRemittance: number;
+  };
+  housingId: HousingTierId;
+  ownedGearIds: string[];
+
+  inventory: Record<string, InventoryEntry>;
+  marketsByLocation: Record<LocationId, Record<string, LocationMarketListing>>;
+
+  activeJob: ActiveJobState | null;
+  jobOffersBlockedToday: string[];
+  rejectedJobCooldowns: Record<string, number>; // jobId -> day until can reapply
+  sideGigsDoneToday: number;
+  studentHoursWorkedThisCycle: number; // 5-day rolling/cycle cap for Student Pass compliance
+
+  npcs: Record<string, NpcState>;
+  actionsDoneToday: string[];
+  seenEventIds: string[];
+  pendingEvent: ActiveEventModal | null;
+  pendingInterview: InterviewModalState | null;
+
+  /** Financial & gameplay statistics */
+  lifetimeStats: {
+    totalEarnedWork: number;
+    totalEarnedTrading: number;
+    totalTradingSpent: number;
+    totalRentPaid: number;
+    totalRemitted: number;
+    totalDebtPaid: number;
+    eventsResolved: number;
+    tripsTaken: number;
+    shiftsWorked: number;
+    gigsCompleted: number;
+    hawkerMealsCount: number;
+    rentHikesSurvived: number;
+    visitedLocations: LocationId[];
+  };
+
+  unlockedAchievements: string[];
+  todayLedger: DailyLedger;
+  lastNightSummary: DailyLedger | null;
+  diary: DiaryLogEntry[];
+  ending: EndingResult | null;
+  lastSavedAt: string | null;
+}

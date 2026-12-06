@@ -1,0 +1,75 @@
+import { getHousingLocalized } from '../i18n/localize';
+import type { Language } from '../i18n/ui';
+import { HOUSING_TIERS } from '../data/items';
+import type { GameState, PlayerStats } from '../types/game';
+
+export function clampStat(val: number): number {
+  return Math.max(0, Math.min(100, Math.round(val)));
+}
+
+export function applyStatsDelta(
+  stats: PlayerStats,
+  deltas: Partial<PlayerStats>
+): PlayerStats {
+  return {
+    health: clampStat(stats.health + (deltas.health ?? 0)),
+    energy: clampStat(stats.energy + (deltas.energy ?? 0)),
+    stress: clampStat(stats.stress + (deltas.stress ?? 0)),
+    reputation: clampStat(stats.reputation + (deltas.reputation ?? 0)),
+    skills: clampStat(stats.skills + (deltas.skills ?? 0)),
+    happiness: clampStat(stats.happiness + (deltas.happiness ?? 0)),
+  };
+}
+
+export function calculateSocialNetworkScore(state: GameState): number {
+  const npcEntries = Object.values(state.npcs);
+  if (npcEntries.length === 0) return 0;
+
+  let warmConnections = 0;
+  let totalScore = 0;
+  for (const n of npcEntries) {
+    if (n.relationship >= 35) warmConnections += 1;
+    totalScore += Math.max(0, n.relationship);
+  }
+  // Average positive relationship scaled + bonus for breadth of warm connections
+  const avg = totalScore / npcEntries.length;
+  return clampStat(avg * 0.75 + warmConnections * 4);
+}
+
+export function getEffectiveReputation(state: GameState): number {
+  const housingRep = HOUSING_TIERS[state.housingId].reputationBonus;
+  return clampStat(state.stats.reputation + Math.floor(housingRep * 0.5));
+}
+
+export function restInRoom(
+  state: GameState,
+  lang: Language = 'en'
+): { state: GameState; ok: boolean; message: string } {
+  if (state.timeRemaining < 2) {
+    return {
+      state,
+      ok: false,
+      message: lang === 'zh' ? '至少需要 2 点行动力才能回房休息。' : 'Need at least 2 AP to take a proper rest.',
+    };
+  }
+  const housing = getHousingLocalized(state.housingId, lang);
+  const energyGain = 22 + Math.floor(housing.nightlyEnergyBonus * 0.5);
+  const stressDrop = 10 + (housing.nightlyStressDelta < 0 ? 4 : 0);
+
+  return {
+    state: {
+      ...state,
+      timeRemaining: state.timeRemaining - 2,
+      stats: applyStatsDelta(state.stats, {
+        energy: energyGain,
+        stress: -stressDrop,
+        happiness: 4,
+      }),
+    },
+    ok: true,
+    message:
+      lang === 'zh'
+        ? `在${housing.name}小憩了一会儿（+${energyGain} 精力，-${stressDrop} 压力）。`
+        : `Took a power nap at your ${housing.name} (+${energyGain} Energy, -${stressDrop} Stress).`,
+  };
+}
