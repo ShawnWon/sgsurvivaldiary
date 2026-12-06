@@ -261,8 +261,10 @@ export const ROOM_GEAR: RoomGearDef[] = [
     nightlyStressReduction: 6,
     nightlyHappinessBonus: 5,
     dailyFoodSavings: 0,
+    dailyUtilityCost: 4,
     icon: '❄️',
-    description: 'Turns 33°C tropical nights into peaceful deep sleep (+10 Energy, -6 Stress).',
+    description:
+      'Turns 33°C tropical nights into peaceful deep sleep (+10 Energy, -6 Stress, +$4/day electricity).',
   },
   {
     id: 'refurb_monitor',

@@ -49,7 +49,13 @@ import {
   workJobShift,
 } from './engine/jobEngine';
 import { performLocationAction, travelToLocation } from './engine/locationEngine';
-import { clearSavedGame, loadGameFromStorage, saveGameToStorage } from './engine/saveSystem';
+import {
+  clearSavedGame,
+  loadGameFromStorage,
+  loadLeaderboard,
+  recordVictoryToLeaderboard,
+  saveGameToStorage,
+} from './engine/saveSystem';
 import { GAME_EVENTS } from './data/events';
 import { getHousingLocalized, getJobLocalized } from './i18n/localize';
 import {
@@ -76,6 +82,7 @@ export default function App() {
   const [lang, setLang] = useState<Language>(() => getSavedLanguage());
   const [gameState, setGameState] = useState<GameState | null>(null);
   const [savedSnapshot, setSavedSnapshot] = useState<GameState | null>(() => loadGameFromStorage());
+  const [leaderboard, setLeaderboard] = useState(() => loadLeaderboard());
   const [activeTab, setActiveTab] = useState<NavTab | null>(null);
   const [statusMessage, setStatusMessage] = useState<{
     id: number;
@@ -209,6 +216,7 @@ export default function App() {
         onToggleLang={handleToggleLang}
         hasSavedGame={Boolean(summary)}
         savedSummary={summary}
+        leaderboard={leaderboard}
         onStartNew={handleStartNew}
         onContinueSaved={handleContinueSaved}
       />
@@ -414,6 +422,9 @@ export default function App() {
     const next = advanceToNextDay(gameState, Math.random, lang);
     const committed = commitState(next);
     saveGameToStorage(committed);
+    if (committed.phase === 'ended' && committed.ending?.isVictory) {
+      setLeaderboard(recordVictoryToLeaderboard(committed));
+    }
     if (committed.phase === 'playing') {
       setShowNightModal(true);
     }

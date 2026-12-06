@@ -129,10 +129,14 @@ export function getDailyExpensesBreakdown(state: GameState): {
   const housing = HOUSING_TIERS[state.housingId];
   const homeLoc = LOCATIONS[state.homeLocation];
 
-  // Gear food savings (e.g. rice cooker)
+  // Gear food savings (e.g. rice cooker) and utility costs (e.g. portable air-con)
   const foodSavings = state.ownedGearIds.reduce((sum, gid) => {
     const g = ROOM_GEAR.find((x) => x.id === gid);
     return sum + (g?.dailyFoodSavings ?? 0);
+  }, 0);
+  const gearUtilityCost = state.ownedGearIds.reduce((sum, gid) => {
+    const g = ROOM_GEAR.find((x) => x.id === gid);
+    return sum + (g?.dailyUtilityCost ?? 0);
   }, 0);
 
   const rawRent = housing.dailyRent * (0.7 + 0.3 * homeLoc.rentModifier) + (state.tempRentSurchargeDays > 0 ? state.tempRentSurcharge : 0);
@@ -142,7 +146,7 @@ export function getDailyExpensesBreakdown(state: GameState): {
   const food = Math.round(mealCost * diff.expenseMultiplier);
 
   const transport = Math.round(TRANSPORT_OPTIONS[state.lifestyle.transport].dailyBaseCost * diff.expenseMultiplier);
-  const bills = Math.round(MOBILE_OPTIONS[state.lifestyle.mobile].dailyCost * diff.expenseMultiplier);
+  const bills = Math.round((MOBILE_OPTIONS[state.lifestyle.mobile].dailyCost + gearUtilityCost) * diff.expenseMultiplier);
   const remittance = Math.max(0, Math.round(state.lifestyle.dailyRemittance));
 
   return {

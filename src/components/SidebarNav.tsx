@@ -11,7 +11,7 @@ import {
   Users,
   BookOpen,
   BedDouble,
-  Menu,
+  Compass,
   X,
   Trophy,
 } from 'lucide-react';
@@ -63,10 +63,22 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
           type="button"
           onClick={() => setMenuOpen((o) => !o)}
           aria-expanded={menuOpen}
-          className="win-btn-primary px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold flex items-center gap-2 shadow-md cursor-pointer"
+          className={`group relative px-5 py-2.5 rounded-full text-xs sm:text-sm font-extrabold tracking-wide flex items-center gap-2 cursor-pointer ${
+            menuOpen ? 'win-btn-primary shadow-md' : 'cta-clickbait'
+          }`}
         >
-          {menuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+          {menuOpen ? (
+            <X className="w-4 h-4" />
+          ) : (
+            <Compass className="w-4 h-4 transition-transform duration-300 group-hover:rotate-45" />
+          )}
           <span>{t.menuBtn}</span>
+          {!menuOpen && !activeTab && (
+            <span className="relative flex h-2.5 w-2.5 ml-0.5">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-300 opacity-85" />
+              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-300 border border-white/70" />
+            </span>
+          )}
         </button>
 
         <button
@@ -93,7 +105,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
           >
             <div className="win-titlebar px-5 py-3 flex items-center justify-between shrink-0">
               <div className="font-bold text-sm sm:text-base flex items-center gap-2">
-                <Menu className="w-4 h-4 text-rose-400" />
+                <Compass className="w-4 h-4 text-rose-400" />
                 <span>{t.menuBtn}</span>
               </div>
               <button

@@ -8,7 +8,7 @@ import 'swiper/css/pagination';
 import { CHARACTER_LIST, DIFFICULTIES } from '../data/characters';
 import { getCharLocalized, getDifficultyLocalized, getLocationLocalized } from '../i18n/localize';
 import { UI_STRINGS, type Language } from '../i18n/ui';
-import type { CharacterId, DifficultyId } from '../types/game';
+import type { CharacterId, DifficultyId, LeaderboardEntry } from '../types/game';
 import {
   ArrowLeft,
   Check,
@@ -19,6 +19,7 @@ import {
   RotateCcw,
   ShieldCheck,
   Sparkles,
+  Trophy,
   Wallet,
   X,
 } from 'lucide-react';
@@ -28,17 +29,19 @@ interface SetupScreenProps {
   onToggleLang: () => void;
   hasSavedGame: boolean;
   savedSummary?: { playerName: string; day: number; cash: number; netWorth: number } | null;
+  leaderboard: LeaderboardEntry[];
   onStartNew: (characterId: CharacterId, difficulty: DifficultyId, playerName: string) => void;
   onContinueSaved: () => void;
 }
 
-type SetupModalStage = 'none' | 'detail' | 'difficulty';
+type SetupModalStage = 'none' | 'detail' | 'difficulty' | 'leaderboard';
 
 export const SetupScreen: React.FC<SetupScreenProps> = ({
   lang,
   onToggleLang,
   hasSavedGame,
   savedSummary,
+  leaderboard,
   onStartNew,
   onContinueSaved,
 }) => {
@@ -250,8 +253,110 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
               })}
             </Swiper>
           </div>
+
+          {/* Bottom Leaderboard Trigger */}
+          <div className="flex items-center justify-center sm:justify-end pt-1">
+            <button
+              type="button"
+              onClick={() => setModalStage('leaderboard')}
+              className="win-btn px-4 py-2 text-xs sm:text-sm font-semibold flex items-center gap-2 bg-amber-50 hover:bg-amber-100 border-amber-300 text-amber-900 cursor-pointer"
+            >
+              <Trophy className="w-4 h-4 text-amber-500" />
+              <span>{t.leaderboardTitle}</span>
+              {leaderboard.length > 0 && (
+                <span className="font-mono-num text-[11px] bg-amber-200/80 text-amber-950 px-1.5 py-0.5 rounded-full">
+                  {leaderboard.length}
+                </span>
+              )}
+            </button>
+          </div>
         </div>
       </div>
+
+      {/* Popup 0: Top 10 Survivors Leaderboard Modal */}
+      {modalStage === 'leaderboard' && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-3"
+          onClick={() => setModalStage('none')}
+        >
+          <div
+            className="w-full max-w-2xl max-h-[88vh] overflow-y-auto win-panel shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="win-titlebar px-5 py-3 flex items-center justify-between sticky top-0 z-10">
+              <div className="font-bold text-sm sm:text-base flex items-center gap-2">
+                <Trophy className="w-4 h-4 text-amber-400" />
+                <span>{t.leaderboardTitle}</span>
+              </div>
+              <button
+                type="button"
+                aria-label="Close leaderboard"
+                onClick={() => setModalStage('none')}
+                className="bg-white/10 hover:bg-white/20 text-white rounded-lg p-1 transition cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-4 sm:p-5 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs text-slate-600">{t.leaderboardSubtitle}</p>
+                <span className="text-[11px] font-mono-num font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-200 shrink-0">
+                  TOP 10
+                </span>
+              </div>
+
+              {leaderboard.length === 0 ? (
+                <div className="bg-slate-50 border border-dashed border-slate-300 rounded-xl p-6 text-center text-xs text-slate-500">
+                  {t.leaderboardEmpty}
+                </div>
+              ) : (
+                <div className="overflow-x-auto bg-white border border-slate-200 rounded-xl">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
+                      <tr>
+                        <th className="py-2.5 px-3 font-semibold">{t.leaderboardCols.rank}</th>
+                        <th className="py-2.5 px-3 font-semibold">{t.leaderboardCols.player}</th>
+                        <th className="py-2.5 px-3 font-semibold hidden sm:table-cell">{t.leaderboardCols.mode}</th>
+                        <th className="py-2.5 px-3 font-semibold text-right">{t.leaderboardCols.netWorth}</th>
+                        <th className="py-2.5 px-3 font-semibold text-right">{t.leaderboardCols.score}</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {leaderboard.map((entry, idx) => {
+                        const entryChar = getCharLocalized(entry.characterId, lang);
+                        const entryDiff = getDifficultyLocalized(entry.difficulty, lang);
+                        const rankLabel =
+                          idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+                        return (
+                          <tr key={entry.id} className="hover:bg-slate-50/70">
+                            <td className="py-2.5 px-3 font-mono-num font-bold text-slate-800 whitespace-nowrap">
+                              {rankLabel}
+                            </td>
+                            <td className="py-2.5 px-3">
+                              <div className="font-bold text-slate-900">{entry.playerName}</div>
+                              <div className="text-[11px] text-slate-500">{entryChar.title}</div>
+                            </td>
+                            <td className="py-2.5 px-3 hidden sm:table-cell text-slate-600">
+                              {entryDiff.label.split(' ')[0]}
+                            </td>
+                            <td className="py-2.5 px-3 text-right font-mono-num font-semibold text-emerald-700">
+                              ${entry.finalNetWorth.toLocaleString()}
+                            </td>
+                            <td className="py-2.5 px-3 text-right font-mono-num font-extrabold text-slate-900">
+                              {entry.score.toLocaleString()}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Popup 1: Character Detail Card Modal */}
       {modalStage === 'detail' && (

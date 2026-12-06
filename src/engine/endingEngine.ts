@@ -2,9 +2,23 @@ import { HOUSING_ORDER } from '../data/items';
 import { JOBS_BY_ID } from '../data/jobs';
 import { ENDINGS_ZH } from '../i18n/dataZh';
 import type { Language } from '../i18n/ui';
-import type { EndingResult, GameState } from '../types/game';
+import type { CharacterId, DifficultyId, EndingResult, GameState } from '../types/game';
 import { calculateSocialNetworkScore } from './characterEngine';
 import { calculateNetWorth } from './economyEngine';
+
+export const DIFFICULTY_SCORE_MULTIPLIERS: Record<DifficultyId, number> = {
+  easy: 0.85,
+  normal: 1.0,
+  hard: 1.35,
+};
+
+export const PERSONA_SCORE_MULTIPLIERS: Record<CharacterId, number> = {
+  european_expat: 0.95,
+  indian_it: 1.0,
+  malaysian: 1.05,
+  intl_student: 1.12,
+  filipino_service: 1.18,
+};
 
 export function checkEarlyGameOver(state: GameState, lang: Language = 'en'): EndingResult | null {
   const netWorth = calculateNetWorth(state);
@@ -80,15 +94,21 @@ export function evaluateDay40Ending(state: GameState, lang: Language = 'en'): En
     job?.category === 'online_business' ||
     job?.category === 'freelance_designer';
 
-  const score = Math.round(
+  const baseScore =
     netWorth +
-      state.stats.health * 10 +
-      state.stats.happiness * 12 +
-      state.stats.reputation * 15 +
-      state.stats.skills * 15 +
-      social * 18 +
-      housingIdx * 450
-  );
+    state.stats.health * 10 +
+    state.stats.happiness * 12 +
+    state.stats.reputation * 15 +
+    state.stats.skills * 15 +
+    social * 18 +
+    housingIdx * 450;
+
+  const scoreMultiplier =
+    DIFFICULTY_SCORE_MULTIPLIERS[state.difficulty] *
+    PERSONA_SCORE_MULTIPLIERS[state.characterId];
+
+  const score =
+    baseScore > 0 ? Math.round(baseScore * scoreMultiplier) : Math.round(baseScore);
 
   // 1. Financial Disaster
   if (netWorth < -1200 || (state.debt > 3500 && state.cash + state.bankSavings < 300)) {

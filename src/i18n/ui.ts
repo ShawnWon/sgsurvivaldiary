@@ -99,6 +99,17 @@ export interface UiStrings {
   saved: string;
   saveFailed: string;
   newGame: string;
+  buyMeCoffee: string;
+  leaderboardTitle: string;
+  leaderboardSubtitle: string;
+  leaderboardEmpty: string;
+  leaderboardCols: {
+    rank: string;
+    player: string;
+    mode: string;
+    netWorth: string;
+    score: string;
+  };
   timeline: string;
   apLeft: string;
   district: string;
@@ -392,7 +403,7 @@ export const UI_STRINGS: Record<Language, UiStrings> = {
     backBtn: 'Back',
     selectedStoryLabel: 'Selected Story:',
     swipeHint: 'Swipe or click any card to inspect details and choose your start',
-    menuBtn: 'Menu',
+    menuBtn: 'Take Action',
     hidePanelBtn: 'Hide View',
     menuSelectHint: 'Open Menu to pick an activity (Map, Market, Work, Housing, Bank, Social, Diary)',
     tabHiring: 'Hiring & Jobs',
@@ -409,6 +420,17 @@ export const UI_STRINGS: Record<Language, UiStrings> = {
     saved: 'Saved!',
     saveFailed: 'Save Failed',
     newGame: 'New Game',
+    buyMeCoffee: 'Buy Me a Coffee',
+    leaderboardTitle: 'Top 10 Lion City Survivors',
+    leaderboardSubtitle: 'Highest-scoring players who conquered all 40 days with a victorious ending.',
+    leaderboardEmpty: 'No 40-day survivors recorded yet — finish Day 40 with a victory to claim #1!',
+    leaderboardCols: {
+      rank: 'Rank',
+      player: 'Survivor',
+      mode: 'Mode',
+      netWorth: 'Net Worth',
+      score: 'Score',
+    },
     timeline: 'Timeline',
     apLeft: 'AP left',
     district: 'District',
@@ -428,15 +450,15 @@ export const UI_STRINGS: Record<Language, UiStrings> = {
     payBillsSleep: 'Pay bills & sleep',
 
     nav: {
-      map: 'Singapore Map',
-      market: 'Market Trade',
-      employment: 'Employment',
-      inventory: 'Inventory',
-      housing: 'Housing & Life',
-      bank: 'Bank & Bills',
-      social: 'Social Network',
-      diary: 'Survival Diary',
-      achievements: 'Achievements',
+      map: 'Travel & Explore',
+      market: 'Buy & Sell Goods',
+      employment: 'Work & Find Jobs',
+      inventory: 'Check Bag & Stock',
+      housing: 'Manage Rent & Lifestyle',
+      bank: 'Save & Repay Debt',
+      social: 'Meet Contacts',
+      diary: 'Read Survival Diary',
+      achievements: 'View Achievements',
     },
     achievementBadge: 'Achievement Unlocked',
     achievementLegendaryBadge: 'Legendary Achievement',
@@ -698,7 +720,7 @@ export const UI_STRINGS: Record<Language, UiStrings> = {
     backBtn: '返回',
     selectedStoryLabel: '已选身份：',
     swipeHint: '左右滑动或点击卡片查看详情并选择开局身份',
-    menuBtn: '功能菜单',
+    menuBtn: '今日行动',
     hidePanelBtn: '收起界面',
     menuSelectHint: '点击菜单选择要打开的功能（地图、市集、打工、仓库、租房、银行、人脉或日志）',
     tabHiring: '正式职位招聘',
@@ -715,6 +737,17 @@ export const UI_STRINGS: Record<Language, UiStrings> = {
     saved: '已保存！',
     saveFailed: '存档失败',
     newGame: '重新开始',
+    buyMeCoffee: '请我喝杯咖啡',
+    leaderboardTitle: '狮城四十天幸存者前十榜',
+    leaderboardSubtitle: '收录顺利熬过四十天并达成正向结局的最高分玩家记录。',
+    leaderboardEmpty: '暂无四十天通关记录——完成第 40 天正向结局即可登上榜首！',
+    leaderboardCols: {
+      rank: '排名',
+      player: '幸存者',
+      mode: '难度',
+      netWorth: '净资产',
+      score: '总分',
+    },
     timeline: '时间线',
     apLeft: '行动力剩余',
     district: '当前区域',
@@ -734,15 +767,15 @@ export const UI_STRINGS: Record<Language, UiStrings> = {
     payBillsSleep: '结算账单并休息',
 
     nav: {
-      map: '狮城地图',
-      market: '市集倒卖',
-      employment: '求职打工',
-      inventory: '物品仓库',
-      housing: '租房与生活',
-      bank: '银行与账单',
-      social: '人脉关系',
-      diary: '浮生日志',
-      achievements: '成就徽章',
+      map: '全岛出行与探索',
+      market: '进货与倒卖商品',
+      employment: '上班与求职应聘',
+      inventory: '查看背包与库存',
+      housing: '调整租房与生活',
+      bank: '存取款与还债',
+      social: '联络街坊与好友',
+      diary: '翻看浮生日志',
+      achievements: '查看成就徽章',
     },
     achievementBadge: '成就解锁',
     achievementLegendaryBadge: '传说成就',

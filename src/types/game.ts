@@ -260,6 +260,7 @@ export interface RoomGearDef {
   nightlyStressReduction: number;
   nightlyHappinessBonus: number;
   dailyFoodSavings: number;
+  dailyUtilityCost?: number;
   description: string;
   icon: string;
 }
@@ -432,6 +433,17 @@ export interface EndingResult {
   epilogue: string;
   finalNetWorth: number;
   score: number;
+}
+
+export interface LeaderboardEntry {
+  id: string;
+  playerName: string;
+  characterId: CharacterId;
+  difficulty: DifficultyId;
+  endingId: EndingId;
+  score: number;
+  finalNetWorth: number;
+  achievedAt: string;
 }
 
 export interface GameState {

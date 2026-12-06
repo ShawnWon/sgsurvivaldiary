@@ -1,6 +1,7 @@
-import type { GameState } from '../types/game';
+import type { GameState, LeaderboardEntry } from '../types/game';
 
 const SAVE_KEY = 'sg_survival_diaries_save_v1';
+const LEADERBOARD_KEY = 'sg_survival_diaries_leaderboard_v1';
 
 export function saveGameToStorage(state: GameState): boolean {
   try {
@@ -48,4 +49,48 @@ export function clearSavedGame(): void {
 
 export function hasSavedGame(): boolean {
   return loadGameFromStorage() !== null;
+}
+
+export function loadLeaderboard(): LeaderboardEntry[] {
+  try {
+    const raw = localStorage.getItem(LEADERBOARD_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as LeaderboardEntry[];
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter((e) => e && typeof e.score === 'number' && typeof e.playerName === 'string')
+      .sort((a, b) => b.score - a.score || b.finalNetWorth - a.finalNetWorth)
+      .slice(0, 10);
+  } catch {
+    return [];
+  }
+}
+
+export function recordVictoryToLeaderboard(state: GameState): LeaderboardEntry[] {
+  const current = loadLeaderboard();
+  if (state.phase !== 'ended' || !state.ending || !state.ending.isVictory) {
+    return current;
+  }
+
+  const entry: LeaderboardEntry = {
+    id: `run_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+    playerName: state.playerName,
+    characterId: state.characterId,
+    difficulty: state.difficulty,
+    endingId: state.ending.id,
+    score: state.ending.score,
+    finalNetWorth: state.ending.finalNetWorth,
+    achievedAt: new Date().toISOString(),
+  };
+
+  const next = [...current, entry]
+    .sort((a, b) => b.score - a.score || b.finalNetWorth - a.finalNetWorth)
+    .slice(0, 10);
+
+  try {
+    localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(next));
+  } catch {
+    // ignore storage errors
+  }
+  return next;
 }

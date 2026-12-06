@@ -6,7 +6,8 @@ import { ACHIEVEMENTS } from '../../data/achievements';
 import { GAME_EVENTS } from '../../data/events';
 import { JOBS_BY_ID } from '../../data/jobs';
 import { evaluateAchievements } from '../achievementEngine';
-import { calculateNetWorth, depositToBank, repayDebt, withdrawFromBank } from '../economyEngine';
+import { calculateNetWorth, depositToBank, getDailyExpensesBreakdown, repayDebt, withdrawFromBank } from '../economyEngine';
+import { evaluateDay40Ending } from '../endingEngine';
 import { askNpcFavor, buildEventModal, meetNpc, pickRandomEvent, resolveEventChoice } from '../eventEngine';
 import { advanceToNextDay, createNewGame, upgradeHousing } from '../gameController';
 import { buyMarketItem, buyRoomGear, sellMarketItem } from '../inventoryEngine';
@@ -18,6 +19,7 @@ import {
   workJobShift,
 } from '../jobEngine';
 import { performLocationAction, travelToLocation } from '../locationEngine';
+import { loadLeaderboard, recordVictoryToLeaderboard } from '../saveSystem';
 import { detectSystemLanguage } from '../../i18n/ui';
 
 function createSeededRng(seed = 42): () => number {
@@ -496,5 +498,114 @@ describe('Singapore Survival Diaries Engines', () => {
 
     expect(easyNeg).toBeLessThan(normalNeg);
     expect(normalNeg).toBeLessThan(hardNeg);
+  });
+
+  it('adds nightly electricity cost to bills when portable air-con is owned', () => {
+    const rng = createSeededRng(12);
+    const state = {
+      ...createNewGame('malaysian', 'normal', 'Wei Jie', rng),
+      cash: 1000,
+    };
+    const before = getDailyExpensesBreakdown(state);
+    const bought = buyRoomGear(state, 'portable_aircon');
+    expect(bought.ok).toBe(true);
+    const after = getDailyExpensesBreakdown(bought.state);
+    expect(after.bills).toBe(before.bills + 4);
+  });
+
+  it('records only victorious runs in Top 10 leaderboard sorted by score', () => {
+    const store: Record<string, string> = {};
+    const prevStorage = globalThis.localStorage;
+    Object.defineProperty(globalThis, 'localStorage', {
+      configurable: true,
+      value: {
+        getItem: (k: string) => store[k] ?? null,
+        setItem: (k: string, v: string) => {
+          store[k] = v;
+        },
+        removeItem: (k: string) => {
+          delete store[k];
+        },
+      },
+    });
+
+    try {
+      const rng = createSeededRng(15);
+      const base = createNewGame('malaysian', 'normal', 'Wei Jie', rng);
+
+      // Non-victory run should be ignored
+      const lossList = recordVictoryToLeaderboard({
+        ...base,
+        phase: 'ended',
+        ending: {
+          id: 'financial_disaster',
+          title: 'Loss',
+          subtitle: 'Loss',
+          badge: 'Loss',
+          isVictory: false,
+          isEarlyGameOver: false,
+          summary: 'Loss',
+          epilogue: 'Loss',
+          finalNetWorth: -500,
+          score: 1000,
+        },
+      });
+      expect(lossList.length).toBe(0);
+
+      // Record 12 victorious runs with varying scores
+      for (let i = 1; i <= 12; i++) {
+        recordVictoryToLeaderboard({
+          ...base,
+          playerName: `Player ${i}`,
+          phase: 'ended',
+          ending: {
+            id: 'stable_worker',
+            title: 'Win',
+            subtitle: 'Win',
+            badge: 'Win',
+            isVictory: true,
+            isEarlyGameOver: false,
+            summary: 'Win',
+            epilogue: 'Win',
+            finalNetWorth: 3000 + i * 100,
+            score: 4000 + i * 250,
+          },
+        });
+      }
+
+      const top10 = loadLeaderboard();
+      expect(top10.length).toBe(10);
+      expect(top10[0].playerName).toBe('Player 12');
+      expect(top10[0].score).toBe(7000);
+      expect(top10[9].playerName).toBe('Player 3');
+    } finally {
+      Object.defineProperty(globalThis, 'localStorage', {
+        configurable: true,
+        value: prevStorage,
+      });
+    }
+  });
+
+  it('weights Day 40 score by difficulty and persona challenge multiplier', () => {
+    const rng = createSeededRng(99);
+    const easyExpat = {
+      ...createNewGame('european_expat', 'easy', 'Lukas', rng),
+      day: 40,
+      cash: 3500,
+      debt: 0,
+    };
+    const hardFilipino = {
+      ...createNewGame('filipino_service', 'hard', 'Clarissa', rng),
+      day: 40,
+      cash: 3500,
+      debt: 0,
+      stats: { ...easyExpat.stats },
+      housingId: easyExpat.housingId,
+      npcs: easyExpat.npcs,
+    };
+
+    const easyScore = evaluateDay40Ending(easyExpat, 'en').score;
+    const hardScore = evaluateDay40Ending(hardFilipino, 'en').score;
+    expect(hardScore).toBeGreaterThan(easyScore);
   });
 });

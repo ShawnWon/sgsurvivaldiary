@@ -357,7 +357,7 @@ export const GEAR_ZH: Record<string, { name: string; description: string }> = {
   standing_fan: { name: '大风力落地扇', description: '热带生存刚需：每晚 +5 精力，-2 压力。' },
   rice_cooker: { name: '多功能电饭煲', description: '自己煮简单饭菜，每日省下 4 新元伙食费并提升心情。' },
   ergonomic_chair: { name: '人体工学网椅', description: '拯救连上10小时班和熬夜搞副业的老腰。' },
-  portable_aircon: { name: '移动变频冷气机', description: '把33°C闷热夜晚变成深度睡眠（每晚 +10 精力，-6 压力）。' },
+  portable_aircon: { name: '移动变频冷气机', description: '把33°C闷热夜晚变成深度睡眠（每晚 +10 精力，-6 压力，电费 +$4/天）。' },
   refurb_monitor: { name: '27寸生产力显示器', description: '让接私活与盯盘像专业工作室一样顺手（+2 储物格）。' },
 };
 
