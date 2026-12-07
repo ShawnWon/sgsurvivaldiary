@@ -185,6 +185,7 @@ export interface UiStrings {
   islandCompare: string;
   backToLocal: string;
   marketTip: string;
+  tradingLawWarning: string;
   boothOpen: string;
   firstTradeCost: string;
   itemCol: string;
@@ -503,6 +504,7 @@ export const UI_STRINGS: Record<Language, UiStrings> = {
     islandCompare: 'Island Price Compare',
     backToLocal: 'Back to Local Market',
     marketTip: 'Buy low in wholesale/heartland hubs, sell high in Orchard, Raffles Place & Marina Bay.',
+    tradingLawWarning: 'Personal use only — bulk trading & unlicensed resale is against the law.',
     boothOpen: 'Market booth open here (0 AP extra trades today)',
     firstTradeCost: 'First trade here costs 1 AP',
     itemCol: 'Item',
@@ -820,6 +822,7 @@ export const UI_STRINGS: Record<Language, UiStrings> = {
     islandCompare: '全岛比价雷达',
     backToLocal: '返回本地市场',
     marketTip: '在批发区或邻里低买，在乌节路、莱佛士坊和滨海湾高卖赚取差价。',
+    tradingLawWarning: '仅供个人自用——大宗倒卖与无证转售属违法行为。',
     boothOpen: '今日已在此开摊（同区继续交易不扣行动力）',
     firstTradeCost: '今日首次在此区交易消耗 1 点行动力',
     itemCol: '货品',

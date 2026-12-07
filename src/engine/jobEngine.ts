@@ -5,11 +5,12 @@ import { getCharLocalized, getJobLocalized, getSideGigLocalized } from '../i18n/
 import type { Language } from '../i18n/ui';
 import type { GameState, InterviewModalState, JobDef } from '../types/game';
 import { applyStatsDelta, getEffectiveReputation } from './characterEngine';
-import type { RngFn } from './economyEngine';
+import { calculateNetWorth, type RngFn } from './economyEngine';
 
 export interface JobEligibilityResult {
   eligible: boolean;
   reasons: string[];
+  warning?: string;
 }
 
 export function checkJobEligibility(
@@ -62,9 +63,23 @@ export function checkJobEligibility(
     );
   }
 
+  const isIllegalRider = job.category === 'delivery_worker' && state.characterId !== 'local_grad';
+  const isIllegalStudentFullTime = state.characterId === 'intl_student' && !job.isPartTimeFriendly;
+
+  const warning = isIllegalRider
+    ? lang === 'zh'
+      ? '⚠️ 非公民违规接单风险：被稽查抓获将吊销准证并遣返离境！'
+      : '⚠️ Non-citizens risk MOM enforcement & eviction if caught!'
+    : isIllegalStudentFullTime
+    ? lang === 'zh'
+      ? '⚠️ 学生准证违规做全职风险：被稽查抓获将吊销学生证并遣返离境！'
+      : '⚠️ Student Pass prohibits full-time work — risk of ICA/MOM enforcement & eviction!'
+    : undefined;
+
   return {
     eligible: reasons.length === 0,
     reasons,
+    warning,
   };
 }
 
@@ -203,7 +218,11 @@ export function resolveInterviewAnswer(
   const skillEdge = Math.max(0, (state.stats.skills - job.minSkills) * 0.008);
   const repEdge = Math.max(0, (effectiveRep - job.minReputation) * 0.006);
   const fatiguePenalty = state.stats.energy < 25 ? 0.12 : 0;
-  const passChance = Math.min(0.95, Math.max(0.35, 0.6 + skillEdge + repEdge + chosen.bonusChance - fatiguePenalty));
+  const firedPenalty = (state.firedCount ?? 0) * 0.12;
+  const passChance = Math.min(
+    0.95,
+    Math.max(0.15, 0.6 + skillEdge + repEdge + chosen.bonusChance - fatiguePenalty - firedPenalty)
+  );
 
   const passed = rng() < passChance;
   const diff = DIFFICULTIES[state.difficulty];
@@ -300,6 +319,7 @@ export function finalizeInterviewOffer(
 
   return {
     ...state,
+    unemployedDaysStreak: 0,
     activeJob: {
       jobId: job.id,
       daysWorked: 0,
@@ -309,6 +329,8 @@ export function finalizeInterviewOffer(
       performanceScore: 70,
       salaryDelayedDays: 0,
       pendingDelayedPay: 0,
+      missedShiftsStreak: 0,
+      missedShiftsTotal: 0,
     },
     stats: applyStatsDelta(state.stats, { happiness: 10, reputation: 4, stress: -6 }),
     pendingInterview: {
@@ -321,7 +343,8 @@ export function finalizeInterviewOffer(
 
 export function workJobShift(
   state: GameState,
-  lang: Language = 'en'
+  lang: Language = 'en',
+  rng: RngFn = Math.random
 ): { state: GameState; ok: boolean; message: string } {
   if (!state.activeJob) {
     return {
@@ -341,7 +364,12 @@ export function workJobShift(
     };
   }
 
-  if (state.characterId === 'intl_student' && state.studentHoursWorkedThisCycle >= 16 && job.stability !== 'Self-Employed') {
+  if (
+    state.characterId === 'intl_student' &&
+    job.isPartTimeFriendly &&
+    state.studentHoursWorkedThisCycle >= 16 &&
+    job.stability !== 'Self-Employed'
+  ) {
     return {
       state,
       ok: false,
@@ -380,6 +408,86 @@ export function workJobShift(
         lang === 'zh'
           ? `太疲惫了！至少需要 ${job.energyCost} 点精力。`
           : `Too tired! Need at least ${job.energyCost} Energy.`,
+    };
+  }
+
+  const isIllegalRider = job.category === 'delivery_worker' && state.characterId !== 'local_grad';
+  const isIllegalStudentFullTime = state.characterId === 'intl_student' && !job.isPartTimeFriendly;
+
+  if ((isIllegalRider || isIllegalStudentFullTime) && rng() < 0.08) {
+    const netWorth = calculateNetWorth(state);
+    return {
+      state: {
+        ...state,
+        phase: 'ended',
+        ending: isIllegalRider
+          ? lang === 'zh'
+            ? {
+                id: 'financial_disaster',
+                title: '违规接单外送被抓获遣返',
+                subtitle: '非公民从事全岛外送被人力部稽查当场查处',
+                badge: '🚨 违规执法',
+                isVictory: false,
+                isEarlyGameOver: true,
+                finalNetWorth: netWorth,
+                score: Math.max(0, state.day * 15),
+                summary:
+                  '作为非公民持准证接单跑外送被执法人员现场核查抓获，工作准证当场被吊销并被遣返离境。',
+                epilogue:
+                  '心存侥幸总有风险——在新加坡守住合规底线，才能长久安稳地走完这四十天。',
+              }
+            : {
+                id: 'financial_disaster',
+                title: 'Caught Working Illegal Delivery & Evicted',
+                subtitle: 'Enforcement spot-check caught a non-citizen doing delivery rider shifts',
+                badge: '🚨 Pass Revoked',
+                isVictory: false,
+                isEarlyGameOver: true,
+                finalNetWorth: netWorth,
+                score: Math.max(0, state.day * 15),
+                summary:
+                  'An enforcement spot-check caught you riding delivery without citizen/PR status, revoking your pass and terminating your lease immediately.',
+                epilogue:
+                  'Taking illegal shortcuts in Singapore carries steep risks. Next run, stick to pass-compliant careers.',
+              }
+          : lang === 'zh'
+          ? {
+              id: 'financial_disaster',
+              title: '学生准证违规做全职被抓获遣返',
+              subtitle: '持学生准证从事全职受雇工作被当局稽查查处',
+              badge: '🚨 准证吊销',
+              isVictory: false,
+              isEarlyGameOver: true,
+              finalNetWorth: netWorth,
+              score: Math.max(0, state.day * 15),
+              summary:
+                '持学生准证违规全职上班被人力部与移民局联合稽查发现，学生证被吊销并限期遣返离境。',
+              epilogue:
+                '兼职十六小时与自由创意接单才是稳妥之路——下一次别再冒险踩准证红线。',
+            }
+          : {
+              id: 'financial_disaster',
+              title: 'Caught Working Illegal Full-Time & Evicted',
+              subtitle: 'Student Pass compliance check caught unauthorized full-time employment',
+              badge: '🚨 Pass Revoked',
+              isVictory: false,
+              isEarlyGameOver: true,
+              finalNetWorth: netWorth,
+              score: Math.max(0, state.day * 15),
+              summary:
+                'An enforcement check caught you working an unauthorized full-time job on a Student Pass, cancelling your pass and terminating your lease.',
+              epilogue:
+                'Stick to part-time shifts within the 16h cap or approved freelance creative work next run.',
+            },
+      },
+      ok: true,
+      message: isIllegalRider
+        ? lang === 'zh'
+          ? '突发稽查！你因非公民违规从事外送被抓获，准证被吊销并被遣返离境。'
+          : 'Enforcement spot-check! Caught doing illegal delivery shifts — pass revoked & evicted.'
+        : lang === 'zh'
+        ? '突发稽查！学生准证违规从事全职工作被抓获，准证被吊销并被遣返离境。'
+        : 'Enforcement spot-check! Caught working illegal full-time on Student Pass — evicted.',
     };
   }
 
@@ -422,6 +530,7 @@ export function workJobShift(
       daysWorked: state.activeJob.daysWorked + 1,
       shiftsCompletedTotal: nextShifts,
       workedToday: true,
+      missedShiftsStreak: 0,
       performanceScore: Math.min(100, state.activeJob.performanceScore + 4),
       pendingDelayedPay: state.activeJob.pendingDelayedPay + pendingAdded,
     },

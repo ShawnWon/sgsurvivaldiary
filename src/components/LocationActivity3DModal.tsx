@@ -19,7 +19,22 @@ const PHOTO_SCENES: Record<string, string> = {
   cl_study_hub: '/activities/cl_study_hub.jpg',
   cl_supper: '/activities/cl_supper.jpg',
   li_remit_clinic: '/activities/li_remit_clinic.jpg',
+  li_teh_tarik: '/activities/li_teh_tarik.jpg',
+  bg_library: '/activities/bg_library.jpg',
+  bg_street_stroll: '/activities/bg_street_stroll.jpg',
+  or_cafe: '/activities/or_cafe.jpg',
   or_brand_showcase: '/activities/or_brand_showcase.jpg',
+  ct_temple: '/activities/ct_temple.jpg',
+  ct_hawker: '/activities/ct_hawker.jpg',
+  rp_networking: '/activities/rp_networking.jpg',
+  rp_mom_centre: '/activities/rp_mom_centre.jpg',
+  mb_summit: '/activities/mb_summit.jpg',
+  pl_remit_cafe: '/activities/pl_remit_cafe.jpg',
+  pl_cowork: '/activities/pl_cowork.jpg',
+  gy_supper: '/activities/gy_supper.jpg',
+  gy_fleamarket: '/activities/gy_fleamarket.jpg',
+  tm_hub: '/activities/tm_hub.jpg',
+  tm_clinic: '/activities/tm_clinic.jpg',
 };
 
 const ILLUSTRATED_SCENES: Record<

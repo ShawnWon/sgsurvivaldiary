@@ -5,7 +5,7 @@ import { getMaxStorageCapacity, getUsedStorage } from '../engine/inventoryEngine
 import { getItemLocalized, getLocationLocalized } from '../i18n/localize';
 import { UI_STRINGS, type Language } from '../i18n/ui';
 import type { GameState } from '../types/game';
-import { ArrowDownRight, ArrowUpRight, Globe, ShoppingBag } from 'lucide-react';
+import { AlertTriangle, ArrowDownRight, ArrowUpRight, Globe, ShoppingBag } from 'lucide-react';
 
 interface MarketViewProps {
   lang: Language;
@@ -56,6 +56,11 @@ export const MarketView: React.FC<MarketViewProps> = ({ lang, state, onBuy, onSe
             <span className="font-semibold text-slate-900">
               {tradedHereToday ? t.boothOpen : t.firstTradeCost}
             </span>
+          </div>
+
+          <div className="rounded-xl border border-amber-300 bg-amber-50/90 px-3.5 py-2 text-xs text-amber-950 flex items-start gap-2">
+            <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+            <span>{t.tradingLawWarning}</span>
           </div>
 
           {!showScanner ? (

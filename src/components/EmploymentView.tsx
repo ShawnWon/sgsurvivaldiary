@@ -71,6 +71,28 @@ export const EmploymentView: React.FC<EmploymentViewProps> = ({
             </div>
           )}
 
+          {activeJobDef && state.activeJob && activeJobDef.category === 'delivery_worker' && state.characterId !== 'local_grad' && (
+            <div className="bg-amber-50 border border-amber-300 rounded-xl p-3 text-xs text-amber-900 font-semibold flex items-center gap-2">
+              <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0" />
+              <span>
+                {lang === 'zh'
+                  ? '⚠️ 非公民违规跑外送警告：每次打卡都有一定概率被执法稽查抓获并吊销准证遣返！'
+                  : '⚠️ Non-citizen rider warning: each shift carries a chance of enforcement spot-check & immediate eviction!'}
+              </span>
+            </div>
+          )}
+
+          {activeJobDef && state.activeJob && state.characterId === 'intl_student' && !activeJobDef.isPartTimeFriendly && (
+            <div className="bg-amber-50 border border-amber-300 rounded-xl p-3 text-xs text-amber-900 font-semibold flex items-center gap-2">
+              <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0" />
+              <span>
+                {lang === 'zh'
+                  ? '⚠️ 学生准证违规做全职警告：每次打卡都有一定概率被执法稽查抓获并吊销准证遣返！'
+                  : '⚠️ Student Pass warning: working full-time carries a chance of enforcement spot-check & immediate eviction!'}
+              </span>
+            </div>
+          )}
+
           {activeJobDef && state.activeJob ? (
             <div className="win-panel-inset p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="space-y-1.5">
@@ -308,6 +330,10 @@ export const EmploymentView: React.FC<EmploymentViewProps> = ({
                       ) : !elig.eligible ? (
                         <span className="text-xs text-rose-700 flex items-center gap-1">
                           <Lock className="w-3 h-3 shrink-0" /> {elig.reasons[0]}
+                        </span>
+                      ) : elig.warning ? (
+                        <span className="text-[11px] text-amber-800 font-semibold flex items-center gap-1">
+                          <ShieldAlert className="w-3.5 h-3.5 text-amber-600 shrink-0" /> {elig.warning}
                         </span>
                       ) : (
                         <span className="text-xs text-emerald-700 font-semibold">

@@ -51,13 +51,20 @@ import {
 } from './engine/jobEngine';
 import { performLocationAction, travelToLocation } from './engine/locationEngine';
 import {
+  buildLeaderboardEntry,
   clearSavedGame,
   loadGameFromStorage,
   loadLeaderboard,
   recordVictoryToLeaderboard,
   saveGameToStorage,
 } from './engine/saveSystem';
+import {
+  fetchRemoteLeaderboard,
+  submitVictoryToRemoteLeaderboard,
+} from './engine/supabaseLeaderboard';
 import { GAME_EVENTS } from './data/events';
+import { LOCATIONS } from './data/locations';
+import { NPCS } from './data/npcs';
 import { getHousingLocalized, getJobLocalized, getLocationLocalized, getNpcLocalized } from './i18n/localize';
 import {
   detectSystemLanguage,
@@ -103,6 +110,8 @@ export default function App() {
   } | null>(null);
   const [npcAnim, setNpcAnim] = useState<{
     id: number;
+    npcId: string;
+    imgSrc: string | null;
     emoji: string;
     avatar: string;
     name: string;
@@ -133,6 +142,18 @@ export default function App() {
     };
     window.addEventListener('languagechange', onSystemLangChange);
     return () => window.removeEventListener('languagechange', onSystemLangChange);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    void fetchRemoteLeaderboard(10).then((remote) => {
+      if (active && remote) {
+        setLeaderboard(remote);
+      }
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleToggleLang = () => {
@@ -176,6 +197,29 @@ export default function App() {
     const timer = setTimeout(() => setSaveFeedback(null), 2200);
     return () => clearTimeout(timer);
   }, [saveFeedback]);
+
+  useEffect(() => {
+    if (!gameState) return;
+    const loc = LOCATIONS[gameState.currentLocation];
+    const urls: string[] = [];
+    if (loc) {
+      for (const act of loc.actions) {
+        urls.push(
+          act.id === 'mb_promenade' ? '/marina-barrage-jog.jpg' : `/activities/${act.id}.jpg`
+        );
+      }
+    }
+    for (const npc of NPCS) {
+      if (npc.homeLocation === gameState.currentLocation) {
+        urls.push(`/npcs/${npc.id}.jpg`, `/npcs/${npc.id}_favor.jpg`);
+      }
+    }
+    for (const src of urls) {
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = src;
+    }
+  }, [gameState?.currentLocation]);
 
   useEffect(() => {
     if (achievementQueue.length === 0) return;
@@ -377,7 +421,9 @@ export default function App() {
     }
     const logged = appendDiaryLog(res.state, 'job', res.message);
     commitState(logged);
-    setWorkAnim({ id: Date.now(), text: res.message });
+    if (res.state.phase === 'playing') {
+      setWorkAnim({ id: Date.now(), text: res.message });
+    }
   };
 
   const handleQuitJob = () => {
@@ -484,6 +530,8 @@ export default function App() {
     const npcDef = getNpcLocalized(npcId, lang);
     setNpcAnim({
       id: Date.now(),
+      npcId,
+      imgSrc: `/npcs/${npcId}.jpg`,
       emoji: treatCoffee ? '☕' : '💬',
       avatar: npcDef?.avatarEmoji ?? '🙂',
       name: npcDef?.name ?? '',
@@ -512,6 +560,8 @@ export default function App() {
     const npcDef = getNpcLocalized(npcId, lang);
     setNpcAnim({
       id: Date.now(),
+      npcId,
+      imgSrc: `/npcs/${npcId}_favor.jpg`,
       emoji: '🤝',
       avatar: npcDef?.avatarEmoji ?? '🙂',
       name: npcDef?.name ?? '',
@@ -536,7 +586,15 @@ export default function App() {
     const committed = commitState(next);
     saveGameToStorage(committed);
     if (committed.phase === 'ended' && committed.ending?.isVictory) {
-      setLeaderboard(recordVictoryToLeaderboard(committed));
+      const entry = buildLeaderboardEntry(committed);
+      setLeaderboard(recordVictoryToLeaderboard(committed, entry));
+      if (entry) {
+        void submitVictoryToRemoteLeaderboard(entry).then(async (ok) => {
+          if (!ok) return;
+          const remote = await fetchRemoteLeaderboard(10);
+          if (remote) setLeaderboard(remote);
+        });
+      }
     }
     if (committed.phase === 'playing') {
       setShowNightModal(true);
@@ -644,6 +702,27 @@ export default function App() {
                   : `No Trade (${gameState.tradeBlockedDays}d)`}
               </span>
             )}
+            {gameState.activeJob &&
+              gameState.characterId !== 'local_grad' &&
+              (gameState.activeJob.missedShiftsStreak ?? 0) > 0 && (
+                <span className="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300 font-semibold">
+                  ⚠️{' '}
+                  {lang === 'zh'
+                    ? `缺勤 (${gameState.activeJob.missedShiftsStreak}/3)`
+                    : `Missed Shifts (${gameState.activeJob.missedShiftsStreak}/3)`}
+                </span>
+              )}
+            {!gameState.activeJob &&
+              gameState.characterId !== 'local_grad' &&
+              gameState.characterId !== 'intl_student' &&
+              (gameState.unemployedDaysStreak ?? 0) > 0 && (
+                <span className="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 border border-rose-300 font-semibold">
+                  🛂{' '}
+                  {lang === 'zh'
+                    ? `准证宽限 (${gameState.unemployedDaysStreak}/3天)`
+                    : `Pass Grace (${gameState.unemployedDaysStreak}/3d)`}
+                </span>
+              )}
           </div>
 
           <div className="flex items-center gap-2 ml-auto">
@@ -855,30 +934,52 @@ export default function App() {
             notify(npcAnim.text, 'ok');
             setNpcAnim(null);
           }}
-          className="fixed inset-0 z-[75] flex items-center justify-center p-4 bg-slate-900/30 backdrop-blur-[2px] cursor-pointer"
+          className="fixed inset-0 z-[75] flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm cursor-pointer scene-3d-perspective"
         >
           <div
-            className={`animate-work-hustle text-white border-2 rounded-3xl px-8 py-6 shadow-2xl text-center max-w-sm w-full space-y-2.5 ${
+            className={`animate-barrage-3d text-white border-2 rounded-3xl overflow-hidden shadow-2xl text-center max-w-sm w-full ${
               npcAnim.isFavor
                 ? 'bg-gradient-to-br from-emerald-950 via-slate-900 to-teal-950 border-emerald-400/80'
                 : 'bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 border-amber-300/80'
             }`}
           >
-            <div className="flex items-center justify-center gap-3 text-5xl select-none">
-              <span className="animate-bounce">{npcAnim.avatar}</span>
-              <span className="animate-work-symbol">{npcAnim.emoji}</span>
-            </div>
-            <div className="text-lg font-extrabold tracking-wide text-amber-300">
-              {npcAnim.title}
-            </div>
-            {npcAnim.name && (
-              <div className="text-xs font-bold text-teal-300 uppercase tracking-wider">
-                {npcAnim.name}
+            {npcAnim.imgSrc ? (
+              <div className="relative h-52 overflow-hidden">
+                <img
+                  src={npcAnim.imgSrc}
+                  alt={npcAnim.name || npcAnim.title}
+                  onError={() => {
+                    const fallback = `/npcs/${npcAnim.npcId}.jpg`;
+                    if (npcAnim.isFavor && npcAnim.imgSrc !== fallback) {
+                      setNpcAnim((prev) => (prev ? { ...prev, imgSrc: fallback } : prev));
+                    } else {
+                      setNpcAnim((prev) => (prev ? { ...prev, imgSrc: null } : prev));
+                    }
+                  }}
+                  className="w-full h-full object-cover animate-marina-kenburns select-none"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/15 to-transparent pointer-events-none" />
+                <div className="absolute top-3 right-3 text-2xl drop-shadow">{npcAnim.emoji}</div>
+              </div>
+            ) : (
+              <div className="pt-6 flex items-center justify-center gap-3 text-5xl select-none">
+                <span className="animate-bounce">{npcAnim.avatar}</span>
+                <span className="animate-work-symbol">{npcAnim.emoji}</span>
               </div>
             )}
-            <p className="text-xs sm:text-sm font-semibold text-slate-100 leading-snug">
-              {npcAnim.text}
-            </p>
+            <div className="px-6 py-4 space-y-1.5">
+              <div className="text-lg font-extrabold tracking-wide text-amber-300">
+                {npcAnim.title}
+              </div>
+              {npcAnim.name && (
+                <div className="text-xs font-bold text-teal-300 uppercase tracking-wider">
+                  {npcAnim.name}
+                </div>
+              )}
+              <p className="text-xs sm:text-sm font-semibold text-slate-100 leading-snug">
+                {npcAnim.text}
+              </p>
+            </div>
           </div>
         </div>
       )}

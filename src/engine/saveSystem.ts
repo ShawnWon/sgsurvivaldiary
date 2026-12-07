@@ -26,6 +26,8 @@ export function loadGameFromStorage(): GameState | null {
     }
     return {
       ...parsed,
+      firedCount: parsed.firedCount ?? 0,
+      unemployedDaysStreak: parsed.unemployedDaysStreak ?? 0,
       travelBlockedDays: parsed.travelBlockedDays ?? 0,
       tradeBlockedDays: parsed.tradeBlockedDays ?? 0,
       unlockedAchievements: parsed.unlockedAchievements ?? [],
@@ -68,13 +70,11 @@ export function loadLeaderboard(): LeaderboardEntry[] {
   }
 }
 
-export function recordVictoryToLeaderboard(state: GameState): LeaderboardEntry[] {
-  const current = loadLeaderboard();
+export function buildLeaderboardEntry(state: GameState): LeaderboardEntry | null {
   if (state.phase !== 'ended' || !state.ending || !state.ending.isVictory) {
-    return current;
+    return null;
   }
-
-  const entry: LeaderboardEntry = {
+  return {
     id: `run_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
     playerName: state.playerName,
     characterId: state.characterId,
@@ -84,6 +84,17 @@ export function recordVictoryToLeaderboard(state: GameState): LeaderboardEntry[]
     finalNetWorth: state.ending.finalNetWorth,
     achievedAt: new Date().toISOString(),
   };
+}
+
+export function recordVictoryToLeaderboard(
+  state: GameState,
+  precomputedEntry?: LeaderboardEntry | null
+): LeaderboardEntry[] {
+  const current = loadLeaderboard();
+  const entry = precomputedEntry ?? buildLeaderboardEntry(state);
+  if (!entry) {
+    return current;
+  }
 
   const next = [...current, entry]
     .sort((a, b) => b.score - a.score || b.finalNetWorth - a.finalNetWorth)

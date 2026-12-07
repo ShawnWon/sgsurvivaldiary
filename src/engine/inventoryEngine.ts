@@ -22,6 +22,21 @@ export function getUsedStorage(state: GameState): number {
   return used;
 }
 
+export const BULK_TRADE_RAID_MIN_VOLUME = 500;
+
+export function computeBulkTradingRaidChance(state: GameState): number {
+  const totalTradeAmount =
+    state.lifetimeStats.totalTradingSpent + state.lifetimeStats.totalEarnedTrading;
+  if (totalTradeAmount < BULK_TRADE_RAID_MIN_VOLUME || state.cash <= 0) return 0;
+
+  const tradeFactor = Math.min(
+    0.12,
+    ((totalTradeAmount - BULK_TRADE_RAID_MIN_VOLUME) / (8000 - BULK_TRADE_RAID_MIN_VOLUME)) * 0.12
+  );
+  const cashFactor = Math.min(0.08, (state.cash / 2500) * 0.08);
+  return Math.min(0.2, tradeFactor + cashFactor);
+}
+
 export function buyMarketItem(
   state: GameState,
   itemId: string,

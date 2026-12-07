@@ -10,7 +10,7 @@ import { calculateNetWorth, depositToBank, getDailyExpensesBreakdown, repayDebt,
 import { evaluateDay40Ending } from '../endingEngine';
 import { askNpcFavor, buildEventModal, meetNpc, pickRandomEvent, resolveEventChoice } from '../eventEngine';
 import { advanceToNextDay, createNewGame, upgradeHousing } from '../gameController';
-import { buyMarketItem, buyRoomGear, sellMarketItem } from '../inventoryEngine';
+import { buyMarketItem, buyRoomGear, computeBulkTradingRaidChance, sellMarketItem } from '../inventoryEngine';
 import {
   checkJobEligibility,
   finalizeInterviewOffer,
@@ -20,6 +20,7 @@ import {
 } from '../jobEngine';
 import { performLocationAction, travelToLocation } from '../locationEngine';
 import { loadLeaderboard, recordVictoryToLeaderboard } from '../saveSystem';
+import { fetchRemoteLeaderboard, submitVictoryToRemoteLeaderboard } from '../supabaseLeaderboard';
 import { detectSystemLanguage } from '../../i18n/ui';
 
 function createSeededRng(seed = 42): () => number {
@@ -45,16 +46,30 @@ describe('Singapore Survival Diaries Engines', () => {
     }
   });
 
-  it('enforces Student Pass eligibility rules while permitting student-friendly roles', () => {
+  it('warns Student Pass holders on full-time roles and can evict them if caught on shift', () => {
     const rng = createSeededRng(7);
-    const student = createNewGame('intl_student', 'normal', 'Lin Xuan', rng);
+    let student = createNewGame('intl_student', 'normal', 'Lin Xuan', rng);
     const devJob = JOBS_BY_ID['job_software_dev'];
     const designJob = JOBS_BY_ID['job_freelance_designer'];
     const crewJob = JOBS_BY_ID['job_restaurant_crew'];
 
-    expect(checkJobEligibility(student, devJob).eligible).toBe(false);
+    const devElig = checkJobEligibility({ ...student, stats: { ...student.stats, skills: 70, reputation: 50 } }, devJob);
+    expect(devElig.eligible).toBe(true);
+    expect(devElig.warning).toBeTruthy();
     expect(checkJobEligibility(student, crewJob).eligible).toBe(true);
     expect(checkJobEligibility(student, designJob).eligible).toBe(true);
+
+    student = { ...student, stats: { ...student.stats, skills: 70, reputation: 50 } };
+    student = startJobInterview(student, 'job_software_dev', rng).state;
+    student = resolveInterviewAnswer(student, 'opt_practical', () => 0.05);
+    student = finalizeInterviewOffer(student, false, rng);
+    student = { ...student, pendingInterview: null };
+
+    expect(workJobShift(student, 'en', () => 0.5).state.phase).toBe('playing');
+    const caught = workJobShift(student, 'en', () => 0.02);
+    expect(caught.state.phase).toBe('ended');
+    expect(caught.state.ending?.isEarlyGameOver).toBe(true);
+    expect(caught.state.ending?.isVictory).toBe(false);
   });
 
   it('supports buying low in one district, traveling, and selling in another', () => {
@@ -307,7 +322,7 @@ describe('Singapore Survival Diaries Engines', () => {
     const personaEvents = GAME_EVENTS.filter(
       (ev) => ev.allowedCharacters && ev.allowedCharacters.length > 0
     );
-    expect(personaEvents.length).toBe(38);
+    expect(personaEvents.length).toBe(41);
 
     for (const char of CHARACTER_LIST) {
       const ownEvents = personaEvents.filter((ev) =>
@@ -485,7 +500,7 @@ describe('Singapore Survival Diaries Engines', () => {
         },
       };
       let negCount = 0;
-      for (let i = 0; i < 400; i++) {
+      for (let i = 0; i < 1200; i++) {
         const picked = pickRandomEvent(testState, rng);
         if (picked?.isNegative) negCount++;
       }
@@ -700,5 +715,457 @@ describe('Singapore Survival Diaries Engines', () => {
     const chat = meetNpc(uncleState, 'uncle_tan', false, 'en');
     expect(chat.ok).toBe(true);
     expect(chat.quote).toContain('Market Tip:');
+  });
+
+  it('fires non-Singaporean players after 3 missed shifts, penalizes future interviews, and revokes pass after 3 days unemployed', () => {
+    const rng = createSeededRng(808);
+    let state = createNewGame('malaysian', 'normal', 'Wei Jie', rng);
+
+    // Land a job on Day 1
+    state = startJobInterview(state, 'job_retail_assistant', rng).state;
+    state = resolveInterviewAnswer(state, 'opt_practical', () => 0.05);
+    state = finalizeInterviewOffer(state, false, rng);
+    state = { ...state, pendingInterview: null };
+    expect(state.activeJob).not.toBeNull();
+
+    // Skip 3 consecutive shifts -> fired on Day 3 night
+    state = advanceToNextDay(state, () => 0.99, 'en');
+    expect(state.activeJob?.missedShiftsStreak).toBe(1);
+    state = advanceToNextDay(state, () => 0.99, 'en');
+    expect(state.activeJob?.missedShiftsStreak).toBe(2);
+    state = advanceToNextDay(state, () => 0.99, 'en');
+    expect(state.activeJob).toBeNull();
+    expect(state.firedCount).toBe(1);
+    expect(state.unemployedDaysStreak).toBe(1);
+
+    // Firing penalty reduces interview pass chance on subsequent applications
+    const cleanInterview = startJobInterview(
+      { ...state, firedCount: 0, timeRemaining: 6, stats: { ...state.stats, energy: 80 } },
+      'job_retail_assistant',
+      rng
+    ).state;
+    const firedTwiceInterview = startJobInterview(
+      { ...state, firedCount: 2, timeRemaining: 6, stats: { ...state.stats, energy: 80 } },
+      'job_retail_assistant',
+      rng
+    ).state;
+    expect(resolveInterviewAnswer(cleanInterview, 'opt_confident', () => 0.86).pendingInterview?.passed).toBe(true);
+    expect(resolveInterviewAnswer(firedTwiceInterview, 'opt_confident', () => 0.86).pendingInterview?.passed).toBe(false);
+
+    // Stay unemployed 2 more days (total 3 consecutive days) -> Work Pass revoked game over
+    state = advanceToNextDay(state, () => 0.99, 'en');
+    state = advanceToNextDay(state, () => 0.99, 'en');
+    expect(state.phase).toBe('ended');
+    expect(state.ending?.isEarlyGameOver).toBe(true);
+    expect(state.ending?.isVictory).toBe(false);
+  });
+
+  it('warns non-citizens on delivery rider roles and can evict them if caught on shift', () => {
+    const rng = createSeededRng(909);
+    let state = createNewGame('malaysian', 'normal', 'Wei Jie', rng);
+    const riderJob = JOBS_BY_ID.job_delivery_worker;
+    const elig = checkJobEligibility(state, riderJob, 'en');
+    expect(elig.eligible).toBe(true);
+    expect(elig.warning).toBeTruthy();
+
+    state = startJobInterview(state, 'job_delivery_worker', rng).state;
+    state = resolveInterviewAnswer(state, 'opt_practical', () => 0.05);
+    state = finalizeInterviewOffer(state, false, rng);
+    state = { ...state, pendingInterview: null };
+
+    // Safe roll (0.5 >= 0.08) works normally
+    const safeShift = workJobShift(state, 'en', () => 0.5);
+    expect(safeShift.ok).toBe(true);
+    expect(safeShift.state.phase).toBe('playing');
+
+    // Unlucky roll (0.02 < 0.08) gets caught and evicted
+    const caughtShift = workJobShift(state, 'en', () => 0.02);
+    expect(caughtShift.state.phase).toBe('ended');
+    expect(caughtShift.state.ending?.isEarlyGameOver).toBe(true);
+    expect(caughtShift.state.ending?.isVictory).toBe(false);
+  });
+
+  it('filters hawker cai fan events strictly to players with hawker daily meal tier', () => {
+    const rng = createSeededRng(1212);
+    const hawkerState = createNewGame('malaysian', 'normal', 'Wei Jie', rng);
+    expect(hawkerState.lifestyle.meal).toBe('hawker');
+
+    const restaurantState = {
+      ...hawkerState,
+      lifestyle: { ...hawkerState.lifestyle, meal: 'restaurant' as const },
+    };
+
+    let hawkerOnlyCount = 0;
+    for (let i = 0; i < 200; i++) {
+      const pickedRest = pickRandomEvent(restaurantState, rng);
+      expect(pickedRest?.requireMeal).not.toBe('hawker');
+      const pickedHawk = pickRandomEvent(hawkerState, rng);
+      if (pickedHawk?.requireMeal === 'hawker') hawkerOnlyCount++;
+    }
+    expect(hawkerOnlyCount).toBeGreaterThan(0);
+  });
+
+  it('filters Shared Bunk Room events strictly to players in shared_room housing', () => {
+    const rng = createSeededRng(1313);
+    const bunkState = createNewGame('malaysian', 'normal', 'Wei Jie', rng);
+    expect(bunkState.housingId).toBe('shared_room');
+
+    const condoState = {
+      ...bunkState,
+      housingId: 'shared_condo' as const,
+    };
+
+    let bunkOnlyCount = 0;
+    for (let i = 0; i < 200; i++) {
+      const pickedCondo = pickRandomEvent(condoState, rng);
+      expect(pickedCondo?.requireHousing).not.toBe('shared_room');
+      const pickedBunk = pickRandomEvent(bunkState, rng);
+      if (pickedBunk?.requireHousing === 'shared_room') bunkOnlyCount++;
+    }
+    expect(bunkOnlyCount).toBeGreaterThan(0);
+  });
+
+  it('filters other meal and housing tier events strictly to matching players', () => {
+    const rng = createSeededRng(2026);
+    const base = createNewGame('malaysian', 'normal', 'Wei Jie', rng);
+
+    const restState = {
+      ...base,
+      lifestyle: { ...base.lifestyle, meal: 'restaurant' as const },
+      housingId: 'private_studio' as const,
+    };
+    const foodCourtState = {
+      ...base,
+      lifestyle: { ...base.lifestyle, meal: 'food_court' as const },
+      housingId: 'small_hdb' as const,
+    };
+
+    let sawPrivateStudio = false;
+    let sawRestaurant = false;
+    let sawSmallHdb = false;
+    let sawFoodCourt = false;
+
+    for (let i = 0; i < 1200; i++) {
+      const pRest = pickRandomEvent(restState, rng);
+      expect(pRest?.requireHousing).not.toBe('small_hdb');
+      expect(pRest?.requireMeal).not.toBe('food_court');
+      if (pRest?.requireHousing === 'private_studio') sawPrivateStudio = true;
+      if (pRest?.requireMeal === 'restaurant') sawRestaurant = true;
+
+      const pFc = pickRandomEvent(foodCourtState, rng);
+      expect(pFc?.requireHousing).not.toBe('private_studio');
+      expect(pFc?.requireMeal).not.toBe('restaurant');
+      if (pFc?.requireHousing === 'small_hdb') sawSmallHdb = true;
+      if (pFc?.requireMeal === 'food_court') sawFoodCourt = true;
+    }
+
+    expect(sawPrivateStudio).toBe(true);
+    expect(sawRestaurant).toBe(true);
+    expect(sawSmallHdb).toBe(true);
+    expect(sawFoodCourt).toBe(true);
+  });
+
+  it('shows Singlish slang events to non-Singaporean characters and excludes local_grad', () => {
+    const rng = createSeededRng(777);
+    const expatState = createNewGame('european_expat', 'normal', 'Liam', rng);
+    const localState = createNewGame('local_grad', 'normal', 'Jason', rng);
+
+    const singlishIds = new Set([
+      'ev_singlish_walao_sotong',
+      'ev_singlish_kopi_code',
+      'ev_singlish_can_or_not',
+    ]);
+
+    let sawSinglishForExpat = false;
+    for (let i = 0; i < 600; i++) {
+      const pickedLocal = pickRandomEvent(localState, rng);
+      expect(singlishIds.has(pickedLocal?.id ?? '')).toBe(false);
+
+      const pickedExpat = pickRandomEvent(expatState, rng);
+      if (pickedExpat && singlishIds.has(pickedExpat.id)) {
+        sawSinglishForExpat = true;
+      }
+    }
+    expect(sawSinglishForExpat).toBe(true);
+  });
+
+  it('filters missed last MRT/bus OT event strictly to employed mrt_bus commuters', () => {
+    const rng = createSeededRng(999);
+    const base = createNewGame('malaysian', 'normal', 'Wei Jie', rng);
+    const mrtEmployed = {
+      ...base,
+      activeJob: {
+        jobId: 'fnb_crew',
+        daysWorked: 2,
+        shiftsCompletedTotal: 2,
+        salaryBonusPct: 0,
+        workedToday: false,
+        performanceScore: 70,
+        salaryDelayedDays: 0,
+        pendingDelayedPay: 0,
+      },
+      lifestyle: { ...base.lifestyle, transport: 'mrt_bus' as const },
+    };
+    const grabEmployed = {
+      ...mrtEmployed,
+      lifestyle: { ...base.lifestyle, transport: 'grab_taxi' as const },
+    };
+
+    let sawMissedMrt = false;
+    for (let i = 0; i < 600; i++) {
+      const pickedGrab = pickRandomEvent(grabEmployed, rng);
+      expect(pickedGrab?.id).not.toBe('ev_missed_last_mrt_ot');
+
+      const pickedMrt = pickRandomEvent(mrtEmployed, rng);
+      if (pickedMrt?.id === 'ev_missed_last_mrt_ot') sawMissedMrt = true;
+    }
+    expect(sawMissedMrt).toBe(true);
+  });
+
+  it('handles company restructure layoff event by clearing activeJob and granting severance', () => {
+    const rng = createSeededRng(4242);
+    const base = createNewGame('indian_it', 'normal', 'Arjun', rng);
+    const employed = {
+      ...base,
+      day: 10,
+      cash: 100,
+      activeJob: {
+        jobId: 'it_support',
+        daysWorked: 5,
+        shiftsCompletedTotal: 5,
+        salaryBonusPct: 0,
+        workedToday: false,
+        performanceScore: 80,
+        salaryDelayedDays: 0,
+        pendingDelayedPay: 0,
+      },
+    };
+    const ev = GAME_EVENTS.find((e) => e.id === 'ev_company_restructure_layoff')!;
+    expect(ev).toBeDefined();
+
+    const withModal = {
+      ...employed,
+      pendingEvent: buildEventModal(employed, ev, 'en'),
+    };
+    const resolved = resolveEventChoice(withModal, 'accept_severance_package', 'en');
+    expect(resolved.activeJob).toBeNull();
+    expect(resolved.cash).toBe(260);
+  });
+
+  it('scales bulk trading raid risk by trade amount and cash (capped at 20%) and fines all cash', () => {
+    const rng = createSeededRng(3300);
+    const base = createNewGame('local_grad', 'normal', 'Jason', rng);
+
+    const noTradeChance = computeBulkTradingRaidChance(base);
+    expect(noTradeChance).toBe(0);
+
+    const belowThresholdHighCash = {
+      ...base,
+      cash: 10000,
+      lifetimeStats: {
+        ...base.lifetimeStats,
+        totalTradingSpent: 250,
+        totalEarnedTrading: 249,
+      },
+    };
+    expect(computeBulkTradingRaidChance(belowThresholdHighCash)).toBe(0);
+
+    const lowTrade = {
+      ...base,
+      cash: 200,
+      lifetimeStats: {
+        ...base.lifetimeStats,
+        totalTradingSpent: 500,
+        totalEarnedTrading: 400,
+      },
+    };
+    const medTrade = {
+      ...lowTrade,
+      cash: 1200,
+      lifetimeStats: {
+        ...lowTrade.lifetimeStats,
+        totalTradingSpent: 2500,
+        totalEarnedTrading: 3000,
+      },
+    };
+    const whaleTrade = {
+      ...medTrade,
+      cash: 9000,
+      lifetimeStats: {
+        ...medTrade.lifetimeStats,
+        totalTradingSpent: 20000,
+        totalEarnedTrading: 25000,
+      },
+    };
+
+    const lowChance = computeBulkTradingRaidChance(lowTrade);
+    const medChance = computeBulkTradingRaidChance(medTrade);
+    const whaleChance = computeBulkTradingRaidChance(whaleTrade);
+
+    expect(lowChance).toBeGreaterThan(0);
+    expect(medChance).toBeGreaterThan(lowChance);
+    expect(whaleChance).toBe(0.2);
+
+    const raidEv = GAME_EVENTS.find((e) => e.id === 'ev_bulk_trading_raid')!;
+    expect(raidEv).toBeDefined();
+    const withModal = {
+      ...whaleTrade,
+      bankSavings: 500,
+      pendingEvent: buildEventModal(whaleTrade, raidEv, 'en'),
+    };
+    const fined = resolveEventChoice(withModal, 'forfeit_all_cash', 'en');
+    expect(fined.cash).toBe(0);
+    expect(fined.bankSavings).toBe(500);
+  });
+
+  it('triggers Marina Bay casino loss event only in marina_bay and deducts 1/3, 1/2, or all cash', () => {
+    const rng = createSeededRng(8888);
+    const base = createNewGame('local_grad', 'normal', 'Jason', rng);
+    const orchardState = { ...base, currentLocation: 'orchard' as const, cash: 600 };
+    const mbState = { ...base, currentLocation: 'marina_bay' as const, cash: 600 };
+
+    let sawCasinoInMb = false;
+    for (let i = 0; i < 800; i++) {
+      const pOrchard = pickRandomEvent(orchardState, rng);
+      expect(pOrchard?.id).not.toBe('ev_marina_bay_casino_loss');
+      const pMb = pickRandomEvent(mbState, rng);
+      if (pMb?.id === 'ev_marina_bay_casino_loss') sawCasinoInMb = true;
+    }
+    expect(sawCasinoInMb).toBe(true);
+
+    const casinoEv = GAME_EVENTS.find((e) => e.id === 'ev_marina_bay_casino_loss')!;
+    expect(casinoEv.choices).toHaveLength(1);
+    const modalState = { ...mbState, pendingEvent: buildEventModal(mbState, casinoEv, 'en') };
+
+    const remainingCash = resolveEventChoice(modalState, 'roll_casino_dice', 'en').cash;
+    expect([400, 300, 0]).toContain(remainingCash);
+  });
+
+  it('triggers Geylang street lamp event strictly in geylang', () => {
+    const rng = createSeededRng(5150);
+    const base = createNewGame('local_grad', 'normal', 'Jason', rng);
+    const bugisState = { ...base, currentLocation: 'bugis' as const, cash: 200 };
+    const geylangState = { ...base, currentLocation: 'geylang' as const, cash: 200 };
+
+    let sawGeylangEvent = false;
+    for (let i = 0; i < 600; i++) {
+      const pBugis = pickRandomEvent(bugisState, rng);
+      expect(pBugis?.id).not.toBe('ev_geylang_street_lamp');
+      const pGeylang = pickRandomEvent(geylangState, rng);
+      if (pGeylang?.id === 'ev_geylang_street_lamp') sawGeylangEvent = true;
+    }
+    expect(sawGeylangEvent).toBe(true);
+  });
+
+  it("triggers People's Park foot massage event strictly in chinatown", () => {
+    const rng = createSeededRng(6161);
+    const base = createNewGame('local_grad', 'normal', 'Jason', rng);
+    const orchardState = { ...base, currentLocation: 'orchard' as const, cash: 100 };
+    const chinatownState = { ...base, currentLocation: 'chinatown' as const, cash: 100 };
+
+    let sawChinatownEvent = false;
+    for (let i = 0; i < 600; i++) {
+      const pOrchard = pickRandomEvent(orchardState, rng);
+      expect(pOrchard?.id).not.toBe('ev_chinatown_peoples_park_massage');
+      const pChinatown = pickRandomEvent(chinatownState, rng);
+      if (pChinatown?.id === 'ev_chinatown_peoples_park_massage') sawChinatownEvent = true;
+    }
+    expect(sawChinatownEvent).toBe(true);
+  });
+
+  it('triggers Orchard skincare ambush event strictly in orchard', () => {
+    const rng = createSeededRng(7171);
+    const base = createNewGame('local_grad', 'normal', 'Jason', rng);
+    const bugisState = { ...base, currentLocation: 'bugis' as const, cash: 100 };
+    const orchardState = { ...base, currentLocation: 'orchard' as const, cash: 100 };
+
+    let sawOrchardEvent = false;
+    for (let i = 0; i < 600; i++) {
+      const pBugis = pickRandomEvent(bugisState, rng);
+      expect(pBugis?.id).not.toBe('ev_orchard_skincare_ambush');
+      const pOrchard = pickRandomEvent(orchardState, rng);
+      if (pOrchard?.id === 'ev_orchard_skincare_ambush') sawOrchardEvent = true;
+    }
+    expect(sawOrchardEvent).toBe(true);
+  });
+
+  it('triggers Bugis Street earbuds haggle event strictly in bugis', () => {
+    const rng = createSeededRng(8181);
+    const base = createNewGame('local_grad', 'normal', 'Jason', rng);
+    const orchardState = { ...base, currentLocation: 'orchard' as const, cash: 100 };
+    const bugisState = { ...base, currentLocation: 'bugis' as const, cash: 100 };
+
+    let sawBugisEvent = false;
+    for (let i = 0; i < 600; i++) {
+      const pOrchard = pickRandomEvent(orchardState, rng);
+      expect(pOrchard?.id).not.toBe('ev_bugis_street_earbuds_haggle');
+      const pBugis = pickRandomEvent(bugisState, rng);
+      if (pBugis?.id === 'ev_bugis_street_earbuds_haggle') sawBugisEvent = true;
+    }
+    expect(sawBugisEvent).toBe(true);
+  });
+
+  it('reads and writes leaderboard entries via Supabase PostgREST API with graceful fallback', async () => {
+    const config = {
+      url: 'https://demo.supabase.co',
+      anonKey: 'anon-key-123',
+      table: 'leaderboard',
+    };
+
+    const calls: Array<{ url: string; method: string; body?: string }> = [];
+    const mockFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      const method = init?.method ?? 'GET';
+      calls.push({ url, method, body: typeof init?.body === 'string' ? init.body : undefined });
+
+      if (method === 'POST') {
+        return new Response(null, { status: 201 });
+      }
+      return new Response(
+        JSON.stringify([
+          {
+            id: 'run_1',
+            player_name: 'Mei',
+            character_id: 'malaysian',
+            difficulty: 'normal',
+            ending_id: 'stable_worker',
+            score: 3500,
+            final_net_worth: 4200,
+            achieved_at: '2026-12-07T14:00:00.000Z',
+          },
+        ]),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      );
+    }) as typeof fetch;
+
+    const ok = await submitVictoryToRemoteLeaderboard(
+      {
+        id: 'run_1',
+        playerName: 'Mei',
+        characterId: 'malaysian',
+        difficulty: 'normal',
+        endingId: 'stable_worker',
+        score: 3500,
+        finalNetWorth: 4200,
+        achievedAt: '2026-12-07T14:00:00.000Z',
+      },
+      mockFetch,
+      config
+    );
+    expect(ok).toBe(true);
+    expect(calls[0].method).toBe('POST');
+    expect(calls[0].url).toBe('https://demo.supabase.co/rest/v1/leaderboard');
+    expect(JSON.parse(calls[0].body!).player_name).toBe('Mei');
+
+    const rows = await fetchRemoteLeaderboard(10, mockFetch, config);
+    expect(rows).toHaveLength(1);
+    expect(rows![0].playerName).toBe('Mei');
+    expect(rows![0].finalNetWorth).toBe(4200);
+
+    // Falls back to null/false when unconfigured
+    expect(await fetchRemoteLeaderboard(10, mockFetch, null)).toBeNull();
+    expect(
+      await submitVictoryToRemoteLeaderboard(rows![0], mockFetch, null)
+    ).toBe(false);
   });
 });

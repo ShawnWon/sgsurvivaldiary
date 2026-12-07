@@ -1994,6 +1994,469 @@ export const EVENTS_ZH: Record<
       },
     },
   },
+  ev_istana_open_house: {
+    title: '总统府开放日草坪音乐野餐',
+    description: '适逢公共假日，乌节路旁的总统府大门向公众敞开！铜管乐队在百年雨树下奏起欢快旋律，大家纷纷在碧绿大草坪上铺垫野餐。',
+    choices: {
+      picnic_and_band: {
+        label: '花 10 新元买些冷饮小吃，在草坪席地听现场演奏',
+        hint: '-10 现金，-16 压力，+16 心情，+5 声望，+4 健康',
+        narrative: '吹着微风、听着现场铜管乐喝冰饮，连日来在狮城打拼的疲惫瞬间消散大半。',
+      },
+      tour_heritage_trees: {
+        label: '沿着林荫步道逛天鹅池与历史建筑，拍几张夕阳大片',
+        hint: '-4 精力，-12 压力，+12 心情，+3 声望',
+        narrative: '在繁华市中心漫步幽静园林，免费收获一场身心放松的假日小旅行。',
+      },
+      volunteer_usher: {
+        label: '在遮阳服务亭顺手帮忙指路当半天社区志愿者',
+        hint: '-10 精力，-6 压力，+10 心情，+8 声望',
+        narrative: '热心帮前来游园的一家老小指路拍照，收获满满善意和超棒的本地口碑。',
+      },
+    },
+  },
+  ev_caifan_fish_price: {
+    title: '杂菜饭刺客：那块鱼到底算几块',
+    description: '你随手点了份淋满咖喱汁的小块蒸鱼，摊主阿姨面不改色在计算器上按出十二块五。',
+    choices: {
+      pay_silently: {
+        label: '忍痛掏出 12 新元结账，发誓以后绝不乱指鱼类',
+        hint: '-12 现金，+5 压力，+3 心情',
+        narrative: '用钱包交了一笔生动的狮城食阁经济学学费——好在咖喱鱼味道还真不错。',
+      },
+      politely_swap: {
+        label: '礼貌询问后趁没淋汁前换成卤蛋和豆腐',
+        hint: '-4 现金，+3 声望，+4 心情',
+        narrative: '阿姨笑着爽快帮你换掉，四新元稳稳保住钱包！',
+      },
+      skip_meal_walk: {
+        label: '默默退后一步回公司喝白开水垫肚子',
+        hint: '-6 精力，+4 压力',
+        narrative: '钱包一分没少，就是整个下午肚子一直咕咕抗议。',
+      },
+    },
+  },
+  ev_caifan_auntie_doublescoop: {
+    title: '收摊前阿姨一句“帅哥美女”多给两勺肉',
+    description: '晚上八点一刻快收档时，杂菜饭阿姨笑眯眯喊了你一声“帅哥美女”，顺手往你盒子里多堆了一大勺红烧肉。',
+    choices: {
+      feast_happily: {
+        label: '开心收下这份收摊限定双倍快乐餐',
+        hint: '+12 精力，-8 压力，+10 心情，+2 健康',
+        narrative: '一份素菜价格吃出双拼硬菜排面，这就是新加坡收档杂菜饭的浪漫。',
+      },
+      share_with_flatmate: {
+        label: '拎回住处和室友一人一半分享豪华夜宵',
+        hint: '+6 精力，-6 压力，+10 心情，+5 声望',
+        narrative: '分量十足的饭盒让疲惫的一晚瞬间变成室友欢乐聚餐。',
+      },
+    },
+  },
+  ev_caifan_chope_standoff: {
+    title: '食阁纸巾占座罗生门',
+    description: '端着热腾腾的杂菜饭满场找位，好不容易看见一张四人空桌——正中间静静躺着一包两毛钱纸巾。',
+    choices: {
+      share_table_ask: {
+        label: '礼貌等对方回来问一声能不能拼桌同坐',
+        hint: '-4 压力，+6 心情，+4 声望',
+        narrative: '“可以呀坐吧！”邻桌上班族几句家常寒暄让拥挤的食阁暖意融融。',
+      },
+      respect_sacred_chope: {
+        label: '严格尊重本地纸巾占座铁律，端着盘子靠柱子立食',
+        hint: '-4 精力，+5 声望，+3 心情',
+        narrative: '绝不触碰别人的占座纸巾——你的本地生活融入度又高了一截。',
+      },
+    },
+  },
+  ev_caifan_curry_overflow: {
+    title: '打包杂菜饭咖喱汁在包里决堤',
+    description: '打包时特意跟阿姨说了句“多加咖喱汁”，结果挤地铁时塑料袋结松开，浓香咖喱在帆布包里缓缓漫开。',
+    choices: {
+      wet_wipes_rescue: {
+        label: '冲进便利店花 4 新元买湿巾抢救电脑和文件',
+        hint: '-4 现金，+4 压力，+2 技能',
+        narrative: '极限抢险保住了随身设备，只是背包一整周都飘着淡淡咖喱香。',
+      },
+      rinse_and_eat: {
+        label: '笑着拿茶水间纸巾擦干净，把剩饭照样吃光',
+        hint: '-6 精力，+5 压力，+4 心情',
+        narrative: '粒粒皆辛苦——擦干净袋子外沿后，这盒杂菜饭依然香喷喷。',
+      },
+    },
+  },
+  ev_bunk_snoring_symphony: {
+    title: '凌晨两点上铺呼噜交响曲',
+    description: '凌晨两点一刻，上铺室友的呼噜声飙出电锯分贝，头顶吊扇每转三圈还准时咯吱响一声。',
+    choices: {
+      buy_earplugs: {
+        label: '下楼去二十四小时便利店花 6 新元买隔音耳塞',
+        hint: '-6 现金，+4 精力，-2 压力',
+        narrative: '这辈子花得最值的六新元——耳根清净后总算踏实睡了四个小时。',
+      },
+      pillow_over_ears: {
+        label: '拿枕头死死捂住耳朵翻来覆去熬到天亮',
+        hint: '-10 精力，+8 压力，-3 心情',
+        narrative: '醒来脖子又酸又僵，更坚定了早日搬进单间的决心。',
+      },
+    },
+  },
+  ev_bunk_laundry_war: {
+    title: '晾衣架袜子失踪与抢位战',
+    description: '闷热雨夜三位室友同时洗衣服，晾衣杆寸土不让——你那只黑色工作袜还莫名其妙被染成了荧光粉。',
+    choices: {
+      buy_hanger_wheel: {
+        label: '花 14 新元买个多夹圆盘挂钩挂在自己床栏',
+        hint: '-14 现金，-3 压力，+4 心情',
+        narrative: '果断开辟床头垂直领空后，终于不用再跟人抢晾衣架了。',
+      },
+      wear_mismatched_socks: {
+        label: '穿着一黑一粉袜子套上长裤硬着头皮出门',
+        hint: '+4 压力，+2 心情',
+        narrative: '好在公司没人低头看脚踝，但合租上下铺的心酸又多了一笔。',
+      },
+    },
+  },
+  ev_bunk_midnight_call: {
+    title: '半夜床帘外开免提视频通话',
+    description: '刚要睡着，一帘之隔的室友突然开着最大音量免提视频通话，聊得热火朝天。',
+    choices: {
+      polite_nudge: {
+        label: '礼貌探头请对方移步客厅小声聊',
+        hint: '-4 精力，+4 声望，-2 压力',
+        narrative: '对方连声道歉起身去了客厅——温和讲出底线其实很管用。',
+      },
+      silent_suffering: {
+        label: '怕伤和气硬忍着听完一整场亲戚八卦',
+        hint: '-8 精力，+8 压力，-4 心情',
+        narrative: '你被迫听完了对方表妹婚礼全部流程，凌晨三点才勉强睡着。',
+      },
+    },
+  },
+  ev_bunk_midnight_supper: {
+    title: '合租上下铺的三新元深夜炒泡面',
+    description: '熬完长班回到窄小的合租房，两位室友敲敲床帘递来半盘热气腾腾的炒泡面——屋子虽挤，人情却暖。',
+    choices: {
+      join_bunk_supper: {
+        label: '凑 3 新元一起蹲在塑料凳上边吃边聊近况',
+        hint: '-3 现金，+6 精力，-10 压力，+10 心情，+4 声望',
+        narrative: '三块钱的深夜泡面，让拥挤的合租上下铺瞬间有了家的温度。',
+      },
+      thank_and_sleep: {
+        label: '谢过室友的好意，道声晚安早点歇息',
+        hint: '+6 精力，-4 压力，+4 心情',
+        narrative: '知道同屋人彼此照应，躺在窄床铺上也踏实了许多。',
+      },
+    },
+  },
+  ev_bunk_toilet_siege: {
+    title: '半夜室友霸占厕所两小时',
+    description: '凌晨十二点半，合租室友把全屋唯一的厕所反锁了整整两小时——里面短视频外放震天响，你站在门外急得团团转。',
+    choices: {
+      knock_and_negotiate: {
+        label: '礼貌敲门问对方还要刷几条短视频',
+        hint: '-3 精力，+3 压力，+2 声望',
+        narrative: '十分钟后对方尴尬地开门出来——虽然社死，总算赶在一点前轮到你了。',
+      },
+      walk_to_kopitiam_toilet: {
+        label: '认栽下楼花 2 新元买杯冰奶茶，借用二十四小时咖啡店洗手间',
+        hint: '-2 现金，-6 精力，+6 压力，-2 心情',
+        narrative: '没有什么比凌晨一点专程下楼去咖啡店上厕所更能体会合租心酸的了。',
+      },
+    },
+  },
+  ev_foodcourt_chope_tissue: {
+    title: '午高峰食阁纸巾占座大战',
+    description: '商场冷气食阁每张空桌都躺着一包两毛钱的纸巾“占座”，而你正端着滚烫的板面四处寻位。',
+    choices: {
+      hover_for_seat: {
+        label: '老实站在角落等上一桌人起身让位',
+        hint: '-4 精力，+3 压力，+2 心情',
+        narrative: '等了十分钟终于坐进冷气十足的卡座——为了躲开正午热浪值了。',
+      },
+      share_long_table: {
+        label: '礼貌询问独自吃饭的上班族能否拼桌对坐',
+        hint: '-2 精力，+4 心情，+3 声望',
+        narrative: '对方微笑着把包挪开——午休高峰期打工人之间难得的默契。',
+      },
+    },
+  },
+  ev_restaurant_service_charge: {
+    title: '“加十加九消费税”账单清醒时刻',
+    description: '菜单上 24 新元的意面看着还算合理，加上 10% 服务费、9% 消费税和 2 元冰水后，账单直接变成 31.20 新元。',
+    choices: {
+      split_and_laugh: {
+        label: '体面刷卡结账，好好享受安静舒适的冷气环境',
+        hint: '-8 现金，+6 心情，-4 压力',
+        narrative: '虽然肉疼，但干净桌布和不用流汗的午餐确实让心情回血不少。',
+      },
+      skip_dessert_and_water: {
+        label: '默默记下教训，下次一定看清菜单有没有标“++”',
+        hint: '+4 压力，+2 声望',
+        narrative: '你礼貌地对服务员微笑，内心发誓这个月再也不点 2 新元白开水了。',
+      },
+    },
+  },
+  ev_small_hdb_landlord_rules: {
+    title: '组屋房东的冰箱贴规矩清单',
+    description: '房东在冰箱上贴了张塑封告示：“冷气仅限晚十点至早六点，禁止煎炒烹炸，每周洗一次衣服。”',
+    choices: {
+      follow_rules_quietly: {
+        label: '老实煮水饺配电风扇熬过闷热下午',
+        hint: '-4 精力，+5 压力，+3 声望',
+        narrative: '只要不得罪房东就能保住便宜房租，哪怕下午三点房间热得像桑拿。',
+      },
+      negotiate_aircon_addon: {
+        label: '每月多加 35 新元商量周末白天也能开冷气',
+        hint: '-35 现金，+6 精力，-6 压力，+5 心情',
+        narrative: '房东点头同意了——周末吹着冷气睡午觉简直太值了。',
+      },
+    },
+  },
+  ev_furnished_hdb_towncouncil: {
+    title: '清晨割草机与楼上敲砖交响',
+    description: '早上八点一刻准时，市镇会割草机在窗外轰鸣，楼上邻居同时开始装修敲浴室瓷砖。',
+    choices: {
+      escape_to_library: {
+        label: '收拾电脑逃去最近的国家图书馆蹭免费冷气',
+        hint: '-3 精力，-4 压力，+4 心情',
+        narrative: '免费 Wi-Fi、冰爽冷气加绝对安静——新加坡公共图书馆再次拯救打工人。',
+      },
+      noise_cancelling_push: {
+        label: '戴上降噪耳机留在屋里硬扛',
+        hint: '-6 精力，+6 压力',
+        narrative: '一直熬到中午电钻才停下来午休，摘下耳机时耳朵还在嗡嗡作响。',
+      },
+    },
+  },
+  ev_shared_condo_pool_bbq: {
+    title: '公寓泳池与周末烧烤局',
+    description: '合租公寓室友订了周六晚上的会所烧烤亭，邀你带点肉串一起下楼吹风认识邻居。',
+    choices: {
+      join_condo_bbq: {
+        label: '花 18 新元买沙爹和饮料下楼凑热闹',
+        hint: '-18 现金，-6 压力，+10 心情，+5 声望',
+        narrative: '泳池边的串灯与轻松闲聊，让你瞬间觉得昂贵的公寓房租也算值回票价。',
+      },
+      quick_lap_only: {
+        label: '婉拒聚会，趁人少独自游二十个来回再睡',
+        hint: '+6 精力，-5 压力，+4 心情',
+        narrative: '楼下就有五十米标准泳池，是住公寓唯一从不后悔的奢侈享受。',
+      },
+    },
+  },
+  ev_private_studio_bliss: {
+    title: '无人打扰的独立单间周日',
+    description: '没有室友闹钟、不用抢厕所、冰箱食物也不会离奇失踪——阳光洒进只属于你的整洁单间。',
+    choices: {
+      meal_prep_sunday: {
+        label: '花 12 新元买菜放音乐安心备好四天便当',
+        hint: '-12 现金，+6 精力，-8 压力，+8 心情',
+        narrative: '在自己的小厨房里慢悠悠做饭，在新加坡简直是顶级奢华体验。',
+      },
+      sleep_in_late: {
+        label: '享受完全私密的周末，毫无愧疚多睡两小时',
+        hint: '+12 精力，-10 压力，+8 心情',
+        narrative: '虽然银行卡对单间房租很肉疼，但你的精神状态从来没这么松弛过。',
+      },
+    },
+  },
+  ev_singlish_walao_sotong: {
+    title: '“哇佬欸，做么这样苏东？”',
+    description:
+      '主管语速飞快连珠炮飙出三句本地俚语：“哇佬欸，不要迷糊得像苏东，先去占好会议室，下午三点铁定搞定！”全组点头如捣蒜，只有你当场石化。',
+    choices: {
+      ask_colleague_translate: {
+        label: '小声请教友善同事本地话里“苏东”和“占座”是什么意思',
+        hint: '-2 精力，+5 心情，+4 声望',
+        narrative: '原来“苏东”是迷糊得像乌贼。两人相视大笑，下午三点前顺利搞定准备。',
+      },
+      nod_and_guess: {
+        label: '自信点头回一句“稳的啦！”然后靠蒙硬上',
+        hint: '-4 精力，+6 压力，+2 心情',
+        narrative: '结果你把茶水间当成二号会议室订了下来——全组齐声喊出一句“阿拉妈！”。',
+      },
+    },
+  },
+  ev_singlish_kopi_code: {
+    title: '咖啡摊点单暗语大崩溃',
+    description:
+      '在小贩中心咖啡摊前，大叔正不耐烦盯着想点无糖冰黑咖啡的你。身后排队的本地人半秒甩出一句本地口诀：“冰乌咖啡无糖外带！”',
+    choices: {
+      practice_kopi_lingo: {
+        label: '鼓起勇气用标准本地口音喊出全套冰黑咖啡暗语',
+        hint: '-2 现金，+6 心情，+3 声望',
+        narrative: '大叔咧嘴一笑夸你够稳！你拎着塑料袋装冰咖啡走开，感觉像刚拿了毕业证书。',
+      },
+      point_and_smile: {
+        label: '指着招牌微笑比划“冰黑咖啡，不加糖，谢谢”',
+        hint: '-2 现金，+3 压力，+2 心情',
+        narrative: '咖啡还是顺利到手了，不过大叔边递袋子边顺嘴给你上了一堂免费点单口诀课。',
+      },
+      skip_kopi_for_water: {
+        label: '瞬间社恐发作，连声抱歉后溜去喝白开水',
+        hint: '+3 压力',
+        narrative: '你暗暗发誓明早一定要把咖啡店加奶加糖减糖全套口诀背熟。',
+      },
+    },
+  },
+  ev_singlish_can_or_not: {
+    title: '“行是行，只是有点啰嗦麻烦”',
+    description:
+      '你问供应商今天能不能送货，对方回道：“行啦行——就是有点麻烦而已，晚点我再看怎样啦。”你完全听不出这到底是行、不行、还是下周二。',
+    choices: {
+      reply_with_lah: {
+        label: '入乡随俗回一句“好啊谢谢哈，晚点再通知我啦！”',
+        hint: '-3 压力，+5 心情，+4 声望',
+        narrative: '顺着对方加上本地语气词果然管用——下午四点半包裹准时送到。',
+      },
+      follow_up_formally: {
+        label: '礼貌发一封三段式带时间节点的正式确认邮件',
+        hint: '-4 精力，+4 压力',
+        narrative: '对方只回了一个竖大拇指表情外加一句“搞定啦”，效率意外极高。',
+      },
+    },
+  },
+  ev_missed_last_mrt_ot: {
+    title: '加班错过末班地铁与巴士',
+    description:
+      '加班到晚上十一点五十二分终于下班，你一路狂奔冲到地铁闸机口——却只能眼睁睁看着末班车卷帘门缓缓拉下，最后一班接驳巴士尾灯也消失在夜色里。',
+    choices: {
+      midnight_surge_grab: {
+        label: '咬牙叫一辆午夜溢价网约车直接回家',
+        hint: '-28 现金，-4 精力，+4 压力',
+        narrative: '二十八新元的午夜附加费比加班还扎心，但好歹在十二点半前倒在了床上。',
+      },
+      night_walk_home: {
+        label: '省下车费，沿着安静的组屋底层步行五十分钟回家',
+        hint: '-12 精力，+8 压力，-3 心情',
+        narrative: '凌晨一点路过几只流浪猫和二十四小时印度煎饼摊，你拖着酸痛的双腿一点一刻才到家。',
+      },
+    },
+  },
+  ev_company_restructure_layoff: {
+    title: '公司突发架构重组裁员',
+    description:
+      '早上九点半突然弹出一个“组织架构调整”会议邀请，人事专员也在通话里。你所在的部门被整体裁撤——你的岗位今日起正式取消。',
+    choices: {
+      accept_severance_package: {
+        label: '体面签署离职协议，领取 160 新元裁员补偿金',
+        hint: '+160 现金，+12 压力，-10 心情，失去当前工作',
+        narrative: '你平静地交回门禁卡。好歹这笔一百六十新元的补偿金能撑几天找下家。',
+      },
+      negotiate_reference_letter: {
+        label: '向人事争取书面推荐信与 100 新元代通知金',
+        hint: '+100 现金，+10 压力，-6 心情，+4 声望，失去当前工作',
+        narrative: '人事答应出具书面推荐信并补发一百新元代通知金——虽是安慰，下一轮面试总能用上。',
+      },
+    },
+  },
+  ev_bulk_trading_raid: {
+    title: '执法稽查：无证大宗倒卖罚款',
+    description:
+      '执法人员盯上了你高频大额的交易流水和鼓鼓囊囊的现金钱包，当场拦截检查。街区货品仅供个人自用——无证大宗倒卖属违法行为！',
+    choices: {
+      forfeit_all_cash: {
+        label: '配合执法调查，手头全部现金被依法罚款没收',
+        hint: '没收全部手头现金，+15 压力，-12 心情，-6 声望',
+        narrative: '手头现金被当场全额没收。惨痛教训：交易量别太夸张，多余现金记得及时存进银行。',
+      },
+    },
+  },
+  ev_marina_bay_casino_loss: {
+    title: '迷失滨海湾赌场之夜',
+    description:
+      '疲惫又急切想翻身的你鬼使神差走进滨海湾赌场璀璨的大厅。这一把骰子将决定你今晚钱包究竟要大出血多少。',
+    choices: {
+      roll_casino_dice: {
+        label: '🎲 掷下赌场骰子，认栽面对结果',
+        hint: '随机损失 1/3、1/2 或全部手头现金',
+        narrative: '骰子落地——你失魂落魄地摸了摸瘪掉的钱包，发誓再也不踏进滨海湾赌场。',
+      },
+    },
+  },
+  ev_geylang_street_lamp: {
+    title: '芽笼路灯下的暧昧霓虹',
+    description:
+      '夜宵后走在昏黄的芽笼巷口，一位踩着高跟鞋的艳丽女子迎着路灯朝你抛来媚眼：“帅哥今晚一个人呀？上楼坐坐放松一下嘛。”',
+    choices: {
+      politely_decline_walk: {
+        label: '礼貌摆手笑称“下次先啦”，转身去吃 4 新元夜宵',
+        hint: '-4 现金，+4 精力，-3 压力，+3 声望',
+        narrative: '你成功守住了钱包，在明亮的咖啡店灯光下安安心心吃了一顿热乎夜宵。',
+      },
+      follow_the_wink: {
+        label: '一时把持不住，跟着对方走进店屋楼梯间',
+        hint: '-120 现金，-10 精力，-12 压力，+10 心情，-6 声望',
+        narrative: '一小时后你轻飘飘走回巷口，压力倒是彻底释放了，钱包却直接少了整整一百二。',
+      },
+      sprint_to_mrt: {
+        label: '低头看一眼干瘪钱包，快步溜向阿裕尼地铁站',
+        hint: '-3 精力，+2 压力',
+        narrative: '在新加坡，没有什么比看一眼账户余额更能让人瞬间清醒守身如玉的了。',
+      },
+    },
+  },
+  ev_chinatown_peoples_park_massage: {
+    title: '珍珠坊脚底按摩与凉茶推销',
+    description:
+      '走过牛车水珍珠坊外廊，一位热情的足浴店大姐一眼看出你步履沉重，举着塑封价目表迎上来：“哎呀你看起来好累喔！进来按三十分钟脚底——或者先喝杯降火凉茶嘛！”',
+    choices: {
+      get_foot_massage: {
+        label: '花 22 新元进店体验地道珍珠坊脚底穴位按摩',
+        hint: '-22 现金，+12 精力，-10 压力，+6 心情',
+        narrative: '师傅精准按到脚底痛点酸爽得你差点叫出声——按完走出店门却浑身轻飘飘像踩在云上。',
+      },
+      drink_liang_teh: {
+        label: '礼貌婉拒按摩，花 2 新元买杯苦口降火凉茶',
+        hint: '-2 现金，+4 精力，+3 健康，-3 压力',
+        narrative: '一口乌黑浓郁的廿四味凉茶下肚，整个人瞬间清凉降火了不少。',
+      },
+      smile_and_keep_walking: {
+        label: '微笑拍拍钱包，快步绕开人群走向地铁站',
+        hint: '-2 精力，+2 压力',
+        narrative: '你一路躲过三张按摩传单，终于顺利踏上地铁站扶梯。',
+      },
+    },
+  },
+  ev_orchard_skincare_ambush: {
+    title: '乌节路“免费试用装”护肤拦路推销',
+    description:
+      '刚走出乌节路闪亮亮的大商场，一位嘴甜的护肤品推销员突然往你手里塞了一小包试用品：“等一下！你皮肤底子超好——进来两分钟免费做个贵宾肤质检测！”',
+    choices: {
+      polite_escape_wave: {
+        label: '摆出冷漠赶时间表情说句“赶着开会”，头也不回快步闪人',
+        hint: '-2 精力，+2 声望',
+        narrative: '常年逛乌节路练出的防推销本能瞬间上线——你目不斜视、脚步丝毫不乱地丝滑脱身。',
+      },
+      trapped_buy_mini_serum: {
+        label: '不好意思接过试用品，结果被拉进店里花 18 新元买了小瓶精华',
+        hint: '-18 现金，-4 精力，+6 压力，+2 心情',
+        narrative: '在强光灯下听了二十分钟连环推销后，你拎着迷你小瓶狼狈脱身，钱包又薄了一截。',
+      },
+    },
+  },
+  ev_bugis_street_earbuds_haggle: {
+    title: '白沙浮街“原厂尾货”无线耳机砍价',
+    description:
+      '挤过人潮汹涌的白沙浮小巷，摊位大叔神秘兮兮凑过来压低声音：“老板，原厂蓝牙耳机——外面卖一百八，今天最后一盒只收十八块！”',
+    choices: {
+      buy_bugis_earbuds: {
+        label: '花 18 新元赌一把“原厂尾货”无线耳机',
+        hint: '-18 现金，五成神价捡漏或五成翻车白花钱',
+        narrative: '你付了十八新元拆盒连上蓝牙——白沙浮街小摊的电子盲盒，买定离手！',
+      },
+      walk_away_cold_drink: {
+        label: '果断婉拒神秘耳机，花 2 新元买杯冰甘蔗水解暑',
+        hint: '-2 现金，+3 精力，+2 心情',
+        narrative: '在闷热小巷里捧着冰甜甘蔗水，比赌山寨耳机踏实多了。',
+      },
+      squeeze_past_crowd: {
+        label: '捂紧口袋挤出人群，溜进白沙浮广场吹冷气',
+        hint: '-2 精力',
+        narrative: '你灵活绕开喧闹摊位，一头扎进清凉舒适的商场冷气里。',
+      },
+    },
+  },
 };
 
 export const NEWS_ZH: string[] = [
@@ -2026,7 +2489,7 @@ export const NEWS_ZH: string[] = [
 ];
 
 export const ENDINGS_ZH: Record<
-  EndingId | 'medical_exit' | 'eviction_exit',
+  EndingId | 'medical_exit' | 'eviction_exit' | 'pass_revoked_exit',
   { title: string; subtitle: string; badge: string; summary: string; epilogue: string }
 > = {
   medical_exit: {
@@ -2042,6 +2505,13 @@ export const ENDINGS_ZH: Record<
     badge: '🚪 退租告别',
     summary: '连续三天现金与银行存款都无法支付每日基本住房开销，房东收回了房间。',
     epilogue: '坐在樟宜机场候机厅看着窗外暴雨，你明白留在狮城有时更需要提前压缩开销、稳扎稳打。',
+  },
+  pass_revoked_exit: {
+    title: '准证吊销限期离境',
+    subtitle: '连续三天无工作准证担保，被迫退租离开新加坡',
+    badge: '🛂 准证失效',
+    summary: '作为非本地居民连续三天处于无业状态，工作准证被依法取消且被通知搬离住所。',
+    epilogue: '离开樟宜机场前，你把这次教训记在心里——在狮城站稳脚跟，千万不能轻易断了工作。',
   },
   financial_disaster: {
     title: '财务危机黯然退场',

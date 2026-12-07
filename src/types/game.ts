@@ -222,6 +222,8 @@ export interface ActiveJobState {
   contractRenewalWarning?: boolean;
   salaryDelayedDays: number;
   pendingDelayedPay: number;
+  missedShiftsStreak?: number;
+  missedShiftsTotal?: number;
 }
 
 export interface SideGigDef {
@@ -347,6 +349,9 @@ export interface GameEventDef {
   minDay?: number;
   maxDay?: number;
   requireEmployed?: boolean;
+  requireMeal?: MealTier;
+  requireHousing?: HousingTierId;
+  requireTransport?: TransportTier;
   minStress?: number;
   isNegative?: boolean;
   weight: number;
@@ -492,6 +497,8 @@ export interface GameState {
   marketsByLocation: Record<LocationId, Record<string, LocationMarketListing>>;
 
   activeJob: ActiveJobState | null;
+  firedCount: number;
+  unemployedDaysStreak: number;
   jobOffersBlockedToday: string[];
   rejectedJobCooldowns: Record<string, number>; // jobId -> day until can reapply
   sideGigsDoneToday: number;

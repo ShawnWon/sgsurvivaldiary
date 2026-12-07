@@ -1,4 +1,5 @@
 import { CHARACTERS, DIFFICULTIES } from '../data/characters';
+import { GAME_EVENTS } from '../data/events';
 import {
   HOUSING_ORDER,
   HOUSING_TIERS,
@@ -25,6 +26,7 @@ import { applyStatsDelta } from './characterEngine';
 import { generateDailyMarkets, getDailyExpensesBreakdown, type RngFn } from './economyEngine';
 import { checkEarlyGameOver, evaluateDay40Ending } from './endingEngine';
 import { buildEventModal, pickRandomEvent } from './eventEngine';
+import { computeBulkTradingRaidChance } from './inventoryEngine';
 
 export function createEmptyLedger(day: number): DailyLedger {
   return {
@@ -123,6 +125,8 @@ export function createNewGame(
     inventory: {},
     marketsByLocation: markets,
     activeJob: null,
+    firedCount: 0,
+    unemployedDaysStreak: 0,
     jobOffersBlockedToday: [],
     rejectedJobCooldowns: {},
     sideGigsDoneToday: 0,
@@ -252,6 +256,11 @@ export function advanceToNextDay(
   let debt = state.debt;
   let arrears = state.rentArrearsDays;
 
+  const isNonCitizen = state.characterId !== 'local_grad';
+  const isWorkPassHolder = state.characterId !== 'local_grad' && state.characterId !== 'intl_student';
+  let firedCount = state.firedCount ?? 0;
+  let firedToday = false;
+
   let activeJob = state.activeJob ? { ...state.activeJob } : null;
   let releasedSalary = 0;
   if (activeJob) {
@@ -268,7 +277,45 @@ export function advanceToNextDay(
         );
       }
     }
-    activeJob.workedToday = false;
+
+    if (!activeJob.workedToday && isNonCitizen) {
+      const nextStreak = (activeJob.missedShiftsStreak ?? 0) + 1;
+      const nextTotal = (activeJob.missedShiftsTotal ?? 0) + 1;
+      if (nextStreak >= 3 || nextTotal >= 6) {
+        activeJob = null;
+        firedCount += 1;
+        firedToday = true;
+        notes.push(
+          lang === 'zh'
+            ? '因连续三天或累计六天未打卡上班，你已被公司辞退！未来求职面试难度将会提高。'
+            : 'Dismissed for missing 3 consecutive shifts (or 6 total)! Future job interviews will be harder.'
+        );
+      } else {
+        activeJob.missedShiftsStreak = nextStreak;
+        activeJob.missedShiftsTotal = nextTotal;
+        notes.push(
+          lang === 'zh'
+            ? `今日未上班打卡（连续缺勤 ${nextStreak}/3 天，累计 ${nextTotal}/6 天）。`
+            : `Missed today’s shift (${nextStreak}/3 consecutive, ${nextTotal}/6 total before dismissal).`
+        );
+      }
+    }
+
+    if (activeJob) {
+      activeJob.workedToday = false;
+    }
+  }
+
+  let unemployedDaysStreak = state.unemployedDaysStreak ?? 0;
+  if (!activeJob && isWorkPassHolder) {
+    unemployedDaysStreak += 1;
+    notes.push(
+      lang === 'zh'
+        ? `当前无工作准证担保（已连续待业 ${unemployedDaysStreak}/3 天）！`
+        : `Unemployed without active pass sponsorship (${unemployedDaysStreak}/3 days before pass revocation)!`
+    );
+  } else if (activeJob) {
+    unemployedDaysStreak = 0;
   }
 
   const mandatoryLivingCost = expenses.rent + expenses.food + expenses.transport + expenses.bills;
@@ -364,9 +411,10 @@ export function advanceToNextDay(
 
   const nextStats = applyStatsDelta(state.stats, {
     energy: energyRecovery,
-    stress: stressChange,
-    happiness: happinessChange,
+    stress: stressChange + (firedToday ? 15 : 0),
+    happiness: happinessChange - (firedToday ? 12 : 0),
     health: healthChange,
+    reputation: firedToday ? -6 : 0,
   });
 
   const completedSummary: DailyLedger = {
@@ -408,6 +456,8 @@ export function advanceToNextDay(
     tradeBlockedDays: Math.max(0, (state.tradeBlockedDays ?? 0) - 1),
     stats: nextStats,
     activeJob,
+    firedCount,
+    unemployedDaysStreak,
     lastNightSummary: completedSummary,
     lifetimeStats: {
       ...state.lifetimeStats,
@@ -451,7 +501,18 @@ export function advanceToNextDay(
     todayLedger: createEmptyLedger(nextDay),
   };
 
-  if (rng() < 0.74) {
+  const raidChance = computeBulkTradingRaidChance(nextState);
+  const raidEvent =
+    raidChance > 0 && rng() < raidChance
+      ? GAME_EVENTS.find((e) => e.id === 'ev_bulk_trading_raid')
+      : undefined;
+
+  if (raidEvent) {
+    nextState = {
+      ...nextState,
+      pendingEvent: buildEventModal(nextState, raidEvent, lang),
+    };
+  } else if (rng() < 0.74) {
     const ev = pickRandomEvent(nextState, rng);
     if (ev) {
       nextState = {

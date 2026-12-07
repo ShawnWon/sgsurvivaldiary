@@ -2958,4 +2958,1094 @@ export const GAME_EVENTS: GameEventDef[] = [
       },
     ],
   },
+  {
+    id: 'ev_istana_open_house',
+    title: 'Istana Open House & Lawn Picnic',
+    category: 'Social',
+    minDay: 3,
+    description:
+      'The Istana gates off Orchard Road swing open for a festive Open House! Live brass bands play under giant rain trees as crowds picnic across the manicured green lawn.',
+    weight: 8,
+    choices: [
+      {
+        id: 'picnic_and_band',
+        label: 'Join the lawn picnic and enjoy the live brass band',
+        hint: '-$10 cash, -16 Stress, +16 Happiness, +5 Reputation, +4 Health',
+        requireCash: 10,
+        resolve: () => ({
+          narrative:
+            'Spreading a mat under the rain trees with cold drinks and festive music melts away weeks of Singapore hustle.',
+          cashDelta: -10,
+          stressDelta: -16,
+          happinessDelta: 16,
+          reputationDelta: 5,
+          healthDelta: 4,
+        }),
+      },
+      {
+        id: 'tour_heritage_trees',
+        label: 'Stroll the shaded heritage garden and snap golden-hour photos',
+        hint: '-4 Energy, -12 Stress, +12 Happiness, +3 Reputation',
+        resolve: () => ({
+          narrative:
+            'Wandering the quiet swans pond and colonial verandas feels like a mini holiday right in the heart of the city.',
+          energyDelta: -4,
+          stressDelta: -12,
+          happinessDelta: 12,
+          reputationDelta: 3,
+        }),
+      },
+      {
+        id: 'volunteer_usher',
+        label: 'Lend a hand at the shaded community guide booth',
+        hint: '-10 Energy, -6 Stress, +10 Happiness, +8 Reputation',
+        resolve: () => ({
+          narrative:
+            'Helping visiting families find the cultural stage earns heartfelt smiles and strong local goodwill.',
+          energyDelta: -10,
+          stressDelta: -6,
+          happinessDelta: 10,
+          reputationDelta: 8,
+        }),
+      },
+    ],
+  },
+  // Funny Hawker / Cai Fan Meal-Specific Events
+  {
+    id: 'ev_caifan_fish_price',
+    title: 'The $12.50 "Wait, That Counts as Fish?!" Cai Fan',
+    category: 'Funny',
+    requireMeal: 'hawker',
+    description:
+      'You innocently point at a tiny fillet bathed in curry gravy—and the stall auntie punches $12.50 into the calculator without blinking.',
+    weight: 8,
+    choices: [
+      {
+        id: 'pay_silently',
+        label: 'Pay $12 with a stiff smile and remember never to point at fish',
+        hint: '-$12 cash, +5 Stress, +3 Happiness',
+        requireCash: 12,
+        resolve: () => ({
+          narrative:
+            'Expensive lesson in Singapore hawker economics—at least the curry fish tasted amazing.',
+          cashDelta: -12,
+          stressDelta: 5,
+          happinessDelta: 3,
+        }),
+      },
+      {
+        id: 'politely_swap',
+        label: 'Politely ask to swap for braised egg and tofu instead',
+        hint: '-$4 cash, +3 Reputation, +4 Happiness',
+        requireCash: 4,
+        resolve: () => ({
+          narrative:
+            'The auntie laughs and swaps it cleanly before ladling the gravy. Crisis averted at $4!',
+          cashDelta: -4,
+          reputationDelta: 3,
+          happinessDelta: 4,
+        }),
+      },
+      {
+        id: 'skip_meal_walk',
+        label: 'Back away slowly and just drink plain water at work',
+        hint: '-6 Energy, +4 Stress',
+        resolve: () => ({
+          narrative:
+            'Your wallet survives intact, though your stomach grumbles through the afternoon.',
+          energyDelta: -6,
+          stressDelta: 4,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_caifan_auntie_doublescoop',
+    title: 'Closing-Time "Shuai Ge / Mei Nv" Double Scoop',
+    category: 'Funny',
+    requireMeal: 'hawker',
+    description:
+      'At 8:15 PM before shutters come down, the cai fan auntie flashes a wink, calls you "handsome/pretty," and heaps extra braised pork onto your rice.',
+    weight: 8,
+    choices: [
+      {
+        id: 'feast_happily',
+        label: 'Accept the closing-time mountain of meat gratefully',
+        hint: '+12 Energy, -8 Stress, +10 Happiness, +2 Health',
+        resolve: () => ({
+          narrative:
+            'Two meat portions for the price of one—nothing beats closing-hour cai fan magic.',
+          energyDelta: 12,
+          stressDelta: -8,
+          happinessDelta: 10,
+          healthDelta: 2,
+        }),
+      },
+      {
+        id: 'share_with_flatmate',
+        label: 'Bring the giant box home and split it with your roommate',
+        hint: '+6 Energy, -6 Stress, +10 Happiness, +5 Reputation',
+        resolve: () => ({
+          narrative:
+            'Splitting the unexpected feast turns a tired evening into instant flatmate camaraderie.',
+          energyDelta: 6,
+          stressDelta: -6,
+          happinessDelta: 10,
+          reputationDelta: 5,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_caifan_chope_standoff',
+    title: 'The Tissue-Packet Chope Standoff',
+    category: 'Funny',
+    requireMeal: 'hawker',
+    description:
+      'Balancing a piping-hot cai fan tray, you spot one empty 4-seater—guarded solely by a lone $0.20 tissue packet in the center.',
+    weight: 7,
+    choices: [
+      {
+        id: 'share_table_ask',
+        label: 'Wait politely and ask the returning office worker to share',
+        hint: '-4 Stress, +6 Happiness, +4 Reputation',
+        resolve: () => ({
+          narrative:
+            '"Sure, sit lah!" Friendly small talk over lunch makes the hawker crowd feel warmer.',
+          stressDelta: -4,
+          happinessDelta: 6,
+          reputationDelta: 4,
+        }),
+      },
+      {
+        id: 'respect_sacred_chope',
+        label: 'Respect the sacred chope law and stand-eat by the pillar',
+        hint: '-4 Energy, +5 Reputation, +3 Happiness',
+        resolve: () => ({
+          narrative:
+            'You never violate the tissue packet code in Singapore. True local assimilation unlocked.',
+          energyDelta: -4,
+          reputationDelta: 5,
+          happinessDelta: 3,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_caifan_curry_overflow',
+    title: 'Extra Curry Tsunami in Your Bag',
+    category: 'Funny',
+    requireMeal: 'hawker',
+    description:
+      'You asked for "more curry zhup" on your takeaway cai fan, and the thin plastic knot pops loose inside your work bag on the MRT.',
+    weight: 7,
+    choices: [
+      {
+        id: 'wet_wipes_rescue',
+        label: 'Grab $4 wet wipes at the station mart and rescue your laptop',
+        hint: '-$4 cash, +4 Stress, +2 Skills',
+        requireCash: 4,
+        resolve: () => ({
+          narrative:
+            'Quick damage control saves your gear, though your tote smells faintly of laksa-curry all week.',
+          cashDelta: -4,
+          stressDelta: 4,
+          skillsDelta: 2,
+        }),
+      },
+      {
+        id: 'rinse_and_eat',
+        label: 'Laugh it off, wipe with pantry napkins, and eat the rice anyway',
+        hint: '-6 Energy, +5 Stress, +4 Happiness',
+        resolve: () => ({
+          narrative:
+            'Waste not, want not—the rice is still delicious even after a minor curry spill.',
+          energyDelta: -6,
+          stressDelta: 5,
+          happinessDelta: 4,
+        }),
+      },
+    ],
+  },
+  // Funny / Sour Shared Bunk Room Events
+  {
+    id: 'ev_bunk_snoring_symphony',
+    title: 'Top-Bunk Snoring Symphony at 2 AM',
+    category: 'Funny',
+    requireHousing: 'shared_room',
+    description:
+      'Your top-bunk roommate hits chainsaw decibels at 2:15 AM while the ceiling fan clicks rhythmically on every third spin.',
+    weight: 8,
+    choices: [
+      {
+        id: 'buy_earplugs',
+        label: 'Walk downstairs for $6 foam earplugs at the 24h mart',
+        hint: '-$6 cash, +4 Energy, -2 Stress',
+        requireCash: 6,
+        resolve: () => ({
+          narrative:
+            'Best $6 you ever spent—sweet silence finally lets you catch four solid hours.',
+          cashDelta: -6,
+          energyDelta: 4,
+          stressDelta: -2,
+        }),
+      },
+      {
+        id: 'pillow_over_ears',
+        label: 'Clamp a pillow over your ears and toss until dawn',
+        hint: '-10 Energy, +8 Stress, -3 Happiness',
+        resolve: () => ({
+          narrative:
+            'You wake up groggy with a stiff neck, dreaming of the day you upgrade to a private room.',
+          energyDelta: -10,
+          stressDelta: 8,
+          happinessDelta: -3,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_bunk_laundry_war',
+    title: 'Missing Socks & Drying Rack Turf War',
+    category: 'Housing',
+    requireHousing: 'shared_room',
+    description:
+      'Three roommates did laundry on the same humid night, leaving zero rack space—and your left work sock is now mysteriously neon pink.',
+    weight: 7,
+    choices: [
+      {
+        id: 'buy_hanger_wheel',
+        label: 'Buy a $14 clip-on hanger wheel for your own bunk rail',
+        hint: '-$14 cash, -3 Stress, +4 Happiness',
+        requireCash: 14,
+        resolve: () => ({
+          narrative:
+            'Claiming vertical airspace above your pillow solves the shared-rack war cleanly.',
+          cashDelta: -14,
+          stressDelta: -3,
+          happinessDelta: 4,
+        }),
+      },
+      {
+        id: 'wear_mismatched_socks',
+        label: 'Wear mismatched socks under long pants and shrug it off',
+        hint: '+4 Stress, +2 Happiness',
+        resolve: () => ({
+          narrative:
+            'Nobody at the office notices, though it quietly reminds you why shared bunks are tough.',
+          stressDelta: 4,
+          happinessDelta: 2,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_bunk_midnight_call',
+    title: 'Speakerphone Video Call Behind the Curtain',
+    category: 'Housing',
+    requireHousing: 'shared_room',
+    description:
+      'Just as you drift off, a roommate takes a full-volume speakerphone call inches away on the other side of your thin bed curtain.',
+    weight: 7,
+    choices: [
+      {
+        id: 'polite_nudge',
+        label: 'Politely ask them to continue in the living room',
+        hint: '-4 Energy, +4 Reputation, -2 Stress',
+        resolve: () => ({
+          narrative:
+            'They apologize and step out promptly—setting gentle boundaries works.',
+          energyDelta: -4,
+          reputationDelta: 4,
+          stressDelta: -2,
+        }),
+      },
+      {
+        id: 'silent_suffering',
+        label: 'Bite your tongue to avoid awkwardness and stare at the ceiling',
+        hint: '-8 Energy, +8 Stress, -4 Happiness',
+        resolve: () => ({
+          narrative:
+            'You hear every detail of their cousin’s wedding plans before finally falling asleep at 3 AM.',
+          energyDelta: -8,
+          stressDelta: 8,
+          happinessDelta: -4,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_bunk_midnight_supper',
+    title: 'Shared-Room $3 Maggi Goreng Bond',
+    category: 'Social',
+    requireHousing: 'shared_room',
+    description:
+      'After a brutal shift, two bunkmates tap your curtain offering half a steaming plate of Maggi Goreng and iced milo—cramped room, warm hearts.',
+    weight: 7,
+    choices: [
+      {
+        id: 'join_bunk_supper',
+        label: 'Pitch in $3 and swap survival stories until midnight',
+        hint: '-$3 cash, +6 Energy, -10 Stress, +10 Happiness, +4 Reputation',
+        requireCash: 3,
+        resolve: () => ({
+          narrative:
+            'Sharing $3 noodles on plastic stools makes the tiny bunk room feel a little less lonely.',
+          cashDelta: -3,
+          energyDelta: 6,
+          stressDelta: -10,
+          happinessDelta: 10,
+          reputationDelta: 4,
+        }),
+      },
+      {
+        id: 'thank_and_sleep',
+        label: 'Thank them warmly and turn in early for rest',
+        hint: '+6 Energy, -4 Stress, +4 Happiness',
+        resolve: () => ({
+          narrative:
+            'Knowing your roommates look out for you makes sleeping in a shared bunk much easier.',
+          energyDelta: 6,
+          stressDelta: -4,
+          happinessDelta: 4,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_bunk_toilet_siege',
+    title: 'Two-Hour Midnight Toilet Siege',
+    category: 'Funny',
+    requireHousing: 'shared_room',
+    description:
+      'It is 12:30 AM and your shared-room roommate has been locked inside the only bathroom for two hours—scrolling videos at full blast while you desperately need to brush and go.',
+    weight: 8,
+    choices: [
+      {
+        id: 'knock_and_negotiate',
+        label: 'Knock politely and ask how many more reels are left',
+        hint: '-3 Energy, +3 Stress, +2 Reputation',
+        resolve: () => ({
+          narrative:
+            'They sheepishly wrap up ten minutes later—awkward, but at least you get your turn before 1 AM.',
+          energyDelta: -3,
+          stressDelta: 3,
+          reputationDelta: 2,
+        }),
+      },
+      {
+        id: 'walk_to_kopitiam_toilet',
+        label: 'Give up, grab a $2 teh bing downstairs, and use the 24h kopitiam washroom',
+        hint: '-$2 cash, -6 Energy, +6 Stress, -2 Happiness',
+        requireCash: 2,
+        resolve: () => ({
+          narrative:
+            'Nothing humbles a renter faster than trekking to a 24-hour coffeeshop at 1 AM just for a sink.',
+          cashDelta: -2,
+          energyDelta: -6,
+          stressDelta: 6,
+          happinessDelta: -2,
+        }),
+      },
+    ],
+  },
+  // Other Meal & Housing Tier Events
+  {
+    id: 'ev_foodcourt_chope_tissue',
+    title: 'Tissue-Packet Chope War at Lunch Peak',
+    category: 'Funny',
+    requireMeal: 'food_court',
+    description:
+      'Every table in the air-conditioned mall food court is guarded by a lonely $0.20 packet of tissue paper while you balance a steaming tray of ban mian.',
+    weight: 8,
+    choices: [
+      {
+        id: 'hover_for_seat',
+        label: 'Wait politely by the corner until a group stands up',
+        hint: '-4 Energy, +3 Stress, +2 Happiness',
+        resolve: () => ({
+          narrative:
+            'Ten minutes later you finally score an icy AC seat—worth the wait to escape the noon heat.',
+          energyDelta: -4,
+          stressDelta: 3,
+          happinessDelta: 2,
+        }),
+      },
+      {
+        id: 'share_long_table',
+        label: 'Ask a solo diner if you can share the opposite end of their table',
+        hint: '-2 Energy, +4 Happiness, +3 Reputation',
+        resolve: () => ({
+          narrative:
+            'They smile and slide their bag aside—a brief nod of lunchtime solidarity in the CBD.',
+          energyDelta: -2,
+          happinessDelta: 4,
+          reputationDelta: 3,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_restaurant_service_charge',
+    title: 'The "10% + 9% GST" Reality Check',
+    category: 'Funny',
+    requireMeal: 'restaurant',
+    description:
+      'Your $24 pasta looked reasonable on the menu, until ++ service charge, 9% GST, and "$2 iced water" turn the bill into $31.20.',
+    weight: 8,
+    choices: [
+      {
+        id: 'split_and_laugh',
+        label: 'Pay up gracefully and enjoy the quiet AC ambiance',
+        hint: '-$8 cash, +6 Happiness, -4 Stress',
+        requireCash: 8,
+        resolve: () => ({
+          narrative:
+            'Expensive, yes—but crisp linen napkins and zero hawker sweat recharge your mood.',
+          cashDelta: -8,
+          happinessDelta: 6,
+          stressDelta: -4,
+        }),
+      },
+      {
+        id: 'skip_dessert_and_water',
+        label: 'Make a mental note to check for "++" next time',
+        hint: '+4 Stress, +2 Reputation',
+        resolve: () => ({
+          narrative:
+            'You smile at the waiter while quietly swearing off $2 tap water for the rest of the month.',
+          stressDelta: 4,
+          reputationDelta: 2,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_small_hdb_landlord_rules',
+    title: 'Landlord’s Sticky-Note Rulebook',
+    category: 'Housing',
+    requireHousing: 'small_hdb',
+    description:
+      'Your HDB landlord pastes a laminated notice on the fridge: "Aircon ONLY 10pm–6am, no cooking with oil, laundry once a week."',
+    weight: 7,
+    choices: [
+      {
+        id: 'follow_rules_quietly',
+        label: 'Stick to boiling dumplings and fan-only afternoons',
+        hint: '-4 Energy, +5 Stress, +3 Reputation',
+        resolve: () => ({
+          narrative:
+            'Staying on the landlord’s good side keeps your rent safe, even if the room feels like a sauna at 3 PM.',
+          energyDelta: -4,
+          stressDelta: 5,
+          reputationDelta: 3,
+        }),
+      },
+      {
+        id: 'negotiate_aircon_addon',
+        label: 'Offer $35/month extra for daytime weekend aircon',
+        hint: '-$35 cash, +6 Energy, -6 Stress, +5 Happiness',
+        requireCash: 35,
+        resolve: () => ({
+          narrative:
+            'The landlord agrees with a nod—cool Sunday naps feel worth every dollar.',
+          cashDelta: -35,
+          energyDelta: 6,
+          stressDelta: -6,
+          happinessDelta: 5,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_furnished_hdb_towncouncil',
+    title: 'Morning Grass-Cutter & Void Deck Renovation',
+    category: 'Housing',
+    requireHousing: 'furnished_hdb',
+    description:
+      'At 8:15 AM sharp, a Town Council grass-cutter revs outside your HDB window while the upstairs neighbor begins hacking bathroom tiles.',
+    weight: 7,
+    choices: [
+      {
+        id: 'escape_to_library',
+        label: 'Pack your laptop and camp at the nearest NLB public library',
+        hint: '-3 Energy, -4 Stress, +4 Happiness',
+        resolve: () => ({
+          narrative:
+            'Free Wi-Fi, icy AC, and total silence—Singapore’s public libraries save the day again.',
+          energyDelta: -3,
+          stressDelta: -4,
+          happinessDelta: 4,
+        }),
+      },
+      {
+        id: 'noise_cancelling_push',
+        label: 'Put on headphones and power through indoors',
+        hint: '-6 Energy, +6 Stress',
+        resolve: () => ({
+          narrative:
+            'By noon the drilling finally pauses for lunch, leaving your ears ringing slightly.',
+          energyDelta: -6,
+          stressDelta: 6,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_shared_condo_pool_bbq',
+    title: 'Condo Poolside & BBQ Pit Envy',
+    category: 'Social',
+    requireHousing: 'shared_condo',
+    description:
+      'Your condo flatmates booked the clubhouse BBQ pit for Saturday night and invited you to bring skewers and mingle with neighbors.',
+    weight: 7,
+    choices: [
+      {
+        id: 'join_condo_bbq',
+        label: 'Bring $18 of satay and drinks to join the poolside BBQ',
+        hint: '-$18 cash, -6 Stress, +10 Happiness, +5 Reputation',
+        requireCash: 18,
+        resolve: () => ({
+          narrative:
+            'Fairy lights over the lap pool and great company make the steep condo rent feel briefly worth it.',
+          cashDelta: -18,
+          stressDelta: -6,
+          happinessDelta: 10,
+          reputationDelta: 5,
+        }),
+      },
+      {
+        id: 'quick_lap_only',
+        label: 'Skip the party and swim 20 quiet laps before bed',
+        hint: '+6 Energy, -5 Stress, +4 Happiness',
+        resolve: () => ({
+          narrative:
+            'Having a 50m pool downstairs is the one condo perk you never take for granted.',
+          energyDelta: 6,
+          stressDelta: -5,
+          happinessDelta: 4,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_private_studio_bliss',
+    title: 'Total Silence & Own Kitchen Sunday',
+    category: 'Housing',
+    requireHousing: 'private_studio',
+    description:
+      'No roommate alarms, no bathroom queue, no fridge thief—you wake up in your private studio with sunlight pouring across your own desk.',
+    weight: 7,
+    choices: [
+      {
+        id: 'meal_prep_sunday',
+        label: 'Spend $12 on groceries and meal-prep four lunches in peace',
+        hint: '-$12 cash, +6 Energy, -8 Stress, +8 Happiness',
+        requireCash: 12,
+        resolve: () => ({
+          narrative:
+            'Cooking at your own pace with music playing feels like pure luxury in Singapore.',
+          cashDelta: -12,
+          energyDelta: 6,
+          stressDelta: -8,
+          happinessDelta: 8,
+        }),
+      },
+      {
+        id: 'sleep_in_late',
+        label: 'Enjoy guilt-free total privacy and sleep in an extra two hours',
+        hint: '+12 Energy, -10 Stress, +8 Happiness',
+        resolve: () => ({
+          narrative:
+            'Your bank balance feels the studio rent, but your sanity has never been higher.',
+          energyDelta: 12,
+          stressDelta: -10,
+          happinessDelta: 8,
+        }),
+      },
+    ],
+  },
+  // Funny Singlish Slang Events for Non-Singaporean Players
+  {
+    id: 'ev_singlish_walao_sotong',
+    title: '"Walao Eh, Why So Sotong?!"',
+    category: 'Funny',
+    allowedCharacters: [
+      'malaysian',
+      'indian_it',
+      'filipino_service',
+      'intl_student',
+      'european_expat',
+      'myanmar_exile',
+    ],
+    description:
+      'Your team lead drops three sentences in rapid-fire Singlish: "Walao eh, don’t blur like sotong—chope the meeting room first, confirm plus chop by 3 PM!" Everyone nods except you.',
+    weight: 8,
+    choices: [
+      {
+        id: 'ask_colleague_translate',
+        label: 'Quietly ask a friendly colleague to decode "sotong" and "chope"',
+        hint: '-2 Energy, +5 Happiness, +4 Reputation',
+        resolve: () => ({
+          narrative:
+            'Turns out "sotong" means squid (clueless) and "chope" means reserve. You laugh together and nail the 3 PM prep.',
+          energyDelta: -2,
+          happinessDelta: 5,
+          reputationDelta: 4,
+        }),
+      },
+      {
+        id: 'nod_and_guess',
+        label: 'Nod confidently, say "Steady lah!" and hope for the best',
+        hint: '-4 Energy, +6 Stress, +2 Happiness',
+        resolve: () => ({
+          narrative:
+            'You accidentally book the pantry instead of Boardroom B—cue a chorus of "Alamak!" from the whole team.',
+          energyDelta: -4,
+          stressDelta: 6,
+          happinessDelta: 2,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_singlish_kopi_code',
+    title: 'The Kopi Ordering Code Meltdown',
+    category: 'Funny',
+    allowedCharacters: [
+      'malaysian',
+      'indian_it',
+      'filipino_service',
+      'intl_student',
+      'european_expat',
+      'myanmar_exile',
+    ],
+    description:
+      'At the hawker coffee stall, the uncle stares impatiently as you try to order iced black coffee without sugar. Behind you, someone rattles off "Kopi O Kosong Peng, dabao!" in half a second.',
+    weight: 8,
+    choices: [
+      {
+        id: 'practice_kopi_lingo',
+        label: 'Bravely attempt "Kopi O Kosong Peng" with full local confidence',
+        hint: '-$2 cash, +6 Happiness, +3 Reputation',
+        requireCash: 2,
+        resolve: () => ({
+          narrative:
+            'The uncle grins: "Wah, steady!" You walk away clutching your plastic bag of iced coffee like a graduation trophy.',
+          cashDelta: -2,
+          happinessDelta: 6,
+          reputationDelta: 3,
+        }),
+      },
+      {
+        id: 'point_and_smile',
+        label: 'Point at the menu board and say "Iced coffee, no sugar, please"',
+        hint: '-$2 cash, +3 Stress, +2 Happiness',
+        requireCash: 2,
+        resolve: () => ({
+          narrative:
+            'You still get your caffeine fix, though the uncle mutters "Kopi O Kosong Peng lah" as a free mini-lesson.',
+          cashDelta: -2,
+          stressDelta: 3,
+          happinessDelta: 2,
+        }),
+      },
+      {
+        id: 'skip_kopi_for_water',
+        label: 'Panic, mutter "paiseh", and retreat to drink plain water',
+        hint: '+3 Stress',
+        resolve: () => ({
+          narrative:
+            'You vow to memorize the Kopi-C-Siu-Dai chart before tomorrow morning.',
+          stressDelta: 3,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_singlish_can_or_not',
+    title: '"Can Is Can, Just A Bit Leceh"',
+    category: 'Funny',
+    allowedCharacters: [
+      'malaysian',
+      'indian_it',
+      'filipino_service',
+      'intl_student',
+      'european_expat',
+      'myanmar_exile',
+    ],
+    description:
+      'You ask a vendor if the delivery can arrive today. They reply: "Can lah, can—just a bit leceh only, later I see how first." You have no idea if that means yes, no, or next Tuesday.',
+    weight: 7,
+    choices: [
+      {
+        id: 'reply_with_lah',
+        label: 'Reply "Okay, thanks ah, later update me!" like a seasoned local',
+        hint: '-3 Stress, +5 Happiness, +4 Reputation',
+        resolve: () => ({
+          narrative:
+            'Mirroring the "lah" and "ah" works like magic—the parcel actually shows up at 4:30 PM sharp.',
+          stressDelta: -3,
+          happinessDelta: 5,
+          reputationDelta: 4,
+        }),
+      },
+      {
+        id: 'follow_up_formally',
+        label: 'Send a polite three-paragraph confirmation email with timestamps',
+        hint: '-4 Energy, +4 Stress',
+        resolve: () => ({
+          narrative:
+            'They reply with a single thumbs-up emoji and "settled already lah". Message received.',
+          energyDelta: -4,
+          stressDelta: 4,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_missed_last_mrt_ot',
+    title: 'Missed the Last MRT After Midnight OT',
+    category: 'Career',
+    requireEmployed: true,
+    requireTransport: 'mrt_bus',
+    isNegative: true,
+    description:
+      'You finally wrap up overtime at 11:52 PM, sprint to the MRT gantry—only to watch the shutter roll down on the last train and the last feeder bus tail-lights disappear.',
+    weight: 8,
+    choices: [
+      {
+        id: 'midnight_surge_grab',
+        label: 'Bite the bullet and book a midnight-surge Grab home',
+        hint: '-$28 cash, -4 Energy, +4 Stress',
+        requireCash: 28,
+        resolve: () => ({
+          narrative:
+            'The $28 midnight surcharge stings almost as much as the overtime, but at least you collapse into bed by 12:30 AM.',
+          cashDelta: -28,
+          energyDelta: -4,
+          stressDelta: 4,
+        }),
+      },
+      {
+        id: 'night_walk_home',
+        label: 'Save the fare and walk 50 minutes along quiet HDB void decks',
+        hint: '-12 Energy, +8 Stress, -3 Happiness',
+        resolve: () => ({
+          narrative:
+            'Passing stray cats and 24-hour prata stalls at 1 AM, you finally drag your aching legs home past 1:15 AM.',
+          energyDelta: -12,
+          stressDelta: 8,
+          happinessDelta: -3,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_company_restructure_layoff',
+    title: 'Sudden Company Restructuring & Layoff',
+    category: 'Career',
+    requireEmployed: true,
+    minDay: 6,
+    isNegative: true,
+    description:
+      'A 9:30 AM calendar invite titled "Org Update" pops up with HR on the call. Your department is being restructured—your role is eliminated effective today.',
+    weight: 4,
+    choices: [
+      {
+        id: 'accept_severance_package',
+        label: 'Sign the retrenchment release and take the $160 severance payout',
+        hint: '+$160 cash, +12 Stress, -10 Happiness, Lose current job',
+        resolve: () => ({
+          narrative:
+            'You hand back your access pass with dignity. At least $160 in severance cushions your hunt for the next role.',
+          cashDelta: 160,
+          stressDelta: 12,
+          happinessDelta: -10,
+          loseJob: true,
+        }),
+      },
+      {
+        id: 'negotiate_reference_letter',
+        label: 'Ask HR for a strong referral letter and $100 notice pay',
+        hint: '+$100 cash, +10 Stress, -6 Happiness, +4 Reputation, Lose current job',
+        resolve: () => ({
+          narrative:
+            'HR agrees to a written recommendation plus $100 notice pay—small comfort, but helpful for your next interview.',
+          cashDelta: 100,
+          stressDelta: 10,
+          happinessDelta: -6,
+          reputationDelta: 4,
+          loseJob: true,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_bulk_trading_raid',
+    title: 'Enforcement Raid: Unlicensed Bulk Trading Fine',
+    category: 'Financial',
+    isNegative: true,
+    description:
+      'Enforcement officers intercept your street-resale stash after spotting your high trade volume and thick wad of cash. Personal use only—unlicensed bulk trading is illegal!',
+    weight: 0,
+    choices: [
+      {
+        id: 'forfeit_all_cash',
+        label: 'Cooperate with officers and forfeit all cash in hand as a statutory fine',
+        hint: 'Lose 100% cash in hand, +15 Stress, -12 Happiness, -6 Reputation',
+        resolve: ({ cash }) => ({
+          narrative:
+            cash > 0
+              ? `Every dollar of your $${cash} cash in hand is confiscated on the spot. Lesson learned: keep trades small and bank your savings.`
+              : 'Officers issue a stern final warning after finding your wallet empty.',
+          cashDelta: -cash,
+          stressDelta: 15,
+          happinessDelta: -12,
+          reputationDelta: -6,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_marina_bay_casino_loss',
+    title: 'Desperate Night at Marina Bay Casino',
+    category: 'Financial',
+    locations: ['marina_bay'],
+    isNegative: true,
+    description:
+      'Exhausted and desperate for a shortcut, you wander under the glowing chandeliers of the Marina Bay casino floor. A single dice roll decides how badly your wallet bleeds tonight.',
+    weight: 2,
+    choices: [
+      {
+        id: 'roll_casino_dice',
+        label: '🎲 Roll the casino dice and face the damage',
+        hint: 'Randomly lose 1/3, 1/2, or all cash in hand',
+        resolve: ({ cash }) => {
+          const r = Math.random();
+          if (r < 0.45) {
+            const loss = Math.round(cash / 3);
+            return {
+              narrative: `🎲 Dice rolled [2]: You force yourself away from the table $${loss} lighter (1/3 of your cash gone).`,
+              cashDelta: -loss,
+              stressDelta: 8,
+              happinessDelta: -5,
+            };
+          }
+          if (r < 0.8) {
+            const loss = Math.round(cash / 2);
+            return {
+              narrative: `🎲 Dice rolled [4]: Chasing your losses at roulette costs you $${loss}—half your cash in hand vanishes.`,
+              cashDelta: -loss,
+              stressDelta: 12,
+              happinessDelta: -9,
+            };
+          }
+          return {
+            narrative:
+              cash > 0
+                ? `🎲 Dice rolled [6]: Snake eyes on an all-in tilt—the dealer sweeps away all $${cash} from your wallet.`
+                : '🎲 Dice rolled [6]: Your pockets are already empty, so security politely escorts you toward the MRT exit.',
+            cashDelta: -cash,
+            stressDelta: 18,
+            happinessDelta: -15,
+          };
+        },
+      },
+    ],
+  },
+  {
+    id: 'ev_geylang_street_lamp',
+    title: 'Neon Glow Under the Geylang Street Lamp',
+    category: 'Social',
+    locations: ['geylang'],
+    description:
+      'Walking down a dim Geylang lorong after supper, a glamorous stranger in heels steps under the warm street lamp and flashes you a wink: "Lonely tonight? Come chill upstairs for a bit."',
+    weight: 4,
+    choices: [
+      {
+        id: 'politely_decline_walk',
+        label: 'Smile politely, say "Next time lah", and grab $4 supper nearby',
+        hint: '-$4 cash, +4 Energy, -3 Stress, +3 Reputation',
+        requireCash: 4,
+        resolve: () => ({
+          narrative:
+            'You keep your wallet intact and treat yourself to warm supper under the bright coffeeshop lights instead.',
+          cashDelta: -4,
+          energyDelta: 4,
+          stressDelta: -3,
+          reputationDelta: 3,
+        }),
+      },
+      {
+        id: 'follow_the_wink',
+        label: 'Give in to temptation and follow her into the shophouse stairwell',
+        hint: '-$120 cash, -10 Energy, -12 Stress, +10 Happiness, -6 Reputation',
+        requireCash: 120,
+        resolve: () => ({
+          narrative:
+            'An hour later you step back onto the lorong $120 lighter—your stress melted away, though your wallet and reputation both took a hit.',
+          cashDelta: -120,
+          energyDelta: -10,
+          stressDelta: -12,
+          happinessDelta: 10,
+          reputationDelta: -6,
+        }),
+      },
+      {
+        id: 'sprint_to_mrt',
+        label: 'Check your thin wallet, mutter "paiseh", and power-walk to the MRT',
+        hint: '-3 Energy, +2 Stress',
+        resolve: () => ({
+          narrative:
+            'Nothing keeps you disciplined faster than checking your bank balance in Singapore.',
+          energyDelta: -3,
+          stressDelta: 2,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_chinatown_peoples_park_massage',
+    title: "People's Park Foot Massage & Herbal Tea Pitch",
+    category: 'Health',
+    locations: ['chinatown'],
+    description:
+      'Outside People’s Park Complex, an energetic reflexology auntie spots your tired walk and waves a laminated price board: "Aiya, you look so tired! Come 30 minutes foot massage—or at least drink cooling herbal tea!"',
+    weight: 6,
+    choices: [
+      {
+        id: 'get_foot_massage',
+        label: 'Treat your aching feet to a $22 People’s Park reflexology session',
+        hint: '-$22 cash, +12 Energy, -10 Stress, +6 Happiness',
+        requireCash: 22,
+        resolve: () => ({
+          narrative:
+            'The master presses every sore spot on your soles until you nearly yell—then you walk out floating on air.',
+          cashDelta: -22,
+          energyDelta: 12,
+          stressDelta: -10,
+          happinessDelta: 6,
+        }),
+      },
+      {
+        id: 'drink_liang_teh',
+        label: 'Politely decline the massage and grab a $2 bitter cooling herbal tea',
+        hint: '-$2 cash, +4 Energy, +3 Health, -3 Stress',
+        requireCash: 2,
+        resolve: () => ({
+          narrative:
+            'One gulp of pitch-black liang teh clears the heat right out of your chest.',
+          cashDelta: -2,
+          energyDelta: 4,
+          healthDelta: 3,
+          stressDelta: -3,
+        }),
+      },
+      {
+        id: 'smile_and_keep_walking',
+        label: 'Smile, pat your wallet, and keep briskly walking toward the MRT',
+        hint: '-2 Energy, +2 Stress',
+        resolve: () => ({
+          narrative:
+            'You dodge three more massage flyers before finally reaching the escalator.',
+          energyDelta: -2,
+          stressDelta: 2,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_orchard_skincare_ambush',
+    title: 'Orchard Road "Free Sample" Skincare Ambush',
+    category: 'Social',
+    locations: ['orchard'],
+    description:
+      'Outside a shiny Orchard mall, a smooth-talking promoter thrusts a tiny foil sachet into your hand: "Wait! You have amazing skin potential—just 2 minutes inside for a free VIP analysis!"',
+    weight: 6,
+    choices: [
+      {
+        id: 'polite_escape_wave',
+        label: 'Put on your best deadpan face, say "Rushing!" and power-walk past',
+        hint: '-2 Energy, +2 Reputation',
+        resolve: () => ({
+          narrative:
+            'Your Orchard mall instincts kick in—you break eye contact smoothly without slowing down a single step.',
+          energyDelta: -2,
+          reputationDelta: 2,
+        }),
+      },
+      {
+        id: 'trapped_buy_mini_serum',
+        label: 'Politely take the sample and end up guilted into a $18 mini serum',
+        hint: '-$18 cash, -4 Energy, +6 Stress, +2 Happiness',
+        requireCash: 18,
+        resolve: () => ({
+          narrative:
+            'Twenty minutes of bright spotlights and hard-selling later, you escape with a tiny bottle and a lighter wallet.',
+          cashDelta: -18,
+          energyDelta: -4,
+          stressDelta: 6,
+          happinessDelta: 2,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_bugis_street_earbuds_haggle',
+    title: 'Bugis Street "Original Factory" Earbuds Haggle',
+    category: 'Funny',
+    locations: ['bugis'],
+    description:
+      'Squeezing past packed racks in Bugis Street, a stall uncle leans in whispering: "Boss, original factory wireless earbuds—outside $180, today last box $18 only!"',
+    weight: 6,
+    choices: [
+      {
+        id: 'buy_bugis_earbuds',
+        label: 'Risk $18 on the "original factory" earbuds and test your luck',
+        hint: '-$18 cash, 50% bargain (+8 Happiness, -4 Stress) or 50% dud (+6 Stress)',
+        requireCash: 18,
+        resolve: () => {
+          if (Math.random() < 0.5) {
+            return {
+              narrative:
+                'Surprisingly crisp bass and zero static—you actually scored a Bugis Street miracle for $18!',
+              cashDelta: -18,
+              happinessDelta: 8,
+              stressDelta: -4,
+            };
+          }
+          return {
+            narrative:
+              'The left earbud dies two MRT stops later while the right one announces "Bloo-toos connected" at max volume.',
+            cashDelta: -18,
+            stressDelta: 6,
+            happinessDelta: -4,
+          };
+        },
+      },
+      {
+        id: 'walk_away_cold_drink',
+        label: 'Pass on the mystery tech and grab a $2 iced sugar-cane juice instead',
+        hint: '-$2 cash, +3 Energy, +2 Happiness',
+        requireCash: 2,
+        resolve: () => ({
+          narrative:
+            'Ice-cold juice in the humid alley beats gambling on suspicious electronics.',
+          cashDelta: -2,
+          energyDelta: 3,
+          happinessDelta: 2,
+        }),
+      },
+      {
+        id: 'squeeze_past_crowd',
+        label: 'Keep your hands in your pockets and slip into Bugis Junction AC',
+        hint: '-2 Energy',
+        resolve: () => ({
+          narrative: 'You weave out of the narrow alley and straight into icy mall air-con.',
+          energyDelta: -2,
+        }),
+      },
+    ],
+  },
 ];

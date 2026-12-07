@@ -25,14 +25,19 @@ export const EventModal: React.FC<EventModalProps> = ({
   onSelectChoice,
   onCloseResolved,
 }) => {
+  const [imgHidden, setImgHidden] = React.useState(false);
+  React.useEffect(() => {
+    setImgHidden(false);
+  }, [event.eventId]);
+
   const t = UI_STRINGS[lang];
   const outcome = event.resolvedOutcome;
   const catLabel = lang === 'zh' ? EVENT_CAT_ZH[event.category] : event.category;
 
   return (
     <div className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-3">
-      <div className="w-full max-w-lg win-panel overflow-hidden shadow-2xl">
-        <div className="win-titlebar px-5 py-3 flex items-center justify-between">
+      <div className="w-full max-w-lg max-h-[92vh] overflow-y-auto win-panel shadow-2xl">
+        <div className="win-titlebar px-5 py-3 flex items-center justify-between sticky top-0 z-10">
           <div className="font-bold text-sm flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-amber-400" />
             <span>
@@ -42,6 +47,18 @@ export const EventModal: React.FC<EventModalProps> = ({
         </div>
 
         <div className="p-5 space-y-4">
+          {!imgHidden && (
+            <div className="relative h-40 sm:h-44 rounded-2xl overflow-hidden border border-slate-200 shadow-sm bg-slate-900">
+              <img
+                src={`/events/${event.eventId}.jpg`}
+                alt={event.title}
+                onError={() => setImgHidden(true)}
+                className="w-full h-full object-cover animate-marina-kenburns"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/35 via-transparent to-transparent pointer-events-none" />
+            </div>
+          )}
+
           <p className="text-sm text-slate-700 leading-relaxed win-panel-inset p-3.5">
             {event.description}
           </p>

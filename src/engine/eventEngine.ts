@@ -27,6 +27,9 @@ export function pickRandomEvent(
     if (ev.minDay && state.day < ev.minDay) return false;
     if (ev.maxDay && state.day > ev.maxDay) return false;
     if (ev.requireEmployed && !state.activeJob) return false;
+    if (ev.requireMeal && state.lifestyle.meal !== ev.requireMeal) return false;
+    if (ev.requireHousing && state.housingId !== ev.requireHousing) return false;
+    if (ev.requireTransport && state.lifestyle.transport !== ev.requireTransport) return false;
     if (ev.minStress && state.stats.stress < ev.minStress) return false;
     return true;
   });

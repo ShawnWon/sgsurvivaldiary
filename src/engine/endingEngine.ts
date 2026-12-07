@@ -53,6 +53,38 @@ export function checkEarlyGameOver(state: GameState, lang: Language = 'en'): End
     };
   }
 
+  if (
+    state.characterId !== 'local_grad' &&
+    state.characterId !== 'intl_student' &&
+    (state.unemployedDaysStreak ?? 0) >= 3
+  ) {
+    if (lang === 'zh') {
+      const zh = ENDINGS_ZH.pass_revoked_exit;
+      return {
+        id: 'financial_disaster',
+        ...zh,
+        isVictory: false,
+        isEarlyGameOver: true,
+        finalNetWorth: netWorth,
+        score: Math.max(0, state.day * 15),
+      };
+    }
+    return {
+      id: 'financial_disaster',
+      title: 'Work Pass Revoked & Evicted',
+      subtitle: 'Three consecutive days unemployed cancelled your pass sponsorship',
+      badge: '🛂 Pass Withdrawn',
+      isVictory: false,
+      isEarlyGameOver: true,
+      finalNetWorth: netWorth,
+      score: Math.max(0, state.day * 15),
+      summary:
+        'Remaining unemployed for three consecutive days triggered Work Pass cancellation and lease termination.',
+      epilogue:
+        'At Changi departure hall, you realize how unforgiving Singapore pass rules can be—securing and keeping steady employment is survival Rule #1.',
+    };
+  }
+
   if (state.rentArrearsDays >= 3) {
     if (lang === 'zh') {
       const zh = ENDINGS_ZH.eviction_exit;
