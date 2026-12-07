@@ -224,6 +224,7 @@ export interface ActiveJobState {
   pendingDelayedPay: number;
   missedShiftsStreak?: number;
   missedShiftsTotal?: number;
+  consecutiveShifts?: number;
 }
 
 export interface SideGigDef {
@@ -290,6 +291,7 @@ export interface NpcDef {
   favorThreshold: number;
   favorDescription: string;
   favorCooldownDays: number;
+  hiddenUntilUnlocked?: boolean;
 }
 
 export interface NpcState {
@@ -297,6 +299,7 @@ export interface NpcState {
   metCount: number;
   lastMetDay: number;
   lastFavorDay: number;
+  unlocked?: boolean;
 }
 
 export interface EventOutcome {
@@ -313,6 +316,7 @@ export interface EventOutcome {
   timeDelta?: number;
   npcId?: string;
   npcRelDelta?: number;
+  unlockNpcId?: string;
   freeItem?: { itemId: string; qty: number };
   salaryDelayDays?: number;
   raiseSalaryPct?: number;

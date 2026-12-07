@@ -22,7 +22,7 @@ export function applyStatsDelta(
 }
 
 export function calculateSocialNetworkScore(state: GameState): number {
-  const npcEntries = Object.values(state.npcs);
+  const npcEntries = Object.values(state.npcs).filter((n) => n.unlocked !== false);
   if (npcEntries.length === 0) return 0;
 
   let warmConnections = 0;

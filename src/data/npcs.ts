@@ -262,6 +262,38 @@ export const NPCS: NpcDef[] = [
     favorDescription: 'Chloe cuts you in on a weekend pop-up commission (+$90 cash, +4 Skills, -4 Stress).',
     favorCooldownDays: 6,
   },
+  {
+    id: 'jiahao',
+    name: 'Jiahao',
+    role: 'Shy Software Engineer',
+    homeLocation: 'clementi',
+    hiddenUntilUnlocked: true,
+    personality:
+      'Shy, chubby Chinese software engineer who rarely speaks up in stand-ups, yet quietly rescues your toughest production bugs.',
+    background:
+      'Works in the corner cubicle at Marina FinTech Labs with a noisy mechanical keyboard, two iced Milos, and a tin of homemade pineapple tarts.',
+    avatarEmoji: '🧑‍💻',
+    initialRelationship: 35,
+    quotes: {
+      low: [
+        '"Oh—hi! Sorry, I didn’t mean to startle you… your TypeScript types are really clean."',
+        '"If the staging server throws 502 again, ping me anytime lah… I’m usually still here."',
+      ],
+      mid: [
+        '"I brought extra iced Milo and pineapple tarts from my mom—want some while we debug?"',
+        '"Honestly, having someone reliable in the next cubicle makes sprint week way less scary."',
+      ],
+      high: [
+        '"Hey, anytime you need a referral or late-night hotfix buddy, I’ve got your back 100%!"',
+        '"Let’s grab late-night prata after deploy—my treat this time!"',
+      ],
+    },
+    favorTitle: 'Pair-Debug & Snack Care Pack',
+    favorThreshold: 55,
+    favorDescription:
+      'Jiahao quietly pairs with you to squash a nasty bug and shares Milo (+10 Energy, -10 Stress, +4 Skills, +4 Reputation).',
+    favorCooldownDays: 5,
+  },
 ];
 
 export const NPCS_BY_ID: Record<string, NpcDef> = Object.fromEntries(NPCS.map((n) => [n.id, n]));

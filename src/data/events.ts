@@ -4048,4 +4048,46 @@ export const GAME_EVENTS: GameEventDef[] = [
       },
     ],
   },
+  {
+    id: 'ev_jiahao_unexpected_friendship',
+    title: 'Unexpected Friendship Around the Corner',
+    category: 'Social',
+    description:
+      'After three straight days of clocking in reliably as a Full-Stack Software Engineer, you spot Jiahao—a shy, chubby Chinese developer from the corner cubicle—nervously holding two cups of iced Milo after everyone else leaves: "Uh… your PR was super clean. Want one?"',
+    weight: 0,
+    choices: [
+      {
+        id: 'share_milo_and_debug',
+        label: 'Accept the iced Milo warmly and nerd out over keyboards & code',
+        hint: '+6 Energy, -8 Stress, +8 Happiness, +2 Skills, Unlock Contact: Jiahao',
+        resolve: () => ({
+          narrative:
+            'Jiahao lights up immediately. An hour later you’ve traded debugging tricks, laughed over sprint horror stories, and gained a genuine friend in Singapore.',
+          unlockNpcId: 'jiahao',
+          npcId: 'jiahao',
+          npcRelDelta: 10,
+          energyDelta: 6,
+          stressDelta: -8,
+          happinessDelta: 8,
+          skillsDelta: 2,
+        }),
+      },
+      {
+        id: 'swap_wechat_and_tarts',
+        label: 'Swap contacts, laugh together, and split his mom’s pineapple tarts',
+        hint: '+4 Energy, -6 Stress, +10 Happiness, +3 Reputation, Unlock Contact: Jiahao',
+        resolve: () => ({
+          narrative:
+            'Behind the quiet corner cubicle was the warmest teammate in the office. Jiahao is now in your Contacts whenever you visit Clementi!',
+          unlockNpcId: 'jiahao',
+          npcId: 'jiahao',
+          npcRelDelta: 12,
+          energyDelta: 4,
+          stressDelta: -6,
+          happinessDelta: 10,
+          reputationDelta: 3,
+        }),
+      },
+    ],
+  },
 ];

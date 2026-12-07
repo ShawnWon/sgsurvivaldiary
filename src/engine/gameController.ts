@@ -87,6 +87,7 @@ export function createNewGame(
       metCount: 0,
       lastMetDay: 0,
       lastFavorDay: 0,
+      unlocked: !n.hiddenUntilUnlocked,
     };
   }
 
@@ -302,6 +303,9 @@ export function advanceToNextDay(
     }
 
     if (activeJob) {
+      if (!activeJob.workedToday) {
+        activeJob.consecutiveShifts = 0;
+      }
       activeJob.workedToday = false;
     }
   }
@@ -524,11 +528,32 @@ export function advanceToNextDay(
 
   nextState = appendDiaryLog(
     nextState,
-    arrears > 0 ? 'warning' : 'info',
+    arrears > 0 || unemployedDaysStreak > 0 ? 'warning' : 'info',
     lang === 'zh'
       ? `第 ${nextDay} 天开始。昨日生活支出：$${totalPaidLiving + paidRemittance}。现金：$${cash}，债务：$${debt}。`
       : `Day ${nextDay} begins. Yesterday's living expenses: $${totalPaidLiving + paidRemittance}. Cash: $${cash}, Debt: $${debt}.`
   );
+
+  if (isWorkPassHolder && !nextState.activeJob && unemployedDaysStreak > 0) {
+    const daysLeft = Math.max(1, 3 - unemployedDaysStreak);
+    nextState = appendDiaryLog(
+      nextState,
+      'warning',
+      lang === 'zh'
+        ? `🚨 准证吊销倒计时：已连续待业 ${unemployedDaysStreak}/3 天，还剩 ${daysLeft} 天必须找到新工作，否则将被吊销准证遣返！`
+        : `🚨 Pass Revocation Countdown: Unemployed ${unemployedDaysStreak}/3 days — ${daysLeft} day(s) left to find a job before pass revocation & deportation!`
+    );
+  }
+  if (arrears > 0) {
+    const daysLeft = Math.max(1, 3 - arrears);
+    nextState = appendDiaryLog(
+      nextState,
+      'warning',
+      lang === 'zh'
+        ? `🚨 欠租退租倒计时：已连续欠租 ${arrears}/3 天，还剩 ${daysLeft} 天凑齐房租，否则将被房东退租！`
+        : `🚨 Eviction Countdown: Rent unpaid ${arrears}/3 days — ${daysLeft} day(s) left before landlord eviction!`
+    );
+  }
 
   return nextState;
 }

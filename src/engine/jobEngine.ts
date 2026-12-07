@@ -1,4 +1,5 @@
 import { DIFFICULTIES } from '../data/characters';
+import { GAME_EVENTS } from '../data/events';
 import { JOBS } from '../data/jobs';
 import { LOCATIONS } from '../data/locations';
 import { getCharLocalized, getJobLocalized, getSideGigLocalized } from '../i18n/localize';
@@ -6,6 +7,7 @@ import type { Language } from '../i18n/ui';
 import type { GameState, InterviewModalState, JobDef } from '../types/game';
 import { applyStatsDelta, getEffectiveReputation } from './characterEngine';
 import { calculateNetWorth, type RngFn } from './economyEngine';
+import { buildEventModal } from './eventEngine';
 
 export interface JobEligibilityResult {
   eligible: boolean;
@@ -519,7 +521,9 @@ export function workJobShift(
   const addedStudentHours =
     state.characterId === 'intl_student' && job.stability !== 'Self-Employed' ? 5 : 0;
 
-  const nextState: GameState = {
+  const nextConsecutiveShifts = (state.activeJob.consecutiveShifts ?? 0) + 1;
+
+  let nextState: GameState = {
     ...state,
     cash: state.cash + cashPaidNow,
     timeRemaining: state.timeRemaining - job.shiftTimeCost,
@@ -531,6 +535,7 @@ export function workJobShift(
       shiftsCompletedTotal: nextShifts,
       workedToday: true,
       missedShiftsStreak: 0,
+      consecutiveShifts: nextConsecutiveShifts,
       performanceScore: Math.min(100, state.activeJob.performanceScore + 4),
       pendingDelayedPay: state.activeJob.pendingDelayedPay + pendingAdded,
     },
@@ -551,6 +556,22 @@ export function workJobShift(
       shiftsWorked: state.lifetimeStats.shiftsWorked + 1,
     },
   };
+
+  if (
+    state.activeJob.jobId === 'job_software_dev' &&
+    nextConsecutiveShifts >= 3 &&
+    state.npcs.jiahao &&
+    !state.npcs.jiahao.unlocked &&
+    !nextState.pendingEvent
+  ) {
+    const jiahaoEv = GAME_EVENTS.find((e) => e.id === 'ev_jiahao_unexpected_friendship');
+    if (jiahaoEv) {
+      nextState = {
+        ...nextState,
+        pendingEvent: buildEventModal(nextState, jiahaoEv, lang),
+      };
+    }
+  }
 
   const burnoutNote =
     burnoutFactor < 1

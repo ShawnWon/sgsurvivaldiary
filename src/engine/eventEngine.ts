@@ -149,6 +149,13 @@ export function resolveEventChoice(
     nextNpcs[outcome.npcId] = {
       ...curNpc,
       relationship: Math.max(-20, Math.min(100, curNpc.relationship + relBoost)),
+      unlocked: outcome.unlockNpcId === outcome.npcId ? true : curNpc.unlocked,
+    };
+  }
+  if (outcome.unlockNpcId && nextNpcs[outcome.unlockNpcId]) {
+    nextNpcs[outcome.unlockNpcId] = {
+      ...nextNpcs[outcome.unlockNpcId],
+      unlocked: true,
     };
   }
 
@@ -414,6 +421,9 @@ export function askNpcFavor(
     case 'chloe':
       cashDelta = 90;
       statDelta = { skills: 4, stress: -4 };
+      break;
+    case 'jiahao':
+      statDelta = { energy: 10, stress: -10, skills: 4, reputation: 4 };
       break;
   }
 

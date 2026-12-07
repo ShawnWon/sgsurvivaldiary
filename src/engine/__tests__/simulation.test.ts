@@ -1168,4 +1168,62 @@ describe('Singapore Survival Diaries Engines', () => {
       await submitVictoryToRemoteLeaderboard(rows![0], mockFetch, null)
     ).toBe(false);
   });
+
+  it('unlocks hidden NPC Jiahao after 3 consecutive Full-Stack Software Engineer shifts', () => {
+    const rng = createSeededRng(2027);
+    let state = createNewGame('local_grad', 'normal', 'Jason', rng);
+    expect(state.npcs.jiahao?.unlocked).toBe(false);
+
+    state = {
+      ...state,
+      cash: 500,
+      stats: { ...state.stats, energy: 100, skills: 80, reputation: 60 },
+      activeJob: {
+        jobId: 'job_software_dev',
+        daysWorked: 0,
+        shiftsCompletedTotal: 0,
+        salaryBonusPct: 0,
+        workedToday: false,
+        performanceScore: 70,
+        salaryDelayedDays: 0,
+        pendingDelayedPay: 0,
+        consecutiveShifts: 0,
+      },
+    };
+
+    // Day 1 shift -> consecutive 1
+    let res = workJobShift(state, 'en', rng);
+    expect(res.ok).toBe(true);
+    expect(res.state.pendingEvent).toBeNull();
+    expect(res.state.activeJob?.consecutiveShifts).toBe(1);
+
+    // Day 2 shift -> consecutive 2
+    state = {
+      ...res.state,
+      day: 2,
+      timeRemaining: 12,
+      stats: { ...res.state.stats, energy: 100 },
+      activeJob: { ...res.state.activeJob!, workedToday: false },
+    };
+    res = workJobShift(state, 'en', rng);
+    expect(res.ok).toBe(true);
+    expect(res.state.pendingEvent).toBeNull();
+    expect(res.state.activeJob?.consecutiveShifts).toBe(2);
+
+    // Day 3 shift -> consecutive 3 triggers ev_jiahao_unexpected_friendship
+    state = {
+      ...res.state,
+      day: 3,
+      timeRemaining: 12,
+      stats: { ...res.state.stats, energy: 100 },
+      activeJob: { ...res.state.activeJob!, workedToday: false },
+    };
+    res = workJobShift(state, 'en', rng);
+    expect(res.ok).toBe(true);
+    expect(res.state.pendingEvent?.eventId).toBe('ev_jiahao_unexpected_friendship');
+
+    const unlocked = resolveEventChoice(res.state, 'share_milo_and_debug', 'en');
+    expect(unlocked.npcs.jiahao?.unlocked).toBe(true);
+    expect(unlocked.npcs.jiahao?.relationship).toBe(45);
+  });
 });

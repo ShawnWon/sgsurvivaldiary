@@ -738,6 +738,74 @@ export default function App() {
           </div>
         </section>
 
+        {/* Urgent Countdown Warnings (Pass Revocation / Rent Eviction / Missed Shifts) */}
+        {((!gameState.activeJob &&
+          gameState.characterId !== 'local_grad' &&
+          gameState.characterId !== 'intl_student' &&
+          (gameState.unemployedDaysStreak ?? 0) > 0) ||
+          gameState.rentArrearsDays > 0 ||
+          (gameState.activeJob &&
+            gameState.characterId !== 'local_grad' &&
+            (gameState.activeJob.missedShiftsStreak ?? 0) > 0)) && (
+          <div className="space-y-1.5">
+            {!gameState.activeJob &&
+              gameState.characterId !== 'local_grad' &&
+              gameState.characterId !== 'intl_student' &&
+              (gameState.unemployedDaysStreak ?? 0) > 0 && (
+                <div className="rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-900 flex items-center justify-between gap-2 shadow-sm">
+                  <div className="flex items-center gap-2">
+                    <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+                    <span>
+                      {lang === 'zh'
+                        ? `准证吊销倒计时：你已连续待业 ${gameState.unemployedDaysStreak}/3 天，还剩 ${Math.max(1, 3 - (gameState.unemployedDaysStreak ?? 0))} 天必须找到工作，否则工作准证将被吊销并遣返离境！`
+                        : `Pass Revocation Countdown: Unemployed ${gameState.unemployedDaysStreak}/3 days — ${Math.max(1, 3 - (gameState.unemployedDaysStreak ?? 0))} day(s) left to get hired before your work pass is revoked & you are deported!`}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('employment')}
+                    className="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold shrink-0 cursor-pointer"
+                  >
+                    {lang === 'zh' ? '去找工作' : 'Find Job'}
+                  </button>
+                </div>
+              )}
+
+            {gameState.rentArrearsDays > 0 && (
+              <div className="rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-900 flex items-center gap-2 shadow-sm">
+                <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+                <span>
+                  {lang === 'zh'
+                    ? `欠租退租倒计时：已连续欠租 ${gameState.rentArrearsDays}/3 天，还剩 ${Math.max(1, 3 - gameState.rentArrearsDays)} 天必须凑齐房租与日常开销，否则将被房东强制退租！`
+                    : `Eviction Countdown: Rent unpaid ${gameState.rentArrearsDays}/3 days — ${Math.max(1, 3 - gameState.rentArrearsDays)} day(s) left to cover living costs before landlord eviction!`}
+                </span>
+              </div>
+            )}
+
+            {gameState.activeJob &&
+              gameState.characterId !== 'local_grad' &&
+              (gameState.activeJob.missedShiftsStreak ?? 0) > 0 && (
+                <div className="rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-950 flex items-center justify-between gap-2 shadow-sm">
+                  <div className="flex items-center gap-2">
+                    <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+                    <span>
+                      {lang === 'zh'
+                        ? `考勤解雇倒计时：已连续缺勤 ${gameState.activeJob.missedShiftsStreak}/3 天，再连续缺勤 ${Math.max(1, 3 - (gameState.activeJob.missedShiftsStreak ?? 0))} 天将被解雇！`
+                        : `Job Dismissal Warning: Missed ${gameState.activeJob.missedShiftsStreak}/3 consecutive shifts — ${Math.max(1, 3 - (gameState.activeJob.missedShiftsStreak ?? 0))} more missed shift(s) will get you fired!`}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('employment')}
+                    className="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold shrink-0 cursor-pointer"
+                  >
+                    {lang === 'zh' ? '去上班' : 'Go Work'}
+                  </button>
+                </div>
+              )}
+          </div>
+        )}
+
         {/* Selected Section Popup Modal on Top of Main Section */}
         {activeTab !== null && (
           <div

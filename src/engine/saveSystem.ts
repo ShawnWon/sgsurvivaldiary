@@ -31,6 +31,16 @@ export function loadGameFromStorage(): GameState | null {
       travelBlockedDays: parsed.travelBlockedDays ?? 0,
       tradeBlockedDays: parsed.tradeBlockedDays ?? 0,
       unlockedAchievements: parsed.unlockedAchievements ?? [],
+      npcs: {
+        jiahao: {
+          relationship: 35,
+          metCount: 0,
+          lastMetDay: 0,
+          lastFavorDay: 0,
+          unlocked: false,
+        },
+        ...parsed.npcs,
+      },
       lifetimeStats: {
         ...parsed.lifetimeStats,
         hawkerMealsCount: parsed.lifetimeStats?.hawkerMealsCount ?? 0,
