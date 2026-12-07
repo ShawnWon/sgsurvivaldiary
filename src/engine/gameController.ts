@@ -126,6 +126,8 @@ export function createNewGame(
     inventory: {},
     marketsByLocation: markets,
     activeJob: null,
+    upgradedToEp: false,
+    demotedToSp: false,
     firedCount: 0,
     unemployedDaysStreak: 0,
     jobOffersBlockedToday: [],

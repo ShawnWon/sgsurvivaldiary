@@ -322,7 +322,7 @@ describe('Singapore Survival Diaries Engines', () => {
     const personaEvents = GAME_EVENTS.filter(
       (ev) => ev.allowedCharacters && ev.allowedCharacters.length > 0
     );
-    expect(personaEvents.length).toBe(41);
+    expect(personaEvents.length).toBe(42);
 
     for (const char of CHARACTER_LIST) {
       const ownEvents = personaEvents.filter((ev) =>
@@ -1225,5 +1225,109 @@ describe('Singapore Survival Diaries Engines', () => {
     const unlocked = resolveEventChoice(res.state, 'share_milo_and_debug', 'en');
     expect(unlocked.npcs.jiahao?.unlocked).toBe(true);
     expect(unlocked.npcs.jiahao?.relationship).toBe(45);
+  });
+
+  it('triggers S Pass / Work Permit to EP upgrade once when skills and reputation reach threshold', () => {
+    const rng = createSeededRng(9090);
+    const base = createNewGame('malaysian', 'normal', 'Wei Jie', rng);
+    const jobState = {
+      jobId: 'admin_assistant',
+      daysWorked: 5,
+      shiftsCompletedTotal: 5,
+      salaryBonusPct: 0,
+      workedToday: false,
+      performanceScore: 80,
+      salaryDelayedDays: 0,
+      pendingDelayedPay: 0,
+    };
+
+    const lowSkillState = {
+      ...base,
+      day: 12,
+      activeJob: jobState,
+      stats: { ...base.stats, skills: 55, reputation: 70 },
+    };
+    for (let i = 0; i < 400; i++) {
+      expect(pickRandomEvent(lowSkillState, rng)?.id).not.toBe('ev_spass_to_ep_upgrade');
+    }
+
+    const readyState = {
+      ...base,
+      day: 12,
+      activeJob: jobState,
+      stats: { ...base.stats, skills: 70, reputation: 68 },
+    };
+    let sawEpUpgrade = false;
+    for (let i = 0; i < 400; i++) {
+      if (pickRandomEvent(readyState, rng)?.id === 'ev_spass_to_ep_upgrade') {
+        sawEpUpgrade = true;
+        break;
+      }
+    }
+    expect(sawEpUpgrade).toBe(true);
+
+    const epEv = GAME_EVENTS.find((e) => e.id === 'ev_spass_to_ep_upgrade')!;
+    const softwareDev = JOBS_BY_ID['job_software_dev'];
+    expect(checkJobEligibility(readyState, softwareDev, 'en').eligible).toBe(false);
+
+    const upgraded = resolveEventChoice(
+      { ...readyState, pendingEvent: buildEventModal(readyState, epEv, 'en') },
+      'accept_ep_upgrade',
+      'en'
+    );
+    expect(upgraded.activeJob?.salaryBonusPct).toBe(25);
+    expect(upgraded.upgradedToEp).toBe(true);
+    expect(checkJobEligibility(upgraded, softwareDev, 'en').eligible).toBe(true);
+    expect(upgraded.seenEventIds).toContain('ev_spass_to_ep_upgrade');
+
+    for (let i = 0; i < 400; i++) {
+      expect(pickRandomEvent(upgraded, rng)?.id).not.toBe('ev_spass_to_ep_upgrade');
+    }
+  });
+
+  it('checks MOM EP salary hike criteria and demotes below-$220/day EP holders to S Pass', () => {
+    const rng = createSeededRng(4141);
+    const base = createNewGame('indian_it', 'normal', 'Arjun', rng);
+    const softwareDev = JOBS_BY_ID['job_software_dev']; // $275/day
+    const adminRole = JOBS_BY_ID['job_admin_assistant']; // $145/day
+
+    const lowPayEp = {
+      ...base,
+      day: 16,
+      activeJob: {
+        jobId: 'job_admin_assistant',
+        daysWorked: 4,
+        shiftsCompletedTotal: 4,
+        salaryBonusPct: 0,
+        workedToday: false,
+        performanceScore: 75,
+        salaryDelayedDays: 0,
+        pendingDelayedPay: 0,
+      },
+    };
+    expect(checkJobEligibility(lowPayEp, softwareDev, 'en').eligible).toBe(true);
+
+    const momEv = GAME_EVENTS.find((e) => e.id === 'ev_mom_ep_salary_hike')!;
+    const demoted = resolveEventChoice(
+      { ...lowPayEp, pendingEvent: buildEventModal(lowPayEp, momEv, 'en') },
+      'check_mom_ep_criteria',
+      'en'
+    );
+    expect(demoted.demotedToSp).toBe(true);
+    expect(demoted.upgradedToEp).toBe(false);
+    expect(checkJobEligibility(demoted, softwareDev, 'en').eligible).toBe(false);
+    expect(checkJobEligibility(demoted, adminRole, 'en').eligible).toBe(true);
+
+    // High-pay EP holder ($275/day >= $220) keeps EP
+    const highPayEp = {
+      ...lowPayEp,
+      activeJob: { ...lowPayEp.activeJob, jobId: 'job_software_dev' },
+    };
+    const kept = resolveEventChoice(
+      { ...highPayEp, pendingEvent: buildEventModal(highPayEp, momEv, 'en') },
+      'check_mom_ep_criteria',
+      'en'
+    );
+    expect(kept.demotedToSp).toBe(false);
   });
 });

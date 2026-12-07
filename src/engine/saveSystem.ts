@@ -27,6 +27,8 @@ export function loadGameFromStorage(): GameState | null {
     return {
       ...parsed,
       firedCount: parsed.firedCount ?? 0,
+      upgradedToEp: parsed.upgradedToEp ?? false,
+      demotedToSp: parsed.demotedToSp ?? false,
       unemployedDaysStreak: parsed.unemployedDaysStreak ?? 0,
       travelBlockedDays: parsed.travelBlockedDays ?? 0,
       tradeBlockedDays: parsed.tradeBlockedDays ?? 0,

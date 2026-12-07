@@ -57,7 +57,15 @@ export const EmploymentView: React.FC<EmploymentViewProps> = ({
             <span>{t.currentEmploymentTitle}</span>
           </div>
           <span className="text-xs bg-white/15 px-2.5 py-0.5 rounded-full font-semibold">
-            {char.passType}
+            {state.demotedToSp
+              ? lang === 'zh'
+                ? 'S 准证 (已降级)'
+                : 'S Pass (Downgraded)'
+              : state.upgradedToEp
+              ? lang === 'zh'
+                ? '就业准证 (EP 已升级)'
+                : 'Employment Pass (Upgraded)'
+              : char.passType}
           </span>
         </div>
 

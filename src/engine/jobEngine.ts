@@ -15,6 +15,23 @@ export interface JobEligibilityResult {
   warning?: string;
 }
 
+export function hasJobPassAccess(state: GameState, job: JobDef): boolean {
+  if (state.demotedToSp) {
+    return (
+      job.allowedCharacters.includes('malaysian') ||
+      job.allowedCharacters.includes('filipino_service')
+    );
+  }
+  if (job.allowedCharacters.includes(state.characterId)) return true;
+  if (
+    state.upgradedToEp &&
+    (job.allowedCharacters.includes('indian_it') || job.allowedCharacters.includes('european_expat'))
+  ) {
+    return true;
+  }
+  return false;
+}
+
 export function checkJobEligibility(
   state: GameState,
   job: JobDef,
@@ -24,7 +41,7 @@ export function checkJobEligibility(
   const char = getCharLocalized(state.characterId, lang);
   const effectiveRep = getEffectiveReputation(state);
 
-  if (!job.allowedCharacters.includes(state.characterId)) {
+  if (!hasJobPassAccess(state, job)) {
     if (state.characterId === 'intl_student' && !job.isPartTimeFriendly) {
       reasons.push(
         lang === 'zh'
@@ -512,7 +529,7 @@ export function workJobShift(
     nextShifts >= job.promotionDaysRequired
   ) {
     const target = getJobLocalized(job.promotionTargetId, lang);
-    if (target && target.allowedCharacters.includes(state.characterId)) {
+    if (target && hasJobPassAccess(state, target)) {
       promotedJobId = target.id;
       promoMsg = lang === 'zh' ? ` 恭喜晋升为「${target.title}」！` : ` PROMOTED to ${target.title}!`;
     }

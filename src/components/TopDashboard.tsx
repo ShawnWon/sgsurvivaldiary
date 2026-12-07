@@ -83,7 +83,16 @@ export const TopDashboard: React.FC<TopDashboardProps> = ({
             <span className="text-lg shrink-0">🇸🇬</span>
             <span className="font-bold text-sm sm:text-base tracking-tight truncate">{t.appTitle}</span>
             <span className="hidden sm:inline-block text-xs bg-white/15 backdrop-blur-sm px-2.5 py-0.5 rounded-full text-slate-100 shrink-0">
-              {state.playerName} • {char.passType}
+              {state.playerName} •{' '}
+              {state.demotedToSp
+                ? lang === 'zh'
+                  ? 'S 准证 (已降级)'
+                  : 'S Pass (Downgraded)'
+                : state.upgradedToEp
+                ? lang === 'zh'
+                  ? '就业准证 (EP)'
+                  : 'Employment Pass'
+                : char.passType}
             </span>
           </div>
 

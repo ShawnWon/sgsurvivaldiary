@@ -4090,4 +4090,84 @@ export const GAME_EVENTS: GameEventDef[] = [
       },
     ],
   },
+  {
+    id: 'ev_spass_to_ep_upgrade',
+    title: 'Employer Sponsors Employment Pass (EP) Upgrade!',
+    category: 'Career',
+    allowedCharacters: ['malaysian', 'filipino_service', 'myanmar_exile'],
+    requireEmployed: true,
+    minDay: 12,
+    minSkills: 68,
+    minReputation: 65,
+    triggerOnce: true,
+    description:
+      'Impressed by your growing skills and rock-solid workplace reputation, HR calls you into the glass meeting room: "Management wants to sponsor your upgrade from Work Permit / S Pass to an Employment Pass!"',
+    weight: 10,
+    choices: [
+      {
+        id: 'accept_ep_upgrade',
+        label: 'Sign the EP sponsorship papers and step up to executive pay',
+        hint: '+25% job salary, +15 Happiness, +8 Reputation, -10 Stress',
+        resolve: () => ({
+          narrative:
+            'Your Employment Pass approval comes through! No more quota headaches, a 25% raise on your current role, and real long-term footing in Singapore.',
+          raiseSalaryPct: 25,
+          upgradeToEp: true,
+          happinessDelta: 15,
+          reputationDelta: 8,
+          stressDelta: -10,
+        }),
+      },
+      {
+        id: 'negotiate_ep_plus_bonus',
+        label: 'Negotiate a $220 signing bonus alongside the EP sponsorship',
+        hint: '+$220 cash, +15% job salary, +12 Happiness, +5 Reputation, -6 Stress',
+        resolve: () => ({
+          narrative:
+            'HR smiles at your confidence and approves both the EP sponsorship and a $220 upgrade bonus!',
+          cashDelta: 220,
+          raiseSalaryPct: 15,
+          upgradeToEp: true,
+          happinessDelta: 12,
+          reputationDelta: 5,
+          stressDelta: -6,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_mom_ep_salary_hike',
+    title: 'MOM Raises Employment Pass Qualifying Salary',
+    category: 'Career',
+    requireEpHolder: true,
+    minDay: 14,
+    triggerOnce: true,
+    isNegative: true,
+    description:
+      'MOM announces a sudden increase in the minimum Employment Pass qualifying salary to $220/day equivalent. HR checks your current payroll record on the spot.',
+    weight: 6,
+    choices: [
+      {
+        id: 'check_mom_ep_criteria',
+        label: 'Submit your current payroll record for MOM verification',
+        hint: 'Daily pay >= $220 keeps EP (+6 Happiness); below $220 falls back to S Pass',
+        resolve: ({ dailyPay }) => {
+          if (dailyPay >= 220) {
+            return {
+              narrative: `Your $${dailyPay}/day pay clears MOM’s new $220/day EP threshold! Your Employment Pass status remains completely intact.`,
+              happinessDelta: 6,
+              reputationDelta: 4,
+            };
+          }
+          return {
+            narrative: `At $${dailyPay}/day, your current pay falls short of MOM’s new $220/day EP floor. Your pass falls back to S Pass and EP-only roles are locked until you qualify again.`,
+            demoteToSp: true,
+            stressDelta: 12,
+            happinessDelta: -10,
+            reputationDelta: -4,
+          };
+        },
+      },
+    ],
+  },
 ];

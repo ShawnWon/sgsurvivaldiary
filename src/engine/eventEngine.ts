@@ -1,6 +1,7 @@
 import { LOCATION_LIST } from '../data/locations';
 import { DIFFICULTIES } from '../data/characters';
 import { GAME_EVENTS } from '../data/events';
+import { JOBS_BY_ID } from '../data/jobs';
 import { MARKET_ITEMS_BY_ID } from '../data/items';
 import {
   getEventChoiceNarrative,
@@ -11,7 +12,7 @@ import {
 } from '../i18n/localize';
 import type { Language } from '../i18n/ui';
 import type { ActiveEventModal, GameEventDef, GameState } from '../types/game';
-import { applyStatsDelta } from './characterEngine';
+import { applyStatsDelta, getEffectiveReputation } from './characterEngine';
 import type { RngFn } from './economyEngine';
 import { getMaxStorageCapacity, getUsedStorage } from './inventoryEngine';
 
@@ -30,7 +31,17 @@ export function pickRandomEvent(
     if (ev.requireMeal && state.lifestyle.meal !== ev.requireMeal) return false;
     if (ev.requireHousing && state.housingId !== ev.requireHousing) return false;
     if (ev.requireTransport && state.lifestyle.transport !== ev.requireTransport) return false;
+    if (ev.requireEpHolder) {
+      const isEp =
+        Boolean(state.upgradedToEp) ||
+        ((state.characterId === 'indian_it' || state.characterId === 'european_expat') &&
+          !state.demotedToSp);
+      if (!isEp) return false;
+    }
     if (ev.minStress && state.stats.stress < ev.minStress) return false;
+    if (ev.minSkills && state.stats.skills < ev.minSkills) return false;
+    if (ev.minReputation && getEffectiveReputation(state) < ev.minReputation) return false;
+    if (ev.triggerOnce && state.seenEventIds.includes(ev.id)) return false;
     return true;
   });
 
@@ -103,9 +114,16 @@ export function resolveEventChoice(
   const choice = ev.choices.find((c) => c.id === choiceId);
   if (!choice) return state;
 
+  const activeJobDef = state.activeJob ? JOBS_BY_ID[state.activeJob.jobId] : undefined;
+  const currentDailyPay =
+    state.activeJob && activeJobDef
+      ? Math.round(activeJobDef.dailyPay * (1 + state.activeJob.salaryBonusPct / 100))
+      : 0;
+
   const rawOutcome = choice.resolve({
     day: state.day,
     cash: state.cash,
+    dailyPay: currentDailyPay,
     stats: state.stats,
     difficulty: state.difficulty,
   });
@@ -210,6 +228,12 @@ export function resolveEventChoice(
     marketsByLocation: nextMarkets,
     npcs: nextNpcs,
     activeJob: nextJob,
+    upgradedToEp: outcome.demoteToSp
+      ? false
+      : Boolean(state.upgradedToEp || outcome.upgradeToEp),
+    demotedToSp: outcome.upgradeToEp
+      ? false
+      : Boolean(state.demotedToSp || outcome.demoteToSp),
     tempRentSurcharge: outcome.rentSpikeAmount ?? state.tempRentSurcharge,
     tempRentSurchargeDays: outcome.rentSpikeDays ?? state.tempRentSurchargeDays,
     travelBlockedDays: Math.max(state.travelBlockedDays ?? 0, outcome.travelBlockDays ?? 0),

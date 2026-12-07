@@ -317,6 +317,8 @@ export interface EventOutcome {
   npcId?: string;
   npcRelDelta?: number;
   unlockNpcId?: string;
+  upgradeToEp?: boolean;
+  demoteToSp?: boolean;
   freeItem?: { itemId: string; qty: number };
   salaryDelayDays?: number;
   raiseSalaryPct?: number;
@@ -338,6 +340,7 @@ export interface EventChoice {
   resolve: (ctx: {
     day: number;
     cash: number;
+    dailyPay: number;
     stats: PlayerStats;
     difficulty: DifficultyId;
   }) => EventOutcome;
@@ -356,7 +359,11 @@ export interface GameEventDef {
   requireMeal?: MealTier;
   requireHousing?: HousingTierId;
   requireTransport?: TransportTier;
+  requireEpHolder?: boolean;
   minStress?: number;
+  minSkills?: number;
+  minReputation?: number;
+  triggerOnce?: boolean;
   isNegative?: boolean;
   weight: number;
   choices: EventChoice[];
@@ -501,6 +508,8 @@ export interface GameState {
   marketsByLocation: Record<LocationId, Record<string, LocationMarketListing>>;
 
   activeJob: ActiveJobState | null;
+  upgradedToEp?: boolean;
+  demotedToSp?: boolean;
   firedCount: number;
   unemployedDaysStreak: number;
   jobOffersBlockedToday: string[];
