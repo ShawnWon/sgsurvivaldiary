@@ -272,7 +272,7 @@ export function meetNpc(
 ): { state: GameState; ok: boolean; message: string; quote: string } {
   const def = getNpcLocalized(npcId, lang);
   const npcState = state.npcs[npcId];
-  if (!def || !npcState) {
+  if (!def || !npcState || (def.hiddenUntilUnlocked && !npcState.unlocked)) {
     return { state, ok: false, message: lang === 'zh' ? '未找到该联系人。' : 'Contact not found.', quote: '' };
   }
   if (state.currentLocation !== def.homeLocation) {
@@ -384,7 +384,7 @@ export function askNpcFavor(
 ): { state: GameState; ok: boolean; message: string } {
   const def = getNpcLocalized(npcId, lang);
   const npcState = state.npcs[npcId];
-  if (!def || !npcState) {
+  if (!def || !npcState || (def.hiddenUntilUnlocked && !npcState.unlocked)) {
     return { state, ok: false, message: lang === 'zh' ? '未找到该联系人。' : 'NPC not found.' };
   }
 
@@ -449,6 +449,10 @@ export function askNpcFavor(
       break;
     case 'jiahao':
       statDelta = { energy: 10, stress: -10, skills: 4, reputation: 4 };
+      break;
+    case 'uncle_ah_hock':
+      cashDelta = 180;
+      statDelta = { stress: -8, happiness: 8, reputation: 4 };
       break;
   }
 

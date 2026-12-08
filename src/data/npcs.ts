@@ -294,6 +294,38 @@ export const NPCS: NpcDef[] = [
       'Jiahao quietly pairs with you to squash a nasty bug and shares Milo (+10 Energy, -10 Stress, +4 Skills, +4 Reputation).',
     favorCooldownDays: 5,
   },
+  {
+    id: 'uncle_ah_hock',
+    name: 'Uncle Ah Hock',
+    role: 'Low-Key Shophouse Millionaire',
+    homeLocation: 'chinatown',
+    hiddenUntilUnlocked: true,
+    personality:
+      'Wears a $4 pagoda singlet and rubber flip-flops, yet quietly owns half a street of heritage shophouses and remembers everyone who was kind to him.',
+    background:
+      'Used to wander MRT exits looking lost with heavy plastic bags, testing who in busy Singapore would still stop to help an old man expecting nothing back.',
+    avatarEmoji: '👴',
+    initialRelationship: 75,
+    quotes: {
+      low: [
+        '"Money can earn back anytime lah, good heart very hard to find."',
+        '"Don’t call me Chairman—just call me Uncle Ah Hock can already!"',
+      ],
+      mid: [
+        '"Come sit, I order kopi-O kosong for us. Tell Uncle how your work going."',
+        '"When I started in the 1970s, I also slept in cramped room and counted every coin."',
+      ],
+      high: [
+        '"You helped me nine times when you thought I had zero dollars. Uncle never forgets!"',
+        '"Take this shophouse dividend angbao—invest in yourself and stay steady!"',
+      ],
+    },
+    favorTitle: 'Shophouse Angel Blessing (+$180 Cash)',
+    favorThreshold: 70,
+    favorDescription:
+      'Uncle Ah Hock slips you a $180 shophouse dividend packet and encouraging tea (+$180 cash, -8 Stress, +8 Happiness, +4 Reputation).',
+    favorCooldownDays: 6,
+  },
 ];
 
 export const NPCS_BY_ID: Record<string, NpcDef> = Object.fromEntries(NPCS.map((n) => [n.id, n]));

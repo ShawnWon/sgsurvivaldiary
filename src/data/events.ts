@@ -4224,4 +4224,48 @@ export const GAME_EVENTS: GameEventDef[] = [
       },
     ],
   },
+  {
+    id: 'ev_mystery_uncle_millionaire',
+    title: 'The Singlet Millionaire’s Secret',
+    category: 'Social',
+    description:
+      'Right after you help the lost old uncle carry his plastic bags for the ninth time, a gleaming black chauffeured sedan pulls up. A suited assistant bows: "Chairman Lim, the Chinatown shophouse board is waiting!" The uncle chuckles warmly in his flip-flops: "Nine times you helped a blur old man expecting nothing. Let Uncle bless your Singapore journey!"',
+    weight: 0,
+    choices: [
+      {
+        id: 'accept_millionaire_angbao',
+        label: 'Humbly accept Uncle Ah Hock’s $3,888 gratitude cheque',
+        hint: '+$3,888 cash, +15 Happiness, +10 Reputation, -12 Stress, Unlock Contact: Uncle Ah Hock',
+        resolve: () => ({
+          narrative:
+            'Uncle Ah Hock presses a crisp $3,888 cheque and his private Chinatown tea-room card into your hand: "Stay kind in this busy city, young friend!"',
+          cashDelta: 3888,
+          happinessDelta: 15,
+          reputationDelta: 10,
+          stressDelta: -12,
+          unlockNpcId: 'uncle_ah_hock',
+          npcId: 'uncle_ah_hock',
+          npcRelDelta: 10,
+        }),
+      },
+      {
+        id: 'accept_debt_clearance_mentorship',
+        label: 'Let him clear up to $3,000 debt, gift $1,800 cash, and mentor you',
+        hint: '-$3,000 debt, +$1,800 cash, +8 Skills, +12 Reputation, +15 Happiness, Unlock Contact',
+        resolve: () => ({
+          narrative:
+            'With one phone call his family office wipes $3,000 off your debt, hands you $1,800 working capital, and invites you to his Chinatown shophouse anytime!',
+          debtDelta: -3000,
+          cashDelta: 1800,
+          skillsDelta: 8,
+          reputationDelta: 12,
+          happinessDelta: 15,
+          stressDelta: -12,
+          unlockNpcId: 'uncle_ah_hock',
+          npcId: 'uncle_ah_hock',
+          npcRelDelta: 12,
+        }),
+      },
+    ],
+  },
 ];

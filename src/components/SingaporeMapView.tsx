@@ -32,6 +32,8 @@ interface SingaporeMapViewProps {
   state: GameState;
   onTravel: (locId: LocationId) => void;
   onLocationAction: (actionId: string) => void;
+  onHelpMysteryUncle: () => void;
+  onIgnoreMysteryUncle: () => void;
   onJumpToSocial: () => void;
   onJumpToMarket: () => void;
 }
@@ -79,6 +81,8 @@ export const SingaporeMapView: React.FC<SingaporeMapViewProps> = ({
   state,
   onTravel,
   onLocationAction,
+  onHelpMysteryUncle,
+  onIgnoreMysteryUncle,
   onJumpToSocial,
   onJumpToMarket,
 }) => {
@@ -97,7 +101,11 @@ export const SingaporeMapView: React.FC<SingaporeMapViewProps> = ({
     stationsSwiperRef.current?.slideTo(targetSlideIndex);
   }, [targetSlideIndex]);
   const transport = getLifestyleLocalized(lang).transport[state.lifestyle.transport];
-  const localNpcs = NPCS.filter((n) => n.homeLocation === state.currentLocation);
+  const isNpcVisible = (n: (typeof NPCS)[number]) =>
+    !n.hiddenUntilUnlocked || Boolean(state.npcs[n.id]?.unlocked);
+  const localNpcs = NPCS.filter(
+    (n) => n.homeLocation === state.currentLocation && isNpcVisible(n)
+  );
   const apUnit = lang === 'zh' ? '行动力' : 'AP';
 
   return (
@@ -179,7 +187,7 @@ export const SingaporeMapView: React.FC<SingaporeMapViewProps> = ({
                 const loc = getLocationLocalized(rawLoc.id, lang);
                 const isHere = loc.id === state.currentLocation;
                 const isHome = loc.id === state.homeLocation;
-                const hasNpc = NPCS.some((n) => n.homeLocation === loc.id);
+                const hasNpc = NPCS.some((n) => n.homeLocation === loc.id && isNpcVisible(n));
                 const canAfford = state.cash >= transport.tripCost && state.timeRemaining >= transport.tripTime;
 
                 return (
@@ -334,6 +342,51 @@ export const SingaporeMapView: React.FC<SingaporeMapViewProps> = ({
           </div>
 
           <p className="text-sm text-slate-700 win-panel-inset p-3.5">{currentLoc.description}</p>
+
+          {!state.npcs.uncle_ah_hock?.unlocked &&
+            state.wanderingNpcLocation === state.currentLocation &&
+            !state.actionsDoneToday.includes('ignore_mystery_uncle') && (
+              <div className="rounded-2xl border-2 border-dashed border-amber-400 bg-gradient-to-r from-amber-50 via-orange-50/70 to-amber-50 p-3.5 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                  <span className="text-2xl select-none shrink-0">👴</span>
+                  <div className="min-w-0">
+                    <div className="font-extrabold text-xs sm:text-sm text-amber-950">
+                      {lang === 'zh'
+                        ? '街头偶遇：迷路的老安哥'
+                        : 'Street Encounter: Lost Old Uncle'}
+                    </div>
+                    <p className="text-xs text-amber-900/90 mt-0.5 leading-snug">
+                      {lang === 'zh'
+                        ? '一位穿旧背心和人字拖、拎着沉重塑料袋的老人正眯着眼在路牌下张望。帮他一下似乎没有任何报酬。'
+                        : 'An elderly uncle in a faded singlet and flip-flops squints confusedly at the signboard with heavy plastic bags. Helping him offers no obvious reward.'}
+                    </p>
+                  </div>
+                </div>
+                {state.actionsDoneToday.includes('help_mystery_uncle') ? (
+                  <span className="px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold shrink-0">
+                    ✓ {lang === 'zh' ? '今日已帮忙' : 'Helped Today'}
+                  </span>
+                ) : (
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      disabled={state.timeRemaining < 1 || state.stats.energy < 5}
+                      onClick={onHelpMysteryUncle}
+                      className="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white text-xs font-bold shadow-sm cursor-pointer transition"
+                    >
+                      {lang === 'zh' ? '主动上前帮忙 (1 行动力)' : 'Offer Help (1 AP)'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={onIgnoreMysteryUncle}
+                      className="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-600 border border-slate-300 text-xs font-semibold cursor-pointer transition"
+                    >
+                      {lang === 'zh' ? '走开不管' : 'Ignore'}
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
         </div>
 
         {/* 3 Tabs: Local Activities / District Market / Contacts Here */}

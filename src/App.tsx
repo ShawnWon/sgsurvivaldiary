@@ -49,7 +49,12 @@ import {
   startJobInterview,
   workJobShift,
 } from './engine/jobEngine';
-import { performLocationAction, travelToLocation } from './engine/locationEngine';
+import {
+  helpMysteryUncle,
+  ignoreMysteryUncle,
+  performLocationAction,
+  travelToLocation,
+} from './engine/locationEngine';
 import {
   isSoundMuted,
   playSfx,
@@ -510,6 +515,34 @@ export default function App() {
       districtName: loc.name,
       text: res.message,
     });
+  };
+
+  const handleHelpMysteryUncle = () => {
+    const res = helpMysteryUncle(gameState, lang);
+    if (!res.ok) {
+      playSfx('warning');
+      notify(res.message, 'warn');
+      return;
+    }
+    playSfx(res.rewardCash > 0 ? 'cashIn' : 'click');
+    const logged = appendDiaryLog(
+      res.state,
+      res.rewardCash > 0 ? 'money' : 'social',
+      res.message
+    );
+    commitState(logged);
+    if (!res.state.pendingEvent) {
+      notify(res.message, 'ok');
+    }
+  };
+
+  const handleIgnoreMysteryUncle = () => {
+    const res = ignoreMysteryUncle(gameState, lang);
+    if (!res.ok) return;
+    playSfx('click');
+    const logged = appendDiaryLog(res.state, 'social', res.message);
+    commitState(logged);
+    notify(res.message, 'ok');
   };
 
   const handleBuyItem = (itemId: string, qty: number) => {
@@ -1026,6 +1059,8 @@ export default function App() {
                     state={gameState}
                     onTravel={handleTravel}
                     onLocationAction={handleLocationAction}
+                    onHelpMysteryUncle={handleHelpMysteryUncle}
+                    onIgnoreMysteryUncle={handleIgnoreMysteryUncle}
                     onJumpToSocial={() => setActiveTab('social')}
                     onJumpToMarket={() => setActiveTab('market')}
                   />

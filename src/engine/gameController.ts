@@ -27,6 +27,7 @@ import { generateDailyMarkets, getDailyExpensesBreakdown, type RngFn } from './e
 import { checkEarlyGameOver, evaluateDay40Ending } from './endingEngine';
 import { buildEventModal, pickRandomEvent } from './eventEngine';
 import { computeBulkTradingRaidChance } from './inventoryEngine';
+import { pickWanderingUncleLocation } from './locationEngine';
 
 export function createEmptyLedger(day: number): DailyLedger {
   return {
@@ -115,6 +116,8 @@ export function createNewGame(
     travelBlockedDays: 0,
     tradeBlockedDays: 0,
     lastBulkRaidTradeVolume: 0,
+    wanderingNpcLocation: pickWanderingUncleLocation(char.startingLocation, undefined, rng),
+    mysteryUncleHelpedCount: 0,
     stats: { ...char.startingStats },
     lifestyle: {
       meal: characterId === 'european_expat' ? 'food_court' : 'hawker',
@@ -508,6 +511,15 @@ export function advanceToNextDay(
     sideGigsDoneToday: 0,
     studentHoursWorkedThisCycle: resetStudentCycle,
     marketsByLocation: nextMarkets,
+    wanderingNpcLocation:
+      provisionalState.npcs.uncle_ah_hock?.unlocked ||
+      (provisionalState.mysteryUncleHelpedCount ?? 0) >= 9
+        ? undefined
+        : pickWanderingUncleLocation(
+            provisionalState.currentLocation,
+            state.wanderingNpcLocation,
+            rng
+          ),
     todayLedger: createEmptyLedger(nextDay),
   };
 

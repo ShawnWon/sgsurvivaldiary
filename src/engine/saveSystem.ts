@@ -69,10 +69,22 @@ export function loadGameFromStorage(): GameState | null {
       travelBlockedDays: parsed.travelBlockedDays ?? 0,
       tradeBlockedDays: parsed.tradeBlockedDays ?? 0,
       lastBulkRaidTradeVolume: parsed.lastBulkRaidTradeVolume ?? 0,
+      wanderingNpcLocation:
+        parsed.npcs?.uncle_ah_hock?.unlocked || (parsed.mysteryUncleHelpedCount ?? 0) >= 9
+          ? undefined
+          : parsed.wanderingNpcLocation ?? parsed.currentLocation,
+      mysteryUncleHelpedCount: parsed.mysteryUncleHelpedCount ?? 0,
       unlockedAchievements: parsed.unlockedAchievements ?? [],
       npcs: {
         jiahao: {
           relationship: 35,
+          metCount: 0,
+          lastMetDay: 0,
+          lastFavorDay: 0,
+          unlocked: false,
+        },
+        uncle_ah_hock: {
+          relationship: 75,
           metCount: 0,
           lastMetDay: 0,
           lastFavorDay: 0,

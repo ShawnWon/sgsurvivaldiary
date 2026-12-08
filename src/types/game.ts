@@ -495,6 +495,8 @@ export interface GameState {
   travelBlockedDays: number;
   tradeBlockedDays: number;
   lastBulkRaidTradeVolume?: number;
+  wanderingNpcLocation?: LocationId;
+  mysteryUncleHelpedCount?: number;
 
   stats: PlayerStats;
   lifestyle: {

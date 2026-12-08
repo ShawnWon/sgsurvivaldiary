@@ -18,7 +18,7 @@ import {
   startJobInterview,
   workJobShift,
 } from '../jobEngine';
-import { performLocationAction, travelToLocation } from '../locationEngine';
+import { helpMysteryUncle, ignoreMysteryUncle, performLocationAction, travelToLocation } from '../locationEngine';
 import {
   buildLeaderboardEntry,
   loadLeaderboard,
@@ -265,7 +265,7 @@ describe('Singapore Survival Diaries Engines', () => {
     base = { ...base, cash: 500, stats: { ...base.stats, reputation: 60, skills: 60 } };
 
     for (const npcId of Object.keys(base.npcs)) {
-      base.npcs[npcId] = { ...base.npcs[npcId], relationship: 70 };
+      base.npcs[npcId] = { ...base.npcs[npcId], relationship: 70, unlocked: true };
       const fav = askNpcFavor(base, npcId);
       expect(fav.ok).toBe(true);
     }
@@ -1516,5 +1516,79 @@ describe('Singapore Survival Diaries Engines', () => {
       expect(ev?.id).not.toBe('ev_homesickness');
       expect(ev?.id).not.toBe('ev_family_remit_call');
     }
+  });
+
+  it('supports Offer Help and Ignore on wandering lost old uncle and triggers millionaire reveal after 9 helps', () => {
+    const rng = createSeededRng(8888);
+    let state = createNewGame('local_grad', 'normal', 'Jason', rng);
+    expect(state.wanderingNpcLocation).toBeDefined();
+    expect(state.npcs.uncle_ah_hock?.unlocked).toBe(false);
+
+    // Helping when not in the uncle's district is blocked
+    const wrongDistrict = LOCATION_LIST.find((loc) => loc.id !== state.wanderingNpcLocation)!.id;
+    state = { ...state, currentLocation: wrongDistrict };
+    const blocked = helpMysteryUncle(state, 'en');
+    expect(blocked.ok).toBe(false);
+    expect(blocked.state.mysteryUncleHelpedCount).toBe(0);
+
+    // Choosing Ignore in his district costs 0 AP, leaves count at 0, and dismisses him for today
+    state = { ...state, currentLocation: state.wanderingNpcLocation!, timeRemaining: 4 };
+    const ignored = ignoreMysteryUncle(state, 'en');
+    expect(ignored.ok).toBe(true);
+    expect(ignored.state.timeRemaining).toBe(4);
+    expect(ignored.state.mysteryUncleHelpedCount).toBe(0);
+    expect(helpMysteryUncle(ignored.state, 'en').ok).toBe(false);
+    state = advanceToNextDay({ ...ignored.state, pendingEvent: null, cash: Math.max(500, ignored.state.cash) }, rng, 'en');
+
+    // Progress through 9 separate days of helping the wandering uncle
+    const seenLocations = new Set<string>();
+    for (let step = 1; step <= 9; step++) {
+      expect(state.wanderingNpcLocation).toBeDefined();
+      seenLocations.add(state.wanderingNpcLocation!);
+
+      // Move to the uncle's current location with enough AP/energy
+      state = {
+        ...state,
+        pendingEvent: null,
+        currentLocation: state.wanderingNpcLocation!,
+        timeRemaining: 3,
+        stats: { ...state.stats, energy: 80, happiness: 50 },
+      };
+      const cashBefore = state.cash;
+      const happinessBefore = state.stats.happiness;
+      const res = helpMysteryUncle(state, 'en');
+      expect(res.ok).toBe(true);
+      state = res.state;
+      expect(state.mysteryUncleHelpedCount).toBe(step);
+      expect(res.rewardCash).toBe(0);
+      expect(state.cash).toBe(cashBefore);
+      expect(state.stats.happiness).toBe(happinessBefore + 2);
+
+      // Cannot help twice on the same day
+      const duplicateSameDay = helpMysteryUncle({ ...state, timeRemaining: 3 }, 'en');
+      expect(duplicateSameDay.ok).toBe(false);
+      expect(duplicateSameDay.state.mysteryUncleHelpedCount).toBe(step);
+
+      if (step < 9) {
+        expect(state.pendingEvent).toBeNull();
+        state = advanceToNextDay({ ...state, pendingEvent: null, cash: Math.max(500, state.cash) }, rng, 'en');
+      } else {
+        expect(state.pendingEvent?.eventId).toBe('ev_mystery_uncle_millionaire');
+      }
+    }
+
+    // Wandering location rotated across days
+    expect(seenLocations.size).toBeGreaterThan(1);
+
+    // Resolve millionaire reveal choice
+    expect(state.wanderingNpcLocation).toBeUndefined();
+    const cashBeforeReveal = state.cash;
+    const resolved = resolveEventChoice(state, 'accept_millionaire_angbao', 'en');
+    expect(resolved.cash).toBe(cashBeforeReveal + 3888);
+    expect(resolved.npcs.uncle_ah_hock?.unlocked).toBe(true);
+
+    // Subsequent mornings never spawn the wandering lost uncle again
+    const nextDayState = advanceToNextDay({ ...resolved, pendingEvent: null }, rng, 'en');
+    expect(nextDayState.wanderingNpcLocation).toBeUndefined();
   });
 });
