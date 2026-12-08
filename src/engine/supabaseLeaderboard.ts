@@ -35,8 +35,15 @@ export function getSupabaseLeaderboardConfig(): SupabaseConfig | null {
   const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY?.trim();
   if (!rawUrl || !anonKey) return null;
 
+  let normalized = rawUrl.replace(/\/+$/, '').replace(/\/rest\/v1$/i, '');
+  if (!/^https?:\/\//i.test(normalized)) {
+    normalized = normalized.includes('.')
+      ? `https://${normalized}`
+      : `https://${normalized}.supabase.co`;
+  }
+
   return {
-    url: rawUrl.replace(/\/+$/, ''),
+    url: normalized,
     anonKey,
     table: import.meta.env.VITE_SUPABASE_LEADERBOARD_TABLE?.trim() || 'sg_survival_leaderboard',
   };
@@ -60,14 +67,37 @@ export async function fetchRemoteLeaderboard(
   fetchImpl: typeof fetch = fetch,
   configOverride?: SupabaseConfig | null
 ): Promise<LeaderboardEntry[] | null> {
+  const page = await fetchLeaderboardPage(0, limit, fetchImpl, configOverride);
+  return page ? page.entries : null;
+}
+
+export interface LeaderboardPageResult {
+  entries: LeaderboardEntry[];
+  totalCount: number;
+  offset: number;
+}
+
+export interface PlayerRankLookup {
+  rank: number;
+  pageOffset: number;
+  entryId: string;
+}
+
+export async function fetchLeaderboardPage(
+  offset = 0,
+  limit = 10,
+  fetchImpl: typeof fetch = fetch,
+  configOverride?: SupabaseConfig | null
+): Promise<LeaderboardPageResult | null> {
   const config = configOverride === undefined ? getSupabaseLeaderboardConfig() : configOverride;
   if (!config) return null;
 
   try {
+    const safeOffset = Math.max(0, offset);
     const endpoint =
       `${config.url}/rest/v1/${encodeURIComponent(config.table)}` +
       `?select=id,player_name,character_id,difficulty,ending_id,score,final_net_worth,achieved_at` +
-      `&order=score.desc,final_net_worth.desc&limit=${limit}`;
+      `&order=score.desc,final_net_worth.desc&limit=${limit}&offset=${safeOffset}`;
 
     const res = await fetchImpl(endpoint, {
       method: 'GET',
@@ -75,15 +105,90 @@ export async function fetchRemoteLeaderboard(
         apikey: config.anonKey,
         Authorization: `Bearer ${config.anonKey}`,
         Accept: 'application/json',
+        Prefer: 'count=exact',
       },
     });
     if (!res.ok) return null;
 
     const rows = (await res.json()) as SupabaseLeaderboardRow[];
     if (!Array.isArray(rows)) return null;
-    return rows
+    const entries = rows
       .filter((r) => r && typeof r.score === 'number' && typeof r.player_name === 'string')
       .map(mapRowToEntry);
+
+    const contentRange = res.headers.get('content-range') ?? '';
+    const slashIdx = contentRange.lastIndexOf('/');
+    const parsedTotal = slashIdx >= 0 ? Number(contentRange.slice(slashIdx + 1)) : NaN;
+    const totalCount =
+      Number.isFinite(parsedTotal) && parsedTotal >= 0 ? parsedTotal : safeOffset + entries.length;
+
+    return { entries, totalCount, offset: safeOffset };
+  } catch {
+    return null;
+  }
+}
+
+export async function findPlayerBestRankOffset(
+  playerName: string,
+  pageSize = 10,
+  fetchImpl: typeof fetch = fetch,
+  configOverride?: SupabaseConfig | null
+): Promise<PlayerRankLookup | null> {
+  const trimmed = playerName.trim();
+  if (!trimmed) return null;
+  const config = configOverride === undefined ? getSupabaseLeaderboardConfig() : configOverride;
+  if (!config) return null;
+
+  try {
+    const bestEndpoint =
+      `${config.url}/rest/v1/${encodeURIComponent(config.table)}` +
+      `?select=id,score,final_net_worth` +
+      `&player_name=eq.${encodeURIComponent(trimmed)}` +
+      `&order=score.desc,final_net_worth.desc&limit=1`;
+
+    const bestRes = await fetchImpl(bestEndpoint, {
+      method: 'GET',
+      headers: {
+        apikey: config.anonKey,
+        Authorization: `Bearer ${config.anonKey}`,
+        Accept: 'application/json',
+      },
+    });
+    if (!bestRes.ok) return null;
+
+    const bestRows = (await bestRes.json()) as Array<{
+      id: string;
+      score: number;
+      final_net_worth: number;
+    }>;
+    if (!Array.isArray(bestRows) || bestRows.length === 0) return null;
+
+    const best = bestRows[0];
+    const orFilter = `score.gt.${best.score},and(score.eq.${best.score},final_net_worth.gt.${best.final_net_worth})`;
+    const countEndpoint =
+      `${config.url}/rest/v1/${encodeURIComponent(config.table)}` +
+      `?select=id&or=(${encodeURIComponent(orFilter)})`;
+
+    const countRes = await fetchImpl(countEndpoint, {
+      method: 'HEAD',
+      headers: {
+        apikey: config.anonKey,
+        Authorization: `Bearer ${config.anonKey}`,
+        Prefer: 'count=exact',
+      },
+    });
+
+    let higherCount = 0;
+    if (countRes.ok) {
+      const cr = countRes.headers.get('content-range') ?? '';
+      const slashIdx = cr.lastIndexOf('/');
+      const parsed = slashIdx >= 0 ? Number(cr.slice(slashIdx + 1)) : NaN;
+      if (Number.isFinite(parsed) && parsed >= 0) higherCount = parsed;
+    }
+
+    const rank = higherCount + 1;
+    const pageOffset = Math.floor((rank - 1) / pageSize) * pageSize;
+    return { rank, pageOffset, entryId: best.id };
   } catch {
     return null;
   }

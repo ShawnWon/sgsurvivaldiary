@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { A11y, Keyboard, Navigation, Pagination } from 'swiper/modules';
 import type { Swiper as SwiperInstance } from 'swiper';
@@ -6,20 +6,29 @@ import 'swiper/css';
 import 'swiper/css/navigation';
 import 'swiper/css/pagination';
 import { CHARACTER_LIST, DIFFICULTIES } from '../data/characters';
+import {
+  fetchLeaderboardPage,
+  findPlayerBestRankOffset,
+  type PlayerRankLookup,
+} from '../engine/supabaseLeaderboard';
 import { getCharLocalized, getDifficultyLocalized, getLocationLocalized } from '../i18n/localize';
 import { UI_STRINGS, type Language } from '../i18n/ui';
 import type { CharacterId, DifficultyId, LeaderboardEntry } from '../types/game';
 import {
   ArrowLeft,
+  ArrowUpToLine,
   Check,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
   Languages,
   Pencil,
   Play,
   RotateCcw,
   ShieldCheck,
   Sparkles,
+  Target,
   Trophy,
   Wallet,
   X,
@@ -30,9 +39,11 @@ interface SetupScreenProps {
   onToggleLang: () => void;
   hasSavedGame: boolean;
   savedSummary?: { playerName: string; day: number; cash: number; netWorth: number } | null;
+  currentPlayerName?: string;
   leaderboard: LeaderboardEntry[];
   onStartNew: (characterId: CharacterId, difficulty: DifficultyId, playerName: string) => void;
   onContinueSaved: () => void;
+  onMockEnding?: () => void;
 }
 
 type SetupModalStage = 'none' | 'detail' | 'difficulty' | 'leaderboard';
@@ -42,10 +53,13 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
   onToggleLang,
   hasSavedGame,
   savedSummary,
+  currentPlayerName,
   leaderboard,
   onStartNew,
   onContinueSaved,
+  onMockEnding,
 }) => {
+  const PAGE_SIZE = 10;
   const [focusedChar, setFocusedChar] = useState<CharacterId>('malaysian');
   const [modalStage, setModalStage] = useState<SetupModalStage>('none');
   const [difficulty, setDifficulty] = useState<DifficultyId>('normal');
@@ -54,6 +68,67 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
   );
   const [nameEdited, setNameEdited] = useState(false);
   const swiperRef = useRef<SwiperInstance | null>(null);
+
+  const [lbEntries, setLbEntries] = useState<LeaderboardEntry[]>(leaderboard);
+  const [lbOffset, setLbOffset] = useState(0);
+  const [lbTotal, setLbTotal] = useState(leaderboard.length);
+  const [lbLoading, setLbLoading] = useState(false);
+  const [myRankInfo, setMyRankInfo] = useState<PlayerRankLookup | null>(null);
+
+  const loadPage = async (offset: number) => {
+    const safeOffset = Math.max(0, offset);
+    setLbLoading(true);
+    const remote = await fetchLeaderboardPage(safeOffset, PAGE_SIZE);
+    if (remote) {
+      setLbEntries(remote.entries);
+      setLbOffset(remote.offset);
+      setLbTotal(remote.totalCount);
+    } else {
+      setLbEntries(leaderboard.slice(safeOffset, safeOffset + PAGE_SIZE));
+      setLbOffset(safeOffset);
+      setLbTotal(leaderboard.length);
+    }
+    setLbLoading(false);
+  };
+
+  useEffect(() => {
+    if (modalStage !== 'leaderboard') return;
+    let active = true;
+    const initLeaderboard = async () => {
+      setLbLoading(true);
+      const lookupName = currentPlayerName?.trim() || '';
+      const rankInfo = lookupName
+        ? await findPlayerBestRankOffset(lookupName, PAGE_SIZE)
+        : null;
+      if (!active) return;
+
+      if (rankInfo) {
+        setMyRankInfo(rankInfo);
+        await loadPage(rankInfo.pageOffset);
+      } else {
+        // Check local fallback for current player's highest rank
+        const localIdx = lookupName
+          ? leaderboard.findIndex((e) => e.playerName === lookupName)
+          : -1;
+        if (localIdx >= 0) {
+          const localOffset = Math.floor(localIdx / PAGE_SIZE) * PAGE_SIZE;
+          setMyRankInfo({
+            rank: localIdx + 1,
+            pageOffset: localOffset,
+            entryId: leaderboard[localIdx].id,
+          });
+          await loadPage(localOffset);
+        } else {
+          setMyRankInfo(null);
+          await loadPage(0);
+        }
+      }
+    };
+    void initLeaderboard();
+    return () => {
+      active = false;
+    };
+  }, [modalStage, currentPlayerName, leaderboard]);
 
   const t = UI_STRINGS[lang];
   const activePreset = getCharLocalized(focusedChar, lang);
@@ -120,6 +195,15 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
               </h1>
               <p className="text-sm sm:text-base text-slate-600 mt-1.5">{t.tagline}</p>
             </div>
+            {import.meta.env.DEV && onMockEnding && (
+              <button
+                type="button"
+                onClick={onMockEnding}
+                className="px-3 py-2 rounded-xl border border-dashed border-amber-400 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold shrink-0 cursor-pointer transition"
+              >
+                🧪 {lang === 'zh' ? '模拟结局总结 (Dev)' : 'Mock Ending (Dev)'}
+              </button>
+            )}
             {hasSavedGame && savedSummary && (
               <button
                 onClick={onContinueSaved}
@@ -300,14 +384,38 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
             </div>
 
             <div className="p-4 sm:p-5 space-y-3">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-xs text-slate-600">{t.leaderboardSubtitle}</p>
-                <span className="text-[11px] font-mono-num font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-200 shrink-0">
-                  TOP 10
-                </span>
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {myRankInfo && (
+                    <button
+                      type="button"
+                      onClick={() => void loadPage(myRankInfo.pageOffset)}
+                      className="text-[11px] font-mono-num font-bold px-2.5 py-1 rounded-full bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border border-emerald-300 flex items-center gap-1 cursor-pointer transition"
+                    >
+                      <Target className="w-3 h-3" />
+                      <span>
+                        {lang === 'zh'
+                          ? `我的最高排名 #${myRankInfo.rank}`
+                          : `My Best #${myRankInfo.rank}`}
+                      </span>
+                    </button>
+                  )}
+                  <span className="text-[11px] font-mono-num font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-200 shrink-0">
+                    {lbTotal > 0
+                      ? lang === 'zh'
+                        ? `第 ${lbOffset + 1}-${Math.min(lbOffset + lbEntries.length, lbTotal)} / 共 ${lbTotal} 名`
+                        : `#${lbOffset + 1}-${Math.min(lbOffset + lbEntries.length, lbTotal)} of ${lbTotal}`
+                      : 'TOP'}
+                  </span>
+                </div>
               </div>
 
-              {leaderboard.length === 0 ? (
+              {lbLoading ? (
+                <div className="bg-slate-50 border border-slate-200 rounded-xl p-6 text-center text-xs text-slate-500">
+                  {lang === 'zh' ? '正在加载排行榜…' : 'Loading leaderboard…'}
+                </div>
+              ) : lbEntries.length === 0 ? (
                 <div className="bg-slate-50 border border-dashed border-slate-300 rounded-xl p-6 text-center text-xs text-slate-500">
                   {t.leaderboardEmpty}
                 </div>
@@ -324,18 +432,36 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
-                      {leaderboard.map((entry, idx) => {
+                      {lbEntries.map((entry, idx) => {
                         const entryChar = getCharLocalized(entry.characterId, lang);
                         const entryDiff = getDifficultyLocalized(entry.difficulty, lang);
+                        const absRank = lbOffset + idx + 1;
                         const rankLabel =
-                          idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+                          absRank === 1 ? '🥇' : absRank === 2 ? '🥈' : absRank === 3 ? '🥉' : `#${absRank}`;
+                        const isMe =
+                          myRankInfo?.entryId === entry.id ||
+                          (Boolean(currentPlayerName) && entry.playerName === currentPlayerName);
                         return (
-                          <tr key={entry.id} className="hover:bg-slate-50/70">
+                          <tr
+                            key={entry.id}
+                            className={
+                              isMe
+                                ? 'bg-emerald-50/90 hover:bg-emerald-100/70'
+                                : 'hover:bg-slate-50/70'
+                            }
+                          >
                             <td className="py-2.5 px-3 font-mono-num font-bold text-slate-800 whitespace-nowrap">
                               {rankLabel}
                             </td>
                             <td className="py-2.5 px-3">
-                              <div className="font-bold text-slate-900">{entry.playerName}</div>
+                              <div className="font-bold text-slate-900 flex items-center gap-1.5">
+                                <span>{entry.playerName}</span>
+                                {isMe && (
+                                  <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-emerald-600 text-white">
+                                    {lang === 'zh' ? '你' : 'You'}
+                                  </span>
+                                )}
+                              </div>
                               <div className="text-[11px] text-slate-500">{entryChar.title}</div>
                             </td>
                             <td className="py-2.5 px-3 hidden sm:table-cell text-slate-600">
@@ -352,6 +478,42 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
                       })}
                     </tbody>
                   </table>
+                </div>
+              )}
+
+              {/* Up / Down / Top 1 Pagination */}
+              {lbTotal > PAGE_SIZE && (
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      disabled={lbOffset === 0 || lbLoading}
+                      onClick={() => void loadPage(0)}
+                      className="win-btn px-2.5 py-1.5 text-xs font-semibold flex items-center gap-1 disabled:opacity-40 cursor-pointer"
+                    >
+                      <ArrowUpToLine className="w-3.5 h-3.5" />
+                      <span>{lang === 'zh' ? '直达第1名' : 'Top 1'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={lbOffset === 0 || lbLoading}
+                      onClick={() => void loadPage(lbOffset - PAGE_SIZE)}
+                      className="win-btn px-2.5 py-1.5 text-xs font-semibold flex items-center gap-1 disabled:opacity-40 cursor-pointer"
+                    >
+                      <ChevronUp className="w-3.5 h-3.5" />
+                      <span>{lang === 'zh' ? '向上翻页' : 'Up'}</span>
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    disabled={lbOffset + PAGE_SIZE >= lbTotal || lbLoading}
+                    onClick={() => void loadPage(lbOffset + PAGE_SIZE)}
+                    className="win-btn px-2.5 py-1.5 text-xs font-semibold flex items-center gap-1 disabled:opacity-40 cursor-pointer"
+                  >
+                    <span>{lang === 'zh' ? '向下翻页' : 'Down'}</span>
+                    <ChevronDown className="w-3.5 h-3.5" />
+                  </button>
                 </div>
               )}
             </div>

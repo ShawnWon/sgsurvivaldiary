@@ -538,6 +538,14 @@ export const GAME_EVENTS: GameEventDef[] = [
     id: 'ev_family_remit_call',
     title: 'Late-Night Video Call from Home',
     category: 'Social',
+    allowedCharacters: [
+      'malaysian',
+      'indian_it',
+      'filipino_service',
+      'intl_student',
+      'european_expat',
+      'myanmar_exile',
+    ],
     description:
       'Your family calls on WhatsApp video. Everyone says they’re fine, though you catch your mother mentioning a sudden roof/medical bill back home.',
     weight: 8,
@@ -586,6 +594,14 @@ export const GAME_EVENTS: GameEventDef[] = [
     id: 'ev_homesickness',
     title: 'The Quiet Sunday Homesickness Wave',
     category: 'Social',
+    allowedCharacters: [
+      'malaysian',
+      'indian_it',
+      'filipino_service',
+      'intl_student',
+      'european_expat',
+      'myanmar_exile',
+    ],
     description:
       'Sunday rain patters against the HDB window while neighbours cook family dinner next door. For a moment, Singapore feels vast, loud, and impossibly far from home.',
     weight: 9,
@@ -4167,6 +4183,44 @@ export const GAME_EVENTS: GameEventDef[] = [
             reputationDelta: -4,
           };
         },
+      },
+    ],
+  },
+  {
+    id: 'ev_indonesia_haze_smog',
+    title: 'PSI 300+ Haze Blankets Singapore',
+    category: 'Health',
+    isNegative: true,
+    description:
+      'Thick smoky haze from regional forest fires drifts across the Straits, turning the skyline milky grey and pushing PSI past 300. Everyone’s throat scratches and health takes a hit.',
+    weight: 5,
+    choices: [
+      {
+        id: 'buy_n95_and_stay_in',
+        label: 'Buy $8 N95 masks & air-purifier refills and stay indoors',
+        hint: '-$8 cash, -4 Health, -2 Energy, +4 Stress',
+        requireCash: 8,
+        resolve: () => ({
+          narrative:
+            'Sealing the windows and masking up limits the damage, though the burning smell still lingers.',
+          cashDelta: -8,
+          healthDelta: -4,
+          energyDelta: -2,
+          stressDelta: 4,
+        }),
+      },
+      {
+        id: 'brave_the_haze',
+        label: 'Brave the smoky commute without buying extra gear',
+        hint: '-12 Health, -8 Energy, +8 Stress, -4 Happiness',
+        resolve: () => ({
+          narrative:
+            'By evening your eyes sting and a dry cough sets in—haze season in Singapore never plays fair.',
+          healthDelta: -12,
+          energyDelta: -8,
+          stressDelta: 8,
+          happinessDelta: -4,
+        }),
       },
     ],
   },

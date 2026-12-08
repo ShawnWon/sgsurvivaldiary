@@ -61,9 +61,11 @@ import {
   buildLeaderboardEntry,
   clearSavedGame,
   loadGameFromStorage,
+  loadLastPlayerName,
   loadLeaderboard,
   recordVictoryToLeaderboard,
   saveGameToStorage,
+  saveLastPlayerName,
 } from './engine/saveSystem';
 import {
   SEED_LEADERBOARD_ENTRIES,
@@ -313,6 +315,7 @@ export default function App() {
 
   const handleStartNew = (characterId: CharacterId, difficulty: DifficultyId, playerName: string) => {
     const fresh = createNewGame(characterId, difficulty, playerName, Math.random, lang);
+    saveLastPlayerName(fresh.playerName);
     setGameState(fresh);
     setActiveTab(null);
     setShowNightModal(false);
@@ -327,6 +330,89 @@ export default function App() {
       setActiveTab(null);
       notify(t.loadedToast, 'ok');
     }
+  };
+
+  const handleMockEnding = () => {
+    const base = createNewGame('malaysian', 'normal', 'Wei Jie', Math.random, lang);
+    const mockState: GameState = {
+      ...base,
+      day: 40,
+      cash: 4850,
+      bankSavings: 9200,
+      debt: 0,
+      housingId: 'shared_condo',
+      upgradedToEp: true,
+      stats: {
+        ...base.stats,
+        health: 86,
+        energy: 78,
+        stress: 22,
+        reputation: 88,
+        skills: 79,
+        happiness: 84,
+      },
+      npcs: {
+        ...base.npcs,
+        mei_ling: { ...base.npcs.mei_ling, relationship: 88, metCount: 9 },
+        uncle_tan: { ...base.npcs.uncle_tan, relationship: 74, metCount: 6 },
+        jiahao: { ...base.npcs.jiahao, relationship: 72, metCount: 5, unlocked: true },
+      },
+      unlockedAchievements: [
+        'zero_debt_freedom',
+        'mrt_circle_tourist',
+        'kampong_spirit',
+        'lion_city_survivor',
+      ],
+      lifetimeStats: {
+        ...base.lifetimeStats,
+        totalEarnedWork: 6420,
+        totalEarnedTrading: 5180,
+        totalTradingSpent: 3420,
+        totalRentPaid: 2680,
+        totalRemitted: 600,
+        totalDebtPaid: 2800,
+        eventsResolved: 29,
+        tripsTaken: 34,
+        shiftsWorked: 26,
+        gigsCompleted: 7,
+        hawkerMealsCount: 22,
+        rentHikesSurvived: 2,
+        visitedLocations: [
+          'woodlands',
+          'jurong_east',
+          'clementi',
+          'bugis',
+          'orchard',
+          'marina_bay',
+          'raffles_place',
+          'tampines',
+          'chinatown',
+          'geylang',
+        ],
+        locationVisitCounts: {
+          marina_bay: 11,
+          raffles_place: 8,
+          jurong_east: 6,
+          woodlands: 5,
+          tampines: 4,
+        },
+        activityCounts: {
+          je_warehouse_temp: 6,
+          tm_hub: 4,
+          mb_promenade: 3,
+        },
+        itemTradeCounts: {
+          collectibles: 18,
+          imported_snacks: 12,
+        },
+      },
+    };
+    const ending = evaluateDay40Ending(mockState, lang);
+    setGameState({
+      ...mockState,
+      phase: 'ended',
+      ending,
+    });
   };
 
   const handleSave = () => {
@@ -359,9 +445,11 @@ export default function App() {
         onToggleLang={handleToggleLang}
         hasSavedGame={Boolean(summary)}
         savedSummary={summary}
+        currentPlayerName={summary?.playerName || loadLastPlayerName() || leaderboard[0]?.playerName || ''}
         leaderboard={leaderboard}
         onStartNew={handleStartNew}
         onContinueSaved={handleContinueSaved}
+        onMockEnding={import.meta.env.DEV ? handleMockEnding : undefined}
       />
     );
   }
@@ -651,6 +739,7 @@ export default function App() {
       playSfx('click');
     }
     if (committed.phase === 'ended' && committed.ending?.isVictory) {
+      saveLastPlayerName(committed.playerName);
       const entry = buildLeaderboardEntry(committed);
       setLeaderboard(recordVictoryToLeaderboard(committed, entry));
       if (entry) {

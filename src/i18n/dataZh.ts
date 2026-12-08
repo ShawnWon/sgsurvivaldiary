@@ -2525,6 +2525,23 @@ export const EVENTS_ZH: Record<
       },
     },
   },
+  ev_indonesia_haze_smog: {
+    title: '印尼林火烟霾笼罩全岛',
+    description:
+      '邻国林火浓烟飘过海峡笼罩全岛，天际线一片灰蒙，空气污染指数飙破三百，人人喉咙干痒、健康值齐齐下滑。',
+    choices: {
+      buy_n95_and_stay_in: {
+        label: '花 8 新元买高规格防护口罩并紧闭门窗居家躲避',
+        hint: '-8 现金，-4 健康，-2 精力，+4 压力',
+        narrative: '戴好口罩、封紧窗缝总算把伤害降到最低，只是屋里依然隐约飘着焦烟味。',
+      },
+      brave_the_haze: {
+        label: '不花钱买口罩，顶着浓烟硬扛通勤一整天',
+        hint: '-12 健康，-8 精力，+8 压力，-4 心情',
+        narrative: '到了傍晚眼睛又酸又辣还止不住干咳——新加坡烟霾季从不讲道理。',
+      },
+    },
+  },
 };
 
 export const NEWS_ZH: string[] = [

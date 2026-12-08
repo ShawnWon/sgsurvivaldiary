@@ -21,6 +21,21 @@ interface EndingScreenProps {
   onRestart: () => void;
 }
 
+const LOC_SYMBOLS: Record<LocationId, string> = {
+  jurong_east: '🧬',
+  woodlands: '🌉',
+  tampines: '🏊',
+  paya_lebar: '🏢',
+  bugis: '🎨',
+  chinatown: '🏮',
+  little_india: '🕌',
+  orchard: '🛍️',
+  raffles_place: '🏙️',
+  marina_bay: '🦁',
+  geylang: '🍧',
+  clementi: '🎓',
+};
+
 export const EndingScreen: React.FC<EndingScreenProps> = ({
   lang,
   onToggleLang,
@@ -46,9 +61,8 @@ export const EndingScreen: React.FC<EndingScreenProps> = ({
     [LocationId, number]
   >;
   const topLocEntry = visitEntries.sort((a, b) => b[1] - a[1])[0];
-  const topLocName = topLocEntry
-    ? getLocationLocalized(topLocEntry[0], lang).name
-    : getLocationLocalized(state.currentLocation, lang).name;
+  const topLocId: LocationId = topLocEntry ? topLocEntry[0] : state.currentLocation;
+  const topLocName = getLocationLocalized(topLocId, lang).name;
 
   // Most Involved Activity
   const topActEntry = Object.entries(state.lifetimeStats.activityCounts ?? {}).sort(
@@ -171,11 +185,23 @@ export const EndingScreen: React.FC<EndingScreenProps> = ({
               <span>{lang === 'zh' ? '狮城旅程高光统计' : 'Journey Highlights & Statistics'}</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-              <div className="bg-white border border-slate-200 rounded-xl p-3 flex items-center gap-2.5">
-                <HeartHandshake className="w-4 h-4 text-rose-500 shrink-0" />
-                <div className="min-w-0">
-                  <div className="text-[11px] text-slate-500">
-                    {lang === 'zh' ? '最铁好友' : 'Best Friend'}
+              <div className="bg-white border border-slate-200 rounded-xl p-3 flex items-center gap-3">
+                {bestFriendDef ? (
+                  <img
+                    src={`/npcs/${bestFriendDef.id}.jpg`}
+                    alt={bestFriendDef.name}
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                    }}
+                    className="w-14 h-11 rounded-lg object-cover border border-slate-200 shrink-0"
+                  />
+                ) : (
+                  <HeartHandshake className="w-4 h-4 text-rose-500 shrink-0" />
+                )}
+                <div className="min-w-0 flex-1">
+                  <div className="text-[11px] text-slate-500 flex items-center gap-1">
+                    <HeartHandshake className="w-3 h-3 text-rose-500 shrink-0" />
+                    <span>{lang === 'zh' ? '最铁好友' : 'Best Friend'}</span>
                   </div>
                   <div className="font-bold text-slate-900 truncate">
                     {bestFriendDef && bestFriendEntry
@@ -187,11 +213,22 @@ export const EndingScreen: React.FC<EndingScreenProps> = ({
                 </div>
               </div>
 
-              <div className="bg-white border border-slate-200 rounded-xl p-3 flex items-center gap-2.5">
-                <Compass className="w-4 h-4 text-teal-600 shrink-0" />
-                <div className="min-w-0">
-                  <div className="text-[11px] text-slate-500">
-                    {lang === 'zh' ? '最常打卡街区' : 'Most Visited District'}
+              <div className="bg-white border border-slate-200 rounded-xl p-3 flex items-center gap-3">
+                <div className="relative w-14 h-11 rounded-lg bg-teal-50 border border-teal-200 flex items-center justify-center text-xl shrink-0 overflow-hidden">
+                  <span aria-hidden="true">{LOC_SYMBOLS[topLocId]}</span>
+                  <img
+                    src={`/locations/${topLocId}.jpg`}
+                    alt={topLocName}
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                    }}
+                    className="absolute inset-0 w-full h-full object-cover"
+                  />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="text-[11px] text-slate-500 flex items-center gap-1">
+                    <Compass className="w-3 h-3 text-teal-600 shrink-0" />
+                    <span>{lang === 'zh' ? '最常打卡街区' : 'Most Visited District'}</span>
                   </div>
                   <div className="font-bold text-slate-900 truncate">
                     {topLocName}
@@ -204,11 +241,23 @@ export const EndingScreen: React.FC<EndingScreenProps> = ({
                 </div>
               </div>
 
-              <div className="bg-white border border-slate-200 rounded-xl p-3 flex items-center gap-2.5">
-                <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
-                <div className="min-w-0">
-                  <div className="text-[11px] text-slate-500">
-                    {lang === 'zh' ? '最常参与活动' : 'Most Involved Activity'}
+              <div className="bg-white border border-slate-200 rounded-xl p-3 flex items-center gap-3">
+                {topActEntry ? (
+                  <img
+                    src={`/activities/${topActEntry[0]}.jpg`}
+                    alt={topActLabel ?? topActEntry[0]}
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                    }}
+                    className="w-16 h-10 rounded-lg object-cover border border-slate-200 shrink-0"
+                  />
+                ) : (
+                  <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
+                )}
+                <div className="min-w-0 flex-1">
+                  <div className="text-[11px] text-slate-500 flex items-center gap-1">
+                    <Sparkles className="w-3 h-3 text-amber-500 shrink-0" />
+                    <span>{lang === 'zh' ? '最常参与活动' : 'Most Involved Activity'}</span>
                   </div>
                   <div className="font-bold text-slate-900 truncate">
                     {topActLabel && topActEntry

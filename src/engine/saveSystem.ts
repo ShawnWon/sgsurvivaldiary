@@ -2,6 +2,25 @@ import type { GameState, LeaderboardEntry } from '../types/game';
 
 const SAVE_KEY = 'sg_survival_diaries_save_v1';
 const LEADERBOARD_KEY = 'sg_survival_diaries_leaderboard_v1';
+const LAST_PLAYER_NAME_KEY = 'sg_survival_diaries_last_player_v1';
+
+export function saveLastPlayerName(name: string): void {
+  try {
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    localStorage.setItem(LAST_PLAYER_NAME_KEY, trimmed);
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function loadLastPlayerName(): string {
+  try {
+    return localStorage.getItem(LAST_PLAYER_NAME_KEY) ?? '';
+  } catch {
+    return '';
+  }
+}
 
 export function saveGameToStorage(state: GameState): boolean {
   try {

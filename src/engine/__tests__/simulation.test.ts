@@ -19,8 +19,17 @@ import {
   workJobShift,
 } from '../jobEngine';
 import { performLocationAction, travelToLocation } from '../locationEngine';
-import { loadLeaderboard, recordVictoryToLeaderboard } from '../saveSystem';
-import { fetchRemoteLeaderboard, submitVictoryToRemoteLeaderboard } from '../supabaseLeaderboard';
+import {
+  buildLeaderboardEntry,
+  loadLeaderboard,
+  recordVictoryToLeaderboard,
+} from '../saveSystem';
+import {
+  fetchLeaderboardPage,
+  fetchRemoteLeaderboard,
+  findPlayerBestRankOffset,
+  submitVictoryToRemoteLeaderboard,
+} from '../supabaseLeaderboard';
 import { detectSystemLanguage } from '../../i18n/ui';
 
 function createSeededRng(seed = 42): () => number {
@@ -322,7 +331,7 @@ describe('Singapore Survival Diaries Engines', () => {
     const personaEvents = GAME_EVENTS.filter(
       (ev) => ev.allowedCharacters && ev.allowedCharacters.length > 0
     );
-    expect(personaEvents.length).toBe(42);
+    expect(personaEvents.length).toBe(44);
 
     for (const char of CHARACTER_LIST) {
       const ownEvents = personaEvents.filter((ev) =>
@@ -1381,5 +1390,125 @@ describe('Singapore Survival Diaries Engines', () => {
     const buyRes = buyMarketItem(actRes.state, availItem.itemId, 2, 'en');
     expect(buyRes.ok).toBe(true);
     expect(buyRes.state.lifetimeStats.itemTradeCounts?.[availItem.itemId]).toBe(2);
+  });
+
+  it('paginates leaderboard and locates current player highest rank page', async () => {
+    const config = {
+      url: 'https://demo.supabase.co',
+      anonKey: 'anon-key',
+      table: 'sg_survival_leaderboard',
+    };
+    const mockFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (init?.method === 'HEAD') {
+        return new Response(null, { status: 200, headers: { 'content-range': '*/14' } });
+      }
+      if (url.includes('player_name=eq.Wei')) {
+        return new Response(
+          JSON.stringify([{ id: 'r15', score: 4100, final_net_worth: 5000 }]),
+          { status: 200 }
+        );
+      }
+      return new Response(
+        JSON.stringify([
+          {
+            id: 'r15',
+            player_name: 'Wei',
+            character_id: 'malaysian',
+            difficulty: 'normal',
+            ending_id: 'stable_worker',
+            score: 4100,
+            final_net_worth: 5000,
+            achieved_at: '2026-12-08T00:00:00Z',
+          },
+        ]),
+        { status: 200, headers: { 'content-range': '10-10/25' } }
+      );
+    }) as typeof fetch;
+
+    const lookup = await findPlayerBestRankOffset('Wei', 10, mockFetch, config);
+    expect(lookup).toEqual({ rank: 15, pageOffset: 10, entryId: 'r15' });
+
+    const page = await fetchLeaderboardPage(10, 10, mockFetch, config);
+    expect(page?.totalCount).toBe(25);
+    expect(page?.offset).toBe(10);
+    expect(page?.entries[0].playerName).toBe('Wei');
+  });
+
+  it('syncs a Day 40 victory from advanceToNextDay to the remote leaderboard', async () => {
+    const rng = createSeededRng(4040);
+    let state = createNewGame('malaysian', 'normal', 'MeiMei', rng);
+    state = {
+      ...state,
+      day: 40,
+      cash: 3500,
+      bankSavings: 5000,
+      debt: 0,
+      activeJob: {
+        jobId: 'job_admin_assistant',
+        daysWorked: 15,
+        shiftsCompletedTotal: 15,
+        salaryBonusPct: 0,
+        workedToday: true,
+        performanceScore: 85,
+        salaryDelayedDays: 0,
+        pendingDelayedPay: 0,
+      },
+    };
+
+    const ended = advanceToNextDay(state, rng, 'en');
+    expect(ended.phase).toBe('ended');
+    expect(ended.ending?.isVictory).toBe(true);
+
+    const entry = buildLeaderboardEntry(ended);
+    expect(entry).not.toBeNull();
+    expect(entry!.playerName).toBe('MeiMei');
+    expect(entry!.score).toBeGreaterThanOrEqual(0);
+
+    let postedBody: Record<string, unknown> | null = null;
+    const mockFetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+      postedBody = JSON.parse(String(init?.body)) as Record<string, unknown>;
+      return new Response(null, { status: 201 });
+    }) as typeof fetch;
+
+    const synced = await submitVictoryToRemoteLeaderboard(entry!, mockFetch, {
+      url: 'https://demo.supabase.co',
+      anonKey: 'anon-key',
+      table: 'sg_survival_leaderboard',
+    });
+    expect(synced).toBe(true);
+    expect(postedBody).toMatchObject({
+      player_name: 'MeiMei',
+      character_id: 'malaysian',
+      difficulty: 'normal',
+      ending_id: ended.ending!.id,
+      score: ended.ending!.score,
+      final_net_worth: ended.ending!.finalNetWorth,
+    });
+  });
+
+  it('reduces player health during Indonesia forest fire haze smog event', () => {
+    const rng = createSeededRng(7070);
+    const state = createNewGame('local_grad', 'normal', 'Jason', rng);
+    const startHealth = state.stats.health;
+    const hazeEv = GAME_EVENTS.find((e) => e.id === 'ev_indonesia_haze_smog')!;
+    expect(hazeEv).toBeDefined();
+
+    const modalState = { ...state, pendingEvent: buildEventModal(state, hazeEv, 'en') };
+    const protectedRes = resolveEventChoice(modalState, 'buy_n95_and_stay_in', 'en');
+    const unprotectedRes = resolveEventChoice(modalState, 'brave_the_haze', 'en');
+
+    expect(protectedRes.stats.health).toBe(startHealth - 4);
+    expect(unprotectedRes.stats.health).toBe(startHealth - 12);
+  });
+
+  it('excludes homesickness and overseas family video call events for local_grad citizens', () => {
+    const rng = createSeededRng(1919);
+    const localState = createNewGame('local_grad', 'normal', 'Jason', rng);
+    for (let i = 0; i < 600; i++) {
+      const ev = pickRandomEvent(localState, rng);
+      expect(ev?.id).not.toBe('ev_homesickness');
+      expect(ev?.id).not.toBe('ev_family_remit_call');
+    }
   });
 });
