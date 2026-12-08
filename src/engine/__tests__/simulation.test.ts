@@ -1638,34 +1638,79 @@ describe('Singapore Survival Diaries Engines', () => {
     expect(treatedGaga.state.seenEventIds).toContain('street_lady_gaga_hawker');
   });
 
-  it('triggers separate location-specific events upon traveling to a district (at most once per day)', () => {
+  it('triggers ev_geylang_street_lamp on End Day and daytime location events (never night-only ones) on travel', () => {
     const rng = createSeededRng(101);
     const start = createNewGame('local_grad', 'normal', 'Jason', rng);
-    let triggeredLocEvent = false;
-    let probe = { ...start, cash: 500, timeRemaining: 10 };
+    let sawStreetLampOnEndDay = false;
+    let probe = { ...start, cash: 500 };
 
     for (let i = 0; i < 20; i++) {
+      probe = advanceToNextDay(
+        { ...probe, currentLocation: 'geylang', pendingEvent: null, cash: 500 },
+        rng,
+        'en'
+      );
+      if (probe.pendingEvent?.eventId === 'ev_geylang_street_lamp') {
+        sawStreetLampOnEndDay = true;
+        break;
+      }
+    }
+    expect(sawStreetLampOnEndDay).toBe(true);
+
+    // Independent draws: both a location event and a general event can trigger in the same night
+    let sawDoubleEventNight = false;
+    let doubleProbe = { ...start, cash: 500 };
+    for (let i = 0; i < 40; i++) {
+      doubleProbe = advanceToNextDay(
+        { ...doubleProbe, currentLocation: 'geylang', pendingEvent: null, queuedEvents: [], cash: 500 },
+        rng,
+        'en'
+      );
+      if (doubleProbe.pendingEvent && (doubleProbe.queuedEvents?.length ?? 0) > 0) {
+        sawDoubleEventNight = true;
+        expect(doubleProbe.pendingEvent.eventId).toBe('ev_geylang_street_lamp');
+        expect(doubleProbe.queuedEvents![0].eventId).not.toBe('ev_geylang_street_lamp');
+        break;
+      }
+    }
+    expect(sawDoubleEventNight).toBe(true);
+
+    // Traveling into Geylang, Marina Bay, or Little India must never trigger night-only events
+    for (const dest of ['geylang', 'marina_bay', 'little_india'] as const) {
+      for (let i = 0; i < 25; i++) {
+        const res = travelToLocation(
+          { ...start, currentLocation: 'bugis', cash: 500, timeRemaining: 10, actionsDoneToday: [] },
+          dest,
+          'en',
+          rng
+        );
+        expect(res.state.pendingEvent?.eventId).not.toBe('ev_geylang_street_lamp');
+        expect(res.state.pendingEvent?.eventId).not.toBe('ev_marina_bay_casino_loss');
+        expect(res.state.pendingEvent?.eventId).not.toBe('ev_loc_mustafa');
+      }
+    }
+
+    // Traveling into Chinatown triggers People's Park massage on arrival (max once/day)
+    let sawChinatownArrival = false;
+    for (let i = 0; i < 15; i++) {
       const res = travelToLocation(
-        { ...probe, currentLocation: 'bugis', pendingEvent: null, actionsDoneToday: [] },
-        'geylang',
+        { ...start, currentLocation: 'bugis', cash: 500, timeRemaining: 10, actionsDoneToday: [] },
+        'chinatown',
         'en',
         rng
       );
-      if (res.state.pendingEvent) {
-        triggeredLocEvent = true;
-        expect(res.state.actionsDoneToday).toContain('location_event_today');
-        // Second travel on the same day should NOT trigger another location event
+      if (res.state.pendingEvent?.eventId === 'ev_chinatown_peoples_park_massage') {
+        sawChinatownArrival = true;
         const second = travelToLocation(
           { ...res.state, pendingEvent: null, timeRemaining: 8 },
-          'chinatown',
+          'orchard',
           'en',
           rng
         );
         expect(second.state.pendingEvent).toBeNull();
         break;
       }
-      probe = res.state;
     }
-    expect(triggeredLocEvent).toBe(true);
+    expect(sawChinatownArrival).toBe(true);
   });
 });

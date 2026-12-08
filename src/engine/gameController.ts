@@ -146,6 +146,7 @@ export function createNewGame(
     actionsDoneToday: [],
     seenEventIds: [],
     pendingEvent: null,
+    queuedEvents: [],
     pendingInterview: null,
     lifetimeStats: {
       totalEarnedWork: 0,
@@ -548,13 +549,27 @@ export function advanceToNextDay(
       ...nextState,
       lastBulkRaidTradeVolume: totalTradeAmount,
       pendingEvent: buildEventModal(nextState, raidEvent, lang),
+      queuedEvents: [],
     };
-  } else if (rng() < 0.74) {
-    const ev = pickRandomEvent(nextState, rng, { excludeLocationEvents: true });
-    if (ev) {
+  } else {
+    const nightEvents = [];
+    // 1) Independent draw for location-specific event (35% chance if eligible)
+    const locEv = pickRandomEvent(nextState, rng, { locationOnly: true });
+    if (locEv && rng() < 0.35) {
+      nightEvents.push(buildEventModal(nextState, locEv, lang));
+    }
+    // 2) Independent draw for general/non-location event (74% chance)
+    if (rng() < 0.74) {
+      const genEv = pickRandomEvent(nextState, rng, { excludeLocationEvents: true });
+      if (genEv) {
+        nightEvents.push(buildEventModal(nextState, genEv, lang));
+      }
+    }
+    if (nightEvents.length > 0) {
       nextState = {
         ...nextState,
-        pendingEvent: buildEventModal(nextState, ev, lang),
+        pendingEvent: nightEvents[0],
+        queuedEvents: nightEvents.slice(1),
       };
     }
   }

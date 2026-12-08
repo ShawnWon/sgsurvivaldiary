@@ -5,7 +5,7 @@ import type { Language } from '../i18n/ui';
 import type { GameState, LocationId } from '../types/game';
 import { applyStatsDelta } from './characterEngine';
 import type { RngFn } from './economyEngine';
-import { buildEventModal, pickLocationEvent } from './eventEngine';
+import { buildEventModal, pickTravelLocationEvent } from './eventEngine';
 
 export const MYSTERY_UNCLE_ACTION_ID = 'help_mystery_uncle';
 export const MYSTERY_UNCLE_IGNORE_ID = 'ignore_mystery_uncle';
@@ -490,13 +490,13 @@ export function travelToLocation(
     },
   };
 
-  // Separate location-specific event when arriving at a district (max 1 per day, ~50% chance per trip)
+  // Daytime arrival location event (25% chance per trip, max once per day; excludes night-only events)
   if (
     !nextState.pendingEvent &&
     !nextState.actionsDoneToday.includes('location_event_today') &&
-    rng() < 0.5
+    rng() < 0.25
   ) {
-    const locEv = pickLocationEvent(nextState, rng);
+    const locEv = pickTravelLocationEvent(nextState, rng);
     if (locEv) {
       nextState = {
         ...nextState,

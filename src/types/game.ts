@@ -533,6 +533,7 @@ export interface GameState {
   actionsDoneToday: string[];
   seenEventIds: string[];
   pendingEvent: ActiveEventModal | null;
+  queuedEvents?: ActiveEventModal[];
   pendingInterview: InterviewModalState | null;
 
   /** Financial & gameplay statistics */

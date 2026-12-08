@@ -75,6 +75,7 @@ export function loadGameFromStorage(): GameState | null {
           : parsed.wanderingNpcLocation ?? parsed.currentLocation,
       mysteryUncleHelpedCount: parsed.mysteryUncleHelpedCount ?? 0,
       dailyStreetEncounter: parsed.dailyStreetEncounter ?? null,
+      queuedEvents: parsed.queuedEvents ?? [],
       unlockedAchievements: parsed.unlockedAchievements ?? [],
       npcs: {
         jiahao: {

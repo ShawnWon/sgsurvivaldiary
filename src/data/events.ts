@@ -3831,7 +3831,7 @@ export const GAME_EVENTS: GameEventDef[] = [
     isNegative: true,
     description:
       'Exhausted and desperate for a shortcut, you wander under the glowing chandeliers of the Marina Bay casino floor. A single dice roll decides how badly your wallet bleeds tonight.',
-    weight: 2,
+    weight: 20,
     choices: [
       {
         id: 'roll_casino_dice',
@@ -3877,7 +3877,7 @@ export const GAME_EVENTS: GameEventDef[] = [
     locations: ['geylang'],
     description:
       'Walking down a dim Geylang lorong after supper, a glamorous stranger in heels steps under the warm street lamp and flashes you a wink: "Lonely tonight? Come chill upstairs for a bit."',
-    weight: 4,
+    weight: 22,
     choices: [
       {
         id: 'politely_decline_walk',

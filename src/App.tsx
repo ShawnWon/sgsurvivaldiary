@@ -206,6 +206,15 @@ export default function App() {
           updated = { ...updated, pendingEvent: rebuilt };
         }
       }
+      if ((updated.queuedEvents?.length ?? 0) > 0) {
+        updated = {
+          ...updated,
+          queuedEvents: updated.queuedEvents!.map((q) => {
+            const ev = GAME_EVENTS.find((e) => e.id === q.eventId);
+            return ev ? buildEventModal(updated, ev, nextLang) : q;
+          }),
+        };
+      }
       if (updated.phase === 'ended' && updated.ending) {
         const refreshedEnding = updated.ending.isEarlyGameOver
           ? checkEarlyGameOver(updated, nextLang)
@@ -1231,8 +1240,10 @@ export default function App() {
 
       {gameState.pendingEvent && (
         <EventModal
+          key={gameState.pendingEvent.eventId}
           lang={lang}
           event={gameState.pendingEvent}
+          queuedCount={gameState.queuedEvents?.length ?? 0}
           onSelectChoice={(choiceId) => {
             const next = resolveEventChoice(gameState, choiceId, lang);
             if (next.cash > gameState.cash) playSfx('cashIn');
@@ -1243,7 +1254,22 @@ export default function App() {
           onCloseResolved={() => {
             const title = gameState.pendingEvent?.title ?? '';
             const narrative = gameState.pendingEvent?.resolvedOutcome?.narrative ?? '';
-            const cleared = { ...gameState, pendingEvent: null };
+            const [nextQueued, ...restQueue] = gameState.queuedEvents ?? [];
+            const baseCleared = {
+              ...gameState,
+              pendingEvent: null,
+              queuedEvents: restQueue,
+            };
+            const refreshedNext = nextQueued
+              ? (() => {
+                  const evDef = GAME_EVENTS.find((e) => e.id === nextQueued.eventId);
+                  return evDef ? buildEventModal(baseCleared, evDef, lang) : nextQueued;
+                })()
+              : null;
+            const cleared = {
+              ...baseCleared,
+              pendingEvent: refreshedNext,
+            };
             commitState(appendDiaryLog(cleared, 'event', `${title}: ${narrative}`));
           }}
         />

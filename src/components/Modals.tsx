@@ -15,6 +15,7 @@ const EVENT_CAT_ZH: Record<GameEventDef['category'], string> = {
 interface EventModalProps {
   lang: Language;
   event: ActiveEventModal;
+  queuedCount?: number;
   onSelectChoice: (choiceId: string) => void;
   onCloseResolved: () => void;
 }
@@ -22,6 +23,7 @@ interface EventModalProps {
 export const EventModal: React.FC<EventModalProps> = ({
   lang,
   event,
+  queuedCount = 0,
   onSelectChoice,
   onCloseResolved,
 }) => {
@@ -44,6 +46,11 @@ export const EventModal: React.FC<EventModalProps> = ({
               {catLabel} {t.eventTag} — {event.title}
             </span>
           </div>
+          {queuedCount > 0 && (
+            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/30 shrink-0">
+              {lang === 'zh' ? `还有 ${queuedCount} 个事件` : `+${queuedCount} more`}
+            </span>
+          )}
         </div>
 
         <div className="p-5 space-y-4">

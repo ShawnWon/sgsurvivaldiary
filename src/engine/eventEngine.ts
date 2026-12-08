@@ -19,12 +19,13 @@ import { getMaxStorageCapacity, getUsedStorage } from './inventoryEngine';
 export function pickRandomEvent(
   state: GameState,
   rng: RngFn = Math.random,
-  options?: { excludeLocationEvents?: boolean }
+  options?: { excludeLocationEvents?: boolean; locationOnly?: boolean; excludeIds?: Set<string> }
 ): GameEventDef | null {
   const candidates = GAME_EVENTS.filter((ev) => {
-    if (options?.excludeLocationEvents && ev.locations && ev.locations.length > 0) {
-      return false;
-    }
+    const isLocationEvent = Boolean(ev.locations && ev.locations.length > 0);
+    if (options?.excludeLocationEvents && isLocationEvent) return false;
+    if (options?.locationOnly && !isLocationEvent) return false;
+    if (options?.excludeIds?.has(ev.id)) return false;
     if (ev.allowedCharacters && !ev.allowedCharacters.includes(state.characterId)) {
       return false;
     }
@@ -53,14 +54,15 @@ export function pickRandomEvent(
 
   const diff = DIFFICULTIES[state.difficulty];
   const weighted = candidates.map((ev) => {
+    const isLocationEvent = Boolean(ev.locations && ev.locations.length > 0);
     let base = ev.isNegative ? ev.weight * diff.negativeEventWeightMultiplier : ev.weight;
-    if (ev.locations && ev.locations.length > 0) {
-      // Strongly favor location-specific events when the player is in a matching district
-      base *= 3.5;
+    if (isLocationEvent && !options?.locationOnly) {
+      base *= ev.isNegative ? 3.5 : 10;
     }
     return {
       ev,
-      w: state.seenEventIds.includes(ev.id) ? base * 0.25 : base,
+      // No repeat penalty for location-specific events
+      w: !isLocationEvent && state.seenEventIds.includes(ev.id) ? base * 0.25 : base,
     };
   });
 
@@ -73,44 +75,20 @@ export function pickRandomEvent(
   return weighted[0].ev;
 }
 
-export function pickLocationEvent(
+const END_OF_DAY_ONLY_LOCATION_EVENT_IDS = new Set([
+  'ev_geylang_street_lamp',
+  'ev_marina_bay_casino_loss',
+  'ev_loc_mustafa',
+]);
+
+export function pickTravelLocationEvent(
   state: GameState,
   rng: RngFn = Math.random
 ): GameEventDef | null {
-  const candidates = GAME_EVENTS.filter((ev) => {
-    if (!ev.locations || !ev.locations.includes(state.currentLocation)) return false;
-    if (ev.allowedCharacters && !ev.allowedCharacters.includes(state.characterId)) return false;
-    if (ev.minDay && state.day < ev.minDay) return false;
-    if (ev.maxDay && state.day > ev.maxDay) return false;
-    if (ev.requireEmployed && !state.activeJob) return false;
-    if (ev.requireMeal && state.lifestyle.meal !== ev.requireMeal) return false;
-    if (ev.requireHousing && state.housingId !== ev.requireHousing) return false;
-    if (ev.requireTransport && state.lifestyle.transport !== ev.requireTransport) return false;
-    if (ev.minStress && state.stats.stress < ev.minStress) return false;
-    if (ev.minSkills && state.stats.skills < ev.minSkills) return false;
-    if (ev.minReputation && getEffectiveReputation(state) < ev.minReputation) return false;
-    if (ev.triggerOnce && state.seenEventIds.includes(ev.id)) return false;
-    return true;
+  return pickRandomEvent(state, rng, {
+    locationOnly: true,
+    excludeIds: END_OF_DAY_ONLY_LOCATION_EVENT_IDS,
   });
-
-  if (candidates.length === 0) return null;
-
-  const diff = DIFFICULTIES[state.difficulty];
-  const weighted = candidates.map((ev) => {
-    const base = ev.isNegative ? ev.weight * diff.negativeEventWeightMultiplier : ev.weight;
-    return {
-      ev,
-      w: state.seenEventIds.includes(ev.id) ? base * 0.25 : base,
-    };
-  });
-
-  const totalWeight = weighted.reduce((sum, x) => sum + x.w, 0);
-  let roll = rng() * totalWeight;
-  for (const item of weighted) {
-    roll -= item.w;
-    if (roll <= 0) return item.ev;
-  }
-  return weighted[0].ev;
 }
 
 export function buildEventModal(
