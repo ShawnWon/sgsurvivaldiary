@@ -114,6 +114,7 @@ export function createNewGame(
     tempRentSurchargeDays: 0,
     travelBlockedDays: 0,
     tradeBlockedDays: 0,
+    lastBulkRaidTradeVolume: 0,
     stats: { ...char.startingStats },
     lifestyle: {
       meal: characterId === 'european_expat' ? 'food_court' : 'hawker',
@@ -514,8 +515,11 @@ export function advanceToNextDay(
       : undefined;
 
   if (raidEvent) {
+    const totalTradeAmount =
+      nextState.lifetimeStats.totalTradingSpent + nextState.lifetimeStats.totalEarnedTrading;
     nextState = {
       ...nextState,
+      lastBulkRaidTradeVolume: totalTradeAmount,
       pendingEvent: buildEventModal(nextState, raidEvent, lang),
     };
   } else if (rng() < 0.74) {

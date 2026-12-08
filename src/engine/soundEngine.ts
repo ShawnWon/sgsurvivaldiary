@@ -79,41 +79,55 @@ function playTone(
   osc.stop(now + duration + 0.02);
 }
 
-// Peranakan / Nyonya Joget-Kroncong BGM loop in G Major (warm accordion chords + plucked gambus/kroncong melody + soft rebana pulse)
-const NYONYA_CHORDS: { bass: number; strum: number[] }[] = [
-  { bass: 98.0, strum: [196.0, 246.94, 293.66, 392.0] }, // G
-  { bass: 146.83, strum: [220.0, 293.66, 369.99, 440.0] }, // D7
-  { bass: 164.81, strum: [196.0, 246.94, 329.63, 392.0] }, // Em
-  { bass: 130.81, strum: [196.0, 261.63, 329.63, 392.0] }, // C
-  { bass: 146.83, strum: [220.0, 293.66, 369.99, 440.0] }, // D7
-  { bass: 98.0, strum: [196.0, 246.94, 293.66, 392.0] }, // G
+// Singapore Vibes BGM: Xinyao acoustic guitar fingerpicking + Nyonya/Guzheng pentatonic melody + subtle kompang groove
+const SG_CHORDS: { bass: number; arpeggio: number[] }[] = [
+  { bass: 98.0, arpeggio: [196.0, 246.94, 293.66, 392.0] }, // G (heartland warmth)
+  { bass: 185.0, arpeggio: [220.0, 293.66, 369.99, 440.0] }, // D/F#
+  { bass: 164.81, arpeggio: [196.0, 246.94, 329.63, 392.0] }, // Em7
+  { bass: 130.81, arpeggio: [196.0, 261.63, 329.63, 392.0] }, // C
+  { bass: 123.47, arpeggio: [196.0, 246.94, 293.66, 392.0] }, // G/B
+  { bass: 110.0, arpeggio: [220.0, 261.63, 329.63, 392.0] }, // Am7
+  { bass: 146.83, arpeggio: [220.0, 293.66, 369.99, 440.0] }, // D7
+  { bass: 98.0, arpeggio: [196.0, 246.94, 293.66, 392.0] }, // G
 ];
 
-// 24-step (6 bars x 4 beats) nostalgic Peranakan pentatonic melody with F# grace notes
-const NYONYA_MELODY: { freq: number; grace?: number }[] = [
-  { freq: 392.0, grace: 369.99 }, // G4 (F#4 grace)
-  { freq: 493.88 }, // B4
+// 32-step (8 bars x 4) Singapore Xinyao + Peranakan pentatonic melody
+const SG_MELODY: { freq: number; slideFrom?: number; bell?: boolean }[] = [
+  // Bar 1-2 (G -> D/F#): nostalgic island opening
+  { freq: 392.0, slideFrom: 329.63 }, // G4
+  { freq: 440.0 }, // A4
+  { freq: 493.88, slideFrom: 440.0 }, // B4
   { freq: 587.33 }, // D5
-  { freq: 659.25 }, // E5
-  { freq: 587.33, grace: 659.25 }, // D5
+  { freq: 587.33 }, // D5
   { freq: 493.88 }, // B4
   { freq: 440.0 }, // A4
   { freq: 0 },
-  { freq: 493.88, grace: 440.0 }, // B4
+  // Bar 3-4 (Em7 -> C): warm Marina Bay breeze
+  { freq: 659.25, slideFrom: 587.33 }, // E5
   { freq: 587.33 }, // D5
-  { freq: 659.25 }, // E5
-  { freq: 783.99 }, // G5
-  { freq: 659.25 }, // E5
-  { freq: 587.33 }, // D5
-  { freq: 493.88 }, // B4
-  { freq: 0 },
-  { freq: 440.0, grace: 392.0 }, // A4
-  { freq: 493.88 }, // B4
-  { freq: 587.33 }, // D5
-  { freq: 440.0 }, // A4
-  { freq: 392.0, grace: 369.99 }, // G4
   { freq: 493.88 }, // B4
   { freq: 392.0 }, // G4
+  { freq: 440.0, slideFrom: 392.0 }, // A4
+  { freq: 523.25 }, // C5
+  { freq: 493.88 }, // B4
+  { freq: 0 },
+  // Bar 5-6 (G/B -> Am7): hopeful climb
+  { freq: 587.33, slideFrom: 493.88 }, // D5
+  { freq: 659.25 }, // E5
+  { freq: 783.99, slideFrom: 659.25 }, // G5
+  { freq: 659.25 }, // E5
+  { freq: 587.33 }, // D5
+  { freq: 523.25 }, // C5
+  { freq: 440.0 }, // A4
+  { freq: 0 },
+  // Bar 7-8 (D7 -> G): MRT chime shimmer + resolution
+  { freq: 587.33, bell: true }, // D5
+  { freq: 493.88, bell: true }, // B4
+  { freq: 392.0, bell: true }, // G4
+  { freq: 440.0 }, // A4
+  { freq: 392.0, slideFrom: 369.99 }, // G4
+  { freq: 0 },
+  { freq: 0 },
   { freq: 0 },
 ];
 
@@ -123,7 +137,8 @@ function playPluck(
   freq: number,
   startOffset: number,
   duration: number,
-  peakGain = 0.13
+  peakGain = 0.13,
+  slideFrom?: number
 ): void {
   const now = ctx.currentTime + startOffset;
   const osc = ctx.createOscillator();
@@ -132,13 +147,18 @@ function playPluck(
   const env = ctx.createGain();
 
   osc.type = 'triangle';
-  osc.frequency.setValueAtTime(freq, now);
+  if (slideFrom) {
+    osc.frequency.setValueAtTime(slideFrom, now);
+    osc.frequency.exponentialRampToValueAtTime(freq, now + 0.06);
+  } else {
+    osc.frequency.setValueAtTime(freq, now);
+  }
   overtone.type = 'sine';
   overtone.frequency.setValueAtTime(freq * 2, now);
 
   filter.type = 'lowpass';
-  filter.frequency.setValueAtTime(2400, now);
-  filter.frequency.exponentialRampToValueAtTime(650, now + duration);
+  filter.frequency.setValueAtTime(2200, now);
+  filter.frequency.exponentialRampToValueAtTime(600, now + duration);
 
   env.gain.setValueAtTime(0.0001, now);
   env.gain.linearRampToValueAtTime(peakGain, now + 0.015);
@@ -160,23 +180,23 @@ function playRebanaTap(
   target: GainNode,
   freq: number,
   startOffset: number,
-  peakGain = 0.14
+  peakGain = 0.13
 ): void {
   const now = ctx.currentTime + startOffset;
   const osc = ctx.createOscillator();
   const env = ctx.createGain();
   osc.type = 'sine';
-  osc.frequency.setValueAtTime(freq * 1.45, now);
+  osc.frequency.setValueAtTime(freq * 1.4, now);
   osc.frequency.exponentialRampToValueAtTime(freq, now + 0.07);
 
   env.gain.setValueAtTime(0.0001, now);
   env.gain.linearRampToValueAtTime(peakGain, now + 0.008);
-  env.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+  env.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
 
   osc.connect(env);
   env.connect(target);
   osc.start(now);
-  osc.stop(now + 0.24);
+  osc.stop(now + 0.26);
 }
 
 function scheduleBgmTick(): void {
@@ -184,41 +204,36 @@ function scheduleBgmTick(): void {
   const ctx = getAudioContext();
   if (!ctx || !bgmGain || ctx.state !== 'running') return;
 
-  const barIdx = Math.floor(bgmStep / 4) % NYONYA_CHORDS.length;
+  const barIdx = Math.floor(bgmStep / 4) % SG_CHORDS.length;
   const barStep = bgmStep % 4;
-  const chord = NYONYA_CHORDS[barIdx];
+  const chord = SG_CHORDS[barIdx];
 
-  // Warm Joget rebana bass + kroncong ukulele/guitar strum
+  // Xinyao acoustic fingerpicking pattern + soft kompang heartbeat
   if (barStep === 0) {
-    playRebanaTap(ctx, bgmGain, chord.bass, 0, 0.16);
-    chord.strum.forEach((f, idx) => {
-      playTone(ctx, bgmGain!, f, idx * 0.025, 0.85, 'triangle', 0.048);
-    });
+    playRebanaTap(ctx, bgmGain, chord.bass, 0, 0.14);
+    playTone(ctx, bgmGain, chord.arpeggio[0], 0.01, 0.75, 'triangle', 0.055);
   } else if (barStep === 1) {
-    // Syncopated Joget offbeat strum
-    chord.strum.slice(1).forEach((f, idx) => {
-      playTone(ctx, bgmGain!, f, 0.12 + idx * 0.02, 0.32, 'sine', 0.036);
-    });
+    playTone(ctx, bgmGain, chord.arpeggio[1], 0.02, 0.45, 'triangle', 0.045);
+    playTone(ctx, bgmGain, chord.arpeggio[2], 0.18, 0.4, 'sine', 0.04);
   } else if (barStep === 2) {
-    playRebanaTap(ctx, bgmGain, chord.bass * 1.5, 0, 0.11);
-    playRebanaTap(ctx, bgmGain, chord.bass, 0.18, 0.12);
+    playRebanaTap(ctx, bgmGain, chord.bass * 1.5, 0, 0.09);
+    playTone(ctx, bgmGain, chord.arpeggio[3], 0.01, 0.55, 'triangle', 0.045);
   } else if (barStep === 3) {
-    chord.strum.slice(0, 3).forEach((f, idx) => {
-      playTone(ctx, bgmGain!, f, idx * 0.02, 0.38, 'triangle', 0.038);
-    });
+    playRebanaTap(ctx, bgmGain, chord.bass, 0.18, 0.08);
+    playTone(ctx, bgmGain, chord.arpeggio[2], 0.02, 0.4, 'sine', 0.04);
   }
 
-  const note = NYONYA_MELODY[bgmStep % NYONYA_MELODY.length];
+  const note = SG_MELODY[bgmStep % SG_MELODY.length];
   if (note.freq > 0) {
-    if (note.grace) {
-      playPluck(ctx, bgmGain, note.grace, 0, 0.09, 0.075);
-      playPluck(ctx, bgmGain, note.freq, 0.06, 0.42, 0.125);
+    if (note.bell) {
+      playTone(ctx, bgmGain, note.freq * 2, 0.01, 0.55, 'sine', 0.08);
+      playPluck(ctx, bgmGain, note.freq, 0.01, 0.45, 0.1);
     } else {
-      playPluck(ctx, bgmGain, note.freq, 0.02, 0.42, 0.12);
+      playPluck(ctx, bgmGain, note.freq, 0.02, 0.48, 0.115, note.slideFrom);
     }
   }
 
-  bgmStep = (bgmStep + 1) % NYONYA_MELODY.length;
+  bgmStep = (bgmStep + 1) % SG_MELODY.length;
 }
 
 export function startBgm(): void {
@@ -226,7 +241,7 @@ export function startBgm(): void {
   getAudioContext();
   if (bgmTimer !== null) return;
   scheduleBgmTick();
-  bgmTimer = window.setInterval(scheduleBgmTick, 390);
+  bgmTimer = window.setInterval(scheduleBgmTick, 400);
 }
 
 export function stopBgm(): void {
@@ -279,12 +294,17 @@ export function playSfx(effect: SoundEffect): void {
       playTone(ctx, sfxGain, 660, 0, 0.05, 'sine', 0.12);
       break;
     case 'cashIn':
-      playTone(ctx, sfxGain, 880, 0, 0.09, 'triangle', 0.22);
-      playTone(ctx, sfxGain, 1174.66, 0.07, 0.16, 'triangle', 0.24);
+      // Vivid cash register "cha-ching!" + metallic coin shimmer
+      playTone(ctx, sfxGain, 987.77, 0, 0.06, 'triangle', 0.24); // B5
+      playTone(ctx, sfxGain, 1318.51, 0.055, 0.08, 'triangle', 0.26); // E6
+      playTone(ctx, sfxGain, 1975.53, 0.11, 0.26, 'sine', 0.28); // B6 bell ring
+      playTone(ctx, sfxGain, 2637.02, 0.125, 0.24, 'sine', 0.16); // E7 shimmer
       break;
     case 'cashOut':
-      playTone(ctx, sfxGain, 523.25, 0, 0.08, 'sine', 0.18);
-      playTone(ctx, sfxGain, 392.0, 0.06, 0.12, 'sine', 0.16);
+      // Crisp card-tap / PayNow outgoing blip + downward coin drop
+      playTone(ctx, sfxGain, 659.25, 0, 0.055, 'triangle', 0.2); // E5 tap
+      playTone(ctx, sfxGain, 493.88, 0.055, 0.075, 'triangle', 0.2); // B4
+      playTone(ctx, sfxGain, 329.63, 0.11, 0.14, 'sine', 0.18); // E4 settle
       break;
     case 'travel':
       // Classic Singapore MRT two-tone chime

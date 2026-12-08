@@ -32,6 +32,7 @@ export function loadGameFromStorage(): GameState | null {
       unemployedDaysStreak: parsed.unemployedDaysStreak ?? 0,
       travelBlockedDays: parsed.travelBlockedDays ?? 0,
       tradeBlockedDays: parsed.tradeBlockedDays ?? 0,
+      lastBulkRaidTradeVolume: parsed.lastBulkRaidTradeVolume ?? 0,
       unlockedAchievements: parsed.unlockedAchievements ?? [],
       npcs: {
         jiahao: {

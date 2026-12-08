@@ -494,6 +494,7 @@ export interface GameState {
   tempRentSurchargeDays: number;
   travelBlockedDays: number;
   tradeBlockedDays: number;
+  lastBulkRaidTradeVolume?: number;
 
   stats: PlayerStats;
   lifestyle: {

@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { A11y, Keyboard, Navigation, Pagination } from 'swiper/modules';
 import type { Swiper as SwiperInstance } from 'swiper';
@@ -38,6 +38,7 @@ export const SocialView: React.FC<SocialViewProps> = ({
   const [lastQuote, setLastQuote] = useState<{ name: string; quote: string } | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const swiperRef = useRef<SwiperInstance | null>(null);
+  const targetNpcIdRef = useRef<string | null>(null);
 
   const t = UI_STRINGS[lang];
   const socialScore = calculateSocialNetworkScore(state);
@@ -51,6 +52,15 @@ export const SocialView: React.FC<SocialViewProps> = ({
     const bHere = b.homeLocation === state.currentLocation ? 1 : 0;
     return bHere - aHere;
   });
+
+  useEffect(() => {
+    const targetId = targetNpcIdRef.current;
+    const targetIdx = targetId ? orderedNpcs.findIndex((n) => n.id === targetId) : 0;
+    const nextIdx = targetIdx >= 0 ? targetIdx : 0;
+    swiperRef.current?.slideTo(nextIdx, 250);
+    setActiveIndex(nextIdx);
+    targetNpcIdRef.current = null;
+  }, [state.currentLocation]);
 
   return (
     <div className="space-y-4">
@@ -221,7 +231,10 @@ export const SocialView: React.FC<SocialViewProps> = ({
                       ) : (
                         <button
                           type="button"
-                          onClick={() => onTravelTo(npc.homeLocation)}
+                          onClick={() => {
+                            targetNpcIdRef.current = npc.id;
+                            onTravelTo(npc.homeLocation);
+                          }}
                           className="win-btn w-full px-2.5 py-2 text-[11px] font-semibold cursor-pointer"
                         >
                           {t.goToMeet} ({homeLocName})

@@ -964,8 +964,8 @@ describe('Singapore Survival Diaries Engines', () => {
       cash: 10000,
       lifetimeStats: {
         ...base.lifetimeStats,
-        totalTradingSpent: 250,
-        totalEarnedTrading: 249,
+        totalTradingSpent: 4000,
+        totalEarnedTrading: 3999,
       },
     };
     expect(computeBulkTradingRaidChance(belowThresholdHighCash)).toBe(0);
@@ -975,8 +975,8 @@ describe('Singapore Survival Diaries Engines', () => {
       cash: 200,
       lifetimeStats: {
         ...base.lifetimeStats,
-        totalTradingSpent: 500,
-        totalEarnedTrading: 400,
+        totalTradingSpent: 4200,
+        totalEarnedTrading: 4200,
       },
     };
     const medTrade = {
@@ -984,8 +984,8 @@ describe('Singapore Survival Diaries Engines', () => {
       cash: 1200,
       lifetimeStats: {
         ...lowTrade.lifetimeStats,
-        totalTradingSpent: 2500,
-        totalEarnedTrading: 3000,
+        totalTradingSpent: 6000,
+        totalEarnedTrading: 6500,
       },
     };
     const whaleTrade = {
@@ -1005,6 +1005,29 @@ describe('Singapore Survival Diaries Engines', () => {
     expect(lowChance).toBeGreaterThan(0);
     expect(medChance).toBeGreaterThan(lowChance);
     expect(whaleChance).toBe(0.2);
+
+    // After a raid at 45000, small additional trades (< 8000) won't re-trigger
+    const postRaidSmallTrade = {
+      ...whaleTrade,
+      lastBulkRaidTradeVolume: 45000,
+      lifetimeStats: {
+        ...whaleTrade.lifetimeStats,
+        totalTradingSpent: 23000,
+        totalEarnedTrading: 26000, // +4000 since last raid
+      },
+    };
+    expect(computeBulkTradingRaidChance(postRaidSmallTrade)).toBe(0);
+
+    // Another huge trade (+8500 since last raid) re-enables raid chance
+    const postRaidHugeTrade = {
+      ...postRaidSmallTrade,
+      lifetimeStats: {
+        ...postRaidSmallTrade.lifetimeStats,
+        totalTradingSpent: 25500,
+        totalEarnedTrading: 28000, // +8500 since last raid
+      },
+    };
+    expect(computeBulkTradingRaidChance(postRaidHugeTrade)).toBeGreaterThan(0);
 
     const raidEv = GAME_EVENTS.find((e) => e.id === 'ev_bulk_trading_raid')!;
     expect(raidEv).toBeDefined();
