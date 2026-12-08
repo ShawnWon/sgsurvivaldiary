@@ -19,10 +19,10 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     description:
       'Ordered "kopi-o kosong peng" without blinking and earned respect at the neighborhood drink stall.',
     check: (state) =>
-      (state.npcs.uncle_tan?.relationship ?? 0) >= 55 ||
-      state.seenEventIds.includes('ev_kopi_order') ||
-      state.seenEventIds.includes('eu_kopi_challenge') ||
-      state.seenEventIds.includes('my_kopitiam_fluency'),
+      (state.npcs.uncle_tan?.relationship ?? 0) >= 65 &&
+      (state.seenEventIds.includes('ev_kopi_order') ||
+        state.seenEventIds.includes('eu_kopi_challenge') ||
+        state.seenEventIds.includes('my_kopitiam_fluency')),
   },
   {
     id: 'survived_rental_increase',
@@ -30,8 +30,8 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     icon: '📈',
     title: 'Survived Another Rental Increase',
     description:
-      'Your landlord raised the rent mid-lease, yet you kept a roof over your head without falling into arrears.',
-    check: (state) => state.lifetimeStats.rentHikesSurvived >= 1,
+      'Your landlord raised the rent twice mid-lease, yet you kept a roof over your head without falling into arrears.',
+    check: (state) => state.lifetimeStats.rentHikesSurvived >= 2,
   },
   {
     id: 'salary_in_salary_gone',
@@ -39,8 +39,9 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     icon: '💸',
     title: 'Salary In, Salary Gone',
     description:
-      'Clocked real paychecks ($180+ earned), only to watch rent, debt, and bills leave under $80 cash in hand.',
-    check: (state) => state.lifetimeStats.totalEarnedWork >= 180 && state.cash < 80,
+      'Clocked real paychecks ($1,500+ earned by Day 10+), only to watch rent, debt, and bills leave under $80 cash in hand.',
+    check: (state) =>
+      state.day >= 10 && state.lifetimeStats.totalEarnedWork >= 1500 && state.cash < 80,
   },
   {
     id: 'hawker_stall_pr',
@@ -48,8 +49,8 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     icon: '👑',
     title: 'Singapore Permanent Resident of Your Favourite Hawker Stall',
     description:
-      'You no longer need to state your order—the auntie already scoops extra chili before you sit down.',
-    check: (state) => state.lifetimeStats.hawkerMealsCount >= 12,
+      'After 25+ hawker meals, the auntie already scoops extra chili before you sit down.',
+    check: (state) => state.lifetimeStats.hawkerMealsCount >= 25,
   },
   {
     id: 'cai_fan_economist',
@@ -57,8 +58,8 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     icon: '🍛',
     title: 'Cai Fan Economist',
     description:
-      'Mastered picking two veggies and one meat at the economy rice stall without triggering "fish price".',
-    check: (state) => state.lifetimeStats.hawkerMealsCount >= 5,
+      'Mastered 12+ economy rice meals without triggering "fish price".',
+    check: (state) => state.lifetimeStats.hawkerMealsCount >= 12,
   },
   {
     id: 'mrt_circle_tourist',
@@ -66,8 +67,8 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     icon: '🚇',
     title: 'MRT Line Hopper',
     description:
-      'Visited at least 6 different Singapore districts without getting hopelessly lost at Dhoby Ghaut.',
-    check: (state) => (state.lifetimeStats.visitedLocations?.length ?? 0) >= 6,
+      'Visited at least 10 different Singapore districts without getting hopelessly lost at Dhoby Ghaut.',
+    check: (state) => (state.lifetimeStats.visitedLocations?.length ?? 0) >= 10,
   },
   {
     id: 'chope_specialist',
@@ -75,8 +76,8 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     icon: '🧻',
     title: 'Tissue Packet Chope Specialist',
     description:
-      'Built 70+ local Reputation across Singapore food courts, offices, and neighborhood corridors.',
-    check: (state) => state.stats.reputation >= 70,
+      'Built 85+ local Reputation across Singapore food courts, offices, and neighborhood corridors.',
+    check: (state) => state.stats.reputation >= 85,
   },
   {
     id: 'carousell_flip_king',
@@ -84,8 +85,8 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     icon: '📦',
     title: 'Island-Wide Flipping Legend',
     description:
-      'Bought low in the heartlands and sold high downtown for $1,000+ in total trading revenue.',
-    check: (state) => state.lifetimeStats.totalEarnedTrading >= 1000,
+      'Bought low in the heartlands and sold high downtown for $4,500+ in total trading revenue.',
+    check: (state) => state.lifetimeStats.totalEarnedTrading >= 4500,
   },
   {
     id: 'kampong_spirit',
@@ -93,9 +94,9 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     icon: '🤝',
     title: 'True Kampong Spirit',
     description:
-      'Reached 70+ closeness with at least 3 local contacts across the island.',
+      'Reached 80+ closeness with at least 4 local contacts across the island.',
     check: (state) =>
-      Object.values(state.npcs).filter((n) => n.relationship >= 70).length >= 3,
+      Object.values(state.npcs).filter((n) => n.relationship >= 80).length >= 4,
   },
   {
     id: 'workaholic_ot',
@@ -103,8 +104,8 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     icon: '💼',
     title: 'OT King of Raffles Place',
     description:
-      'Powered through 15 full job shifts without throwing in the towel.',
-    check: (state) => state.lifetimeStats.shiftsWorked >= 15,
+      'Powered through 25 full job shifts without throwing in the towel.',
+    check: (state) => state.lifetimeStats.shiftsWorked >= 25,
   },
   {
     id: 'zero_debt_freedom',

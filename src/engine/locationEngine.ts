@@ -65,6 +65,10 @@ export function travelToLocation(
       ...state.lifetimeStats,
       tripsTaken: state.lifetimeStats.tripsTaken + 1,
       visitedLocations,
+      locationVisitCounts: {
+        ...(state.lifetimeStats.locationVisitCounts ?? {}),
+        [targetLocation]: ((state.lifetimeStats.locationVisitCounts ?? {})[targetLocation] ?? 0) + 1,
+      },
     },
   };
 
@@ -166,6 +170,10 @@ export function performLocationAction(
     lifetimeStats: {
       ...state.lifetimeStats,
       hawkerMealsCount: (state.lifetimeStats.hawkerMealsCount ?? 0) + hawkerDelta,
+      activityCounts: {
+        ...(state.lifetimeStats.activityCounts ?? {}),
+        [action.id]: ((state.lifetimeStats.activityCounts ?? {})[action.id] ?? 0) + 1,
+      },
     },
   };
 

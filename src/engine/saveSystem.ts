@@ -49,6 +49,9 @@ export function loadGameFromStorage(): GameState | null {
         hawkerMealsCount: parsed.lifetimeStats?.hawkerMealsCount ?? 0,
         rentHikesSurvived: parsed.lifetimeStats?.rentHikesSurvived ?? 0,
         visitedLocations: parsed.lifetimeStats?.visitedLocations ?? [parsed.currentLocation],
+        locationVisitCounts: parsed.lifetimeStats?.locationVisitCounts ?? {},
+        activityCounts: parsed.lifetimeStats?.activityCounts ?? {},
+        itemTradeCounts: parsed.lifetimeStats?.itemTradeCounts ?? {},
       },
     };
   } catch {

@@ -33,6 +33,8 @@ interface TopDashboardProps {
   onEndDay: () => void;
   soundMuted: boolean;
   onToggleSound: () => void;
+  onOpenMap: () => void;
+  onOpenBank: () => void;
   actionBar?: React.ReactNode;
 }
 
@@ -46,6 +48,8 @@ export const TopDashboard: React.FC<TopDashboardProps> = ({
   onEndDay,
   soundMuted,
   onToggleSound,
+  onOpenMap,
+  onOpenBank,
   actionBar,
 }) => {
   const [toolsHovered, setToolsHovered] = useState(false);
@@ -212,15 +216,27 @@ export const TopDashboard: React.FC<TopDashboardProps> = ({
           </div>
         </div>
 
-        {/* Location */}
-        <div className="win-panel-inset px-3 py-2 flex flex-col justify-between">
-          <div className="text-[11px] font-medium text-slate-500 flex items-center justify-between">
+        {/* Location — clickable shortcut to Travel & Explore */}
+        <button
+          type="button"
+          onClick={onOpenMap}
+          title={lang === 'zh' ? '点击前往出行与探索地图' : 'Click to open Travel & Explore'}
+          className="win-panel-inset px-3 py-2 flex flex-col justify-between text-left hover:border-rose-400 hover:bg-rose-50/40 focus:outline-none focus:ring-2 focus:ring-rose-500/30 transition cursor-pointer group"
+        >
+          <div className="text-[11px] font-medium text-slate-500 flex items-center justify-between w-full">
             <span>{t.district}</span>
-            <MapPin className="w-3.5 h-3.5 text-rose-500" />
+            <MapPin className="w-3.5 h-3.5 text-rose-500 group-hover:scale-110 transition-transform" />
           </div>
-          <div className="font-bold text-sm text-slate-900 truncate mt-0.5">{loc.name}</div>
-          <div className="text-[11px] text-slate-500 truncate">{loc.mrtLines.join(' · ')}</div>
-        </div>
+          <div className="font-bold text-sm text-slate-900 group-hover:text-rose-700 truncate mt-0.5 w-full">
+            {loc.name}
+          </div>
+          <div className="text-[11px] text-slate-500 truncate w-full flex items-center justify-between gap-1">
+            <span className="truncate">{loc.mrtLines.join(' · ')}</span>
+            <span className="text-[10px] font-semibold text-rose-600 shrink-0">
+              {lang === 'zh' ? '探索 →' : 'Explore →'}
+            </span>
+          </div>
+        </button>
 
         {/* Cash */}
         <div className="win-panel-inset px-3 py-2 flex flex-col justify-between">
@@ -233,9 +249,19 @@ export const TopDashboard: React.FC<TopDashboardProps> = ({
           </div>
         </div>
 
-        {/* Debt & Net Worth */}
-        <div className="win-panel-inset px-3 py-2 flex flex-col justify-between">
-          <div className="text-[11px] font-medium text-slate-500">{t.debtNetWorth}</div>
+        {/* Debt & Net Worth — clickable shortcut to Bank & Debt */}
+        <button
+          type="button"
+          onClick={onOpenBank}
+          title={lang === 'zh' ? '点击前往银行与还债' : 'Click to open Bank & Debt'}
+          className="win-panel-inset px-3 py-2 flex flex-col justify-between text-left hover:border-rose-400 hover:bg-rose-50/40 focus:outline-none focus:ring-2 focus:ring-rose-500/30 transition cursor-pointer group"
+        >
+          <div className="text-[11px] font-medium text-slate-500 flex items-center justify-between w-full">
+            <span>{t.debtNetWorth}</span>
+            <span className="text-[10px] font-semibold text-rose-600 shrink-0">
+              {lang === 'zh' ? '银行 →' : 'Bank →'}
+            </span>
+          </div>
           <div className="font-mono-num font-bold text-sm text-rose-600 mt-0.5">
             -${state.debt.toLocaleString()}
           </div>
@@ -249,7 +275,7 @@ export const TopDashboard: React.FC<TopDashboardProps> = ({
               ? `$${netWorth.toLocaleString()}`
               : `-$${Math.abs(netWorth).toLocaleString()}`}
           </div>
-        </div>
+        </button>
 
         {/* Health */}
         <div className="win-panel-inset px-3 py-2 flex flex-col justify-between">

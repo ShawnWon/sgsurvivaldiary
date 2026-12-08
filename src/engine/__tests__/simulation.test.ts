@@ -369,14 +369,19 @@ describe('Singapore Survival Diaries Engines', () => {
 
     state = {
       ...state,
+      day: 12,
       cash: 45,
       seenEventIds: [...state.seenEventIds, 'ev_kopi_order'],
+      npcs: {
+        ...state.npcs,
+        uncle_tan: { ...state.npcs.uncle_tan, relationship: 68 },
+      },
       lifetimeStats: {
         ...state.lifetimeStats,
         totalRentPaid: 1550,
-        totalEarnedWork: 240,
-        hawkerMealsCount: 12,
-        rentHikesSurvived: 1,
+        totalEarnedWork: 1600,
+        hawkerMealsCount: 25,
+        rentHikesSurvived: 2,
       },
     };
 
@@ -415,20 +420,21 @@ describe('Singapore Survival Diaries Engines', () => {
             finalNetWorth: 8000,
             score: 10000,
           },
-          stats: { ...state.stats, reputation: 80 },
+          day: 15,
+          stats: { ...state.stats, reputation: 88 },
           seenEventIds: ['ev_kopi_order', 'ev_toto_snowball'],
           npcs: Object.fromEntries(
-            Object.entries(state.npcs).map(([id, npc]) => [id, { ...npc, relationship: 80 }])
+            Object.entries(state.npcs).map(([id, npc]) => [id, { ...npc, relationship: 82 }])
           ),
           lifetimeStats: {
             ...state.lifetimeStats,
             totalRentPaid: 2000,
-            totalEarnedWork: 500,
-            totalEarnedTrading: 1200,
+            totalEarnedWork: 1800,
+            totalEarnedTrading: 4800,
             totalDebtPaid: 1000,
-            shiftsWorked: 15,
-            hawkerMealsCount: 15,
-            rentHikesSurvived: 1,
+            shiftsWorked: 26,
+            hawkerMealsCount: 26,
+            rentHikesSurvived: 2,
             visitedLocations: [
               'woodlands',
               'jurong_east',
@@ -436,6 +442,10 @@ describe('Singapore Survival Diaries Engines', () => {
               'bugis',
               'orchard',
               'marina_bay',
+              'tampines',
+              'paya_lebar',
+              'chinatown',
+              'little_india',
             ],
           },
         },
@@ -1352,5 +1362,24 @@ describe('Singapore Survival Diaries Engines', () => {
       'en'
     );
     expect(kept.demotedToSp).toBe(false);
+  });
+
+  it('tracks visit counts, activity counts, and item trade counts in lifetimeStats', () => {
+    const rng = createSeededRng(5555);
+    let state = createNewGame('malaysian', 'normal', 'Wei Jie', rng);
+    state = { ...state, cash: 2000, timeRemaining: 12 };
+
+    const travelRes = travelToLocation(state, 'orchard', 'en');
+    expect(travelRes.ok).toBe(true);
+    expect(travelRes.state.lifetimeStats.locationVisitCounts?.orchard).toBe(1);
+
+    const actRes = performLocationAction(travelRes.state, 'or_cafe', rng, 'en');
+    expect(actRes.ok).toBe(true);
+    expect(actRes.state.lifetimeStats.activityCounts?.or_cafe).toBe(1);
+
+    const availItem = Object.values(actRes.state.marketsByLocation.orchard).find((l) => l.stock >= 2)!;
+    const buyRes = buyMarketItem(actRes.state, availItem.itemId, 2, 'en');
+    expect(buyRes.ok).toBe(true);
+    expect(buyRes.state.lifetimeStats.itemTradeCounts?.[availItem.itemId]).toBe(2);
   });
 });

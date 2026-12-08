@@ -1,11 +1,18 @@
 import React from 'react';
 import { ACHIEVEMENTS } from '../data/achievements';
+import { LOCATION_LIST } from '../data/locations';
 import { getAchievementLocalized } from '../engine/achievementEngine';
 import { calculateSocialNetworkScore } from '../engine/characterEngine';
-import { getCharLocalized, getHousingLocalized } from '../i18n/localize';
+import {
+  getCharLocalized,
+  getHousingLocalized,
+  getItemLocalized,
+  getLocationLocalized,
+  getNpcLocalized,
+} from '../i18n/localize';
 import { UI_STRINGS, type Language } from '../i18n/ui';
-import type { GameState } from '../types/game';
-import { Languages, RotateCcw, Trophy } from 'lucide-react';
+import type { GameState, LocationId } from '../types/game';
+import { Compass, HeartHandshake, Languages, Package, RotateCcw, Sparkles, Trophy } from 'lucide-react';
 
 interface EndingScreenProps {
   lang: Language;
@@ -27,6 +34,43 @@ export const EndingScreen: React.FC<EndingScreenProps> = ({
   const char = getCharLocalized(state.characterId, lang);
   const housing = getHousingLocalized(state.housingId, lang);
   const social = calculateSocialNetworkScore(state);
+
+  // Best Friend (unlocked NPC with highest relationship, tie-broken by metCount)
+  const bestFriendEntry = Object.entries(state.npcs)
+    .filter(([, npc]) => npc.unlocked !== false && (npc.metCount > 0 || npc.relationship > 20))
+    .sort((a, b) => b[1].relationship - a[1].relationship || b[1].metCount - a[1].metCount)[0];
+  const bestFriendDef = bestFriendEntry ? getNpcLocalized(bestFriendEntry[0], lang) : null;
+
+  // Most Visited District
+  const visitEntries = Object.entries(state.lifetimeStats.locationVisitCounts ?? {}) as Array<
+    [LocationId, number]
+  >;
+  const topLocEntry = visitEntries.sort((a, b) => b[1] - a[1])[0];
+  const topLocName = topLocEntry
+    ? getLocationLocalized(topLocEntry[0], lang).name
+    : getLocationLocalized(state.currentLocation, lang).name;
+
+  // Most Involved Activity
+  const topActEntry = Object.entries(state.lifetimeStats.activityCounts ?? {}).sort(
+    (a, b) => b[1] - a[1]
+  )[0];
+  let topActLabel: string | null = null;
+  if (topActEntry) {
+    for (const rawLoc of LOCATION_LIST) {
+      const locData = getLocationLocalized(rawLoc.id, lang);
+      const found = locData.actions.find((a) => a.id === topActEntry[0]);
+      if (found) {
+        topActLabel = found.label;
+        break;
+      }
+    }
+  }
+
+  // Most Traded Item
+  const topItemEntry = Object.entries(state.lifetimeStats.itemTradeCounts ?? {}).sort(
+    (a, b) => b[1] - a[1]
+  )[0];
+  const topItemDef = topItemEntry ? getItemLocalized(topItemEntry[0], lang) : null;
 
   return (
     <div className="min-h-screen p-3 sm:p-6 flex items-center justify-center">
@@ -117,6 +161,99 @@ export const EndingScreen: React.FC<EndingScreenProps> = ({
             </div>
             <div className="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
               {t.remittedHome}: <strong>${state.lifetimeStats.totalRemitted}</strong>
+            </div>
+          </div>
+
+          {/* Journey Highlights & Personal Stats */}
+          <div className="win-panel-inset p-4 space-y-3">
+            <div className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+              <Sparkles className="w-4 h-4 text-rose-500" />
+              <span>{lang === 'zh' ? '狮城旅程高光统计' : 'Journey Highlights & Statistics'}</span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+              <div className="bg-white border border-slate-200 rounded-xl p-3 flex items-center gap-2.5">
+                <HeartHandshake className="w-4 h-4 text-rose-500 shrink-0" />
+                <div className="min-w-0">
+                  <div className="text-[11px] text-slate-500">
+                    {lang === 'zh' ? '最铁好友' : 'Best Friend'}
+                  </div>
+                  <div className="font-bold text-slate-900 truncate">
+                    {bestFriendDef && bestFriendEntry
+                      ? `${bestFriendDef.avatarEmoji} ${bestFriendDef.name} (${bestFriendEntry[1].relationship}/100)`
+                      : lang === 'zh'
+                      ? '暂无深交好友'
+                      : 'Solo Survivor'}
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-white border border-slate-200 rounded-xl p-3 flex items-center gap-2.5">
+                <Compass className="w-4 h-4 text-teal-600 shrink-0" />
+                <div className="min-w-0">
+                  <div className="text-[11px] text-slate-500">
+                    {lang === 'zh' ? '最常打卡街区' : 'Most Visited District'}
+                  </div>
+                  <div className="font-bold text-slate-900 truncate">
+                    {topLocName}
+                    {topLocEntry
+                      ? lang === 'zh'
+                        ? ` (${topLocEntry[1]} 次)`
+                        : ` (${topLocEntry[1]}x)`
+                      : ''}
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-white border border-slate-200 rounded-xl p-3 flex items-center gap-2.5">
+                <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
+                <div className="min-w-0">
+                  <div className="text-[11px] text-slate-500">
+                    {lang === 'zh' ? '最常参与活动' : 'Most Involved Activity'}
+                  </div>
+                  <div className="font-bold text-slate-900 truncate">
+                    {topActLabel && topActEntry
+                      ? `${topActLabel} (${topActEntry[1]}${lang === 'zh' ? ' 次' : 'x'})`
+                      : lang === 'zh'
+                      ? '未参与街区活动'
+                      : 'None recorded'}
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-white border border-slate-200 rounded-xl p-3 flex items-center gap-2.5">
+                <Package className="w-4 h-4 text-indigo-600 shrink-0" />
+                <div className="min-w-0">
+                  <div className="text-[11px] text-slate-500">
+                    {lang === 'zh' ? '最常交易货品' : 'Most Traded Item'}
+                  </div>
+                  <div className="font-bold text-slate-900 truncate">
+                    {topItemDef && topItemEntry
+                      ? `${topItemDef.icon} ${topItemDef.name} (${topItemEntry[1]}${lang === 'zh' ? ' 件' : ' units'})`
+                      : lang === 'zh'
+                      ? '未参与市集倒卖'
+                      : 'No market trades'}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] font-mono-num text-slate-600 pt-1">
+              <div className="bg-white/80 border border-slate-200 rounded-lg px-2.5 py-1.5">
+                {lang === 'zh' ? '打卡班次' : 'Shifts'}:{' '}
+                <strong className="text-slate-900">{state.lifetimeStats.shiftsWorked}</strong>
+              </div>
+              <div className="bg-white/80 border border-slate-200 rounded-lg px-2.5 py-1.5">
+                {lang === 'zh' ? '完成零工' : 'Side Gigs'}:{' '}
+                <strong className="text-slate-900">{state.lifetimeStats.gigsCompleted}</strong>
+              </div>
+              <div className="bg-white/80 border border-slate-200 rounded-lg px-2.5 py-1.5">
+                {lang === 'zh' ? '跨区出行' : 'Trips'}:{' '}
+                <strong className="text-slate-900">{state.lifetimeStats.tripsTaken}</strong>
+              </div>
+              <div className="bg-white/80 border border-slate-200 rounded-lg px-2.5 py-1.5">
+                {lang === 'zh' ? '经历事件' : 'Events'}:{' '}
+                <strong className="text-slate-900">{state.lifetimeStats.eventsResolved}</strong>
+              </div>
             </div>
           </div>
 

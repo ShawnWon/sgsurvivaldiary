@@ -2631,35 +2631,35 @@ export const ACHIEVEMENTS_ZH: Record<string, { title: string; description: strin
   },
   salary_in_salary_gone: {
     title: '工资刚到账，转眼全花光',
-    description: '辛苦打工累计入账超过 180 新元，交完房租账单与还债后手头现金却只剩不到 80 块。',
+    description: '第十天后辛苦打工累计入账超过 1,500 新元，交完房租账单与还债后手头现金却只剩不到 80 块。',
   },
   hawker_stall_pr: {
     title: '最爱熟食摊的永久居民',
-    description: '不用开口点单，摊主阿姨已经默默往你的盘子里多加了一勺招牌辣椒。',
+    description: '吃了二十五顿以上熟食小贩餐，不用开口点单阿姨已经往你盘里多加招牌辣椒。',
   },
   cai_fan_economist: {
     title: '杂菜饭精算大师',
-    description: '精准拿捏两菜一肉不踩“海鲜时价”的街头经济学。',
+    description: '吃过十二顿以上小贩餐，精准拿捏两菜一肉不踩“海鲜时价”的街头经济学。',
   },
   mrt_circle_tourist: {
     title: '全岛地铁换乘达人',
-    description: '踏足至少六个新加坡街区，在多美歌换乘也没迷路。',
+    description: '踏足至少十个新加坡街区，在多美歌换乘也没迷路。',
   },
   chope_specialist: {
     title: '纸巾占座认证专员',
-    description: '深谙本地食阁规矩，在全岛街坊与职场圈攒出 70 点以上声望。',
+    description: '深谙本地食阁规矩，在全岛街坊与职场圈攒出 85 点以上声望。',
   },
   carousell_flip_king: {
     title: '全岛倒卖小能手',
-    description: '低买高卖穿梭全岛，靠二手与特产倒腾累计营收突破 1,000 新元。',
+    description: '低买高卖穿梭全岛，靠二手与特产倒腾累计营收突破 4,500 新元。',
   },
   kampong_spirit: {
     title: '真·甘榜精神',
-    description: '在狮城与至少三位本地好友建立 70 点以上深厚交情。',
+    description: '在狮城与至少四位本地好友建立 80 点以上深厚交情。',
   },
   workaholic_ot: {
     title: '莱佛士坊加班之王',
-    description: '咬牙完成十五次全职班次，打工魂熊熊燃烧。',
+    description: '咬牙完成二十五次全职班次，打工魂熊熊燃烧。',
   },
   zero_debt_freedom: {
     title: '无债一身轻',

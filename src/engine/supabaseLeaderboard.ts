@@ -31,15 +31,14 @@ interface SupabaseLeaderboardRow {
 }
 
 export function getSupabaseLeaderboardConfig(): SupabaseConfig | null {
-  const env = (import.meta as unknown as { env?: Record<string, string | undefined> }).env;
-  const rawUrl = env?.VITE_SUPABASE_URL?.trim();
-  const anonKey = env?.VITE_SUPABASE_ANON_KEY?.trim();
+  const rawUrl = import.meta.env.VITE_SUPABASE_URL?.trim();
+  const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY?.trim();
   if (!rawUrl || !anonKey) return null;
 
   return {
     url: rawUrl.replace(/\/+$/, ''),
     anonKey,
-    table: env?.VITE_SUPABASE_LEADERBOARD_TABLE?.trim() || 'sg_survival_leaderboard',
+    table: import.meta.env.VITE_SUPABASE_LEADERBOARD_TABLE?.trim() || 'sg_survival_leaderboard',
   };
 }
 

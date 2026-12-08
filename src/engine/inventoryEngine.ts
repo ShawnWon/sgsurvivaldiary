@@ -150,6 +150,10 @@ export function buyMarketItem(
     lifetimeStats: {
       ...state.lifetimeStats,
       totalTradingSpent: state.lifetimeStats.totalTradingSpent + totalCost,
+      itemTradeCounts: {
+        ...(state.lifetimeStats.itemTradeCounts ?? {}),
+        [itemId]: ((state.lifetimeStats.itemTradeCounts ?? {})[itemId] ?? 0) + qty,
+      },
     },
   };
 
@@ -259,6 +263,10 @@ export function sellMarketItem(
     lifetimeStats: {
       ...state.lifetimeStats,
       totalEarnedTrading: state.lifetimeStats.totalEarnedTrading + revenue,
+      itemTradeCounts: {
+        ...(state.lifetimeStats.itemTradeCounts ?? {}),
+        [itemId]: ((state.lifetimeStats.itemTradeCounts ?? {})[itemId] ?? 0) + qty,
+      },
     },
   };
 

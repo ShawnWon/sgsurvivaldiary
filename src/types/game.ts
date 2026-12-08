@@ -540,6 +540,9 @@ export interface GameState {
     hawkerMealsCount: number;
     rentHikesSurvived: number;
     visitedLocations: LocationId[];
+    locationVisitCounts?: Partial<Record<LocationId, number>>;
+    activityCounts?: Record<string, number>;
+    itemTradeCounts?: Record<string, number>;
   };
 
   unlockedAchievements: string[];

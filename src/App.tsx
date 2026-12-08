@@ -688,6 +688,14 @@ export default function App() {
           onEndDay={handleEndDay}
           soundMuted={soundMuted}
           onToggleSound={() => setSoundMuted(toggleSoundMute())}
+          onOpenMap={() => {
+            playSfx('click');
+            setActiveTab('map');
+          }}
+          onOpenBank={() => {
+            playSfx('click');
+            setActiveTab('bank');
+          }}
           actionBar={
             <SidebarNav
               lang={lang}
@@ -743,13 +751,34 @@ export default function App() {
               </span>
             </span>
 
-            <span
-              className={`win-panel-inset px-2.5 py-1 font-semibold ${
+            <button
+              type="button"
+              onClick={() => {
+                playSfx('click');
+                setActiveTab('employment');
+              }}
+              className={`win-panel-inset px-2.5 py-1 font-semibold hover:border-teal-400 transition cursor-pointer ${
                 currentJob ? 'text-teal-700' : 'text-amber-700'
               }`}
             >
               💼 {currentJob ? currentJob.title : t.footerNoJob}
-            </span>
+            </button>
+
+            {gameState.activeJob &&
+              currentJob &&
+              (gameState.activeJob.workedToday ? (
+                <span className="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-300 font-semibold">
+                  ✓ {lang === 'zh' ? '今日已打卡' : 'Checked In'}
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleWorkShift}
+                  className="px-3 py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-bold shadow-sm transition cursor-pointer"
+                >
+                  💼 {lang === 'zh' ? '上班打卡' : 'Check In Shift'}
+                </button>
+              ))}
 
             <span className="win-panel-inset px-2.5 py-1 font-mono-num font-bold text-rose-600">
               -${nightlyExpenses.total}
