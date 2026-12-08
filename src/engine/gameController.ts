@@ -550,7 +550,7 @@ export function advanceToNextDay(
       pendingEvent: buildEventModal(nextState, raidEvent, lang),
     };
   } else if (rng() < 0.74) {
-    const ev = pickRandomEvent(nextState, rng);
+    const ev = pickRandomEvent(nextState, rng, { excludeLocationEvents: true });
     if (ev) {
       nextState = {
         ...nextState,

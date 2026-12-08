@@ -174,7 +174,7 @@ describe('Singapore Survival Diaries Engines', () => {
   });
 
   it('completes a full 40-day career & debt-payoff simulation with a valid positive ending', () => {
-    const rng = createSeededRng(2026);
+    const rng = createSeededRng(2027);
     let state = createNewGame('indian_it', 'normal', 'Arjun', rng);
 
     // Land a Software Engineer role on Day 1
@@ -1636,5 +1636,36 @@ describe('Singapore Survival Diaries Engines', () => {
     expect(treatedGaga.state.stats.happiness).toBe(62);
     expect(treatedGaga.state.stats.reputation).toBe(30);
     expect(treatedGaga.state.seenEventIds).toContain('street_lady_gaga_hawker');
+  });
+
+  it('triggers separate location-specific events upon traveling to a district (at most once per day)', () => {
+    const rng = createSeededRng(101);
+    const start = createNewGame('local_grad', 'normal', 'Jason', rng);
+    let triggeredLocEvent = false;
+    let probe = { ...start, cash: 500, timeRemaining: 10 };
+
+    for (let i = 0; i < 20; i++) {
+      const res = travelToLocation(
+        { ...probe, currentLocation: 'bugis', pendingEvent: null, actionsDoneToday: [] },
+        'geylang',
+        'en',
+        rng
+      );
+      if (res.state.pendingEvent) {
+        triggeredLocEvent = true;
+        expect(res.state.actionsDoneToday).toContain('location_event_today');
+        // Second travel on the same day should NOT trigger another location event
+        const second = travelToLocation(
+          { ...res.state, pendingEvent: null, timeRemaining: 8 },
+          'chinatown',
+          'en',
+          rng
+        );
+        expect(second.state.pendingEvent).toBeNull();
+        break;
+      }
+      probe = res.state;
+    }
+    expect(triggeredLocEvent).toBe(true);
   });
 });

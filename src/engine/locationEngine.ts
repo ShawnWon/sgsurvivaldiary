@@ -5,7 +5,7 @@ import type { Language } from '../i18n/ui';
 import type { GameState, LocationId } from '../types/game';
 import { applyStatsDelta } from './characterEngine';
 import type { RngFn } from './economyEngine';
-import { buildEventModal } from './eventEngine';
+import { buildEventModal, pickLocationEvent } from './eventEngine';
 
 export const MYSTERY_UNCLE_ACTION_ID = 'help_mystery_uncle';
 export const MYSTERY_UNCLE_IGNORE_ID = 'ignore_mystery_uncle';
@@ -54,15 +54,12 @@ export function pickDailyStreetEncounter(
 }
 
 export function pickWanderingUncleLocation(
-  currentLoc: LocationId,
+  _currentLoc: LocationId,
   prevUncleLoc: LocationId | undefined,
   rng: RngFn = Math.random
 ): LocationId {
-  // Subtle ~22% chance to wander near the player's current district (if different from yesterday)
-  // so exploring players can realistically encounter him 5+ times across a 40-day run
-  if (currentLoc !== prevUncleLoc && rng() < 0.22) {
-    return currentLoc;
-  }
+  // Purely uniform across districts (excluding yesterday's district) with no current-location bias
+  // so camping in one district (~3.3 avg hits in 40 days) won't easily cheese the 6-help reveal
   const pool = LOCATION_LIST.map((l) => l.id).filter((id) => id !== prevUncleLoc);
   const pickIdx = Math.floor(rng() * pool.length);
   return pool[pickIdx] ?? LOCATION_LIST[0].id;
@@ -427,7 +424,8 @@ export function resolveStreetEncounterChoice(
 export function travelToLocation(
   state: GameState,
   targetLocation: LocationId,
-  lang: Language = 'en'
+  lang: Language = 'en',
+  rng: RngFn = Math.random
 ): { state: GameState; ok: boolean; message: string } {
   if (state.currentLocation === targetLocation) {
     return { state, ok: false, message: lang === 'zh' ? '你已经在这个区域了。' : 'You are already here.' };
@@ -468,7 +466,7 @@ export function travelToLocation(
     ? prevVisited
     : [...prevVisited, targetLocation];
 
-  const nextState: GameState = {
+  let nextState: GameState = {
     ...state,
     currentLocation: targetLocation,
     timeRemaining: state.timeRemaining - transport.tripTime,
@@ -491,6 +489,22 @@ export function travelToLocation(
       },
     },
   };
+
+  // Separate location-specific event when arriving at a district (max 1 per day, ~50% chance per trip)
+  if (
+    !nextState.pendingEvent &&
+    !nextState.actionsDoneToday.includes('location_event_today') &&
+    rng() < 0.5
+  ) {
+    const locEv = pickLocationEvent(nextState, rng);
+    if (locEv) {
+      nextState = {
+        ...nextState,
+        actionsDoneToday: [...nextState.actionsDoneToday, 'location_event_today'],
+        pendingEvent: buildEventModal(nextState, locEv, lang),
+      };
+    }
+  }
 
   return {
     state: nextState,
