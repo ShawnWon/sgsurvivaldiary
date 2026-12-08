@@ -1,7 +1,8 @@
 -- Run this in your Supabase SQL Editor to create the global leaderboard table
+-- (prefixed with sg_survival_ so it safely shares an existing Supabase project)
 -- and allow anonymous read/insert from the frontend using VITE_SUPABASE_ANON_KEY.
 
-create table if not exists public.leaderboard (
+create table if not exists public.sg_survival_leaderboard (
   id text primary key,
   player_name text not null check (char_length(player_name) between 1 and 40),
   character_id text not null,
@@ -12,27 +13,27 @@ create table if not exists public.leaderboard (
   achieved_at timestamptz not null default now()
 );
 
-create index if not exists leaderboard_score_idx
-  on public.leaderboard (score desc, final_net_worth desc);
+create index if not exists sg_survival_leaderboard_score_idx
+  on public.sg_survival_leaderboard (score desc, final_net_worth desc);
 
-alter table public.leaderboard enable row level security;
+alter table public.sg_survival_leaderboard enable row level security;
 
-drop policy if exists "Allow public read leaderboard" on public.leaderboard;
-create policy "Allow public read leaderboard"
-  on public.leaderboard
+drop policy if exists "Allow public read sg_survival_leaderboard" on public.sg_survival_leaderboard;
+create policy "Allow public read sg_survival_leaderboard"
+  on public.sg_survival_leaderboard
   for select
   to anon, authenticated
   using (true);
 
-drop policy if exists "Allow public insert leaderboard" on public.leaderboard;
-create policy "Allow public insert leaderboard"
-  on public.leaderboard
+drop policy if exists "Allow public insert sg_survival_leaderboard" on public.sg_survival_leaderboard;
+create policy "Allow public insert sg_survival_leaderboard"
+  on public.sg_survival_leaderboard
   for insert
   to anon, authenticated
   with check (score >= 0 and char_length(player_name) between 1 and 40);
 
 -- Optional seed data for Top 10 Survivors
-insert into public.leaderboard (id, player_name, character_id, difficulty, ending_id, score, final_net_worth, achieved_at)
+insert into public.sg_survival_leaderboard (id, player_name, character_id, difficulty, ending_id, score, final_net_worth, achieved_at)
 values
   ('seed_01', 'Wei Jie', 'malaysian', 'hard', 'permanent_home', 9420, 14850, '2026-12-01T14:20:00Z'),
   ('seed_02', 'Clarissa', 'filipino_service', 'hard', 'comfortable_expat', 8760, 12400, '2026-12-02T11:05:00Z'),

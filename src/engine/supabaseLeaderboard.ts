@@ -39,7 +39,7 @@ export function getSupabaseLeaderboardConfig(): SupabaseConfig | null {
   return {
     url: rawUrl.replace(/\/+$/, ''),
     anonKey,
-    table: env?.VITE_SUPABASE_LEADERBOARD_TABLE?.trim() || 'leaderboard',
+    table: env?.VITE_SUPABASE_LEADERBOARD_TABLE?.trim() || 'sg_survival_leaderboard',
   };
 }
 
