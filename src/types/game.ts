@@ -373,6 +373,7 @@ export interface ActiveEventModal {
   eventId: string;
   title: string;
   category: GameEventDef['category'];
+  isNegative?: boolean;
   description: string;
   choices: {
     id: string;

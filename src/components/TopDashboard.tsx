@@ -16,6 +16,8 @@ import {
   Moon,
   Languages,
   Coffee,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 
 const BUY_ME_A_COFFEE_URL =
@@ -29,6 +31,8 @@ interface TopDashboardProps {
   onSave: () => void;
   onRestart: () => void;
   onEndDay: () => void;
+  soundMuted: boolean;
+  onToggleSound: () => void;
   actionBar?: React.ReactNode;
 }
 
@@ -40,6 +44,8 @@ export const TopDashboard: React.FC<TopDashboardProps> = ({
   onSave,
   onRestart,
   onEndDay,
+  soundMuted,
+  onToggleSound,
   actionBar,
 }) => {
   const [toolsHovered, setToolsHovered] = useState(false);
@@ -102,6 +108,19 @@ export const TopDashboard: React.FC<TopDashboardProps> = ({
                 {saveFeedback}
               </span>
             )}
+            <button
+              type="button"
+              onClick={onToggleSound}
+              aria-label={soundMuted ? 'Unmute sound' : 'Mute sound'}
+              title={soundMuted ? (lang === 'zh' ? '开启音效与背景音乐' : 'Unmute BGM & SFX') : (lang === 'zh' ? '静音' : 'Mute BGM & SFX')}
+              className="bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-lg p-1.5 flex items-center justify-center transition cursor-pointer"
+            >
+              {soundMuted ? (
+                <VolumeX className="w-4 h-4 text-rose-300" />
+              ) : (
+                <Volume2 className="w-4 h-4 text-emerald-300" />
+              )}
+            </button>
             <button
               type="button"
               aria-label="Toggle quick tools"

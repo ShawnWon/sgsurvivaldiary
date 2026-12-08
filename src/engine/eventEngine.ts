@@ -75,6 +75,7 @@ export function buildEventModal(
     eventId: ev.id,
     title: locEv.title,
     category: ev.category,
+    isNegative: ev.isNegative,
     description: locEv.description,
     choices: locEv.choices.map((c) => {
       let disabled = false;

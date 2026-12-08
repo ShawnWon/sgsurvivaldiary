@@ -15,6 +15,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Languages,
+  Pencil,
   Play,
   RotateCcw,
   ShieldCheck,
@@ -465,24 +466,56 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
             </div>
 
             <div className="p-5 space-y-4">
-              <div className="win-panel-inset p-3.5 flex flex-wrap items-center justify-between gap-2">
+              <div className="win-panel-inset p-3.5 flex items-center justify-between gap-2">
                 <div>
                   <div className="text-[11px] text-slate-500">{t.selectedStoryLabel}</div>
                   <div className="font-bold text-sm text-slate-900">{activePreset.title}</div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <label className="text-xs font-medium text-slate-500">{t.nameLabel}</label>
-                  <input
-                    type="text"
-                    maxLength={20}
-                    value={customName}
-                    onChange={(e) => {
-                      setNameEdited(true);
-                      setCustomName(e.target.value);
-                    }}
-                    className="bg-white border border-slate-300 rounded-lg px-2.5 py-1 text-sm font-semibold w-36 focus:outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20"
-                  />
+              </div>
+
+              {/* Big Obvious Player Name Guide */}
+              <div
+                className={`rounded-2xl border-2 p-4 space-y-2.5 transition ${
+                  nameEdited
+                    ? 'border-emerald-400 bg-emerald-50/70'
+                    : 'border-rose-500 bg-gradient-to-br from-amber-50 via-rose-50 to-amber-50 ring-4 ring-rose-500/20 shadow-md'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <label
+                    htmlFor="setup-player-name"
+                    className="font-extrabold text-sm sm:text-base text-slate-900 flex items-center gap-2"
+                  >
+                    <Pencil className="w-4 h-4 text-rose-600 shrink-0" />
+                    <span>
+                      {lang === 'zh'
+                        ? '第一步：输入你的专属名字！'
+                        : 'Step 1: Enter Your Survivor Name!'}
+                    </span>
+                  </label>
+                  {!nameEdited && (
+                    <span className="animate-pulse text-[11px] font-bold uppercase tracking-wide bg-rose-600 text-white px-2.5 py-0.5 rounded-full">
+                      {lang === 'zh' ? '请填写' : 'Type Here'}
+                    </span>
+                  )}
                 </div>
+                <p className="text-xs text-slate-700 leading-snug">
+                  {lang === 'zh'
+                    ? '你的名字将用于游戏日记，并在通关后登上「十大幸存者排行榜」。'
+                    : 'Your name appears in your daily diary and on the Top 10 Survivors Leaderboard.'}
+                </p>
+                <input
+                  id="setup-player-name"
+                  type="text"
+                  maxLength={20}
+                  value={customName}
+                  placeholder={lang === 'zh' ? '点击输入你的名字…' : 'Tap to type your name…'}
+                  onChange={(e) => {
+                    setNameEdited(true);
+                    setCustomName(e.target.value);
+                  }}
+                  className="w-full bg-white border-2 border-rose-300 rounded-xl px-3.5 py-2.5 text-base font-bold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-rose-600 focus:ring-4 focus:ring-rose-500/20"
+                />
               </div>
 
               <div className="space-y-2.5">

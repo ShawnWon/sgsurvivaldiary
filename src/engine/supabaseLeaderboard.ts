@@ -1,5 +1,18 @@
 import type { CharacterId, DifficultyId, EndingId, LeaderboardEntry } from '../types/game';
 
+export const SEED_LEADERBOARD_ENTRIES: LeaderboardEntry[] = [
+  { id: 'seed_01', playerName: 'Wei Jie', characterId: 'malaysian', difficulty: 'hard', endingId: 'permanent_home', score: 9420, finalNetWorth: 14850, achievedAt: '2026-12-01T14:20:00Z' },
+  { id: 'seed_02', playerName: 'Clarissa', characterId: 'filipino_service', difficulty: 'hard', endingId: 'comfortable_expat', score: 8760, finalNetWorth: 12400, achievedAt: '2026-12-02T11:05:00Z' },
+  { id: 'seed_03', playerName: 'Arjun', characterId: 'indian_it', difficulty: 'normal', endingId: 'comfortable_expat', score: 8190, finalNetWorth: 13600, achievedAt: '2026-12-02T18:45:00Z' },
+  { id: 'seed_04', playerName: 'Kyaw Min', characterId: 'myanmar_exile', difficulty: 'hard', endingId: 'stable_worker', score: 7640, finalNetWorth: 8920, achievedAt: '2026-12-03T09:15:00Z' },
+  { id: 'seed_05', playerName: 'Lucas', characterId: 'european_expat', difficulty: 'normal', endingId: 'successful_entrepreneur', score: 7310, finalNetWorth: 11950, achievedAt: '2026-12-04T16:30:00Z' },
+  { id: 'seed_06', playerName: 'Jia Yi', characterId: 'intl_student', difficulty: 'normal', endingId: 'successful_entrepreneur', score: 6890, finalNetWorth: 9480, achievedAt: '2026-12-05T13:10:00Z' },
+  { id: 'seed_07', playerName: 'Jason', characterId: 'local_grad', difficulty: 'normal', endingId: 'stable_worker', score: 6120, finalNetWorth: 8340, achievedAt: '2026-12-05T20:00:00Z' },
+  { id: 'seed_08', playerName: 'Siti', characterId: 'malaysian', difficulty: 'normal', endingId: 'stable_worker', score: 5480, finalNetWorth: 6750, achievedAt: '2026-12-06T08:40:00Z' },
+  { id: 'seed_09', playerName: 'Aung', characterId: 'myanmar_exile', difficulty: 'easy', endingId: 'barely_surviving', score: 4350, finalNetWorth: 4120, achievedAt: '2026-12-06T21:15:00Z' },
+  { id: 'seed_10', playerName: 'Marco', characterId: 'filipino_service', difficulty: 'easy', endingId: 'barely_surviving', score: 3890, finalNetWorth: 3250, achievedAt: '2026-12-07T10:50:00Z' },
+];
+
 interface SupabaseConfig {
   url: string;
   anonKey: string;

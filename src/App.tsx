@@ -51,6 +51,13 @@ import {
 } from './engine/jobEngine';
 import { performLocationAction, travelToLocation } from './engine/locationEngine';
 import {
+  isSoundMuted,
+  playSfx,
+  startBgm,
+  stopBgm,
+  toggleSoundMute,
+} from './engine/soundEngine';
+import {
   buildLeaderboardEntry,
   clearSavedGame,
   loadGameFromStorage,
@@ -59,6 +66,7 @@ import {
   saveGameToStorage,
 } from './engine/saveSystem';
 import {
+  SEED_LEADERBOARD_ENTRIES,
   fetchRemoteLeaderboard,
   submitVictoryToRemoteLeaderboard,
 } from './engine/supabaseLeaderboard';
@@ -90,7 +98,11 @@ export default function App() {
   const [lang, setLang] = useState<Language>(() => getSavedLanguage());
   const [gameState, setGameState] = useState<GameState | null>(null);
   const [savedSnapshot, setSavedSnapshot] = useState<GameState | null>(() => loadGameFromStorage());
-  const [leaderboard, setLeaderboard] = useState(() => loadLeaderboard());
+  const [leaderboard, setLeaderboard] = useState(() => {
+    const local = loadLeaderboard();
+    return local.length > 0 ? local : SEED_LEADERBOARD_ENTRIES;
+  });
+  const [soundMuted, setSoundMuted] = useState(() => isSoundMuted());
   const [activeTab, setActiveTab] = useState<NavTab | null>(null);
   const [statusMessage, setStatusMessage] = useState<{
     id: number;
@@ -147,12 +159,25 @@ export default function App() {
   useEffect(() => {
     let active = true;
     void fetchRemoteLeaderboard(10).then((remote) => {
-      if (active && remote) {
+      if (active && remote && remote.length > 0) {
         setLeaderboard(remote);
       }
     });
     return () => {
       active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    const bootAudio = () => {
+      if (!isSoundMuted()) startBgm();
+    };
+    window.addEventListener('pointerdown', bootAudio, { once: true });
+    window.addEventListener('keydown', bootAudio, { once: true });
+    return () => {
+      window.removeEventListener('pointerdown', bootAudio);
+      window.removeEventListener('keydown', bootAudio);
+      stopBgm();
     };
   }, []);
 
@@ -279,6 +304,9 @@ export default function App() {
     setGameState(withAch);
     if (newlyUnlocked.length > 0) {
       setAchievementQueue((prev) => [...prev, ...newlyUnlocked]);
+      playSfx('achievement');
+    } else if (withAch.pendingEvent && withAch.pendingEvent.eventId !== gameState?.pendingEvent?.eventId) {
+      playSfx(withAch.pendingEvent.isNegative ? 'negEvent' : 'happyEvent');
     }
     return withAch;
   };
@@ -359,9 +387,11 @@ export default function App() {
     const isGrab = gameState.lifestyle.transport === 'grab_taxi';
     const res = travelToLocation(gameState, locId, lang);
     if (!res.ok) {
+      playSfx('warning');
       notify(res.message, 'warn');
       return;
     }
+    playSfx('travel');
     commitState(res.state);
     setTravelAnim({
       id: Date.now(),
@@ -375,9 +405,11 @@ export default function App() {
   const handleLocationAction = (actionId: string) => {
     const res = performLocationAction(gameState, actionId, Math.random, lang);
     if (!res.ok) {
+      playSfx('warning');
       notify(res.message, 'warn');
       return;
     }
+    playSfx('click');
     const logged = appendDiaryLog(res.state, 'info', res.message);
     commitState(logged);
     const loc = getLocationLocalized(gameState.currentLocation, lang);
@@ -394,9 +426,11 @@ export default function App() {
   const handleBuyItem = (itemId: string, qty: number) => {
     const res = buyMarketItem(gameState, itemId, qty, lang);
     if (!res.ok) {
+      playSfx('warning');
       notify(res.message, 'warn');
       return;
     }
+    playSfx('cashOut');
     const logged = appendDiaryLog(res.state, 'money', res.message);
     commitState(logged);
     notify(res.message, 'ok');
@@ -405,9 +439,11 @@ export default function App() {
   const handleSellItem = (itemId: string, qty: number) => {
     const res = sellMarketItem(gameState, itemId, qty, lang);
     if (!res.ok) {
+      playSfx('warning');
       notify(res.message, 'warn');
       return;
     }
+    playSfx('cashIn');
     const logged = appendDiaryLog(res.state, 'money', res.message);
     commitState(logged);
     notify(res.message, 'ok');
@@ -416,9 +452,11 @@ export default function App() {
   const handleWorkShift = () => {
     const res = workJobShift(gameState, lang);
     if (!res.ok) {
+      playSfx('warning');
       notify(res.message, 'warn');
       return;
     }
+    playSfx('work');
     const logged = appendDiaryLog(res.state, 'job', res.message);
     commitState(logged);
     if (res.state.phase === 'playing') {
@@ -427,6 +465,7 @@ export default function App() {
   };
 
   const handleQuitJob = () => {
+    playSfx('cashOut');
     const next = appendDiaryLog(quitCurrentJob(gameState), 'job', t.resignedToast);
     commitState(next);
     notify(t.resignedToast, 'warn');
@@ -435,18 +474,22 @@ export default function App() {
   const handleApplyJob = (jobId: string) => {
     const res = startJobInterview(gameState, jobId, Math.random, lang);
     if (!res.ok) {
+      playSfx('warning');
       notify(res.message, 'warn');
       return;
     }
+    playSfx('click');
     setGameState(res.state);
   };
 
   const handleDoSideGig = (gigId: string) => {
     const res = performSideGig(gameState, gigId, Math.random, lang);
     if (!res.ok) {
+      playSfx('warning');
       notify(res.message, 'warn');
       return;
     }
+    playSfx('work');
     const logged = appendDiaryLog(res.state, 'money', res.message);
     commitState(logged);
     notify(res.message, 'ok');
@@ -455,9 +498,11 @@ export default function App() {
   const handleUpgradeHousing = (id: HousingTierId) => {
     const res = upgradeHousing(gameState, id, lang);
     if (!res.ok) {
+      playSfx('warning');
       notify(res.message, 'warn');
       return;
     }
+    playSfx('cashOut');
     const logged = appendDiaryLog(res.state, 'info', res.message);
     commitState(logged);
     notify(res.message, 'ok');
@@ -466,9 +511,11 @@ export default function App() {
   const handleBuyGear = (gearId: string) => {
     const res = buyRoomGear(gameState, gearId, lang);
     if (!res.ok) {
+      playSfx('warning');
       notify(res.message, 'warn');
       return;
     }
+    playSfx('cashOut');
     const logged = appendDiaryLog(res.state, 'money', res.message);
     commitState(logged);
     notify(res.message, 'ok');
@@ -480,6 +527,7 @@ export default function App() {
     mobile?: MobilePlanTier;
     dailyRemittance?: number;
   }) => {
+    playSfx('click');
     commitState(updateLifestyle(gameState, patch));
     notify(t.lifestyleUpdated, 'ok');
   };
@@ -487,9 +535,11 @@ export default function App() {
   const handleDeposit = (amount: number) => {
     const next = depositToBank(gameState, amount);
     if (next === gameState) {
+      playSfx('warning');
       notify(t.unableAmount, 'warn');
       return;
     }
+    playSfx('cashOut');
     commitState(next);
     notify(`${t.depositedToast} ($${amount})`, 'ok');
   };
@@ -497,9 +547,11 @@ export default function App() {
   const handleWithdraw = (amount: number) => {
     const next = withdrawFromBank(gameState, amount);
     if (next === gameState) {
+      playSfx('warning');
       notify(t.unableAmount, 'warn');
       return;
     }
+    playSfx('cashIn');
     commitState(next);
     notify(`${t.withdrewToast} ($${amount})`, 'ok');
   };
@@ -507,9 +559,11 @@ export default function App() {
   const handleRepayDebt = (amount: number, source: 'cash' | 'bank') => {
     const next = repayDebt(gameState, amount, source);
     if (next === gameState) {
+      playSfx('warning');
       notify(t.unableDebt, 'warn');
       return;
     }
+    playSfx('cashOut');
     const logMsg =
       lang === 'zh'
         ? `偿还债务 $${amount}。`
@@ -522,9 +576,11 @@ export default function App() {
   const handleMeetNpc = (npcId: string, treatCoffee: boolean): string | null => {
     const res = meetNpc(gameState, npcId, treatCoffee, lang);
     if (!res.ok) {
+      playSfx('warning');
       notify(res.message, 'warn');
       return null;
     }
+    playSfx(treatCoffee ? 'cashOut' : 'click');
     const logged = appendDiaryLog(res.state, 'social', res.message);
     commitState(logged);
     const npcDef = getNpcLocalized(npcId, lang);
@@ -552,9 +608,11 @@ export default function App() {
   const handleAskFavor = (npcId: string) => {
     const res = askNpcFavor(gameState, npcId, lang);
     if (!res.ok) {
+      playSfx('warning');
       notify(res.message, 'warn');
       return;
     }
+    playSfx('cashIn');
     const logged = appendDiaryLog(res.state, 'social', res.message);
     commitState(logged);
     const npcDef = getNpcLocalized(npcId, lang);
@@ -574,9 +632,11 @@ export default function App() {
   const handleRest = () => {
     const res = restInRoom(gameState, lang);
     if (!res.ok) {
+      playSfx('warning');
       notify(res.message, 'warn');
       return;
     }
+    playSfx('click');
     commitState(res.state);
     setNapAnim({ id: Date.now(), text: res.message });
   };
@@ -585,6 +645,11 @@ export default function App() {
     const next = advanceToNextDay(gameState, Math.random, lang);
     const committed = commitState(next);
     saveGameToStorage(committed);
+    if (committed.phase === 'ended') {
+      playSfx(committed.ending?.isVictory ? 'achievement' : 'warning');
+    } else {
+      playSfx('click');
+    }
     if (committed.phase === 'ended' && committed.ending?.isVictory) {
       const entry = buildLeaderboardEntry(committed);
       setLeaderboard(recordVictoryToLeaderboard(committed, entry));
@@ -621,11 +686,16 @@ export default function App() {
           onSave={handleSave}
           onRestart={handleRestartToSetup}
           onEndDay={handleEndDay}
+          soundMuted={soundMuted}
+          onToggleSound={() => setSoundMuted(toggleSoundMute())}
           actionBar={
             <SidebarNav
               lang={lang}
               activeTab={activeTab}
-              onSelectTab={setActiveTab}
+              onSelectTab={(tab) => {
+                playSfx('click');
+                setActiveTab(tab);
+              }}
               onRest={handleRest}
               canRest={gameState.timeRemaining >= 2}
               hasJob={Boolean(gameState.activeJob)}
@@ -903,12 +973,15 @@ export default function App() {
         <InterviewModal
           lang={lang}
           interview={gameState.pendingInterview}
-          onAnswer={(optId) =>
-            setGameState(resolveInterviewAnswer(gameState, optId, Math.random, lang))
-          }
-          onNegotiate={(tryRaise) =>
-            setGameState(finalizeInterviewOffer(gameState, tryRaise, Math.random, lang))
-          }
+          onAnswer={(optId) => {
+            playSfx('click');
+            setGameState(resolveInterviewAnswer(gameState, optId, Math.random, lang));
+          }}
+          onNegotiate={(tryRaise) => {
+            const next = finalizeInterviewOffer(gameState, tryRaise, Math.random, lang);
+            playSfx(next.pendingInterview?.passed ? 'cashIn' : 'warning');
+            setGameState(next);
+          }}
           onClose={() => {
             const msg = gameState.pendingInterview?.resultMessage;
             const cleared = { ...gameState, pendingInterview: null };
@@ -921,7 +994,13 @@ export default function App() {
         <EventModal
           lang={lang}
           event={gameState.pendingEvent}
-          onSelectChoice={(choiceId) => commitState(resolveEventChoice(gameState, choiceId, lang))}
+          onSelectChoice={(choiceId) => {
+            const next = resolveEventChoice(gameState, choiceId, lang);
+            if (next.cash > gameState.cash) playSfx('cashIn');
+            else if (next.cash < gameState.cash) playSfx('cashOut');
+            else playSfx('click');
+            commitState(next);
+          }}
           onCloseResolved={() => {
             const title = gameState.pendingEvent?.title ?? '';
             const narrative = gameState.pendingEvent?.resolvedOutcome?.narrative ?? '';
