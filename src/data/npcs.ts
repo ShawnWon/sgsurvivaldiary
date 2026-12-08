@@ -316,7 +316,7 @@ export const NPCS: NpcDef[] = [
         '"When I started in the 1970s, I also slept in cramped room and counted every coin."',
       ],
       high: [
-        '"You helped me nine times when you thought I had zero dollars. Uncle never forgets!"',
+        '"You helped me time and again when you thought I had zero dollars. Uncle never forgets!"',
         '"Take this shophouse dividend angbao—invest in yourself and stay steady!"',
       ],
     },

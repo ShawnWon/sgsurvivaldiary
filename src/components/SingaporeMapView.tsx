@@ -34,6 +34,7 @@ interface SingaporeMapViewProps {
   onLocationAction: (actionId: string) => void;
   onHelpMysteryUncle: () => void;
   onIgnoreMysteryUncle: () => void;
+  onResolveStreetEncounter: (choiceId: string) => void;
   onJumpToSocial: () => void;
   onJumpToMarket: () => void;
 }
@@ -83,11 +84,14 @@ export const SingaporeMapView: React.FC<SingaporeMapViewProps> = ({
   onLocationAction,
   onHelpMysteryUncle,
   onIgnoreMysteryUncle,
+  onResolveStreetEncounter,
   onJumpToSocial,
   onJumpToMarket,
 }) => {
   const [expandedMap, setExpandedMap] = useState(false);
   const [subTab, setSubTab] = useState<'activities' | 'market' | 'contacts'>('activities');
+  const [showEncounterModal, setShowEncounterModal] = useState(false);
+  const [encounterImgHidden, setEncounterImgHidden] = useState(false);
   const stationsSwiperRef = useRef<SwiperInstance | null>(null);
   const t = UI_STRINGS[lang];
   const currentLoc = getLocationLocalized(state.currentLocation, lang);
@@ -107,6 +111,19 @@ export const SingaporeMapView: React.FC<SingaporeMapViewProps> = ({
     (n) => n.homeLocation === state.currentLocation && isNpcVisible(n)
   );
   const apUnit = lang === 'zh' ? '行动力' : 'AP';
+  const hasUncleHere =
+    !state.npcs.uncle_ah_hock?.unlocked &&
+    state.wanderingNpcLocation === state.currentLocation &&
+    !state.actionsDoneToday.includes('ignore_mystery_uncle') &&
+    !state.actionsDoneToday.includes('help_mystery_uncle');
+  const activeSpecialEncounter =
+    !hasUncleHere &&
+    state.dailyStreetEncounter &&
+    state.dailyStreetEncounter.location === state.currentLocation &&
+    !state.actionsDoneToday.includes('resolved_street_encounter')
+      ? state.dailyStreetEncounter
+      : null;
+  const hasEncounterHere = hasUncleHere || Boolean(activeSpecialEncounter);
 
   return (
     <div className="space-y-4">
@@ -343,50 +360,21 @@ export const SingaporeMapView: React.FC<SingaporeMapViewProps> = ({
 
           <p className="text-sm text-slate-700 win-panel-inset p-3.5">{currentLoc.description}</p>
 
-          {!state.npcs.uncle_ah_hock?.unlocked &&
-            state.wanderingNpcLocation === state.currentLocation &&
-            !state.actionsDoneToday.includes('ignore_mystery_uncle') && (
-              <div className="rounded-2xl border-2 border-dashed border-amber-400 bg-gradient-to-r from-amber-50 via-orange-50/70 to-amber-50 p-3.5 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-start gap-2.5 min-w-0 flex-1">
-                  <span className="text-2xl select-none shrink-0">👴</span>
-                  <div className="min-w-0">
-                    <div className="font-extrabold text-xs sm:text-sm text-amber-950">
-                      {lang === 'zh'
-                        ? '街头偶遇：迷路的老安哥'
-                        : 'Street Encounter: Lost Old Uncle'}
-                    </div>
-                    <p className="text-xs text-amber-900/90 mt-0.5 leading-snug">
-                      {lang === 'zh'
-                        ? '一位穿旧背心和人字拖、拎着沉重塑料袋的老人正眯着眼在路牌下张望。帮他一下似乎没有任何报酬。'
-                        : 'An elderly uncle in a faded singlet and flip-flops squints confusedly at the signboard with heavy plastic bags. Helping him offers no obvious reward.'}
-                    </p>
-                  </div>
-                </div>
-                {state.actionsDoneToday.includes('help_mystery_uncle') ? (
-                  <span className="px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold shrink-0">
-                    ✓ {lang === 'zh' ? '今日已帮忙' : 'Helped Today'}
-                  </span>
-                ) : (
-                  <div className="flex items-center gap-2 shrink-0">
-                    <button
-                      type="button"
-                      disabled={state.timeRemaining < 1 || state.stats.energy < 5}
-                      onClick={onHelpMysteryUncle}
-                      className="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white text-xs font-bold shadow-sm cursor-pointer transition"
-                    >
-                      {lang === 'zh' ? '主动上前帮忙 (1 行动力)' : 'Offer Help (1 AP)'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={onIgnoreMysteryUncle}
-                      className="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-600 border border-slate-300 text-xs font-semibold cursor-pointer transition"
-                    >
-                      {lang === 'zh' ? '走开不管' : 'Ignore'}
-                    </button>
-                  </div>
-                )}
-              </div>
-            )}
+          {hasEncounterHere && (
+            <div className="flex items-center">
+              <button
+                type="button"
+                onClick={() => {
+                  setEncounterImgHidden(false);
+                  setShowEncounterModal(true);
+                }}
+                className="win-btn px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-800 inline-flex items-center gap-2 cursor-pointer"
+              >
+                <Sparkles className="w-4 h-4 text-teal-600" />
+                <span>{lang === 'zh' ? '街头偶遇' : 'Street Encounter'}</span>
+              </button>
+            </div>
+          )}
         </div>
 
         {/* 3 Tabs: Local Activities / District Market / Contacts Here */}
@@ -572,6 +560,390 @@ export const SingaporeMapView: React.FC<SingaporeMapViewProps> = ({
           )}
         </div>
       </div>
+      {showEncounterModal && hasEncounterHere && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-3"
+          onClick={() => setShowEncounterModal(false)}
+        >
+          <div
+            className="w-full max-w-lg max-h-[92vh] overflow-y-auto win-panel shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {(() => {
+              const encId = hasUncleHere
+                ? 'ev_mystery_uncle_encounter'
+                : activeSpecialEncounter!.id;
+              const meta =
+                encId === 'ev_mystery_uncle_encounter'
+                  ? {
+                      title:
+                        lang === 'zh'
+                          ? '街头偶遇 — 迷路的老安哥'
+                          : 'Street Encounter — Lost Old Uncle',
+                      img: '/events/ev_mystery_uncle_encounter.jpg',
+                      fallbackEmoji: '👴',
+                      desc:
+                        lang === 'zh'
+                          ? '一位穿着褪色白背心和橡胶人字拖、双手拎着沉重塑料袋的老人正眯着眼在路牌下四处张望，看起来一时分不清方向。'
+                          : 'An elderly uncle in a faded white singlet and rubber flip-flops stands squinting at the street signboard with heavy plastic bags in both hands, looking a bit lost.',
+                    }
+                  : encId === 'street_lhl_granddaughter'
+                  ? {
+                      title:
+                        lang === 'zh'
+                          ? '街头偶遇 — 与孙女散步的李显龙'
+                          : 'Street Encounter — Lee Hsien Loong & Granddaughter',
+                      img: '/events/street_lhl_granddaughter.jpg',
+                      fallbackEmoji: '👨‍👧',
+                      desc:
+                        lang === 'zh'
+                          ? '微风和煦的树荫步道上，你竟认出迎面走来的正是李显龙——他正牵着小孙女的手悠闲散步，神情温和而放松。'
+                          : 'Along the shaded walkway, you spot Senior Minister Lee Hsien Loong strolling hand-in-hand with his young granddaughter, smiling warmly in the afternoon breeze.',
+                    }
+                  : encId === 'street_lady_gaga_hawker'
+                  ? {
+                      title:
+                        lang === 'zh'
+                          ? '街头偶遇 — 熟食中心的 Lady Gaga'
+                          : 'Street Encounter — Lady Gaga at the Hawker Centre',
+                      img: '/events/street_lady_gaga_hawker.jpg',
+                      fallbackEmoji: '🕶️',
+                      desc:
+                        lang === 'zh'
+                          ? '热闹的熟食中心塑料桌旁，一位戴着超大黑墨镜的铂金发巨星正一脸认真地研究桌上的海南鸡饭——竟然真的是 Lady Gaga！'
+                          : 'At a bustling hawker centre plastic table, a platinum-blonde pop icon in oversized sunglasses is intently studying a plate of Hainanese chicken rice—it is actually Lady Gaga!',
+                    }
+                  : encId === 'street_otter_crossing'
+                  ? {
+                      title:
+                        lang === 'zh'
+                          ? '街头偶遇 — 新加坡野水獭家族'
+                          : 'Street Encounter — Wild Otter Family Crossing',
+                      img: '/events/street_otter_crossing.jpg',
+                      fallbackEmoji: '🦦',
+                      desc:
+                        lang === 'zh'
+                          ? '一大家子本地野水獭排着队摇摇摆摆地横穿步道，几名路人纷纷放慢脚步举起手机。'
+                          : 'A whole family of wild Singapore otters waddles single-file across the path while passersby pause in delight.',
+                    }
+                  : {
+                      title:
+                        lang === 'zh'
+                          ? '街头偶遇 — 组屋楼下的象棋阿叔'
+                          : 'Street Encounter — Void Deck Chess Uncles',
+                      img: '/events/street_kopi_uncle_chess.jpg',
+                      fallbackEmoji: '♟️',
+                      desc:
+                        lang === 'zh'
+                          ? '组屋楼下石桌旁，两位阿叔正端着冰咖啡下象棋，其中一位抬头招呼你：“年轻人，要不要来杀一盘？”'
+                          : 'At a stone table under the void deck, two uncles with kopi-O peng wave you over: "Eh young friend, come play one round lah!"',
+                    };
+
+              return (
+                <>
+                  <div className="win-titlebar px-5 py-3 flex items-center justify-between sticky top-0 z-10">
+                    <div className="font-bold text-sm flex items-center gap-2">
+                      <Sparkles className="w-4 h-4 text-amber-400" />
+                      <span>{meta.title}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowEncounterModal(false)}
+                      className="text-xs text-slate-300 hover:text-white cursor-pointer"
+                    >
+                      {t.closeBtn}
+                    </button>
+                  </div>
+
+                  <div className="p-5 space-y-4">
+                    {!encounterImgHidden ? (
+                      <div className="relative h-40 sm:h-44 rounded-2xl overflow-hidden border border-slate-200 shadow-sm bg-slate-900">
+                        <img
+                          src={meta.img}
+                          alt={meta.title}
+                          onError={() => setEncounterImgHidden(true)}
+                          className="w-full h-full object-cover animate-marina-kenburns"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/35 via-transparent to-transparent pointer-events-none" />
+                      </div>
+                    ) : (
+                      <div className="h-32 rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50 via-orange-50 to-amber-100 flex flex-col items-center justify-center gap-1.5 select-none">
+                        <span className="text-5xl">{meta.fallbackEmoji}</span>
+                        <span className="text-[11px] font-semibold text-amber-800">
+                          {currentLoc.name}
+                        </span>
+                      </div>
+                    )}
+
+                    <p className="text-sm text-slate-700 leading-relaxed win-panel-inset p-3.5">
+                      {meta.desc}
+                    </p>
+
+                    <div className="space-y-2.5">
+                      <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                        {t.howRespond}
+                      </div>
+
+                      {hasUncleHere && (
+                        <>
+                          <button
+                            type="button"
+                            disabled={state.timeRemaining < 1 || state.stats.energy < 5}
+                            onClick={() => {
+                              setShowEncounterModal(false);
+                              onHelpMysteryUncle();
+                            }}
+                            className="win-btn w-full p-3.5 text-left cursor-pointer block"
+                          >
+                            <div className="font-semibold text-sm text-slate-900">
+                              {lang === 'zh'
+                                ? '主动上前帮忙拎袋子并指路'
+                                : 'Offer help and carry his bags to the bus stop'}
+                            </div>
+                            <div className="text-xs text-slate-500 mt-0.5">
+                              {state.timeRemaining < 1 || state.stats.energy < 5
+                                ? lang === 'zh'
+                                  ? '需要 1 点行动力和至少 5 点精力'
+                                  : 'Requires 1 AP and at least 5 Energy'
+                                : lang === 'zh'
+                                ? `-1 ${apUnit}，-4 ${t.energy}，+2 心情`
+                                : `-1 ${apUnit}, -4 ${t.energy}, +2 Happiness`}
+                            </div>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setShowEncounterModal(false);
+                              onIgnoreMysteryUncle();
+                            }}
+                            className="win-btn w-full p-3.5 text-left cursor-pointer block"
+                          >
+                            <div className="font-semibold text-sm text-slate-900">
+                              {lang === 'zh'
+                                ? '正忙着赶时间，实在抽不出空停下来'
+                                : "I'm busy rushing for errands and can't stop right now"}
+                            </div>
+                            <div className="text-xs text-slate-500 mt-0.5">
+                              {lang === 'zh'
+                                ? '不消耗行动力，继续忙自己的事'
+                                : '0 AP cost, keep heading to your errands'}
+                            </div>
+                          </button>
+                        </>
+                      )}
+
+                      {!hasUncleHere && encId === 'street_lhl_granddaughter' && (
+                        <>
+                          <button
+                            type="button"
+                            disabled={state.timeRemaining < 1 || state.stats.energy < 3}
+                            onClick={() => {
+                              setShowEncounterModal(false);
+                              onResolveStreetEncounter('greet_wefie');
+                            }}
+                            className="win-btn w-full p-3.5 text-left cursor-pointer block"
+                          >
+                            <div className="font-semibold text-sm text-slate-900">
+                              {lang === 'zh'
+                                ? '微笑上前礼貌问好，简单聊几句'
+                                : 'Smile, greet him politely, and chat for a moment'}
+                            </div>
+                            <div className="text-xs text-slate-500 mt-0.5">
+                              {state.timeRemaining < 1 || state.stats.energy < 3
+                                ? lang === 'zh'
+                                  ? '需要 1 点行动力和至少 3 点精力'
+                                  : 'Requires 1 AP and at least 3 Energy'
+                                : lang === 'zh'
+                                ? `-1 ${apUnit}，-2 ${t.energy}，+10 心情，+8 声望，-6 压力`
+                                : `-1 ${apUnit}, -2 ${t.energy}, +10 Happiness, +8 Reputation, -6 Stress`}
+                            </div>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setShowEncounterModal(false);
+                              onResolveStreetEncounter('respectful_nod');
+                            }}
+                            className="win-btn w-full p-3.5 text-left cursor-pointer block"
+                          >
+                            <div className="font-semibold text-sm text-slate-900">
+                              {lang === 'zh'
+                                ? '远远微笑点头致意，不打扰他和孙女散步'
+                                : 'Give a respectful nod and let him enjoy quiet family time'}
+                            </div>
+                            <div className="text-xs text-slate-500 mt-0.5">
+                              {lang === 'zh'
+                                ? '不消耗行动力，+4 心情，+3 声望，-3 压力'
+                                : '0 AP cost, +4 Happiness, +3 Reputation, -3 Stress'}
+                            </div>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setShowEncounterModal(false);
+                              onResolveStreetEncounter('busy_errands');
+                            }}
+                            className="win-btn w-full p-3.5 text-left cursor-pointer block"
+                          >
+                            <div className="font-semibold text-sm text-slate-900">
+                              {lang === 'zh'
+                                ? '正忙着赶时间，实在抽不出空停下来'
+                                : "I'm busy rushing for errands and can't stop right now"}
+                            </div>
+                            <div className="text-xs text-slate-500 mt-0.5">
+                              {lang === 'zh'
+                                ? '不消耗行动力，继续忙自己的事'
+                                : '0 AP cost, keep heading to your errands'}
+                            </div>
+                          </button>
+                        </>
+                      )}
+
+                      {!hasUncleHere && encId === 'street_lady_gaga_hawker' && (
+                        <>
+                          <button
+                            type="button"
+                            disabled={
+                              state.timeRemaining < 1 ||
+                              state.stats.energy < 3 ||
+                              state.cash < 5
+                            }
+                            onClick={() => {
+                              setShowEncounterModal(false);
+                              onResolveStreetEncounter('treat_chicken_rice');
+                            }}
+                            className="win-btn w-full p-3.5 text-left cursor-pointer block"
+                          >
+                            <div className="font-semibold text-sm text-slate-900">
+                              {lang === 'zh'
+                                ? '请她吃一盘海南鸡饭并顺便合个影'
+                                : 'Treat her to a $5 plate of chicken rice & chat'}
+                            </div>
+                            <div className="text-xs text-slate-500 mt-0.5">
+                              {state.timeRemaining < 1 || state.stats.energy < 3 || state.cash < 5
+                                ? lang === 'zh'
+                                  ? '需要 1 点行动力、3 点精力和 $5 现金'
+                                  : 'Requires 1 AP, 3 Energy, and $5 cash'
+                                : lang === 'zh'
+                                ? `-1 ${apUnit}，-$5，-2 ${t.energy}，+12 心情，+10 声望，-8 压力`
+                                : `-1 ${apUnit}, -$5, -2 ${t.energy}, +12 Happiness, +10 Reputation, -8 Stress`}
+                            </div>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setShowEncounterModal(false);
+                              onResolveStreetEncounter('respectful_wave');
+                            }}
+                            className="win-btn w-full p-3.5 text-left cursor-pointer block"
+                          >
+                            <div className="font-semibold text-sm text-slate-900">
+                              {lang === 'zh'
+                                ? '酷酷地微笑挥手，让她安心吃顿小贩美食'
+                                : 'Give a cool wave and let her enjoy her hawker meal'}
+                            </div>
+                            <div className="text-xs text-slate-500 mt-0.5">
+                              {lang === 'zh'
+                                ? '不消耗行动力，+5 心情，+4 声望，-4 压力'
+                                : '0 AP cost, +5 Happiness, +4 Reputation, -4 Stress'}
+                            </div>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setShowEncounterModal(false);
+                              onResolveStreetEncounter('busy_errands');
+                            }}
+                            className="win-btn w-full p-3.5 text-left cursor-pointer block"
+                          >
+                            <div className="font-semibold text-sm text-slate-900">
+                              {lang === 'zh'
+                                ? '正忙着赶时间，实在抽不出空停下来'
+                                : "I'm busy rushing for errands and can't stop right now"}
+                            </div>
+                            <div className="text-xs text-slate-500 mt-0.5">
+                              {lang === 'zh'
+                                ? '不消耗行动力，继续忙自己的事'
+                                : '0 AP cost, keep heading to your errands'}
+                            </div>
+                          </button>
+                        </>
+                      )}
+
+                      {!hasUncleHere &&
+                        (encId === 'street_otter_crossing' ||
+                          encId === 'street_kopi_uncle_chess') && (
+                          <>
+                            <button
+                              type="button"
+                              disabled={
+                                state.timeRemaining < 1 ||
+                                (encId === 'street_kopi_uncle_chess' && state.stats.energy < 4)
+                              }
+                              onClick={() => {
+                                setShowEncounterModal(false);
+                                onResolveStreetEncounter(
+                                  encId === 'street_otter_crossing'
+                                    ? 'watch_otters'
+                                    : 'play_chess'
+                                );
+                              }}
+                              className="win-btn w-full p-3.5 text-left cursor-pointer block"
+                            >
+                              <div className="font-semibold text-sm text-slate-900">
+                                {encId === 'street_otter_crossing'
+                                  ? lang === 'zh'
+                                    ? '停下脚步看看可爱的水獭家族'
+                                    : 'Pause to watch the otter family cross'
+                                  : lang === 'zh'
+                                  ? '坐下来陪阿叔们杀一盘象棋'
+                                  : 'Sit down for a quick round of chess with the uncles'}
+                              </div>
+                              <div className="text-xs text-slate-500 mt-0.5">
+                                {encId === 'street_otter_crossing'
+                                  ? lang === 'zh'
+                                    ? `-1 ${apUnit}，-1 ${t.energy}，+7 心情，-6 压力`
+                                    : `-1 ${apUnit}, -1 ${t.energy}, +7 Happiness, -6 Stress`
+                                  : lang === 'zh'
+                                  ? `-1 ${apUnit}，-3 ${t.energy}，+5 心情，-6 压力，+2 技能`
+                                  : `-1 ${apUnit}, -3 ${t.energy}, +5 Happiness, -6 Stress, +2 Skills`}
+                              </div>
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setShowEncounterModal(false);
+                                onResolveStreetEncounter('busy_errands');
+                              }}
+                              className="win-btn w-full p-3.5 text-left cursor-pointer block"
+                            >
+                              <div className="font-semibold text-sm text-slate-900">
+                                {lang === 'zh'
+                                  ? '正忙着赶时间，实在抽不出空停下来'
+                                  : "I'm busy rushing for errands and can't stop right now"}
+                              </div>
+                              <div className="text-xs text-slate-500 mt-0.5">
+                                {lang === 'zh'
+                                  ? '不消耗行动力，继续忙自己的事'
+                                  : '0 AP cost, keep heading to your errands'}
+                              </div>
+                            </button>
+                          </>
+                        )}
+                    </div>
+                  </div>
+                </>
+              );
+            })()}
+          </div>
+        </div>
+      )}
     </div>
   );
 };

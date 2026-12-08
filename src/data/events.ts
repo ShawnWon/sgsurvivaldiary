@@ -4229,7 +4229,7 @@ export const GAME_EVENTS: GameEventDef[] = [
     title: 'The Singlet Millionaire’s Secret',
     category: 'Social',
     description:
-      'Right after you help the lost old uncle carry his plastic bags for the ninth time, a gleaming black chauffeured sedan pulls up. A suited assistant bows: "Chairman Lim, the Chinatown shophouse board is waiting!" The uncle chuckles warmly in his flip-flops: "Nine times you helped a blur old man expecting nothing. Let Uncle bless your Singapore journey!"',
+      'Right after you help the lost old uncle carry his plastic bags yet again, a gleaming black chauffeured sedan pulls up. A suited assistant bows: "Chairman Lim, the Chinatown shophouse board is waiting!" The uncle chuckles warmly in his flip-flops: "Time and again you helped a blur old man expecting nothing. Let Uncle bless your Singapore journey!"',
     weight: 0,
     choices: [
       {

@@ -18,7 +18,7 @@ import {
   startJobInterview,
   workJobShift,
 } from '../jobEngine';
-import { helpMysteryUncle, ignoreMysteryUncle, performLocationAction, travelToLocation } from '../locationEngine';
+import { helpMysteryUncle, ignoreMysteryUncle, performLocationAction, resolveStreetEncounterChoice, travelToLocation } from '../locationEngine';
 import {
   buildLeaderboardEntry,
   loadLeaderboard,
@@ -1518,7 +1518,7 @@ describe('Singapore Survival Diaries Engines', () => {
     }
   });
 
-  it('supports Offer Help and Ignore on wandering lost old uncle and triggers millionaire reveal after 9 helps', () => {
+  it('supports Offer Help and Ignore on wandering lost old uncle and triggers millionaire reveal on 6th help', () => {
     const rng = createSeededRng(8888);
     let state = createNewGame('local_grad', 'normal', 'Jason', rng);
     expect(state.wanderingNpcLocation).toBeDefined();
@@ -1540,9 +1540,9 @@ describe('Singapore Survival Diaries Engines', () => {
     expect(helpMysteryUncle(ignored.state, 'en').ok).toBe(false);
     state = advanceToNextDay({ ...ignored.state, pendingEvent: null, cash: Math.max(500, ignored.state.cash) }, rng, 'en');
 
-    // Progress through 9 separate days of helping the wandering uncle
+    // Progress through 6 separate days of helping the wandering uncle
     const seenLocations = new Set<string>();
-    for (let step = 1; step <= 9; step++) {
+    for (let step = 1; step <= 6; step++) {
       expect(state.wanderingNpcLocation).toBeDefined();
       seenLocations.add(state.wanderingNpcLocation!);
 
@@ -1569,7 +1569,7 @@ describe('Singapore Survival Diaries Engines', () => {
       expect(duplicateSameDay.ok).toBe(false);
       expect(duplicateSameDay.state.mysteryUncleHelpedCount).toBe(step);
 
-      if (step < 9) {
+      if (step < 6) {
         expect(state.pendingEvent).toBeNull();
         state = advanceToNextDay({ ...state, pendingEvent: null, cash: Math.max(500, state.cash) }, rng, 'en');
       } else {
@@ -1590,5 +1590,51 @@ describe('Singapore Survival Diaries Engines', () => {
     // Subsequent mornings never spawn the wandering lost uncle again
     const nextDayState = advanceToNextDay({ ...resolved, pendingEvent: null }, rng, 'en');
     expect(nextDayState.wanderingNpcLocation).toBeUndefined();
+  });
+
+  it('resolves special street encounters like Lee Hsien Loong walking with his granddaughter', () => {
+    const rng = createSeededRng(4242);
+    const base = createNewGame('local_grad', 'normal', 'Jason', rng);
+    const lhlState = {
+      ...base,
+      currentLocation: 'marina_bay' as const,
+      timeRemaining: 5,
+      stats: { ...base.stats, energy: 70, happiness: 50, reputation: 20, stress: 30 },
+      dailyStreetEncounter: { id: 'street_lhl_granddaughter' as const, location: 'marina_bay' as const },
+    };
+
+    // Greet & chat grants +10 Happiness, +8 Reputation, -6 Stress, and marks encounter seen
+    const greeted = resolveStreetEncounterChoice(lhlState, 'greet_wefie', 'en');
+    expect(greeted.ok).toBe(true);
+    expect(greeted.state.timeRemaining).toBe(4);
+    expect(greeted.state.stats.happiness).toBe(60);
+    expect(greeted.state.stats.reputation).toBe(28);
+    expect(greeted.state.stats.stress).toBe(24);
+    expect(greeted.state.seenEventIds).toContain('street_lhl_granddaughter');
+
+    // Cannot resolve the same daily street encounter twice on the same day
+    expect(resolveStreetEncounterChoice(greeted.state, 'respectful_nod', 'en').ok).toBe(false);
+
+    // Busy errands dismisses for the day without marking seenEventIds
+    const busy = resolveStreetEncounterChoice(lhlState, 'busy_errands', 'en');
+    expect(busy.ok).toBe(true);
+    expect(busy.state.timeRemaining).toBe(5);
+    expect(busy.state.seenEventIds).not.toContain('street_lhl_granddaughter');
+
+    // Lady Gaga at hawker centre encounter
+    const gagaState = {
+      ...base,
+      currentLocation: 'chinatown' as const,
+      cash: 100,
+      timeRemaining: 4,
+      stats: { ...base.stats, energy: 70, happiness: 50, reputation: 20, stress: 30 },
+      dailyStreetEncounter: { id: 'street_lady_gaga_hawker' as const, location: 'chinatown' as const },
+    };
+    const treatedGaga = resolveStreetEncounterChoice(gagaState, 'treat_chicken_rice', 'en');
+    expect(treatedGaga.ok).toBe(true);
+    expect(treatedGaga.state.cash).toBe(95);
+    expect(treatedGaga.state.stats.happiness).toBe(62);
+    expect(treatedGaga.state.stats.reputation).toBe(30);
+    expect(treatedGaga.state.seenEventIds).toContain('street_lady_gaga_hawker');
   });
 });

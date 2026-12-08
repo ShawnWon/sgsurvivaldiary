@@ -53,6 +53,7 @@ import {
   helpMysteryUncle,
   ignoreMysteryUncle,
   performLocationAction,
+  resolveStreetEncounterChoice,
   travelToLocation,
 } from './engine/locationEngine';
 import {
@@ -539,6 +540,19 @@ export default function App() {
   const handleIgnoreMysteryUncle = () => {
     const res = ignoreMysteryUncle(gameState, lang);
     if (!res.ok) return;
+    playSfx('click');
+    const logged = appendDiaryLog(res.state, 'social', res.message);
+    commitState(logged);
+    notify(res.message, 'ok');
+  };
+
+  const handleResolveStreetEncounter = (choiceId: string) => {
+    const res = resolveStreetEncounterChoice(gameState, choiceId, lang);
+    if (!res.ok) {
+      playSfx('warning');
+      notify(res.message, 'warn');
+      return;
+    }
     playSfx('click');
     const logged = appendDiaryLog(res.state, 'social', res.message);
     commitState(logged);
@@ -1061,6 +1075,7 @@ export default function App() {
                     onLocationAction={handleLocationAction}
                     onHelpMysteryUncle={handleHelpMysteryUncle}
                     onIgnoreMysteryUncle={handleIgnoreMysteryUncle}
+                    onResolveStreetEncounter={handleResolveStreetEncounter}
                     onJumpToSocial={() => setActiveTab('social')}
                     onJumpToMarket={() => setActiveTab('market')}
                   />

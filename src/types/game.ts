@@ -497,6 +497,14 @@ export interface GameState {
   lastBulkRaidTradeVolume?: number;
   wanderingNpcLocation?: LocationId;
   mysteryUncleHelpedCount?: number;
+  dailyStreetEncounter?: {
+    id:
+      | 'street_lhl_granddaughter'
+      | 'street_lady_gaga_hawker'
+      | 'street_otter_crossing'
+      | 'street_kopi_uncle_chess';
+    location: LocationId;
+  } | null;
 
   stats: PlayerStats;
   lifestyle: {

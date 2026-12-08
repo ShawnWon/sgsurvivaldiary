@@ -27,7 +27,7 @@ import { generateDailyMarkets, getDailyExpensesBreakdown, type RngFn } from './e
 import { checkEarlyGameOver, evaluateDay40Ending } from './endingEngine';
 import { buildEventModal, pickRandomEvent } from './eventEngine';
 import { computeBulkTradingRaidChance } from './inventoryEngine';
-import { pickWanderingUncleLocation } from './locationEngine';
+import { pickDailyStreetEncounter, pickWanderingUncleLocation } from './locationEngine';
 
 export function createEmptyLedger(day: number): DailyLedger {
   return {
@@ -95,6 +95,9 @@ export function createNewGame(
   const markets = generateDailyMarkets(null, 1, rng);
   const finalName = customName?.trim() || locChar.defaultName;
 
+  const initialUncleLocation = pickWanderingUncleLocation(char.startingLocation, undefined, rng);
+  const initialStreetEncounter = pickDailyStreetEncounter(initialUncleLocation, [], rng);
+
   return {
     version: 1,
     phase: 'playing',
@@ -116,8 +119,9 @@ export function createNewGame(
     travelBlockedDays: 0,
     tradeBlockedDays: 0,
     lastBulkRaidTradeVolume: 0,
-    wanderingNpcLocation: pickWanderingUncleLocation(char.startingLocation, undefined, rng),
+    wanderingNpcLocation: initialUncleLocation,
     mysteryUncleHelpedCount: 0,
+    dailyStreetEncounter: initialStreetEncounter,
     stats: { ...char.startingStats },
     lifestyle: {
       meal: characterId === 'european_expat' ? 'food_court' : 'hawker',
@@ -503,6 +507,21 @@ export function advanceToNextDay(
   const nextMarkets = generateDailyMarkets(state.marketsByLocation, nextDay, rng);
   const resetStudentCycle = nextDay % 5 === 1 ? 0 : state.studentHoursWorkedThisCycle;
 
+  const nextUncleLocation =
+    provisionalState.npcs.uncle_ah_hock?.unlocked ||
+    (provisionalState.mysteryUncleHelpedCount ?? 0) >= 6
+      ? undefined
+      : pickWanderingUncleLocation(
+          provisionalState.currentLocation,
+          state.wanderingNpcLocation,
+          rng
+        );
+  const nextStreetEncounter = pickDailyStreetEncounter(
+    nextUncleLocation,
+    provisionalState.seenEventIds,
+    rng
+  );
+
   let nextState: GameState = {
     ...provisionalState,
     day: nextDay,
@@ -511,15 +530,8 @@ export function advanceToNextDay(
     sideGigsDoneToday: 0,
     studentHoursWorkedThisCycle: resetStudentCycle,
     marketsByLocation: nextMarkets,
-    wanderingNpcLocation:
-      provisionalState.npcs.uncle_ah_hock?.unlocked ||
-      (provisionalState.mysteryUncleHelpedCount ?? 0) >= 9
-        ? undefined
-        : pickWanderingUncleLocation(
-            provisionalState.currentLocation,
-            state.wanderingNpcLocation,
-            rng
-          ),
+    wanderingNpcLocation: nextUncleLocation,
+    dailyStreetEncounter: nextStreetEncounter,
     todayLedger: createEmptyLedger(nextDay),
   };
 

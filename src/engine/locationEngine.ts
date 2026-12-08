@@ -9,6 +9,49 @@ import { buildEventModal } from './eventEngine';
 
 export const MYSTERY_UNCLE_ACTION_ID = 'help_mystery_uncle';
 export const MYSTERY_UNCLE_IGNORE_ID = 'ignore_mystery_uncle';
+export const STREET_ENCOUNTER_ACTION_ID = 'resolved_street_encounter';
+
+export type StreetEncounterId =
+  | 'street_lhl_granddaughter'
+  | 'street_lady_gaga_hawker'
+  | 'street_otter_crossing'
+  | 'street_kopi_uncle_chess';
+
+const STREET_ENCOUNTER_LOCATIONS: Record<StreetEncounterId, LocationId[]> = {
+  street_lhl_granddaughter: ['marina_bay', 'orchard', 'clementi', 'tampines', 'jurong_east'],
+  street_lady_gaga_hawker: ['chinatown', 'little_india', 'bugis', 'geylang'],
+  street_otter_crossing: ['marina_bay', 'paya_lebar', 'woodlands'],
+  street_kopi_uncle_chess: ['tampines', 'clementi', 'geylang', 'chinatown'],
+};
+
+export function pickDailyStreetEncounter(
+  wanderingUncleLoc: LocationId | undefined,
+  seenEventIds: string[],
+  rng: RngFn = Math.random
+): { id: StreetEncounterId; location: LocationId } | null {
+  // ~35% chance on any given day to spawn a special Singapore street encounter
+  if (rng() >= 0.35) return null;
+
+  const canSpawnLhl = !seenEventIds.includes('street_lhl_granddaughter');
+  const canSpawnGaga = !seenEventIds.includes('street_lady_gaga_hawker');
+  const roll = rng();
+  let id: StreetEncounterId;
+
+  // Kopi uncle chess always stays the clear majority (>= 60%)
+  if (roll < 0.6) {
+    id = 'street_kopi_uncle_chess';
+  } else {
+    const rarePool: StreetEncounterId[] = ['street_otter_crossing'];
+    if (canSpawnLhl) rarePool.push('street_lhl_granddaughter');
+    if (canSpawnGaga) rarePool.push('street_lady_gaga_hawker');
+    id = rarePool[Math.floor(rng() * rarePool.length)] ?? 'street_otter_crossing';
+  }
+
+  const candidates = STREET_ENCOUNTER_LOCATIONS[id].filter((loc) => loc !== wanderingUncleLoc);
+  const pool = candidates.length > 0 ? candidates : STREET_ENCOUNTER_LOCATIONS[id];
+  const location = pool[Math.floor(rng() * pool.length)] ?? pool[0];
+  return { id, location };
+}
 
 export function pickWanderingUncleLocation(
   currentLoc: LocationId,
@@ -95,18 +138,18 @@ export function helpMysteryUncle(
   const happinessGain = 2;
   let message = '';
 
-  if (nextCount < 9) {
-    // Interactions 1–8: No direct reward, just +2 Happiness
+  if (nextCount < 6) {
+    // Interactions 1–5: No direct reward, just +2 Happiness
     message =
       lang === 'zh'
-        ? '你花时间帮穿人字拖的老安哥拎塑料袋并带他找到巴士站。他腼腆地道了声谢便慢悠悠离开了，没有任何物质回报。（+2 心情）'
-        : 'You help the lost old uncle in flip-flops carry his bags to the bus stop. He nods shyly in thanks and shuffles off without any reward. (+2 Happiness)';
+        ? '你花时间帮穿人字拖的老安哥拎塑料袋并带他找到巴士站，他腼腆地道了声谢便慢悠悠离开了。（+2 心情）'
+        : 'You help the lost old uncle carry his bags to the bus stop. He nods warmly in thanks and shuffles off. (+2 Happiness)';
   } else {
-    // After 9th help: Grand Millionaire Reveal!
+    // On 6th help: Grand Millionaire Reveal!
     message =
       lang === 'zh'
-        ? '你第九次热心帮老安哥拎完袋子——一辆黑色豪华专车突然停在了你们面前！'
-        : 'Right after you help the old uncle for the ninth time, a gleaming black chauffeured sedan pulls up beside you!';
+        ? '你又一次热心帮老安哥拎完袋子——一辆黑色豪华专车突然停在了你们面前！'
+        : 'Right after you help the old uncle yet again, a gleaming black chauffeured sedan pulls up beside you!';
   }
 
   let nextState: GameState = {
@@ -115,7 +158,7 @@ export function helpMysteryUncle(
     timeRemaining: state.timeRemaining - 1,
     actionsDoneToday: [...state.actionsDoneToday, MYSTERY_UNCLE_ACTION_ID],
     mysteryUncleHelpedCount: nextCount,
-    wanderingNpcLocation: nextCount >= 9 ? undefined : state.wanderingNpcLocation,
+    wanderingNpcLocation: nextCount >= 6 ? undefined : state.wanderingNpcLocation,
     stats: applyStatsDelta(state.stats, {
       energy: -4,
       happiness: happinessGain,
@@ -126,7 +169,7 @@ export function helpMysteryUncle(
     },
   };
 
-  if (nextCount >= 9 && !nextState.pendingEvent) {
+  if (nextCount >= 6 && !nextState.pendingEvent) {
     const revealEv = GAME_EVENTS.find((e) => e.id === 'ev_mystery_uncle_millionaire');
     if (revealEv) {
       nextState = {
@@ -169,8 +212,215 @@ export function ignoreMysteryUncle(
     ok: true,
     message:
       lang === 'zh'
-        ? '你赶着办事匆匆路过，老安哥独自拎着塑料袋慢慢走远了。'
-        : 'You hurry past on your own errands, and the old uncle shuffles away with his heavy bags.',
+        ? '你正赶着办事抽不出空停下来，老安哥拎着塑料袋慢慢走远了。'
+        : "You're busy rushing for errands and can't stop right now; the old uncle shuffles away with his heavy bags.",
+  };
+}
+
+export function resolveStreetEncounterChoice(
+  state: GameState,
+  choiceId: string,
+  lang: Language = 'en'
+): { state: GameState; ok: boolean; message: string } {
+  const encounter = state.dailyStreetEncounter;
+  if (
+    !encounter ||
+    encounter.location !== state.currentLocation ||
+    state.actionsDoneToday.includes(STREET_ENCOUNTER_ACTION_ID)
+  ) {
+    return {
+      state,
+      ok: false,
+      message: lang === 'zh' ? '该街头偶遇已结束。' : 'This street encounter has already ended.',
+    };
+  }
+
+  if (choiceId === 'busy_errands') {
+    return {
+      state: {
+        ...state,
+        actionsDoneToday: [...state.actionsDoneToday, STREET_ENCOUNTER_ACTION_ID],
+      },
+      ok: true,
+      message:
+        lang === 'zh'
+          ? '你正忙着赶时间，只好先去处理手头的事。'
+          : "You're busy rushing for errands and head off to handle your own schedule.",
+    };
+  }
+
+  if (encounter.id === 'street_lhl_granddaughter') {
+    if (choiceId === 'greet_wefie') {
+      if (state.timeRemaining < 1 || state.stats.energy < 3) {
+        return {
+          state,
+          ok: false,
+          message:
+            lang === 'zh'
+              ? '需要至少 1 点行动力和 3 点精力。'
+              : 'Need at least 1 AP and 3 Energy.',
+        };
+      }
+      return {
+        state: {
+          ...state,
+          timeRemaining: state.timeRemaining - 1,
+          actionsDoneToday: [...state.actionsDoneToday, STREET_ENCOUNTER_ACTION_ID],
+          seenEventIds: state.seenEventIds.includes('street_lhl_granddaughter')
+            ? state.seenEventIds
+            : [...state.seenEventIds, 'street_lhl_granddaughter'],
+          stats: applyStatsDelta(state.stats, {
+            energy: -2,
+            happiness: 10,
+            reputation: 8,
+            stress: -6,
+          }),
+        },
+        ok: true,
+        message:
+          lang === 'zh'
+            ? '李显龙亲切地微笑停步，夸你精神不错还和蔼地叮嘱：“在新加坡打拼加油！”（+10 心情，+8 声望，-6 压力）'
+            : 'Lee Hsien Loong smiles warmly, chats for a moment, and encourages you: "Jia you, keep giving your best in Singapore!" (+10 Happiness, +8 Reputation, -6 Stress)',
+      };
+    }
+
+    // respectful_nod (0 AP)
+    return {
+      state: {
+        ...state,
+        actionsDoneToday: [...state.actionsDoneToday, STREET_ENCOUNTER_ACTION_ID],
+        seenEventIds: state.seenEventIds.includes('street_lhl_granddaughter')
+          ? state.seenEventIds
+          : [...state.seenEventIds, 'street_lhl_granddaughter'],
+        stats: applyStatsDelta(state.stats, {
+          happiness: 4,
+          reputation: 3,
+          stress: -3,
+        }),
+      },
+      ok: true,
+      message:
+        lang === 'zh'
+          ? '你礼貌地点头致意，不去打扰他和孙女难得的周末散步时光，他也微笑回礼。（+4 心情，+3 声望，-3 压力）'
+          : 'You offer a polite smile and give him space to enjoy quiet time with his granddaughter; he nods back warmly. (+4 Happiness, +3 Reputation, -3 Stress)',
+    };
+  }
+
+  if (encounter.id === 'street_lady_gaga_hawker') {
+    if (choiceId === 'treat_chicken_rice') {
+      if (state.timeRemaining < 1 || state.stats.energy < 3 || state.cash < 5) {
+        return {
+          state,
+          ok: false,
+          message:
+            lang === 'zh'
+              ? '需要 1 点行动力、至少 3 点精力和 $5 现金。'
+              : 'Need 1 AP, at least 3 Energy, and $5 cash.',
+        };
+      }
+      return {
+        state: {
+          ...state,
+          cash: state.cash - 5,
+          timeRemaining: state.timeRemaining - 1,
+          actionsDoneToday: [...state.actionsDoneToday, STREET_ENCOUNTER_ACTION_ID],
+          seenEventIds: state.seenEventIds.includes('street_lady_gaga_hawker')
+            ? state.seenEventIds
+            : [...state.seenEventIds, 'street_lady_gaga_hawker'],
+          stats: applyStatsDelta(state.stats, {
+            energy: -2,
+            happiness: 12,
+            reputation: 10,
+            stress: -8,
+          }),
+          todayLedger: {
+            ...state.todayLedger,
+            expenseFood: state.todayLedger.expenseFood + 5,
+          },
+        },
+        ok: true,
+        message:
+          lang === 'zh'
+            ? 'Lady Gaga 戴着墨镜接过那盘 $5 海南鸡饭，连夸辣椒酱一绝，还笑着和你自拍留念！（-$5，+12 心情，+10 声望，-8 压力）'
+            : 'Lady Gaga laughs behind oversized sunglasses, loves the $5 chicken rice chili sauce, and snaps a quick selfie with you! (-$5, +12 Happiness, +10 Reputation, -8 Stress)',
+      };
+    }
+
+    // respectful_wave (0 AP)
+    return {
+      state: {
+        ...state,
+        actionsDoneToday: [...state.actionsDoneToday, STREET_ENCOUNTER_ACTION_ID],
+        seenEventIds: state.seenEventIds.includes('street_lady_gaga_hawker')
+          ? state.seenEventIds
+          : [...state.seenEventIds, 'street_lady_gaga_hawker'],
+        stats: applyStatsDelta(state.stats, {
+          happiness: 5,
+          reputation: 4,
+          stress: -4,
+        }),
+      },
+      ok: true,
+      message:
+        lang === 'zh'
+          ? '你酷酷地朝她微笑挥手，让她安心享受这顿地道小贩美食，她也摘下墨镜朝你比了个赞。（+5 心情，+4 声望，-4 压力）'
+          : 'You give a cool wave and let her enjoy her hawker meal in peace; she flashes a quick thumbs-up back. (+5 Happiness, +4 Reputation, -4 Stress)',
+    };
+  }
+
+  if (encounter.id === 'street_otter_crossing') {
+    if (state.timeRemaining < 1) {
+      return {
+        state,
+        ok: false,
+        message: lang === 'zh' ? '剩余行动力不足（需要 1 点）。' : 'Need 1 AP to stop and watch.',
+      };
+    }
+    return {
+      state: {
+        ...state,
+        timeRemaining: state.timeRemaining - 1,
+        actionsDoneToday: [...state.actionsDoneToday, STREET_ENCOUNTER_ACTION_ID],
+        stats: applyStatsDelta(state.stats, {
+          energy: -1,
+          happiness: 7,
+          stress: -6,
+        }),
+      },
+      ok: true,
+      message:
+        lang === 'zh'
+          ? '一整队本地野水獭摇摇摆摆穿过步道去河边晒太阳，路人都停下来会心一笑。（+7 心情，-6 压力）'
+          : 'A whole family of wild Singapore otters waddles across the path toward the water—everyone stops smiling. (+7 Happiness, -6 Stress)',
+    };
+  }
+
+  // street_kopi_uncle_chess
+  if (state.timeRemaining < 1 || state.stats.energy < 4) {
+    return {
+      state,
+      ok: false,
+      message:
+        lang === 'zh' ? '需要至少 1 点行动力和 4 点精力。' : 'Need at least 1 AP and 4 Energy.',
+    };
+  }
+  return {
+    state: {
+      ...state,
+      timeRemaining: state.timeRemaining - 1,
+      actionsDoneToday: [...state.actionsDoneToday, STREET_ENCOUNTER_ACTION_ID],
+      stats: applyStatsDelta(state.stats, {
+        energy: -3,
+        happiness: 5,
+        stress: -6,
+        skills: 2,
+      }),
+    },
+    ok: true,
+    message:
+      lang === 'zh'
+        ? '你在组屋楼下陪阿叔们杀了一盘象棋，听了几句人生江湖话，整个人神清气爽。（+5 心情，-6 压力，+2 技能）'
+        : 'You sit in for a lively void-deck Chinese chess match with the uncles and pick up sharp life tips. (+5 Happiness, -6 Stress, +2 Skills)',
   };
 }
 
