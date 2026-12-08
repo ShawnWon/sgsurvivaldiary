@@ -194,6 +194,73 @@ export async function findPlayerBestRankOffset(
   }
 }
 
+export async function findBestRankByEntryIds(
+  entryIds: string[],
+  pageSize = 10,
+  fetchImpl: typeof fetch = fetch,
+  configOverride?: SupabaseConfig | null
+): Promise<PlayerRankLookup | null> {
+  const cleanIds = entryIds.map((id) => id.trim()).filter(Boolean);
+  if (cleanIds.length === 0) return null;
+  const config = configOverride === undefined ? getSupabaseLeaderboardConfig() : configOverride;
+  if (!config) return null;
+
+  try {
+    const inList = cleanIds.map((id) => `"${id.replace(/"/g, '')}"`).join(',');
+    const bestEndpoint =
+      `${config.url}/rest/v1/${encodeURIComponent(config.table)}` +
+      `?select=id,score,final_net_worth` +
+      `&id=in.(${encodeURIComponent(inList)})` +
+      `&order=score.desc,final_net_worth.desc&limit=1`;
+
+    const bestRes = await fetchImpl(bestEndpoint, {
+      method: 'GET',
+      headers: {
+        apikey: config.anonKey,
+        Authorization: `Bearer ${config.anonKey}`,
+        Accept: 'application/json',
+      },
+    });
+    if (!bestRes.ok) return null;
+
+    const bestRows = (await bestRes.json()) as Array<{
+      id: string;
+      score: number;
+      final_net_worth: number;
+    }>;
+    if (!Array.isArray(bestRows) || bestRows.length === 0) return null;
+
+    const best = bestRows[0];
+    const orFilter = `score.gt.${best.score},and(score.eq.${best.score},final_net_worth.gt.${best.final_net_worth})`;
+    const countEndpoint =
+      `${config.url}/rest/v1/${encodeURIComponent(config.table)}` +
+      `?select=id&or=(${encodeURIComponent(orFilter)})`;
+
+    const countRes = await fetchImpl(countEndpoint, {
+      method: 'HEAD',
+      headers: {
+        apikey: config.anonKey,
+        Authorization: `Bearer ${config.anonKey}`,
+        Prefer: 'count=exact',
+      },
+    });
+
+    let higherCount = 0;
+    if (countRes.ok) {
+      const cr = countRes.headers.get('content-range') ?? '';
+      const slashIdx = cr.lastIndexOf('/');
+      const parsed = slashIdx >= 0 ? Number(cr.slice(slashIdx + 1)) : NaN;
+      if (Number.isFinite(parsed) && parsed >= 0) higherCount = parsed;
+    }
+
+    const rank = higherCount + 1;
+    const pageOffset = Math.floor((rank - 1) / pageSize) * pageSize;
+    return { rank, pageOffset, entryId: best.id };
+  } catch {
+    return null;
+  }
+}
+
 export async function submitVictoryToRemoteLeaderboard(
   entry: LeaderboardEntry,
   fetchImpl: typeof fetch = fetch,

@@ -8,7 +8,7 @@ import 'swiper/css/pagination';
 import { CHARACTER_LIST, DIFFICULTIES } from '../data/characters';
 import {
   fetchLeaderboardPage,
-  findPlayerBestRankOffset,
+  findBestRankByEntryIds,
   type PlayerRankLookup,
 } from '../engine/supabaseLeaderboard';
 import { getCharLocalized, getDifficultyLocalized, getLocationLocalized } from '../i18n/localize';
@@ -39,7 +39,7 @@ interface SetupScreenProps {
   onToggleLang: () => void;
   hasSavedGame: boolean;
   savedSummary?: { playerName: string; day: number; cash: number; netWorth: number } | null;
-  currentPlayerName?: string;
+  ownEntryIds?: string[];
   leaderboard: LeaderboardEntry[];
   onStartNew: (characterId: CharacterId, difficulty: DifficultyId, playerName: string) => void;
   onContinueSaved: () => void;
@@ -53,7 +53,7 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
   onToggleLang,
   hasSavedGame,
   savedSummary,
-  currentPlayerName,
+  ownEntryIds = [],
   leaderboard,
   onStartNew,
   onContinueSaved,
@@ -91,25 +91,29 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
     setLbLoading(false);
   };
 
+  const ownIdSet = new Set(ownEntryIds);
+
   useEffect(() => {
     if (modalStage !== 'leaderboard') return;
     let active = true;
     const initLeaderboard = async () => {
       setLbLoading(true);
-      const lookupName = currentPlayerName?.trim() || '';
-      const rankInfo = lookupName
-        ? await findPlayerBestRankOffset(lookupName, PAGE_SIZE)
-        : null;
+      const rankInfo =
+        ownEntryIds.length > 0
+          ? await findBestRankByEntryIds(ownEntryIds, PAGE_SIZE)
+          : null;
       if (!active) return;
 
       if (rankInfo) {
         setMyRankInfo(rankInfo);
         await loadPage(rankInfo.pageOffset);
       } else {
-        // Check local fallback for current player's highest rank
-        const localIdx = lookupName
-          ? leaderboard.findIndex((e) => e.playerName === lookupName)
-          : -1;
+        // Check local fallback strictly against runs completed on this browser
+        const localOwnedSet = new Set(ownEntryIds);
+        const localIdx =
+          ownEntryIds.length > 0
+            ? leaderboard.findIndex((e) => localOwnedSet.has(e.id))
+            : -1;
         if (localIdx >= 0) {
           const localOffset = Math.floor(localIdx / PAGE_SIZE) * PAGE_SIZE;
           setMyRankInfo({
@@ -128,7 +132,7 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
     return () => {
       active = false;
     };
-  }, [modalStage, currentPlayerName, leaderboard]);
+  }, [modalStage, ownEntryIds, leaderboard]);
 
   const t = UI_STRINGS[lang];
   const activePreset = getCharLocalized(focusedChar, lang);
@@ -438,9 +442,7 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
                         const absRank = lbOffset + idx + 1;
                         const rankLabel =
                           absRank === 1 ? '🥇' : absRank === 2 ? '🥈' : absRank === 3 ? '🥉' : `#${absRank}`;
-                        const isMe =
-                          myRankInfo?.entryId === entry.id ||
-                          (Boolean(currentPlayerName) && entry.playerName === currentPlayerName);
+                        const isMe = ownIdSet.has(entry.id) || myRankInfo?.entryId === entry.id;
                         return (
                           <tr
                             key={entry.id}

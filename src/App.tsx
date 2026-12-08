@@ -61,8 +61,8 @@ import {
   buildLeaderboardEntry,
   clearSavedGame,
   loadGameFromStorage,
-  loadLastPlayerName,
   loadLeaderboard,
+  loadOwnLeaderboardEntryIds,
   recordVictoryToLeaderboard,
   saveGameToStorage,
   saveLastPlayerName,
@@ -104,6 +104,7 @@ export default function App() {
     const local = loadLeaderboard();
     return local.length > 0 ? local : SEED_LEADERBOARD_ENTRIES;
   });
+  const [ownEntryIds, setOwnEntryIds] = useState<string[]>(() => loadOwnLeaderboardEntryIds());
   const [soundMuted, setSoundMuted] = useState(() => isSoundMuted());
   const [activeTab, setActiveTab] = useState<NavTab | null>(null);
   const [statusMessage, setStatusMessage] = useState<{
@@ -445,7 +446,7 @@ export default function App() {
         onToggleLang={handleToggleLang}
         hasSavedGame={Boolean(summary)}
         savedSummary={summary}
-        currentPlayerName={summary?.playerName || loadLastPlayerName() || leaderboard[0]?.playerName || ''}
+        ownEntryIds={ownEntryIds}
         leaderboard={leaderboard}
         onStartNew={handleStartNew}
         onContinueSaved={handleContinueSaved}
@@ -742,6 +743,7 @@ export default function App() {
       saveLastPlayerName(committed.playerName);
       const entry = buildLeaderboardEntry(committed);
       setLeaderboard(recordVictoryToLeaderboard(committed, entry));
+      setOwnEntryIds(loadOwnLeaderboardEntryIds());
       if (entry) {
         void submitVictoryToRemoteLeaderboard(entry).then(async (ok) => {
           if (!ok) return;

@@ -3,6 +3,23 @@ import type { GameState, LeaderboardEntry } from '../types/game';
 const SAVE_KEY = 'sg_survival_diaries_save_v1';
 const LEADERBOARD_KEY = 'sg_survival_diaries_leaderboard_v1';
 const LAST_PLAYER_NAME_KEY = 'sg_survival_diaries_last_player_v1';
+const OWN_RUN_IDS_KEY = 'sg_survival_diaries_own_runs_v1';
+
+export function loadOwnLeaderboardEntryIds(): string[] {
+  try {
+    const rawIds = localStorage.getItem(OWN_RUN_IDS_KEY);
+    const parsedIds = rawIds ? (JSON.parse(rawIds) as unknown) : [];
+    const fromOwnKey = Array.isArray(parsedIds)
+      ? parsedIds.filter((id): id is string => typeof id === 'string' && id.length > 0)
+      : [];
+    const fromLocalLb = loadLeaderboard()
+      .map((e) => e.id)
+      .filter((id) => typeof id === 'string' && !id.startsWith('seed_'));
+    return Array.from(new Set([...fromOwnKey, ...fromLocalLb]));
+  } catch {
+    return [];
+  }
+}
 
 export function saveLastPlayerName(name: string): void {
   try {
@@ -137,6 +154,9 @@ export function recordVictoryToLeaderboard(
 
   try {
     localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(next));
+    const existingOwn = loadOwnLeaderboardEntryIds();
+    const mergedOwn = Array.from(new Set([entry.id, ...existingOwn])).slice(0, 100);
+    localStorage.setItem(OWN_RUN_IDS_KEY, JSON.stringify(mergedOwn));
   } catch {
     // ignore storage errors
   }

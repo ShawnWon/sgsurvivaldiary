@@ -27,6 +27,7 @@ import {
 import {
   fetchLeaderboardPage,
   fetchRemoteLeaderboard,
+  findBestRankByEntryIds,
   findPlayerBestRankOffset,
   submitVictoryToRemoteLeaderboard,
 } from '../supabaseLeaderboard';
@@ -1403,7 +1404,7 @@ describe('Singapore Survival Diaries Engines', () => {
       if (init?.method === 'HEAD') {
         return new Response(null, { status: 200, headers: { 'content-range': '*/14' } });
       }
-      if (url.includes('player_name=eq.Wei')) {
+      if (url.includes('player_name=eq.Wei') || url.includes('id=in.')) {
         return new Response(
           JSON.stringify([{ id: 'r15', score: 4100, final_net_worth: 5000 }]),
           { status: 200 }
@@ -1428,6 +1429,11 @@ describe('Singapore Survival Diaries Engines', () => {
 
     const lookup = await findPlayerBestRankOffset('Wei', 10, mockFetch, config);
     expect(lookup).toEqual({ rank: 15, pageOffset: 10, entryId: 'r15' });
+
+    // Brand-new browser with zero owned run IDs returns null instead of claiming #1
+    expect(await findBestRankByEntryIds([], 10, mockFetch, config)).toBeNull();
+    const byIdLookup = await findBestRankByEntryIds(['r15'], 10, mockFetch, config);
+    expect(byIdLookup).toEqual({ rank: 15, pageOffset: 10, entryId: 'r15' });
 
     const page = await fetchLeaderboardPage(10, 10, mockFetch, config);
     expect(page?.totalCount).toBe(25);
