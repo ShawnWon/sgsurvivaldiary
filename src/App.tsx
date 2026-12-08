@@ -120,6 +120,7 @@ export default function App() {
   } | null>(null);
   const [saveFeedback, setSaveFeedback] = useState<string | null>(null);
   const [showNightModal, setShowNightModal] = useState(false);
+  const [showFullApEndConfirm, setShowFullApEndConfirm] = useState(false);
   const [achievementQueue, setAchievementQueue] = useState<UnlockedAchievementInfo[]>([]);
   const [workAnim, setWorkAnim] = useState<{ id: number; text: string } | null>(null);
   const [travelAnim, setTravelAnim] = useState<{
@@ -777,7 +778,7 @@ export default function App() {
     setNapAnim({ id: Date.now(), text: res.message });
   };
 
-  const handleEndDay = () => {
+  const executeEndDay = () => {
     const next = advanceToNextDay(gameState, Math.random, lang);
     const committed = commitState(next);
     saveGameToStorage(committed);
@@ -802,6 +803,15 @@ export default function App() {
     if (committed.phase === 'playing') {
       setShowNightModal(true);
     }
+  };
+
+  const handleEndDay = () => {
+    if (gameState.timeRemaining >= gameState.maxTimePerDay) {
+      playSfx('warning');
+      setShowFullApEndConfirm(true);
+      return;
+    }
+    executeEndDay();
   };
 
   const nightlyExpenses = getDailyExpensesBreakdown(gameState);
@@ -1158,6 +1168,65 @@ export default function App() {
             setGameState(msg ? appendDiaryLog(cleared, 'job', msg) : cleared);
           }}
         />
+      )}
+
+      {showFullApEndConfirm && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-3"
+          onClick={() => setShowFullApEndConfirm(false)}
+        >
+          <div
+            className="w-full max-w-md win-panel overflow-hidden shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="win-titlebar px-5 py-3 flex items-center justify-between">
+              <div className="font-bold text-sm flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 text-amber-400" />
+                <span>
+                  {lang === 'zh'
+                    ? '行动力尚未消耗，确认结束今天？'
+                    : 'End Day with Full AP?'}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowFullApEndConfirm(false)}
+                className="text-xs text-slate-300 hover:text-white cursor-pointer"
+              >
+                {t.closeBtn}
+              </button>
+            </div>
+            <div className="p-5 space-y-4">
+              <p className="text-sm text-slate-700 leading-relaxed win-panel-inset p-3.5">
+                {lang === 'zh'
+                  ? `你今天还剩满格 ${gameState.timeRemaining}/${gameState.maxTimePerDay} 点行动力尚未消耗！确定不先上班打卡、出行或安排活动就直接结束这一天吗？`
+                  : `You still have all ${gameState.timeRemaining}/${gameState.maxTimePerDay} AP remaining today! Are you sure you want to end the day without taking any actions?`}
+              </p>
+              <div className="flex items-center justify-end gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    playSfx('click');
+                    setShowFullApEndConfirm(false);
+                  }}
+                  className="win-btn px-4 py-2 text-xs sm:text-sm font-semibold text-slate-700 cursor-pointer"
+                >
+                  {lang === 'zh' ? '继续行动' : 'Keep Playing'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowFullApEndConfirm(false);
+                    executeEndDay();
+                  }}
+                  className="win-btn-primary px-4 py-2 text-xs sm:text-sm font-bold cursor-pointer"
+                >
+                  {lang === 'zh' ? '确认结束今天' : 'End Day Anyway'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
       )}
 
       {gameState.pendingEvent && (
