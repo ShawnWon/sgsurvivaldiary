@@ -92,6 +92,7 @@ export const SingaporeMapView: React.FC<SingaporeMapViewProps> = ({
   const [subTab, setSubTab] = useState<'activities' | 'market' | 'contacts'>('activities');
   const [showEncounterModal, setShowEncounterModal] = useState(false);
   const [encounterImgHidden, setEncounterImgHidden] = useState(false);
+  const [landmarkImgHidden, setLandmarkImgHidden] = useState(false);
   const stationsSwiperRef = useRef<SwiperInstance | null>(null);
   const t = UI_STRINGS[lang];
   const currentLoc = getLocationLocalized(state.currentLocation, lang);
@@ -104,6 +105,10 @@ export const SingaporeMapView: React.FC<SingaporeMapViewProps> = ({
   useEffect(() => {
     stationsSwiperRef.current?.slideTo(targetSlideIndex);
   }, [targetSlideIndex]);
+
+  useEffect(() => {
+    setLandmarkImgHidden(false);
+  }, [state.currentLocation]);
   const transport = getLifestyleLocalized(lang).transport[state.lifestyle.transport];
   const isNpcVisible = (n: (typeof NPCS)[number]) =>
     !n.hiddenUntilUnlocked || Boolean(state.npcs[n.id]?.unlocked);
@@ -357,6 +362,18 @@ export const SingaporeMapView: React.FC<SingaporeMapViewProps> = ({
               ))}
             </div>
           </div>
+
+          {!landmarkImgHidden && (
+            <div className="relative h-36 sm:h-44 rounded-xl overflow-hidden border border-slate-200 shadow-xs bg-slate-900">
+              <img
+                src={`/locations/${state.currentLocation}.jpg`}
+                alt={currentLoc.name}
+                onError={() => setLandmarkImgHidden(true)}
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/35 via-transparent to-transparent pointer-events-none" />
+            </div>
+          )}
 
           <p className="text-sm text-slate-700 win-panel-inset p-3.5">{currentLoc.description}</p>
 
