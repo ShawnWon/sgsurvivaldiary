@@ -269,7 +269,7 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
               keyboard={{ enabled: true }}
               pagination={{ clickable: true }}
               spaceBetween={16}
-              slidesPerView={1.15}
+              slidesPerView={1.5}
               breakpoints={{
                 640: { slidesPerView: 2.1 },
                 1024: { slidesPerView: 3 },
