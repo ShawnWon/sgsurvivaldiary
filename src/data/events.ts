@@ -143,15 +143,15 @@ export const GAME_EVENTS: GameEventDef[] = [
       },
       {
         id: 'pay_fee',
-        label: 'Just pay the $45 to avoid drama',
-        hint: '-$45 cash, +6 Stress, -4 Happiness',
-        requireCash: 45,
+        label: 'Just pay the $65 to avoid drama',
+        hint: '-$65 cash, +8 Stress, -6 Happiness',
+        requireCash: 65,
         resolve: () => ({
           narrative:
-            'You PayNow $45 with a tight smile. Your bank app whispers "emotional damage".',
-          cashDelta: -45,
-          stressDelta: 6,
-          happinessDelta: -4,
+            'You PayNow $65 with a tight smile. Your bank app whispers "emotional damage".',
+          cashDelta: -65,
+          stressDelta: 8,
+          happinessDelta: -6,
         }),
       },
       {
@@ -376,15 +376,15 @@ export const GAME_EVENTS: GameEventDef[] = [
     choices: [
       {
         id: 'sim_lim_repair',
-        label: 'Budget screen repair in Little India / Sim Lim ($85)',
-        hint: '-$85 cash, -1 Time, fixed fast',
-        requireCash: 85,
+        label: 'Budget screen repair in Little India / Sim Lim ($120)',
+        hint: '-$120 cash, -1 Time, fixed fast',
+        requireCash: 120,
         resolve: () => ({
           narrative:
-            'A friendly technician swaps the glass in 35 minutes for $85. Crisis averted!',
-          cashDelta: -85,
+            'A friendly technician swaps the glass in 35 minutes for $120. Crisis averted, wallet bruised!',
+          cashDelta: -120,
           timeDelta: -1,
-          stressDelta: 4,
+          stressDelta: 5,
         }),
       },
       {
@@ -4790,6 +4790,541 @@ export const GAME_EVENTS: GameEventDef[] = [
           unlockNpcId: 'yuxin',
           npcId: 'yuxin',
           npcRelDelta: 6,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_deepavali_colleague_invite',
+    title: "Deepavali Open House Invitation",
+    category: 'Social',
+    triggerOnce: true,
+    description:
+      'Your Indian colleague beams as Deepavali lights glow across the neighbourhood: "Come over tonight for our Deepavali open house! Fresh mutton biryani, murukku, laddoo, and sparklers on the corridor—everyone is welcome!"',
+    weight: 8,
+    choices: [
+      {
+        id: 'bring_sweets_and_feast',
+        label: 'Bring a $12 box of festive mithai sweets and join the celebration',
+        hint: '-$12 cash, +14 Energy, +12 Happiness, -10 Stress, +6 Reputation',
+        requireCash: 12,
+        resolve: () => ({
+          narrative:
+            'Your colleague’s family greets you like an old friend! Over fragrant biryani, crispy murukku, and glowing oil lamps, Singapore truly feels like home.',
+          cashDelta: -12,
+          energyDelta: 14,
+          happinessDelta: 12,
+          stressDelta: -10,
+          reputationDelta: 6,
+        }),
+      },
+      {
+        id: 'drop_by_warm_wishes',
+        label: 'Drop by for a plate of snacks and heartfelt Deepavali wishes',
+        hint: '+8 Energy, +8 Happiness, -6 Stress, +3 Reputation',
+        resolve: () => ({
+          narrative:
+            'Warm smiles, sweet gulab jamun, and lively music wash away a week of stress without costing a cent.',
+          energyDelta: 8,
+          happinessDelta: 8,
+          stressDelta: -6,
+          reputationDelta: 3,
+        }),
+      },
+      {
+        id: 'send_greetings_rest',
+        label: 'Send a warm "Happy Deepavali!" message and catch up on sleep',
+        hint: '+10 Energy, -4 Stress, +2 Happiness',
+        resolve: () => ({
+          narrative:
+            'Your colleague replies with a heart emoji and promises to save you a box of murukku at work tomorrow.',
+          energyDelta: 10,
+          stressDelta: -4,
+          happinessDelta: 2,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_hari_raya_colleague_invite',
+    title: 'Hari Raya Open House Invitation',
+    category: 'Social',
+    triggerOnce: true,
+    description:
+      'Your Malay colleague grins warmly as festive ketupat lanterns sway along the HDB corridor: "Selamat Hari Raya! Come over to our open house tonight—homemade beef rendang, lontong, satay, and fresh pineapple tarts are waiting!"',
+    weight: 8,
+    choices: [
+      {
+        id: 'bring_kuih_and_feast',
+        label: 'Bring a $12 tin of festive cookies and join the Hari Raya feast',
+        hint: '-$12 cash, +14 Energy, +12 Happiness, -10 Stress, +6 Reputation',
+        requireCash: 12,
+        resolve: () => ({
+          narrative:
+            'The whole extended family welcomes you in matching baju kurung! Over rich beef rendang, ketupat, and melt-in-your-mouth pineapple tarts, you feel the true kampong spirit of Singapore.',
+          cashDelta: -12,
+          energyDelta: 14,
+          happinessDelta: 12,
+          stressDelta: -10,
+          reputationDelta: 6,
+        }),
+      },
+      {
+        id: 'visit_warm_wishes',
+        label: 'Drop by for rendang, kuih, and heartfelt Selamat Hari Raya wishes',
+        hint: '+8 Energy, +8 Happiness, -6 Stress, +3 Reputation',
+        resolve: () => ({
+          narrative:
+            'Warm hospitality, fragrant lontong, and cheerful laughter melt away your fatigue without spending a cent.',
+          energyDelta: 8,
+          happinessDelta: 8,
+          stressDelta: -6,
+          reputationDelta: 3,
+        }),
+      },
+      {
+        id: 'send_raya_greetings',
+        label: 'Send a warm "Selamat Hari Raya!" message and rest early',
+        hint: '+10 Energy, -4 Stress, +2 Happiness',
+        resolve: () => ({
+          narrative:
+            'Your colleague replies warmly and promises to bring a jar of homemade pineapple tarts to the office next week.',
+          energyDelta: 10,
+          stressDelta: -4,
+          happinessDelta: 2,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_cny_colleague_invite',
+    title: 'Lunar New Year Lo Hei Invitation',
+    category: 'Social',
+    triggerOnce: true,
+    description:
+      'Red lanterns sway along the HDB block as your Chinese colleague waves two bright mandarin oranges at you: "Gong Xi Fa Cai! Come over tonight for our Lunar New Year open house—we’re tossing Yu Sheng (Lo Hei), firing up steamboat, and slicing warm bak kwa!"',
+    weight: 8,
+    choices: [
+      {
+        id: 'bring_oranges_and_lohei',
+        label: 'Bring a $12 pair of mandarin oranges & bak kwa and toss Lo Hei',
+        hint: '-$12 cash, +14 Energy, +12 Happiness, -10 Stress, +6 Reputation',
+        requireCash: 12,
+        resolve: () => ({
+          narrative:
+            'Everyone shouts "Huat ah!" tossing Yu Sheng sky-high around the steamboat table—your colleague’s elders even slip you a lucky red packet smile and endless pineapple tarts!',
+          cashDelta: -12,
+          energyDelta: 14,
+          happinessDelta: 12,
+          stressDelta: -10,
+          reputationDelta: 6,
+        }),
+      },
+      {
+        id: 'drop_by_cny_wishes',
+        label: 'Drop by for Lo Hei, love letters, and warm New Year wishes',
+        hint: '+8 Energy, +8 Happiness, -6 Stress, +3 Reputation',
+        resolve: () => ({
+          narrative:
+            'Laughter, crispy kueh kapit, and a hearty bowl of reunion steamboat chase away all your work fatigue without spending a cent.',
+          energyDelta: 8,
+          happinessDelta: 8,
+          stressDelta: -6,
+          reputationDelta: 3,
+        }),
+      },
+      {
+        id: 'send_cny_greetings',
+        label: 'Send a cheerful "Gong Xi Fa Cai!" message and rest early',
+        hint: '+10 Energy, -4 Stress, +2 Happiness',
+        resolve: () => ({
+          narrative:
+            'Your colleague replies with firecracker emojis and promises to share homemade love letters at the office.',
+          energyDelta: 10,
+          stressDelta: -4,
+          happinessDelta: 2,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_sg_mrt_signal_fault',
+    title: 'Morning Peak MRT Signal Fault',
+    category: 'Career',
+    isNegative: true,
+    triggerOnce: true,
+    description:
+      'Your train grinds to a halt between stations during the 8:30 AM rush—"Due to a train fault, please add 40 minutes of travel time." Platform queues spill onto the street and Grab surge hits 3×.',
+    weight: 10,
+    choices: [
+      {
+        id: 'pay_surge_grab',
+        label: 'Bite the bullet and book a $38 surge Grab to arrive on time',
+        hint: '-$38 cash, +6 Stress, -4 Happiness',
+        requireCash: 38,
+        resolve: () => ({
+          narrative:
+            'You make it to your desk with two minutes to spare, but watching $38 vanish for a 15-minute ride stings all day.',
+          cashDelta: -38,
+          stressDelta: 6,
+          happinessDelta: -4,
+        }),
+      },
+      {
+        id: 'wait_shuttle_bus',
+        label: 'Squeeze onto the bridging bus and show up late',
+        hint: '-10 Energy, +12 Stress, -6 Reputation, -6 Happiness',
+        resolve: () => ({
+          narrative:
+            'Sweaty and 50 minutes late, you walk in to frosty glances from management.',
+          energyDelta: -10,
+          stressDelta: 12,
+          reputationDelta: -6,
+          happinessDelta: -6,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_sg_dental_toothache',
+    title: 'Sudden Wisdom Tooth Emergency',
+    category: 'Health',
+    isNegative: true,
+    triggerOnce: true,
+    description:
+      'A throbbing wisdom tooth wakes you up at dawn—chewing even soft porridge feels impossible, and private dental clinics in Singapore are notoriously pricey.',
+    weight: 9,
+    choices: [
+      {
+        id: 'visit_dental_clinic',
+        label: 'See a neighbourhood dentist immediately ($140)',
+        hint: '-$140 cash, +6 Health, -4 Stress',
+        requireCash: 140,
+        resolve: () => ({
+          narrative:
+            'The dentist treats the infection cleanly and prescribes antibiotics—pain gone, though your bank balance took a serious hit.',
+          cashDelta: -140,
+          healthDelta: 6,
+          stressDelta: -4,
+        }),
+      },
+      {
+        id: 'pop_painkillers',
+        label: 'Buy $12 pharmacy painkillers and try to tough it out',
+        hint: '-$12 cash, -12 Health, +12 Stress, -8 Happiness',
+        requireCash: 12,
+        resolve: () => ({
+          narrative:
+            'The dull ache lingers through every meal and drains your focus all day.',
+          cashDelta: -12,
+          healthDelta: -12,
+          stressDelta: 12,
+          happinessDelta: -8,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_sg_aircon_servicing',
+    title: 'Mandatory Air-Con Chemical Wash Bill',
+    category: 'Housing',
+    isNegative: true,
+    triggerOnce: true,
+    description:
+      'Your landlord slides a glossy invoice under the door: "Tenancy agreement says quarterly air-con chemical wash—your share is $75, PayNow tonight!"',
+    weight: 9,
+    choices: [
+      {
+        id: 'pay_aircon_wash',
+        label: 'PayNow the $75 servicing fee to keep the peace',
+        hint: '-$75 cash, +5 Stress, -4 Happiness',
+        requireCash: 75,
+        resolve: () => ({
+          narrative:
+            'At least the cold air blows cleaner now, even if $75 hurts.',
+          cashDelta: -75,
+          stressDelta: 5,
+          happinessDelta: -4,
+        }),
+      },
+      {
+        id: 'haggle_aircon_bill',
+        label: 'Dispute the chemical wash and only pay $40 for basic cleaning',
+        hint: '-$40 cash, +10 Stress, -6 Uncle Tan Relationship',
+        requireCash: 40,
+        resolve: () => ({
+          narrative:
+            'You save $35 after a tense hallway debate, though Uncle Tan grumbles about "stingy young tenants" for days.',
+          cashDelta: -40,
+          stressDelta: 10,
+          npcId: 'uncle_tan',
+          npcRelDelta: -6,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_sg_phishing_scam_scare',
+    title: 'Fake Bank SMS Phishing Scare',
+    category: 'Financial',
+    isNegative: true,
+    triggerOnce: true,
+    description:
+      'A slick SMS claiming "Unusual overseas card charge—click to cancel immediately" catches you half-asleep on the MRT. Your finger hovers over the link.',
+    weight: 9,
+    choices: [
+      {
+        id: 'freeze_and_replace_card',
+        label: 'Call the official bank hotline, freeze your card, and queue for a replacement',
+        hint: '-$25 cash, -1 AP, +8 Stress',
+        requireCash: 25,
+        resolve: () => ({
+          narrative:
+            'Smart catch—your savings stay safe, though replacing your card and updating GIRO wastes half an afternoon.',
+          cashDelta: -25,
+          timeDelta: -1,
+          stressDelta: 8,
+        }),
+      },
+      {
+        id: 'panic_click_scam',
+        label: 'Panic-click the link before realizing it is a scam',
+        hint: '-$160 cash, +16 Stress, -10 Happiness',
+        resolve: () => ({
+          narrative:
+            'Before you can kill the session, $160 is siphoned off in an unauthorized charge. A brutal lesson in anti-scam vigilance.',
+          cashDelta: -160,
+          stressDelta: 16,
+          happinessDelta: -10,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_sg_tropical_downpour_fever',
+    title: 'Soaked in a Sumatra Squall Downpour',
+    category: 'Health',
+    isNegative: true,
+    triggerOnce: true,
+    description:
+      'A sudden wall of wind-driven tropical rain ambushes you between the bus stop and your block—your umbrella snaps inside out and you are soaked to the bone.',
+    weight: 10,
+    choices: [
+      {
+        id: 'dry_clothes_clinic',
+        label: 'Buy a dry shirt, hot soup, and cold medicine ($45)',
+        hint: '-$45 cash, -4 Health, +5 Stress',
+        requireCash: 45,
+        resolve: () => ({
+          narrative:
+            'Changing out of drenched clothes fast keeps the chill from turning into a full-blown fever.',
+          cashDelta: -45,
+          healthDelta: -4,
+          stressDelta: 5,
+        }),
+      },
+      {
+        id: 'shiver_in_aircon',
+        label: 'Save money and sit through freezing MRT air-con wet',
+        hint: '-14 Health, -12 Energy, +10 Stress, -6 Happiness',
+        resolve: () => ({
+          narrative:
+            'By midnight you are sneezing nonstop with a pounding headache.',
+          healthDelta: -14,
+          energyDelta: -12,
+          stressDelta: 10,
+          happinessDelta: -6,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_sg_night_market_food_poisoning',
+    title: 'Pasar Malam Food Poisoning',
+    category: 'Health',
+    isNegative: true,
+    triggerOnce: true,
+    description:
+      'Those bargain late-night skewers at the neighbourhood pasar malam seemed like a steal—until violent stomach cramps hit you at 3 AM.',
+    weight: 9,
+    choices: [
+      {
+        id: 'visit_24h_gp',
+        label: 'Drag yourself to a 24-hour GP clinic for meds ($65)',
+        hint: '-$65 cash, -6 Health, -10 Energy, +6 Stress',
+        requireCash: 65,
+        resolve: () => ({
+          narrative:
+            'Charcoal pills and electrolytes settle your stomach by morning, though the 24-hour clinic surcharge hurts.',
+          cashDelta: -65,
+          healthDelta: -6,
+          energyDelta: -10,
+          stressDelta: 6,
+        }),
+      },
+      {
+        id: 'endure_stomach_flu',
+        label: 'Stay home sipping plain water and endure it',
+        hint: '-16 Health, -18 Energy, +12 Stress, -8 Happiness',
+        resolve: () => ({
+          narrative:
+            'A miserable sleepless night leaves you pale, dehydrated, and barely able to stand.',
+          healthDelta: -16,
+          energyDelta: -18,
+          stressDelta: 12,
+          happinessDelta: -8,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_sg_tray_return_fine',
+    title: 'Hawker Tray-Return Enforcement Stop',
+    category: 'Financial',
+    isNegative: true,
+    triggerOnce: true,
+    description:
+      'Distracted by an urgent work text at the hawker centre, you stand up and walk away without returning your tray. An enforcement officer taps your shoulder: "Excuse me, mandatory tray return—we have to issue a composition fine."',
+    weight: 9,
+    choices: [
+      {
+        id: 'pay_tray_fine',
+        label: 'Apologize sincerely and settle the $150 composition fine',
+        hint: '-$150 cash, +10 Stress, -6 Happiness',
+        requireCash: 150,
+        resolve: () => ({
+          narrative:
+            'Your wallet weeps $150 for one forgotten chicken rice plate—you will never forget a tray return rack again.',
+          cashDelta: -150,
+          stressDelta: 10,
+          happinessDelta: -6,
+        }),
+      },
+      {
+        id: 'appeal_first_offence',
+        label: 'Immediately return the tray and plead for a written warning',
+        hint: '-$40 admin penalty, -8 Reputation, +14 Stress, -6 Happiness',
+        resolve: () => ({
+          narrative:
+            'You rush back to clear the table while half the hawker centre watches. You get off lighter on cash, but the public embarrassment stings.',
+          cashDelta: -40,
+          reputationDelta: -8,
+          stressDelta: 14,
+          happinessDelta: -6,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_sg_sp_utility_spike',
+    title: 'Heatwave Utility Bill Shock',
+    category: 'Housing',
+    isNegative: true,
+    triggerOnce: true,
+    description:
+      'After a blistering 35°C month, the flat’s SP Group electricity and water bill jumps sharply. Your landlord knocks on your door demanding an extra $85 utility split.',
+    weight: 9,
+    choices: [
+      {
+        id: 'pay_utility_split',
+        label: 'PayNow the $85 utility surcharge without arguing',
+        hint: '-$85 cash, +6 Stress, -5 Happiness',
+        requireCash: 85,
+        resolve: () => ({
+          narrative:
+            'You transfer $85 and vow to set the fan timer every night from now on.',
+          cashDelta: -85,
+          stressDelta: 6,
+          happinessDelta: -5,
+        }),
+      },
+      {
+        id: 'dispute_utility_meter',
+        label: 'Ask to see the meter breakdown and pay $45 instead',
+        hint: '-$45 cash, +11 Stress, -7 Uncle Tan Relationship',
+        requireCash: 45,
+        resolve: () => ({
+          narrative:
+            'You trim the bill down to $45 after a tense hallway debate, though Uncle Tan glares at your air-con switch all week.',
+          cashDelta: -45,
+          stressDelta: 11,
+          npcId: 'uncle_tan',
+          npcRelDelta: -7,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_sg_hdb_renovation_drill',
+    title: 'Upstairs HDB Renovation Drilling',
+    category: 'Housing',
+    isNegative: true,
+    triggerOnce: true,
+    description:
+      'At 9:00 AM sharp, rhythmic jackhammering erupts directly above your ceiling—your upstairs neighbour just started a full HDB hacking renovation.',
+    weight: 9,
+    choices: [
+      {
+        id: 'escape_to_cafe',
+        label: 'Flee to a quiet air-con cafe with coffee and lunch ($28)',
+        hint: '-$28 cash, -4 Energy, +4 Stress',
+        requireCash: 28,
+        resolve: () => ({
+          narrative:
+            'Peace and quiet costs $28 in overpriced lattes, but at least your eardrums survive.',
+          cashDelta: -28,
+          energyDelta: -4,
+          stressDelta: 4,
+        }),
+      },
+      {
+        id: 'endure_drilling_noise',
+        label: 'Stuff tissues in your ears and try to endure it in your room',
+        hint: '-16 Energy, +14 Stress, -8 Happiness',
+        resolve: () => ({
+          narrative:
+            'Seven hours of bone-rattling concrete drilling leaves you exhausted and on edge.',
+          energyDelta: -16,
+          stressDelta: 14,
+          happinessDelta: -8,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_sg_monsoon_mould_room',
+    title: 'Monsoon Humidity Mould Outbreak',
+    category: 'Health',
+    isNegative: true,
+    triggerOnce: true,
+    description:
+      'Two straight weeks of northeast monsoon rain turn your bedroom damp—you open your wardrobe to find fuzzy mould spreading across your clothes and wall.',
+    weight: 9,
+    choices: [
+      {
+        id: 'buy_dehumidifier_packs',
+        label: 'Buy anti-mould spray, charcoal absorbers, and wash everything ($55)',
+        hint: '-$55 cash, -1 AP, -8 Energy, +5 Stress',
+        requireCash: 55,
+        resolve: () => ({
+          narrative:
+            'Scrubbing walls and running three laundry cycles eats your afternoon and $55, but the air finally smells fresh again.',
+          cashDelta: -55,
+          timeDelta: -1,
+          energyDelta: -8,
+          stressDelta: 5,
+        }),
+      },
+      {
+        id: 'wipe_lightly_ignore',
+        label: 'Wipe the worst spots with a wet cloth and leave it for later',
+        hint: '-12 Health, +10 Stress, -6 Happiness',
+        resolve: () => ({
+          narrative:
+            'Sleeping in a musty room leaves your throat scratchy and triggers a nagging cough.',
+          healthDelta: -12,
+          stressDelta: 10,
+          happinessDelta: -6,
         }),
       },
     ],

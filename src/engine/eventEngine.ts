@@ -17,13 +17,23 @@ import { applyStatsDelta, getEffectiveReputation } from './characterEngine';
 import type { RngFn } from './economyEngine';
 import { getMaxStorageCapacity, getUsedStorage } from './inventoryEngine';
 
+const MUTUALLY_EXCLUSIVE_FESTIVAL_EVENT_IDS = new Set([
+  'ev_deepavali_colleague_invite',
+  'ev_hari_raya_colleague_invite',
+  'ev_cny_colleague_invite',
+]);
+
 export function pickRandomEvent(
   state: GameState,
   rng: RngFn = Math.random,
   options?: { excludeLocationEvents?: boolean; locationOnly?: boolean; excludeIds?: Set<string> }
 ): GameEventDef | null {
+  const sawFestivalInvite = state.seenEventIds.some((id) =>
+    MUTUALLY_EXCLUSIVE_FESTIVAL_EVENT_IDS.has(id)
+  );
   const candidates = GAME_EVENTS.filter((ev) => {
     if (ev.weight <= 0) return false;
+    if (sawFestivalInvite && MUTUALLY_EXCLUSIVE_FESTIVAL_EVENT_IDS.has(ev.id)) return false;
     const isLocationEvent = Boolean(ev.locations && ev.locations.length > 0);
     if (options?.excludeLocationEvents && isLocationEvent) return false;
     if (options?.locationOnly && !isLocationEvent) return false;
