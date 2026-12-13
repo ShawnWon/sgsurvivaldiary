@@ -3058,6 +3058,28 @@ export const EVENTS_ZH: Record<
       },
     },
   },
+  ev_sg_enabling_village_volunteer: {
+    title: '新协立综合设施周末义工活动',
+    description:
+      '社区义工团邀请你周六上午前往红山的新协立综合设施做义工——协助共融艺术工作坊、陪伴残障人士交流，并在社会企业咖啡馆帮忙。',
+    choices: {
+      volunteer_full_morning: {
+        label: '挽起袖子全程投入共融艺术工作坊义工服务',
+        hint: '-10 精力，+12 心情，-10 压力，+8 声望，+2 技能',
+        narrative: '真诚的笑容、手绘帆布袋与温暖的感谢让你意识到新加坡不只有账单与业绩，内心被满满的善意填满。',
+      },
+      support_craft_bazaar: {
+        label: '花 15 新元支持义卖市集手作，和创作者们聊聊',
+        hint: '-15 现金，+8 心情，-6 压力，+5 声望',
+        narrative: '你挑了一个精致的手绘收纳袋，还和创作者们喝着冰咖啡聊得十分投缘。',
+      },
+      share_flyer_rest: {
+        label: '在朋友圈帮忙转发义工招募海报，留在家休整',
+        hint: '+6 精力，+2 心情',
+        narrative: '有两位朋友看到你的转发报了名，你也在家舒舒服服休息了一个上午。',
+      },
+    },
+  },
 };
 
 export const NEWS_ZH: string[] = [

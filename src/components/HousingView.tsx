@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { HOUSING_ORDER, ROOM_GEAR } from '../data/items';
 import { getDailyExpensesBreakdown } from '../engine/economyEngine';
 import { getGearLocalized, getHousingLocalized, getLifestyleLocalized } from '../i18n/localize';
@@ -17,6 +17,8 @@ interface HousingViewProps {
     mobile?: MobilePlanTier;
     dailyRemittance?: number;
   }) => void;
+  guideStep?: 0 | 1 | 2 | 3 | null;
+  onChangeGuideStep?: (step: 0 | 1 | 2 | 3 | null) => void;
 }
 
 type HousingSubTab = 'lifestyle' | 'housing' | 'gear';
@@ -27,11 +29,34 @@ export const HousingView: React.FC<HousingViewProps> = ({
   onUpgradeHousing,
   onBuyGear,
   onUpdateLifestyle,
+  guideStep = null,
+  onChangeGuideStep,
 }) => {
   const [subTab, setSubTab] = useState<HousingSubTab>('lifestyle');
   const t = UI_STRINGS[lang];
   const expenses = getDailyExpensesBreakdown(state);
   const life = getLifestyleLocalized(lang);
+
+  useEffect(() => {
+    if (guideStep === 0) setSubTab('lifestyle');
+    else if (guideStep === 1) setSubTab('housing');
+    else if (guideStep === 2) setSubTab('gear');
+  }, [guideStep]);
+
+  const guideMessages: Record<0 | 1 | 2, string> = {
+    0:
+      lang === 'zh'
+        ? '在这里调整每日餐饮、通勤方式与话费/汇款预算，平衡开销与状态。'
+        : 'Adjust your daily meals, commute mode, and mobile/remittance budget here.',
+    1:
+      lang === 'zh'
+        ? '查看或切换住宿档次：更便宜的房源能省下大量每日房租，升级房源则提升精力恢复与储物格。'
+        : 'Review or switch your housing tier—cheaper rooms save daily rent, while upgrades boost recovery & storage.',
+    2:
+      lang === 'zh'
+        ? '添置风扇、电饭煲、储物架等房间装备，长期省钱并改善每晚睡眠恢复。'
+        : 'Buy room gear like fans, rice cookers, or racks for extra storage and better nightly recovery.',
+  };
 
   return (
     <div className="win-panel overflow-hidden">
@@ -45,7 +70,7 @@ export const HousingView: React.FC<HousingViewProps> = ({
               subTab === 'lifestyle'
                 ? 'bg-white text-rose-600 border-slate-200 shadow-[0_-1px_4px_rgba(15,23,42,0.04)]'
                 : 'bg-slate-100/80 text-slate-600 border-transparent hover:text-slate-900'
-            }`}
+            } ${guideStep === 0 ? 'ring-2 ring-amber-400' : ''}`}
           >
             <Sliders className="w-4 h-4" />
             <span>{t.tabLifestyle}</span>
@@ -58,7 +83,7 @@ export const HousingView: React.FC<HousingViewProps> = ({
               subTab === 'housing'
                 ? 'bg-white text-teal-700 border-slate-200 shadow-[0_-1px_4px_rgba(15,23,42,0.04)]'
                 : 'bg-slate-100/80 text-slate-600 border-transparent hover:text-slate-900'
-            }`}
+            } ${guideStep === 1 ? 'ring-2 ring-amber-400' : ''}`}
           >
             <Home className="w-4 h-4" />
             <span>{t.tabAccommodation}</span>
@@ -71,7 +96,7 @@ export const HousingView: React.FC<HousingViewProps> = ({
               subTab === 'gear'
                 ? 'bg-white text-rose-600 border-slate-200 shadow-[0_-1px_4px_rgba(15,23,42,0.04)]'
                 : 'bg-slate-100/80 text-slate-600 border-transparent hover:text-slate-900'
-            }`}
+            } ${guideStep === 2 ? 'ring-2 ring-amber-400' : ''}`}
           >
             <ShoppingCart className="w-4 h-4" />
             <span>{t.tabRoomGear}</span>
@@ -86,6 +111,36 @@ export const HousingView: React.FC<HousingViewProps> = ({
           {t.perDay}
         </span>
       </div>
+
+      {/* Inline Speech-Bubble Guide Banner (never overflows any screen width) */}
+      {(guideStep === 0 || guideStep === 1 || guideStep === 2) && onChangeGuideStep && (
+        <div className="px-4 pt-3">
+          <div className="rounded-2xl bg-slate-900 text-white border-2 border-amber-400 shadow-lg px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 animate-toast-pop">
+            <div className="space-y-0.5 min-w-0">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-amber-300">
+                {lang === 'zh' ? `新手引导 (${guideStep + 1}/4)` : `Quick Guide (${guideStep + 1}/4)`}
+              </div>
+              <p className="text-xs leading-relaxed text-slate-100">{guideMessages[guideStep]}</p>
+            </div>
+            <div className="flex items-center gap-3 shrink-0 self-end sm:self-center">
+              <button
+                type="button"
+                onClick={() => onChangeGuideStep(null)}
+                className="text-[11px] text-slate-400 hover:text-white cursor-pointer"
+              >
+                {lang === 'zh' ? '跳过' : 'Skip'}
+              </button>
+              <button
+                type="button"
+                onClick={() => onChangeGuideStep((guideStep + 1) as 1 | 2 | 3)}
+                className="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold cursor-pointer"
+              >
+                {lang === 'zh' ? '下一步 →' : 'Next →'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Tab 1: Daily Lifestyle */}
       {subTab === 'lifestyle' && (

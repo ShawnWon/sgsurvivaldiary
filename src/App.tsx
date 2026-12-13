@@ -122,6 +122,7 @@ export default function App() {
   const [saveFeedback, setSaveFeedback] = useState<string | null>(null);
   const [showNightModal, setShowNightModal] = useState(false);
   const [showFullApEndConfirm, setShowFullApEndConfirm] = useState(false);
+  const [housingGuideStep, setHousingGuideStep] = useState<0 | 1 | 2 | 3 | null>(null);
   const [sunriseAnim, setSunriseAnim] = useState<{ id: number; day: number } | null>(null);
   const [achievementQueue, setAchievementQueue] = useState<UnlockedAchievementInfo[]>([]);
   const [workAnim, setWorkAnim] = useState<{ id: number; text: string } | null>(null);
@@ -366,6 +367,7 @@ export default function App() {
     saveLastPlayerName(fresh.playerName);
     setGameState(fresh);
     setActiveTab('housing');
+    setHousingGuideStep(0);
     setShowNightModal(false);
     notify(t.welcomeToast, 'ok');
     saveGameToStorage(fresh);
@@ -1105,17 +1107,49 @@ export default function App() {
               className="w-full max-w-6xl max-h-[90vh] win-panel overflow-hidden flex flex-col shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="win-titlebar px-5 py-3 flex items-center justify-between shrink-0">
+              <div className="win-titlebar px-5 py-3 flex items-center justify-between shrink-0 relative">
                 <div className="font-bold text-sm sm:text-base">{t.nav[activeTab]}</div>
-                <button
-                  type="button"
-                  aria-label={t.closeBtn}
-                  onClick={() => setActiveTab(null)}
-                  className="bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-lg px-3 py-1 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                  <span>{t.closeBtn}</span>
-                </button>
+                <div className="relative">
+                  <button
+                    type="button"
+                    aria-label={t.closeBtn}
+                    onClick={() => {
+                      setHousingGuideStep(null);
+                      setActiveTab(null);
+                    }}
+                    className={`bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-lg px-3 py-1 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer ${
+                      activeTab === 'housing' && housingGuideStep === 3
+                        ? 'ring-2 ring-amber-400 bg-amber-400/25'
+                        : ''
+                    }`}
+                  >
+                    <X className="w-4 h-4" />
+                    <span>{t.closeBtn}</span>
+                  </button>
+
+                  {activeTab === 'housing' && housingGuideStep === 3 && (
+                    <div className="absolute right-0 top-full mt-2.5 z-50 w-60 sm:w-72 max-w-[calc(100vw-2.5rem)] rounded-2xl bg-slate-900 text-white border-2 border-amber-400 shadow-2xl p-3 text-left animate-toast-pop">
+                      <div className="absolute -top-2 right-6 w-3.5 h-3.5 bg-slate-900 border-l-2 border-t-2 border-amber-400 rotate-45" />
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-amber-300 mb-1">
+                        {lang === 'zh' ? '新手引导 (4/4)' : 'Quick Guide (4/4)'}
+                      </div>
+                      <p className="text-xs leading-relaxed text-slate-100">
+                        {lang === 'zh'
+                          ? '初始设置确认完毕后，点击这里的「关闭」按钮即可正式开启你的第一天！'
+                          : 'Once you finish reviewing your initial setup, click Close here to start Day 1!'}
+                      </p>
+                      <div className="mt-2.5 flex justify-end">
+                        <button
+                          type="button"
+                          onClick={() => setHousingGuideStep(null)}
+                          className="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-bold cursor-pointer"
+                        >
+                          {lang === 'zh' ? '知道了 ✓' : 'Got it ✓'}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
 
               <main className="p-3 sm:p-5 overflow-y-auto flex-1 bg-slate-50/70">
@@ -1155,6 +1189,8 @@ export default function App() {
                     onUpgradeHousing={handleUpgradeHousing}
                     onBuyGear={handleBuyGear}
                     onUpdateLifestyle={handleUpdateLifestyle}
+                    guideStep={housingGuideStep}
+                    onChangeGuideStep={setHousingGuideStep}
                   />
                 )}
                 {activeTab === 'bank' && (

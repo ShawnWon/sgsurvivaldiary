@@ -5329,4 +5329,54 @@ export const GAME_EVENTS: GameEventDef[] = [
       },
     ],
   },
+  {
+    id: 'ev_sg_enabling_village_volunteer',
+    title: 'Volunteering at SG Enable’s Enabling Village',
+    category: 'Social',
+    triggerOnce: true,
+    description:
+      'A community group invites you to spend a sunny Saturday morning volunteering at Enabling Village in Redhill—assisting with an inclusive art workshop, befriending persons with disabilities, and helping at the social-enterprise cafe.',
+    weight: 8,
+    choices: [
+      {
+        id: 'volunteer_full_morning',
+        label: 'Roll up your sleeves and volunteer for the inclusive workshop',
+        hint: '-10 Energy, +12 Happiness, -10 Stress, +8 Reputation, +2 Skills',
+        resolve: () => ({
+          narrative:
+            'Warm smiles, hand-painted tote bags, and genuine gratitude remind you that Singapore is more than just bills and KPIs—your heart feels completely full.',
+          energyDelta: -10,
+          happinessDelta: 12,
+          stressDelta: -10,
+          reputationDelta: 8,
+          skillsDelta: 2,
+        }),
+      },
+      {
+        id: 'support_craft_bazaar',
+        label: 'Buy $15 of handmade crafts from the artisans and cheer them on',
+        hint: '-$15 cash, +8 Happiness, -6 Stress, +5 Reputation',
+        requireCash: 15,
+        resolve: () => ({
+          narrative:
+            'You pick up a charming hand-painted pouch and share a lovely conversation with the artists over iced kopi.',
+          cashDelta: -15,
+          happinessDelta: 8,
+          stressDelta: -6,
+          reputationDelta: 5,
+        }),
+      },
+      {
+        id: 'share_flyer_rest',
+        label: 'Share the volunteer call on your socials and recharge at home',
+        hint: '+6 Energy, +2 Happiness',
+        resolve: () => ({
+          narrative:
+            'Two friends sign up from your post, and you get a peaceful morning of rest.',
+          energyDelta: 6,
+          happinessDelta: 2,
+        }),
+      },
+    ],
+  },
 ];
