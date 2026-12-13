@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { CHARACTERS } from '../data/characters';
 import { HOUSING_ORDER, ROOM_GEAR } from '../data/items';
 import { getDailyExpensesBreakdown } from '../engine/economyEngine';
 import { getGearLocalized, getHousingLocalized, getLifestyleLocalized } from '../i18n/localize';
@@ -36,6 +37,7 @@ export const HousingView: React.FC<HousingViewProps> = ({
   const t = UI_STRINGS[lang];
   const expenses = getDailyExpensesBreakdown(state);
   const life = getLifestyleLocalized(lang);
+  const minRemittance = CHARACTERS[state.characterId]?.dailyRemittanceObligation ?? 0;
 
   useEffect(() => {
     if (guideStep === 0) setSubTab('lifestyle');
@@ -250,13 +252,20 @@ export const HousingView: React.FC<HousingViewProps> = ({
               </div>
               <input
                 type="range"
-                min={0}
+                min={minRemittance}
                 max={80}
                 step={5}
-                value={state.lifestyle.dailyRemittance}
+                value={Math.max(minRemittance, state.lifestyle.dailyRemittance)}
                 onChange={(e) => onUpdateLifestyle({ dailyRemittance: Number(e.target.value) })}
                 className="w-full accent-rose-600 cursor-pointer"
               />
+              {minRemittance > 0 && (
+                <div className="text-[11px] text-amber-700 font-medium mt-1">
+                  {lang === 'zh'
+                    ? `最低需每日汇款 $${minRemittance} 补贴家用。`
+                    : `Minimum $${minRemittance}/day required to support family back home.`}
+                </div>
+              )}
             </div>
           </div>
         </div>

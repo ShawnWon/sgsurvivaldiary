@@ -270,11 +270,17 @@ export function updateLifestyle(
     dailyRemittance: number;
   }>
 ): GameState {
+  const minRemittance = CHARACTERS[state.characterId]?.dailyRemittanceObligation ?? 0;
+  const nextRemittance =
+    patch.dailyRemittance !== undefined
+      ? Math.max(minRemittance, Math.min(80, Math.round(patch.dailyRemittance)))
+      : Math.max(minRemittance, state.lifestyle.dailyRemittance);
   return {
     ...state,
     lifestyle: {
       ...state.lifestyle,
       ...patch,
+      dailyRemittance: nextRemittance,
     },
   };
 }
