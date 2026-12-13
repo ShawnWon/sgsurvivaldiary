@@ -43,6 +43,7 @@ export const GAME_EVENTS: GameEventDef[] = [
     id: 'ev_cai_fan_paradise',
     title: 'The $3.50 Cai Fan Miracle',
     category: 'Funny',
+    requireUnlockedNpcId: 'mei_ling',
     description:
       'Mei Ling drags you down an unassuming HDB corridor to a hidden economy-rice stall. Two veg, one generous ladle of braised pork, and curry gravy — all for $3.50. Your worldview shifts.',
     weight: 10,
@@ -173,6 +174,7 @@ export const GAME_EVENTS: GameEventDef[] = [
     id: 'ev_moving_chicken_rice',
     title: 'Paid in Chicken Rice',
     category: 'Funny',
+    requireUnlockedNpcId: 'mateo',
     description:
       'An acquaintance asks if you can spend your Saturday afternoon helping them move four wardrobes and 18 boxes. "Can belanja you roasted chicken rice after!"',
     weight: 8,
@@ -330,6 +332,7 @@ export const GAME_EVENTS: GameEventDef[] = [
     id: 'ev_below_market_find',
     title: 'Clearance Crate Treasure!',
     category: 'Financial',
+    requireUnlockedNpcId: 'chloe',
     description:
       'A small shop shutting down near your block is clearing unopened GaN chargers and phone accessories at half price—cash only, right now.',
     weight: 9,
@@ -487,6 +490,7 @@ export const GAME_EVENTS: GameEventDef[] = [
     id: 'ev_supper_invite',
     title: 'Late-Night Prata & Teh Tarik Invite',
     category: 'Social',
+    requireUnlockedNpcId: 'mei_ling',
     description:
       'After a long day, local colleagues ask: "Eh, going Jalan Kayu / Geylang for supper lah. Come or not?" Your wallet whispers no, your soul whispers yes.',
     weight: 10,
@@ -594,6 +598,7 @@ export const GAME_EVENTS: GameEventDef[] = [
     id: 'ev_homesickness',
     title: 'The Quiet Sunday Homesickness Wave',
     category: 'Social',
+    requireUnlockedNpcId: 'auntie_lim',
     allowedCharacters: [
       'malaysian',
       'indian_it',
@@ -639,6 +644,7 @@ export const GAME_EVENTS: GameEventDef[] = [
     id: 'ev_helpful_contact',
     title: 'Connection at the MRT Queue',
     category: 'Social',
+    requireUnlockedNpcId: 'chloe',
     description:
       'During a minor train delay, you help a stressed-out stranger retrieve a dropped folder of design boards. Turns out they run freelance projects nearby.',
     weight: 7,
@@ -678,6 +684,7 @@ export const GAME_EVENTS: GameEventDef[] = [
     description:
       'Your supervisor asks if you can stay late to rescue an urgent client shipment/report. Overtime pays well—if your energy holds.',
     requireEmployed: true,
+    requireUnlockedNpcId: 'bernard',
     weight: 9,
     choices: [
       {
@@ -758,6 +765,7 @@ export const GAME_EVENTS: GameEventDef[] = [
     id: 'ev_freelance_commission',
     title: 'Surprise Side Commission',
     category: 'Career',
+    requireUnlockedNpcId: 'kelvin',
     description:
       'An acquaintance running a small neighbourhood cafe needs someone to fix their menu/spreadsheet/site urgently tonight for $110.',
     weight: 8,
@@ -839,6 +847,7 @@ export const GAME_EVENTS: GameEventDef[] = [
     title: '2 AM Mustafa Shopping Spiral',
     category: 'Funny',
     locations: ['little_india'],
+    requireUnlockedNpcId: 'muthu',
     description:
       'You walked into Mustafa Centre for a $3 toothbrush and emerged holding bulk chocolates, a voltage adapter, and a surprisingly well-priced appliance.',
     weight: 11,
@@ -912,6 +921,7 @@ export const GAME_EVENTS: GameEventDef[] = [
     title: 'Causeway Queue Intel',
     category: 'Financial',
     locations: ['woodlands'],
+    requireUnlockedNpcId: 'mei_ling',
     description:
       'Cross-border shoppers outside Woodlands MRT are offloading unopened Malaysian biscuits and supplements because their bags are too heavy.',
     weight: 11,
@@ -947,6 +957,7 @@ export const GAME_EVENTS: GameEventDef[] = [
     title: 'Raffles Place Elevator Pitch',
     category: 'Career',
     locations: ['raffles_place', 'marina_bay'],
+    requireUnlockedNpcId: 'bernard',
     description:
       'While waiting for coffee in a CBD lobby, a startup director asks what you do in Singapore.',
     weight: 10,
@@ -1021,7 +1032,8 @@ export const GAME_EVENTS: GameEventDef[] = [
     id: 'my_causeway_jam',
     title: 'Causeway Two-Hour Crawl',
     category: 'Funny',
-    allowedCharacters: ['malaysian'],
+    allowedCharacters: ['malaysian', 'local_grad'],
+    requireHousing: 'jb_commute_flat',
     description:
       'Morning traffic across the Causeway stalls past Woodlands Checkpoint, and your supervisor texts asking for an ETA.',
     weight: 10,
@@ -1106,6 +1118,7 @@ export const GAME_EVENTS: GameEventDef[] = [
     title: '2 AM Production Pager Alert',
     category: 'Career',
     allowedCharacters: ['indian_it'],
+    requireUnlockedNpcId: 'raju',
     description:
       'Your regional cluster throws memory spikes right before a client review, and Slack lights up asking who can jump on the incident bridge.',
     weight: 10,
@@ -1196,6 +1209,7 @@ export const GAME_EVENTS: GameEventDef[] = [
     title: 'Lucky Plaza Strong Exchange Window',
     category: 'Financial',
     allowedCharacters: ['filipino_service'],
+    requireUnlockedNpcId: 'mateo',
     description:
       'Remittance counters at Lucky Plaza post a rare spike in the peso rate just as school fees and family bills come due back home.',
     weight: 10,
@@ -1247,6 +1261,7 @@ export const GAME_EVENTS: GameEventDef[] = [
     title: 'Sunday Lawn Potluck & Jam',
     category: 'Social',
     allowedCharacters: ['filipino_service'],
+    requireUnlockedNpcId: 'mateo',
     description:
       'After six straight shifts on your feet, community friends invite you to an afternoon picnic with acoustic guitar, adobo, and karaoke.',
     weight: 10,
@@ -1421,6 +1436,7 @@ export const GAME_EVENTS: GameEventDef[] = [
     title: 'Kampong Glam Boutique Coffee Pitch',
     category: 'Career',
     allowedCharacters: ['european_expat'],
+    requireUnlockedNpcId: 'chloe',
     description:
       'A creative founder Chloe introduced you to asks for a fast brand moodboard deck over flat whites along Haji Lane.',
     weight: 10,
@@ -1632,6 +1648,7 @@ export const GAME_EVENTS: GameEventDef[] = [
     title: 'Cloud Certification Exam Window',
     category: 'Career',
     allowedCharacters: ['indian_it'],
+    requireUnlockedNpcId: 'raju',
     description:
       'Your engineering lead announces subsidized exam slots for a cloud architecture certification expiring at the end of the month.',
     weight: 10,
@@ -1682,6 +1699,7 @@ export const GAME_EVENTS: GameEventDef[] = [
     title: 'Sunday Kallang Tennis-Ball Cricket',
     category: 'Health',
     allowedCharacters: ['indian_it'],
+    requireUnlockedNpcId: 'muthu',
     description:
       'Neighbors from Serangoon Road book a dawn open-field match near Kallang before the afternoon sun gets brutal.',
     weight: 10,
@@ -1723,6 +1741,7 @@ export const GAME_EVENTS: GameEventDef[] = [
     title: 'Tour Group Check-In Crunch',
     category: 'Career',
     allowedCharacters: ['filipino_service'],
+    requireUnlockedNpcId: 'mateo',
     description:
       'Two tour buses arrive ahead of schedule during a short-staffed afternoon, filling the lobby with tired travelers.',
     weight: 10,
@@ -1761,6 +1780,7 @@ export const GAME_EVENTS: GameEventDef[] = [
     title: 'Payday Karaoke & Skewers Night',
     category: 'Social',
     allowedCharacters: ['filipino_service'],
+    requireUnlockedNpcId: 'mateo',
     description:
       'Your Paya Lebar circle books a cozy karaoke room for grilled skewers, pancit noodles, and classic power ballads.',
     weight: 10,
@@ -1849,6 +1869,7 @@ export const GAME_EVENTS: GameEventDef[] = [
     title: 'Campus Club & Case Comp Rush',
     category: 'Social',
     allowedCharacters: ['intl_student'],
+    requireUnlockedNpcId: 'kelvin',
     description:
       'Student club booths line the concourse, recruiting coordinators for an inter-university startup showcase with industry judges.',
     weight: 10,
@@ -1968,6 +1989,7 @@ export const GAME_EVENTS: GameEventDef[] = [
     title: 'Boat Quay Creative Agency Mixer',
     category: 'Social',
     allowedCharacters: ['european_expat'],
+    requireUnlockedNpcId: 'chloe',
     description:
       'Chloe forwards an invite to a breezy riverside agency mixer where independent founders trade briefs and referrals.',
     weight: 10,
@@ -2055,6 +2077,7 @@ export const GAME_EVENTS: GameEventDef[] = [
     title: 'Mastering the Kopitiam Uncle Test',
     category: 'Funny',
     allowedCharacters: ['european_expat'],
+    requireUnlockedNpcId: 'bernard',
     description:
       'Refusing to pay $8 for another boutique flat white, you step up to a brisk neighborhood kopi stall to test your local vocabulary.',
     weight: 10,
@@ -2374,6 +2397,7 @@ export const GAME_EVENTS: GameEventDef[] = [
     title: 'Poly / Uni Alumni Referral Ping',
     category: 'Career',
     allowedCharacters: ['local_grad'],
+    requireUnlockedNpcId: 'kelvin',
     description:
       'A senior from your capstone group messages the alumni Telegram chat asking for reliable grads to interview or help on short sprints.',
     weight: 10,
@@ -3830,28 +3854,37 @@ export const GAME_EVENTS: GameEventDef[] = [
     locations: ['marina_bay'],
     isNegative: true,
     description:
-      'Exhausted and desperate for a shortcut, you wander under the glowing chandeliers of the Marina Bay casino floor. A single dice roll decides how badly your wallet bleeds tonight.',
+      'Passing by the glowing chandeliers of the Marina Bay casino floor at night, the clatter of chips tempts you to try your luck. Will you roll the dice or walk away?',
     weight: 20,
     choices: [
       {
         id: 'roll_casino_dice',
-        label: '🎲 Roll the casino dice and face the damage',
-        hint: 'Randomly lose 1/3, 1/2, or all cash in hand',
+        label: '🎲 Step up to the table and gamble tonight',
+        hint: 'High-stakes gamble with your cash in hand',
         resolve: ({ cash }) => {
           const r = Math.random();
-          if (r < 0.45) {
-            const loss = Math.round(cash / 3);
+          if (r < 0.33) {
+            const win = Math.round(cash * 0.1);
             return {
-              narrative: `🎲 Dice rolled [2]: You force yourself away from the table $${loss} lighter (1/3 of your cash gone).`,
-              cashDelta: -loss,
-              stressDelta: 8,
-              happinessDelta: -5,
+              narrative: `🎲 Lucky streak! You cash out $${win} ahead (+10% cash in hand) before the dealer heats up.`,
+              cashDelta: win,
+              stressDelta: -4,
+              happinessDelta: 6,
             };
           }
-          if (r < 0.8) {
-            const loss = Math.round(cash / 2);
+          if (r < 0.66) {
+            const loss = Math.round(cash * 0.1);
             return {
-              narrative: `🎲 Dice rolled [4]: Chasing your losses at roulette costs you $${loss}—half your cash in hand vanishes.`,
+              narrative: `🎲 Cold table: You step back $${loss} lighter (-10% cash in hand). Could have been worse.`,
+              cashDelta: -loss,
+              stressDelta: 5,
+              happinessDelta: -4,
+            };
+          }
+          if (r < 0.99) {
+            const loss = Math.round(cash * 0.5);
+            return {
+              narrative: `🎲 Brutal tilt! Chasing your losses at roulette costs you $${loss}—half your cash in hand vanishes.`,
               cashDelta: -loss,
               stressDelta: 12,
               happinessDelta: -9,
@@ -3860,13 +3893,24 @@ export const GAME_EVENTS: GameEventDef[] = [
           return {
             narrative:
               cash > 0
-                ? `🎲 Dice rolled [6]: Snake eyes on an all-in tilt—the dealer sweeps away all $${cash} from your wallet.`
-                : '🎲 Dice rolled [6]: Your pockets are already empty, so security politely escorts you toward the MRT exit.',
-            cashDelta: -cash,
-            stressDelta: 18,
-            happinessDelta: -15,
+                ? `🎰 JACKPOT! Against 1% odds you hit a massive run and double your wallet (+$${cash} cash)!`
+                : '🎰 You hit a lucky streak on free promo chips, though with $0 cash on hand there was nothing to double.',
+            cashDelta: cash,
+            stressDelta: -12,
+            happinessDelta: 18,
           };
         },
+      },
+      {
+        id: 'walk_away_casino',
+        label: 'Walk away and enjoy the Marina Bay night breeze instead',
+        hint: '$0 spent, -2 Stress, +2 Happiness',
+        resolve: () => ({
+          narrative:
+            'You turn away from the flashing tables and stroll along the waterfront—your wallet stays completely safe.',
+          stressDelta: -2,
+          happinessDelta: 2,
+        }),
       },
     ],
   },
@@ -4118,7 +4162,7 @@ export const GAME_EVENTS: GameEventDef[] = [
     triggerOnce: true,
     description:
       'Impressed by your growing skills and rock-solid workplace reputation, HR calls you into the glass meeting room: "Management wants to sponsor your upgrade from Work Permit / S Pass to an Employment Pass!"',
-    weight: 10,
+    weight: 80,
     choices: [
       {
         id: 'accept_ep_upgrade',
@@ -4264,6 +4308,488 @@ export const GAME_EVENTS: GameEventDef[] = [
           unlockNpcId: 'uncle_ah_hock',
           npcId: 'uncle_ah_hock',
           npcRelDelta: 12,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_mrt_morning_poem',
+    title: 'Poem on the Morning MRT',
+    category: 'Social',
+    requireTransport: 'mrt_bus',
+    description:
+      'Packed into the morning MRT carriage, you look up at the in-train poem panel and read: "In twilight\'s gentle shade, A grace both old and new emerges; Wisdom blossoms, Life ahead still holds wonders." For a brief moment, the rush-hour noise softens.',
+    weight: 7,
+    choices: [
+      {
+        id: 'savor_poem_reflect',
+        label: 'Read it twice, take a deep breath, and carry the calm into your day',
+        hint: '-8 Stress, +8 Happiness, +2 Skills',
+        resolve: () => ({
+          narrative:
+            'You pocket your phone and watch the skyline glide past the MRT window, feeling unexpectedly grounded.',
+          stressDelta: -8,
+          happinessDelta: 8,
+          skillsDelta: 2,
+        }),
+      },
+      {
+        id: 'snap_photo_share',
+        label: 'Snap a photo of the poem and share it with your friends',
+        hint: '-4 Stress, +6 Happiness, +3 Reputation',
+        resolve: () => ({
+          narrative:
+            'Several friends reply that they needed those exact words this morning too.',
+          stressDelta: -4,
+          happinessDelta: 6,
+          reputationDelta: 3,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_east_coast_park_bbq',
+    title: 'Weekend BBQ at East Coast Park',
+    category: 'Social',
+    description:
+      'Friends booked an East Coast Park BBQ pit by the sea breeze! Satay, sambal stingray, and chicken wings are sizzling over charcoal while cargo ships twinkle on the horizon.',
+    weight: 8,
+    choices: [
+      {
+        id: 'chip_in_bbq_feast',
+        label: 'Chip in $18 for satay, sambal stingray & cold drinks and grill till late',
+        hint: '-$18 cash, +12 Happiness, -12 Stress, +6 Energy, +4 Reputation',
+        requireCash: 18,
+        resolve: () => ({
+          narrative:
+            'Smoky hair, full stomach, and loud laughter by the waves—pure Singapore weekend therapy.',
+          cashDelta: -18,
+          happinessDelta: 12,
+          stressDelta: -12,
+          energyDelta: 6,
+          reputationDelta: 4,
+        }),
+      },
+      {
+        id: 'volunteer_fire_starter',
+        label: 'Skip chipping in cash—volunteer to fan the charcoal & grill for everyone',
+        hint: '-6 Energy, +8 Happiness, -6 Stress, +6 Reputation',
+        resolve: () => ({
+          narrative:
+            'You heroically conquer the stubborn charcoal pit in 10 minutes flat; everyone crowns you Pit Master.',
+          energyDelta: -6,
+          happinessDelta: 8,
+          stressDelta: -6,
+          reputationDelta: 6,
+        }),
+      },
+      {
+        id: 'skip_bbq_save_cash',
+        label: 'Politely pass this time to rest and protect your budget',
+        hint: '+5 Energy, -2 Stress',
+        resolve: () => ({
+          narrative:
+            'You send your regards in the group chat and enjoy a quiet, zero-spend evening at home.',
+          energyDelta: 5,
+          stressDelta: -2,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_rail_corridor_hike',
+    title: 'Morning Hike Along the Rail Corridor',
+    category: 'Health',
+    description:
+      "A crisp morning breeze invites you onto Singapore's lush green Rail Corridor—passing the old Bukit Timah Railway Station, rusty steel truss bridges, and chirping hornbills above the canopy.",
+    weight: 8,
+    choices: [
+      {
+        id: 'hike_full_corridor',
+        label: 'Power-hike the full 10 km stretch past the steel truss bridge',
+        hint: '-10 Energy, +10 Health, -12 Stress, +9 Happiness',
+        resolve: () => ({
+          narrative:
+            'Your shirt is soaked through by the end, yet your mind feels clearer than it has all month.',
+          energyDelta: -10,
+          healthDelta: 10,
+          stressDelta: -12,
+          happinessDelta: 9,
+        }),
+      },
+      {
+        id: 'stroll_and_kopi',
+        label: 'Take an easy stroll to Bukit Timah Station and grab a $4 iced kopi',
+        hint: '-$4 cash, -3 Energy, +4 Health, -7 Stress, +6 Happiness',
+        requireCash: 4,
+        resolve: () => ({
+          narrative:
+            'Golden light through the trees plus an ice-cold kopi peng—zero rush, pure heartland peace.',
+          cashDelta: -4,
+          energyDelta: -3,
+          healthDelta: 4,
+          stressDelta: -7,
+          happinessDelta: 6,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_meet_muthu_tekka',
+    title: "Warm Welcome at Muthu's Tekka Stall",
+    category: 'Social',
+    description:
+      'As you sit down with your crispy prata and frothy teh tarik at Tekka Centre, the cheerful stall owner slides over an extra ladle of fish curry with a booming laugh: "Enjoy the meal, friend! I\'m Muthu—whenever you\'re hungry or tired in Little India, come find me!"',
+    weight: 0,
+    choices: [
+      {
+        id: 'exchange_contact_muthu',
+        label: 'Thank Muthu warmly and save his number in your Contacts',
+        hint: '+6 Happiness, -4 Stress, Unlock Contact: Muthu',
+        resolve: () => ({
+          narrative:
+            'Muthu beams and waves from behind the hot griddle—you now have a warm friend in Little India!',
+          happinessDelta: 6,
+          stressDelta: -4,
+          unlockNpcId: 'muthu',
+          npcId: 'muthu',
+          npcRelDelta: 5,
+        }),
+      },
+      {
+        id: 'praise_teh_tarik',
+        label: 'Praise his teh tarik foam and chat about Little India life',
+        hint: '+4 Happiness, +3 Reputation, -3 Stress, Unlock Contact: Muthu',
+        resolve: () => ({
+          narrative:
+            'Muthu laughs proudly and shares his favourite Little India tips as you add him to your Contacts!',
+          happinessDelta: 4,
+          reputationDelta: 3,
+          stressDelta: -3,
+          unlockNpcId: 'muthu',
+          npcId: 'muthu',
+          npcRelDelta: 8,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_meet_mei_ling_woodlands',
+    title: 'Familiar Face at Woodlands Kopitiam',
+    category: 'Social',
+    description:
+      'Stopping by a bustling Woodlands coffeeshop near the MRT, you spot a friendly Malaysian commuter waving you over to share her table: "Eh, I think I\'ve seen you around Woodlands before! I\'m Mei Ling—sit down, let\'s kopi and chat!"',
+    weight: 0,
+    choices: [
+      {
+        id: 'share_kopi_mei_ling',
+        label: 'Share a $3 kopi with Mei Ling and swap Singapore survival tips',
+        hint: '-$3 cash, +6 Happiness, -4 Stress, Unlock Contact: Mei Ling',
+        requireCash: 3,
+        resolve: () => ({
+          narrative:
+            'Over kopi-C kosong, Mei Ling shares her best heartland bargains and saves her number in your phone!',
+          cashDelta: -3,
+          happinessDelta: 6,
+          stressDelta: -4,
+          unlockNpcId: 'mei_ling',
+          npcId: 'mei_ling',
+          npcRelDelta: 8,
+        }),
+      },
+      {
+        id: 'chat_save_contact_mei_ling',
+        label: 'Chat briefly and exchange contacts before heading out',
+        hint: '+4 Happiness, -2 Stress, Unlock Contact: Mei Ling',
+        resolve: () => ({
+          narrative:
+            'Mei Ling grins warmly as you exchange numbers: "Next time you\'re in Woodlands, text me lah!"',
+          happinessDelta: 4,
+          stressDelta: -2,
+          unlockNpcId: 'mei_ling',
+          npcId: 'mei_ling',
+          npcRelDelta: 5,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_meet_mateo_paya_lebar',
+    title: 'Acoustic Guitar at Paya Lebar Plaza',
+    category: 'Social',
+    description:
+      'Outside Paya Lebar Quarter, you hear warm acoustic guitar chords and recognize a cheerful Filipino guy strumming on a bench. He grins and waves: "Hey, I\'ve seen you around Paya Lebar before! I\'m Mateo—need a friend in this busy city?"',
+    weight: 0,
+    choices: [
+      {
+        id: 'listen_and_jam_mateo',
+        label: 'Sit for a song and add Mateo to your Contacts',
+        hint: '+7 Happiness, -5 Stress, Unlock Contact: Mateo',
+        resolve: () => ({
+          narrative:
+            'Mateo strums an upbeat chorus as you trade stories about surviving in Singapore—instant friendship!',
+          happinessDelta: 7,
+          stressDelta: -5,
+          unlockNpcId: 'mateo',
+          npcId: 'mateo',
+          npcRelDelta: 8,
+        }),
+      },
+      {
+        id: 'wave_and_exchange_mateo',
+        label: 'Give a friendly wave and swap phone numbers',
+        hint: '+4 Happiness, -3 Stress, Unlock Contact: Mateo',
+        resolve: () => ({
+          narrative:
+            'Mateo smiles warmly as you save his number: "Drop by Paya Lebar anytime, friend!"',
+          happinessDelta: 4,
+          stressDelta: -3,
+          unlockNpcId: 'mateo',
+          npcId: 'mateo',
+          npcRelDelta: 5,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_meet_bernard_mixer',
+    title: 'Noticed by Bernard at Boat Quay',
+    category: 'Career',
+    description:
+      'At the Raffles Place after-work mixer, a sharp-eyed CBD manager in a tailored shirt clinks your glass: "I\'ve noticed you working this room—I respect consistency. I\'m Bernard. Keep my card if you\'re serious about climbing in Singapore."',
+    weight: 0,
+    choices: [
+      {
+        id: 'exchange_card_bernard',
+        label: "Accept Bernard's business card and pitch your career goals",
+        hint: '+5 Reputation, +3 Skills, +4 Happiness, Unlock Contact: Bernard',
+        resolve: () => ({
+          narrative:
+            'Bernard nods approvingly at your crisp pitch and saves your contact—you now have an insider in Raffles Place!',
+          reputationDelta: 5,
+          skillsDelta: 3,
+          happinessDelta: 4,
+          unlockNpcId: 'bernard',
+          npcId: 'bernard',
+          npcRelDelta: 8,
+        }),
+      },
+      {
+        id: 'toast_and_connect_bernard',
+        label: 'Clink glasses politely and add him to your Contacts',
+        hint: '+3 Reputation, +4 Happiness, -3 Stress, Unlock Contact: Bernard',
+        resolve: () => ({
+          narrative:
+            'Bernard offers a rare, genuine smile: "Drop by Raffles Place when you want real career advice."',
+          reputationDelta: 3,
+          happinessDelta: 4,
+          stressDelta: -3,
+          unlockNpcId: 'bernard',
+          npcId: 'bernard',
+          npcRelDelta: 5,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_meet_raju_jurong',
+    title: 'Friendly Hand at Jurong East',
+    category: 'Social',
+    description:
+      'Outside Jurong East interchange, a seasoned worker carrying a thermos and safety vest nods warmly as you pass: "Good to see you hustling out west! I\'m Raju—been in Singapore seven years. Anytime you need advice on surviving out here, call me!"',
+    weight: 0,
+    choices: [
+      {
+        id: 'share_teh_raju',
+        label: 'Grab a quick $2 teh-O with Raju and hear his survival tips',
+        hint: '-$2 cash, +6 Happiness, -4 Stress, +2 Skills, Unlock Contact: Raju',
+        requireCash: 2,
+        resolve: () => ({
+          narrative:
+            'Raju shares practical tips on overtime pay, cheap meals, and staying healthy—you add a reliable friend to your Contacts!',
+          cashDelta: -2,
+          happinessDelta: 6,
+          stressDelta: -4,
+          skillsDelta: 2,
+          unlockNpcId: 'raju',
+          npcId: 'raju',
+          npcRelDelta: 8,
+        }),
+      },
+      {
+        id: 'shake_hands_raju',
+        label: "Shake hands warmly and save Raju's number",
+        hint: '+4 Happiness, -3 Stress, Unlock Contact: Raju',
+        resolve: () => ({
+          narrative:
+            'Raju grins and taps his phone: "Take care of yourself out there, friend!"',
+          happinessDelta: 4,
+          stressDelta: -3,
+          unlockNpcId: 'raju',
+          npcId: 'raju',
+          npcRelDelta: 5,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_meet_auntie_lim_tampines',
+    title: 'Warm Welcome at Tampines',
+    category: 'Social',
+    description:
+      'Near Our Tampines Hub, a cheerful neighborhood auntie carrying a thermal flask of homemade lotus root soup spots you passing by: "Hello, young friend! I\'m Auntie Lim—everyone in the estate knows me! Come, save my number in case you ever need a warm meal or heartland advice."',
+    weight: 0,
+    choices: [
+      {
+        id: 'chat_auntie_lim_soup',
+        label: 'Accept a cup of lotus root soup and chat with Auntie Lim',
+        hint: '+6 Health, +6 Happiness, -4 Stress, Unlock Contact: Auntie Lim',
+        resolve: () => ({
+          narrative:
+            'The simmering lotus root soup warms you right up, and Auntie Lim insists on adding you to her heartland contacts!',
+          healthDelta: 6,
+          happinessDelta: 6,
+          stressDelta: -4,
+          unlockNpcId: 'auntie_lim',
+          npcId: 'auntie_lim',
+          npcRelDelta: 8,
+        }),
+      },
+      {
+        id: 'save_auntie_lim_number',
+        label: "Thank her warmly and save Auntie Lim's number",
+        hint: '+4 Happiness, -3 Stress, Unlock Contact: Auntie Lim',
+        resolve: () => ({
+          narrative:
+            'Auntie Lim pats your shoulder with a bright smile: "Remember to eat on time, okay? Text me anytime!"',
+          happinessDelta: 4,
+          stressDelta: -3,
+          unlockNpcId: 'auntie_lim',
+          npcId: 'auntie_lim',
+          npcRelDelta: 5,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_meet_chloe_bugis',
+    title: 'Pop-Up Encounter at Bugis',
+    category: 'Social',
+    description:
+      'Outside a lively Bugis street pop-up stall, a stylish young founder juggling tote bags and a ring light recognizes you: "Hey, I\'ve seen you around Bugis! I\'m Chloe—I run indie pop-ups and resale drops here. Let\'s swap contacts!"',
+    weight: 0,
+    choices: [
+      {
+        id: 'chat_chloe_popup',
+        label: 'Grab a quick $4 bubble tea with Chloe and talk side-hustles',
+        hint: '-$4 cash, +6 Happiness, -3 Stress, +2 Skills, Unlock Contact: Chloe',
+        requireCash: 4,
+        resolve: () => ({
+          narrative:
+            'Chloe shares sharp tips on trending items and weekend pop-up margins—you add a savvy hustler to your Contacts!',
+          cashDelta: -4,
+          happinessDelta: 6,
+          stressDelta: -3,
+          skillsDelta: 2,
+          unlockNpcId: 'chloe',
+          npcId: 'chloe',
+          npcRelDelta: 8,
+        }),
+      },
+      {
+        id: 'follow_chloe_contact',
+        label: "Swap socials and save Chloe's number",
+        hint: '+4 Happiness, -2 Stress, Unlock Contact: Chloe',
+        resolve: () => ({
+          narrative:
+            'Chloe flashes a peace sign as she packs up her booth: "DM me anytime if you spot good deals!"',
+          happinessDelta: 4,
+          stressDelta: -2,
+          unlockNpcId: 'chloe',
+          npcId: 'chloe',
+          npcRelDelta: 5,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_meet_kelvin_orchard',
+    title: 'Coffee Chat on Orchard Road',
+    category: 'Social',
+    description:
+      'Outside an Orchard Road specialty cafe, a sharp-dressed tech recruiter closing his laptop nods at you: "Nice running into you on Orchard! I\'m Kelvin—I help folks land better roles and polish their resumes. Let\'s stay in touch."',
+    weight: 0,
+    choices: [
+      {
+        id: 'coffee_with_kelvin',
+        label: 'Buy a $5 kopi and get quick resume tips from Kelvin',
+        hint: '-$5 cash, +5 Happiness, -3 Stress, +3 Skills, Unlock Contact: Kelvin',
+        requireCash: 5,
+        resolve: () => ({
+          narrative:
+            'Kelvin marks up your career pitch on a napkin with crisp hiring insights—you add a well-connected recruiter to your Contacts!',
+          cashDelta: -5,
+          happinessDelta: 5,
+          stressDelta: -3,
+          skillsDelta: 3,
+          unlockNpcId: 'kelvin',
+          npcId: 'kelvin',
+          npcRelDelta: 8,
+        }),
+      },
+      {
+        id: 'take_kelvin_card',
+        label: "Take Kelvin's business card and save his number",
+        hint: '+4 Happiness, -2 Stress, Unlock Contact: Kelvin',
+        resolve: () => ({
+          narrative:
+            'Kelvin hands over his card with a confident smile: "Ping me whenever you\'re ready to level up!"',
+          happinessDelta: 4,
+          stressDelta: -2,
+          unlockNpcId: 'kelvin',
+          npcId: 'kelvin',
+          npcRelDelta: 5,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_meet_yuxin_nus',
+    title: 'A Gentle Smile at the NUS Library',
+    category: 'Social',
+    description:
+      'While studying at the Clementi campus library, a cute, soft-spoken NUS junior at the next desk shyly slides a sticky note and a small pack of biscuits over: "You always study so hard here! I\'m Yu Xin—if you ever want a study buddy or warm tea, feel free to text me."',
+    weight: 0,
+    choices: [
+      {
+        id: 'study_together_yuxin',
+        label: 'Thank her warmly, share notes, and grab a $3 soy milk together',
+        hint: '-$3 cash, +8 Happiness, -6 Stress, +3 Skills, Unlock Contact: Yu Xin',
+        requireCash: 3,
+        resolve: () => ({
+          narrative:
+            'Yu Xin smiles brightly as you compare notes over warm soy milk—you add a sweet, supportive junior to your Contacts!',
+          cashDelta: -3,
+          happinessDelta: 8,
+          stressDelta: -6,
+          skillsDelta: 3,
+          unlockNpcId: 'yuxin',
+          npcId: 'yuxin',
+          npcRelDelta: 10,
+        }),
+      },
+      {
+        id: 'save_yuxin_contact',
+        label: "Smile back, accept the biscuits, and save Yu Xin's number",
+        hint: '+6 Happiness, -4 Stress, Unlock Contact: Yu Xin',
+        resolve: () => ({
+          narrative:
+            'Yu Xin waves softly as she packs her pastel notebooks: "See you at the library next time, senior!"',
+          happinessDelta: 6,
+          stressDelta: -4,
+          unlockNpcId: 'yuxin',
+          npcId: 'yuxin',
+          npcRelDelta: 6,
         }),
       },
     ],

@@ -92,6 +92,13 @@ export function loadGameFromStorage(): GameState | null {
           lastFavorDay: 0,
           unlocked: false,
         },
+        yuxin: {
+          relationship: 34,
+          metCount: 0,
+          lastMetDay: 0,
+          lastFavorDay: 0,
+          unlocked: parsed.seenEventIds?.includes('ev_meet_yuxin_nus') ?? false,
+        },
         ...parsed.npcs,
       },
       lifetimeStats: {

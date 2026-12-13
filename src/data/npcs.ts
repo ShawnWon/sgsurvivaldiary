@@ -35,6 +35,8 @@ export const NPCS: NpcDef[] = [
     name: 'Mei Ling',
     role: 'The Malaysian Colleague',
     homeLocation: 'woodlands',
+    unlockHint: 'Travel to Woodlands or complete 1 work shift',
+    unlockHintZh: '前往兀兰，或完成 1 次上班打卡',
     personality: 'Street-smart, caffeine-powered, knows every $3.50 lunch spot on the island.',
     background:
       'Has worked in Singapore for 4 years, crosses the Causeway every fortnight, and maintains a spreadsheet of cheapest cai fan stalls.',
@@ -64,6 +66,8 @@ export const NPCS: NpcDef[] = [
     name: 'Muthu',
     role: 'Indian Food Stall Owner',
     homeLocation: 'little_india',
+    unlockHint: 'Travel to Little India or perform an activity there',
+    unlockHintZh: '前往小印度，或在小印度参加当地活动',
     personality: 'Warm-hearted, philosophical, remembers everyone’s spice tolerance.',
     background:
       'Runs a beloved Tekka-side nasi briyani and teh tarik stall from 6 AM to 9 PM. Sees every wave of newcomers come and go.',
@@ -93,6 +97,8 @@ export const NPCS: NpcDef[] = [
     name: 'Mateo',
     role: 'The Filipino Roommate',
     homeLocation: 'paya_lebar',
+    unlockHint: 'Travel to Paya Lebar or reach Day 3',
+    unlockHintZh: '前往巴耶利峇，或生存至第 3 天',
     personality: 'Cheerful, resourceful, always plays acoustic guitar on Sunday evenings.',
     background:
       'Works hotel front-desk shifts, sends money home faithfully, and knows every remittance rate and budget weekend hangout.',
@@ -122,6 +128,8 @@ export const NPCS: NpcDef[] = [
     name: 'Bernard',
     role: 'Demanding Office Manager',
     homeLocation: 'raffles_place',
+    unlockHint: 'Travel to Raffles Place or reach 25 Reputation',
+    unlockHintZh: '前往莱佛士坊，或声望达到 25',
     personality: 'KPI-obsessed, speaks in corporate acronyms, respects results over excuses.',
     background:
       'Survived 15 years of Raffles Place restructuring. Tough as nails in meetings, yet genuinely rewards people who deliver cleanly.',
@@ -151,6 +159,8 @@ export const NPCS: NpcDef[] = [
     name: 'Raju',
     role: 'Experienced Foreign Worker',
     homeLocation: 'jurong_east',
+    unlockHint: 'Travel to Jurong East or complete 2 side gigs',
+    unlockHintZh: '前往裕廊东，或完成 2 次兼职零工',
     personality: 'Calm, observant, knows every practical rule and scam to avoid.',
     background:
       'Eight years in Singapore’s logistics and engineering sector. Has helped dozens of newcomers navigate contracts, clinics, and landlords.',
@@ -180,6 +190,8 @@ export const NPCS: NpcDef[] = [
     name: 'Kelvin',
     role: 'The Recruitment Agent',
     homeLocation: 'orchard',
+    unlockHint: 'Travel to Orchard or land any job',
+    unlockHintZh: '前往乌节路，或成功入职任意工作',
     personality: 'Fast-talking, always checking two phones, knows every salary band.',
     background:
       'Places talent across Orchard retail, CBD tech, and Paya Lebar SMEs. Loves candidates who look presentable and know their worth.',
@@ -209,6 +221,8 @@ export const NPCS: NpcDef[] = [
     name: 'Auntie Lim',
     role: 'Helpful Local Neighbour',
     homeLocation: 'tampines',
+    unlockHint: 'Travel to Tampines or rent an HDB/Condo/Studio',
+    unlockHintZh: '前往淡滨尼，或升级租住组屋/公寓/单身公寓',
     personality: 'Talkative, fiercely kind, knows every neighbourhood discount and herbal soup.',
     background:
       'Retired clerk living two doors down in the HDB block. Adopts lonely newcomers with homemade soup and unsolicited life advice.',
@@ -238,6 +252,8 @@ export const NPCS: NpcDef[] = [
     name: 'Chloe',
     role: 'Ambitious Entrepreneur',
     homeLocation: 'bugis',
+    unlockHint: 'Travel to Bugis or complete your first market trade',
+    unlockHintZh: '前往武吉士，或完成首次市集买卖交易',
     personality: 'Energetic, trend-obsessed, always pitching the next pop-up or e-commerce angle.',
     background:
       'Runs an indie lifestyle brand out of Bugis & Marina Bay weekend markets. Loves trading market intel and collaborating with hustlers.',
@@ -266,7 +282,7 @@ export const NPCS: NpcDef[] = [
     id: 'jiahao',
     name: 'Jiahao',
     role: 'Shy Software Engineer',
-    homeLocation: 'clementi',
+    homeLocation: 'marina_bay',
     hiddenUntilUnlocked: true,
     personality:
       'Shy, chubby Chinese software engineer who rarely speaks up in stand-ups, yet quietly rescues your toughest production bugs.',
@@ -325,6 +341,39 @@ export const NPCS: NpcDef[] = [
     favorDescription:
       'Uncle Ah Hock slips you a $180 shophouse dividend packet and encouraging tea (+$180 cash, -8 Stress, +8 Happiness, +4 Reputation).',
     favorCooldownDays: 6,
+  },
+  {
+    id: 'yuxin',
+    name: 'Yu Xin',
+    role: 'Gentle NUS Junior',
+    homeLocation: 'clementi',
+    unlockHint: 'Study at Campus Library in Clementi 3 times',
+    unlockHintZh: '在金文泰校园图书馆自习 3 次',
+    personality:
+      'Soft-spoken, sweet, and thoughtful—always carries pastel highlighters, warm soy milk, and neatly color-coded study notes.',
+    background:
+      'A Year 2 NUS student who spends her afternoons at the Clementi campus library and quietly cheers on everyone working hard toward their dreams.',
+    avatarEmoji: '👩🏻‍🎓',
+    initialRelationship: 34,
+    quotes: {
+      low: [
+        '"Um… hi! I saved a quiet seat by the window if you’re studying today too."',
+        '"Don’t push yourself too hard, okay? Take a short break and drink some water!"',
+      ],
+      mid: [
+        '"I bought an extra cup of warm soy milk from the canteen—here, for you!"',
+        '"Seeing you focus so seriously every time makes me want to work harder too."',
+      ],
+      high: [
+        '"Whenever you feel tired in Singapore, you can always come sit with me at the library."',
+        '"I organized these career & tech notes just for you—I really believe you’ll do amazing!"',
+      ],
+    },
+    favorTitle: 'Library Study Notes & Warm Milk Tea',
+    favorThreshold: 50,
+    favorDescription:
+      'Yu Xin shares her neat notes and treats you to warm milk tea (+12 Energy, -12 Stress, +8 Happiness, +4 Skills).',
+    favorCooldownDays: 4,
   },
 ];
 

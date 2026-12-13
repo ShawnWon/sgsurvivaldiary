@@ -110,8 +110,7 @@ export const SingaporeMapView: React.FC<SingaporeMapViewProps> = ({
     setLandmarkImgHidden(false);
   }, [state.currentLocation]);
   const transport = getLifestyleLocalized(lang).transport[state.lifestyle.transport];
-  const isNpcVisible = (n: (typeof NPCS)[number]) =>
-    !n.hiddenUntilUnlocked || Boolean(state.npcs[n.id]?.unlocked);
+  const isNpcVisible = (n: (typeof NPCS)[number]) => Boolean(state.npcs[n.id]?.unlocked);
   const localNpcs = NPCS.filter(
     (n) => n.homeLocation === state.currentLocation && isNpcVisible(n)
   );

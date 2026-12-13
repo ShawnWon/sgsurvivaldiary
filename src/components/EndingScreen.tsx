@@ -50,9 +50,9 @@ export const EndingScreen: React.FC<EndingScreenProps> = ({
   const housing = getHousingLocalized(state.housingId, lang);
   const social = calculateSocialNetworkScore(state);
 
-  // Best Friend (unlocked NPC with highest relationship, tie-broken by metCount)
+  // Best Friend (only unlocked NPCs the player actually interacted with)
   const bestFriendEntry = Object.entries(state.npcs)
-    .filter(([, npc]) => npc.unlocked !== false && (npc.metCount > 0 || npc.relationship > 20))
+    .filter(([, npc]) => npc.unlocked !== false && npc.metCount > 0)
     .sort((a, b) => b[1].relationship - a[1].relationship || b[1].metCount - a[1].metCount)[0];
   const bestFriendDef = bestFriendEntry ? getNpcLocalized(bestFriendEntry[0], lang) : null;
 

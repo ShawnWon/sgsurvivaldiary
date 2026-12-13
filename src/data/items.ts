@@ -128,6 +128,25 @@ export const MARKET_ITEMS_BY_ID: Record<string, MarketItemDef> = Object.fromEntr
 );
 
 export const HOUSING_TIERS: Record<HousingTierId, HousingTier> = {
+  jb_commute_flat: {
+    id: 'jb_commute_flat',
+    name: 'JB Cross-Border Flat',
+    dailyRent: 12,
+    storageCapacity: 8,
+    nightlyEnergyBonus: -8,
+    nightlyStressDelta: 8,
+    nightlyHappinessDelta: -5,
+    reputationBonus: -2,
+    depositCost: 80,
+    allowedCharacters: ['malaysian', 'local_grad'],
+    description:
+      'Rent across the Causeway in Johor Bahru for rock-bottom rent, trading daily 5 AM customs queues and exhaustion for massive savings.',
+    perks: [
+      'Lowest rent ($12/day)',
+      'Malaysian & Singaporean only',
+      'Heavy commute toll (-8 Energy, +8 Stress, -5 Happiness/night)',
+    ],
+  },
   shared_room: {
     id: 'shared_room',
     name: 'Shared Bunk Room',
@@ -139,7 +158,7 @@ export const HOUSING_TIERS: Record<HousingTierId, HousingTier> = {
     reputationBonus: 0,
     depositCost: 120,
     description: 'A cramped twin/quad room with thin curtains, shared bathroom, and lively snoring.',
-    perks: ['Lowest rent ($24/day)', '10 storage slots', 'Minimal deposit'],
+    perks: ['Budget SG rent ($24/day)', '10 storage slots', 'Minimal deposit'],
   },
   small_hdb: {
     id: 'small_hdb',
@@ -196,6 +215,7 @@ export const HOUSING_TIERS: Record<HousingTierId, HousingTier> = {
 };
 
 export const HOUSING_ORDER: HousingTierId[] = [
+  'jb_commute_flat',
   'shared_room',
   'small_hdb',
   'furnished_hdb',

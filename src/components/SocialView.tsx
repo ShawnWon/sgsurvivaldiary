@@ -43,10 +43,8 @@ export const SocialView: React.FC<SocialViewProps> = ({
   const t = UI_STRINGS[lang];
   const socialScore = calculateSocialNetworkScore(state);
 
-  // Show only unlocked contacts (hidden NPCs appear once discovered), placing current-location contacts first
-  const visibleNpcs = NPCS.filter(
-    (n) => !n.hiddenUntilUnlocked || Boolean(state.npcs[n.id]?.unlocked)
-  );
+  // Show only unlocked contacts in the main carousel, placing current-location contacts first
+  const visibleNpcs = NPCS.filter((n) => Boolean(state.npcs[n.id]?.unlocked));
   const orderedNpcs = [...visibleNpcs].sort((a, b) => {
     const aHere = a.homeLocation === state.currentLocation ? 1 : 0;
     const bHere = b.homeLocation === state.currentLocation ? 1 : 0;

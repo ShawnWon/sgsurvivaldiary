@@ -3,6 +3,7 @@ import { DIFFICULTIES } from '../data/characters';
 import { GAME_EVENTS } from '../data/events';
 import { JOBS_BY_ID } from '../data/jobs';
 import { MARKET_ITEMS_BY_ID } from '../data/items';
+import { NPCS_BY_ID } from '../data/npcs';
 import {
   getEventChoiceNarrative,
   getEventLocalized,
@@ -22,6 +23,7 @@ export function pickRandomEvent(
   options?: { excludeLocationEvents?: boolean; locationOnly?: boolean; excludeIds?: Set<string> }
 ): GameEventDef | null {
   const candidates = GAME_EVENTS.filter((ev) => {
+    if (ev.weight <= 0) return false;
     const isLocationEvent = Boolean(ev.locations && ev.locations.length > 0);
     if (options?.excludeLocationEvents && isLocationEvent) return false;
     if (options?.locationOnly && !isLocationEvent) return false;
@@ -43,26 +45,39 @@ export function pickRandomEvent(
           !state.demotedToSp);
       if (!isEp) return false;
     }
+    if (ev.requireUnlockedNpcId && !state.npcs[ev.requireUnlockedNpcId]?.unlocked) {
+      return false;
+    }
     if (ev.minStress && state.stats.stress < ev.minStress) return false;
     if (ev.minSkills && state.stats.skills < ev.minSkills) return false;
     if (ev.minReputation && getEffectiveReputation(state) < ev.minReputation) return false;
-    if (ev.triggerOnce && state.seenEventIds.includes(ev.id)) return false;
+    // All non-location events are once-per-run; only location-specific events may repeat (unless triggerOnce is set)
+    if ((ev.triggerOnce || !isLocationEvent) && state.seenEventIds.includes(ev.id)) return false;
     return true;
   });
 
   if (candidates.length === 0) return null;
 
   const diff = DIFFICULTIES[state.difficulty];
+  const activeJobDef = state.activeJob ? JOBS_BY_ID[state.activeJob.jobId] : null;
+  const currentDailyPay =
+    activeJobDef && state.activeJob
+      ? Math.round(activeJobDef.dailyPay * (1 + state.activeJob.salaryBonusPct / 100))
+      : 0;
+
   const weighted = candidates.map((ev) => {
     const isLocationEvent = Boolean(ev.locations && ev.locations.length > 0);
     let base = ev.isNegative ? ev.weight * diff.negativeEventWeightMultiplier : ev.weight;
+    if (ev.id === 'ev_mom_ep_salary_hike' && currentDailyPay < 220) {
+      base *= 4;
+    }
     if (isLocationEvent && !options?.locationOnly) {
       base *= ev.isNegative ? 3.5 : 10;
     }
     return {
       ev,
-      // No repeat penalty for location-specific events
-      w: !isLocationEvent && state.seenEventIds.includes(ev.id) ? base * 0.25 : base,
+      // Location-specific events repeat without penalty; non-location events are once-per-run
+      w: base,
     };
   });
 
@@ -185,23 +200,52 @@ export function resolveEventChoice(
   }
 
   const nextNpcs = { ...state.npcs };
-  if (outcome.npcId && nextNpcs[outcome.npcId]) {
-    const curNpc = nextNpcs[outcome.npcId];
-    const relBoost =
-      state.characterId === 'filipino_service' && (outcome.npcRelDelta ?? 0) > 0
-        ? Math.round((outcome.npcRelDelta ?? 0) * 1.3)
-        : outcome.npcRelDelta ?? 0;
-    nextNpcs[outcome.npcId] = {
-      ...curNpc,
-      relationship: Math.max(-20, Math.min(100, curNpc.relationship + relBoost)),
-      unlocked: outcome.unlockNpcId === outcome.npcId ? true : curNpc.unlocked,
-    };
+  if (outcome.npcId) {
+    const npcDef = NPCS_BY_ID[outcome.npcId];
+    const curNpc =
+      nextNpcs[outcome.npcId] ??
+      (npcDef
+        ? {
+            relationship: npcDef.initialRelationship,
+            metCount: 0,
+            lastMetDay: 0,
+            lastFavorDay: 0,
+            unlocked: false,
+          }
+        : undefined);
+    if (curNpc) {
+      const relBoost =
+        state.characterId === 'filipino_service' && (outcome.npcRelDelta ?? 0) > 0
+          ? Math.round((outcome.npcRelDelta ?? 0) * 1.3)
+          : outcome.npcRelDelta ?? 0;
+      nextNpcs[outcome.npcId] = {
+        ...curNpc,
+        relationship: Math.max(-20, Math.min(100, curNpc.relationship + relBoost)),
+        metCount: curNpc.metCount + 1,
+        unlocked: outcome.unlockNpcId === outcome.npcId ? true : curNpc.unlocked,
+      };
+    }
   }
-  if (outcome.unlockNpcId && nextNpcs[outcome.unlockNpcId]) {
-    nextNpcs[outcome.unlockNpcId] = {
-      ...nextNpcs[outcome.unlockNpcId],
-      unlocked: true,
-    };
+  if (outcome.unlockNpcId) {
+    const npcDef = NPCS_BY_ID[outcome.unlockNpcId];
+    const curNpc =
+      nextNpcs[outcome.unlockNpcId] ??
+      (npcDef
+        ? {
+            relationship: npcDef.initialRelationship,
+            metCount: 0,
+            lastMetDay: 0,
+            lastFavorDay: 0,
+            unlocked: false,
+          }
+        : undefined);
+    if (curNpc) {
+      nextNpcs[outcome.unlockNpcId] = {
+        ...curNpc,
+        metCount: outcome.npcId === outcome.unlockNpcId ? curNpc.metCount : curNpc.metCount + 1,
+        unlocked: true,
+      };
+    }
   }
 
   let nextJob = state.activeJob ? { ...state.activeJob } : null;
@@ -298,8 +342,8 @@ export function meetNpc(
 ): { state: GameState; ok: boolean; message: string; quote: string } {
   const def = getNpcLocalized(npcId, lang);
   const npcState = state.npcs[npcId];
-  if (!def || !npcState || (def.hiddenUntilUnlocked && !npcState.unlocked)) {
-    return { state, ok: false, message: lang === 'zh' ? '未找到该联系人。' : 'Contact not found.', quote: '' };
+  if (!def || !npcState || npcState.unlocked === false) {
+    return { state, ok: false, message: lang === 'zh' ? '尚未解锁该联系人。' : 'Contact not unlocked yet.', quote: '' };
   }
   if (state.currentLocation !== def.homeLocation) {
     const loc = getLocationLocalized(def.homeLocation, lang);
@@ -410,8 +454,8 @@ export function askNpcFavor(
 ): { state: GameState; ok: boolean; message: string } {
   const def = getNpcLocalized(npcId, lang);
   const npcState = state.npcs[npcId];
-  if (!def || !npcState || (def.hiddenUntilUnlocked && !npcState.unlocked)) {
-    return { state, ok: false, message: lang === 'zh' ? '未找到该联系人。' : 'NPC not found.' };
+  if (!def || !npcState || npcState.unlocked === false) {
+    return { state, ok: false, message: lang === 'zh' ? '尚未解锁该联系人。' : 'Contact not unlocked yet.' };
   }
 
   if (npcState.relationship < def.favorThreshold) {
@@ -480,6 +524,9 @@ export function askNpcFavor(
       cashDelta = 180;
       statDelta = { stress: -8, happiness: 8, reputation: 4 };
       break;
+    case 'yuxin':
+      statDelta = { energy: 12, stress: -12, happiness: 8, skills: 4 };
+      break;
   }
 
   return {
@@ -504,5 +551,44 @@ export function askNpcFavor(
       lang === 'zh'
         ? `${def.name} 帮了你一个大忙：${def.favorTitle}！`
         : `${def.name} helped out: ${def.favorTitle}!`,
+  };
+}
+
+export function evaluateNpcUnlocks(
+  state: GameState
+): { state: GameState; newlyUnlockedIds: string[] } {
+  const unlockChecks: Record<string, boolean> = {
+    uncle_tan: true,
+    // mei_ling unlocks via ev_meet_mei_ling_woodlands on 2nd travel to Woodlands
+    // muthu unlocks via ev_meet_muthu_tekka on first Tekka Market (li_teh_tarik) activity
+    // mateo unlocks via ev_meet_mateo_paya_lebar on 2nd travel to Paya Lebar
+    // bernard unlocks via ev_meet_bernard_mixer on 2nd Raffles Place mixer (rp_networking)
+    // raju unlocks via ev_meet_raju_jurong on 2nd travel to Jurong East
+    // auntie_lim unlocks via ev_meet_auntie_lim_tampines on 1st travel to Tampines
+    // chloe unlocks via ev_meet_chloe_bugis on 2nd travel to Bugis
+    // kelvin unlocks via ev_meet_kelvin_orchard on 2nd travel to Orchard Road
+    // yuxin unlocks via ev_meet_yuxin_nus on 3rd Clementi Campus Library study (cl_study_hub)
+  };
+
+  let changed = false;
+  const newlyUnlockedIds: string[] = [];
+  const nextNpcs = { ...state.npcs };
+
+  for (const [npcId, met] of Object.entries(unlockChecks)) {
+    const cur = nextNpcs[npcId];
+    if (cur && cur.unlocked === false && met) {
+      nextNpcs[npcId] = { ...cur, unlocked: true };
+      newlyUnlockedIds.push(npcId);
+      changed = true;
+    }
+  }
+
+  if (!changed) return { state, newlyUnlockedIds };
+  return {
+    state: {
+      ...state,
+      npcs: nextNpcs,
+    },
+    newlyUnlockedIds,
   };
 }

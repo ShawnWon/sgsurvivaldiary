@@ -81,6 +81,18 @@ export function createNewGame(
   const startingCash = Math.round(char.startingCash * diff.cashMultiplier);
   const startingDebt = Math.round(char.startingDebt * diff.debtMultiplier);
 
+  const INITIAL_UNLOCKED_BY_CHARACTER: Partial<Record<CharacterId, string[]>> = {
+    local_grad: ['auntie_lim'],
+    indian_it: ['raju'],
+    filipino_service: ['mateo'],
+    european_expat: ['bernard'],
+    malaysian: ['mei_ling'],
+  };
+  const startingUnlocked = new Set([
+    'uncle_tan',
+    ...(INITIAL_UNLOCKED_BY_CHARACTER[characterId] ?? []),
+  ]);
+
   const npcs: Record<string, NpcState> = {};
   for (const n of NPCS) {
     npcs[n.id] = {
@@ -88,7 +100,7 @@ export function createNewGame(
       metCount: 0,
       lastMetDay: 0,
       lastFavorDay: 0,
-      unlocked: !n.hiddenUntilUnlocked,
+      unlocked: startingUnlocked.has(n.id),
     };
   }
 
@@ -162,7 +174,7 @@ export function createNewGame(
       hawkerMealsCount: 0,
       rentHikesSurvived: 0,
       visitedLocations: [char.startingLocation],
-      locationVisitCounts: { [char.startingLocation]: 1 },
+      locationVisitCounts: {},
       activityCounts: {},
       itemTradeCounts: {},
     },
@@ -197,6 +209,17 @@ export function upgradeHousing(
   const currentIdx = HOUSING_ORDER.indexOf(state.housingId);
   const targetIdx = HOUSING_ORDER.indexOf(targetHousingId);
   const targetTier = getHousingLocalized(targetHousingId, lang);
+
+  if (targetTier.allowedCharacters && !targetTier.allowedCharacters.includes(state.characterId)) {
+    return {
+      state,
+      ok: false,
+      message:
+        lang === 'zh'
+          ? '该房源仅限马来西亚籍与新加坡公民租住。'
+          : 'This housing option is only available to Malaysian and Singaporean residents.',
+    };
+  }
 
   const movingUp = targetIdx > currentIdx;
   const depositNeeded = movingUp ? targetTier.depositCost : 0;

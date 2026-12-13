@@ -221,6 +221,9 @@ export const HousingView: React.FC<HousingViewProps> = ({
               const targetIdx = HOUSING_ORDER.indexOf(hId);
               const isUpgrade = targetIdx > currentIdx;
               const deposit = isUpgrade ? tier.depositCost : 0;
+              const isRestricted = Boolean(
+                tier.allowedCharacters && !tier.allowedCharacters.includes(state.characterId)
+              );
 
               return (
                 <div
@@ -228,6 +231,8 @@ export const HousingView: React.FC<HousingViewProps> = ({
                   className={`p-4 rounded-xl border flex flex-col justify-between gap-2.5 ${
                     isCurrent
                       ? 'bg-emerald-50/70 border-emerald-500 ring-1 ring-emerald-500/30'
+                      : isRestricted
+                      ? 'bg-slate-50 border-slate-200 opacity-70'
                       : 'bg-white border-slate-200'
                   }`}
                 >
@@ -250,6 +255,12 @@ export const HousingView: React.FC<HousingViewProps> = ({
                   {isCurrent ? (
                     <div className="text-xs font-bold text-emerald-700 flex items-center gap-1 pt-2.5 border-t border-emerald-200">
                       <Check className="w-4 h-4" /> {t.currentHome}
+                    </div>
+                  ) : isRestricted ? (
+                    <div className="text-[11px] font-semibold text-slate-500 pt-2.5 border-t border-slate-200">
+                      {lang === 'zh'
+                        ? '仅限马来西亚籍与新加坡公民'
+                        : 'Malaysian & Singaporean only'}
                     </div>
                   ) : (
                     <button

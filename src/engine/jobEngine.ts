@@ -4,7 +4,7 @@ import { JOBS } from '../data/jobs';
 import { LOCATIONS } from '../data/locations';
 import { getCharLocalized, getJobLocalized, getSideGigLocalized } from '../i18n/localize';
 import type { Language } from '../i18n/ui';
-import type { GameState, InterviewModalState, JobDef } from '../types/game';
+import type { EndingResult, GameState, InterviewModalState, JobDef } from '../types/game';
 import { applyStatsDelta, getEffectiveReputation } from './characterEngine';
 import { calculateNetWorth, type RngFn } from './economyEngine';
 import { buildEventModal } from './eventEngine';
@@ -360,6 +360,79 @@ export function finalizeInterviewOffer(
   };
 }
 
+export function buildIllegalWorkEnding(
+  state: GameState,
+  kind: 'illegal_delivery' | 'illegal_student_fulltime',
+  lang: Language = 'en'
+): EndingResult {
+  const netWorth = calculateNetWorth(state);
+  const score = Math.max(0, state.day * 15);
+  if (kind === 'illegal_delivery') {
+    return lang === 'zh'
+      ? {
+          id: 'financial_disaster',
+          earlyReason: kind,
+          title: '违规接单外送被抓获遣返',
+          subtitle: '非公民从事全岛外送被人力部稽查当场查处',
+          badge: '🚨 违规执法',
+          isVictory: false,
+          isEarlyGameOver: true,
+          finalNetWorth: netWorth,
+          score,
+          summary:
+            '作为非公民持准证接单跑外送被执法人员现场核查抓获，工作准证当场被吊销并被遣返离境。',
+          epilogue:
+            '心存侥幸总有风险——在新加坡守住合规底线，才能长久安稳地走完这四十天。',
+        }
+      : {
+          id: 'financial_disaster',
+          earlyReason: kind,
+          title: 'Caught Working Illegal Delivery & Evicted',
+          subtitle: 'Enforcement spot-check caught a non-citizen doing delivery rider shifts',
+          badge: '🚨 Pass Revoked',
+          isVictory: false,
+          isEarlyGameOver: true,
+          finalNetWorth: netWorth,
+          score,
+          summary:
+            'An enforcement spot-check caught you riding delivery without citizen/PR status, revoking your pass and terminating your lease immediately.',
+          epilogue:
+            'Taking illegal shortcuts in Singapore carries steep risks. Next run, stick to pass-compliant careers.',
+        };
+  }
+  return lang === 'zh'
+    ? {
+        id: 'financial_disaster',
+        earlyReason: kind,
+        title: '学生准证违规做全职被抓获遣返',
+        subtitle: '持学生准证从事全职受雇工作被当局稽查查处',
+        badge: '🚨 准证吊销',
+        isVictory: false,
+        isEarlyGameOver: true,
+        finalNetWorth: netWorth,
+        score,
+        summary:
+          '持学生准证违规全职上班被人力部与移民局联合稽查发现，学生证被吊销并限期遣返离境。',
+        epilogue:
+          '兼职十六小时与自由创意接单才是稳妥之路——下一次别再冒险踩准证红线。',
+      }
+    : {
+        id: 'financial_disaster',
+        earlyReason: kind,
+        title: 'Caught Working Illegal Full-Time & Evicted',
+        subtitle: 'Student Pass compliance check caught unauthorized full-time employment',
+        badge: '🚨 Pass Revoked',
+        isVictory: false,
+        isEarlyGameOver: true,
+        finalNetWorth: netWorth,
+        score,
+        summary:
+          'An enforcement check caught you working an unauthorized full-time job on a Student Pass, cancelling your pass and terminating your lease.',
+        epilogue:
+          'Stick to part-time shifts within the 16h cap or approved freelance creative work next run.',
+      };
+}
+
 export function workJobShift(
   state: GameState,
   lang: Language = 'en',
@@ -434,70 +507,12 @@ export function workJobShift(
   const isIllegalStudentFullTime = state.characterId === 'intl_student' && !job.isPartTimeFriendly;
 
   if ((isIllegalRider || isIllegalStudentFullTime) && rng() < 0.08) {
-    const netWorth = calculateNetWorth(state);
+    const kind = isIllegalRider ? 'illegal_delivery' : 'illegal_student_fulltime';
     return {
       state: {
         ...state,
         phase: 'ended',
-        ending: isIllegalRider
-          ? lang === 'zh'
-            ? {
-                id: 'financial_disaster',
-                title: '违规接单外送被抓获遣返',
-                subtitle: '非公民从事全岛外送被人力部稽查当场查处',
-                badge: '🚨 违规执法',
-                isVictory: false,
-                isEarlyGameOver: true,
-                finalNetWorth: netWorth,
-                score: Math.max(0, state.day * 15),
-                summary:
-                  '作为非公民持准证接单跑外送被执法人员现场核查抓获，工作准证当场被吊销并被遣返离境。',
-                epilogue:
-                  '心存侥幸总有风险——在新加坡守住合规底线，才能长久安稳地走完这四十天。',
-              }
-            : {
-                id: 'financial_disaster',
-                title: 'Caught Working Illegal Delivery & Evicted',
-                subtitle: 'Enforcement spot-check caught a non-citizen doing delivery rider shifts',
-                badge: '🚨 Pass Revoked',
-                isVictory: false,
-                isEarlyGameOver: true,
-                finalNetWorth: netWorth,
-                score: Math.max(0, state.day * 15),
-                summary:
-                  'An enforcement spot-check caught you riding delivery without citizen/PR status, revoking your pass and terminating your lease immediately.',
-                epilogue:
-                  'Taking illegal shortcuts in Singapore carries steep risks. Next run, stick to pass-compliant careers.',
-              }
-          : lang === 'zh'
-          ? {
-              id: 'financial_disaster',
-              title: '学生准证违规做全职被抓获遣返',
-              subtitle: '持学生准证从事全职受雇工作被当局稽查查处',
-              badge: '🚨 准证吊销',
-              isVictory: false,
-              isEarlyGameOver: true,
-              finalNetWorth: netWorth,
-              score: Math.max(0, state.day * 15),
-              summary:
-                '持学生准证违规全职上班被人力部与移民局联合稽查发现，学生证被吊销并限期遣返离境。',
-              epilogue:
-                '兼职十六小时与自由创意接单才是稳妥之路——下一次别再冒险踩准证红线。',
-            }
-          : {
-              id: 'financial_disaster',
-              title: 'Caught Working Illegal Full-Time & Evicted',
-              subtitle: 'Student Pass compliance check caught unauthorized full-time employment',
-              badge: '🚨 Pass Revoked',
-              isVictory: false,
-              isEarlyGameOver: true,
-              finalNetWorth: netWorth,
-              score: Math.max(0, state.day * 15),
-              summary:
-                'An enforcement check caught you working an unauthorized full-time job on a Student Pass, cancelling your pass and terminating your lease.',
-              epilogue:
-                'Stick to part-time shifts within the 16h cap or approved freelance creative work next run.',
-            },
+        ending: buildIllegalWorkEnding(state, kind, lang),
       },
       ok: true,
       message: isIllegalRider
@@ -576,7 +591,8 @@ export function workJobShift(
 
   if (
     state.activeJob.jobId === 'job_software_dev' &&
-    nextConsecutiveShifts >= 3 &&
+    nextConsecutiveShifts >= 6 &&
+    nextState.stats.skills >= 65 &&
     state.npcs.jiahao &&
     !state.npcs.jiahao.unlocked &&
     !nextState.pendingEvent

@@ -26,7 +26,7 @@ import {
 } from './engine/economyEngine';
 import { evaluateDay40Ending, checkEarlyGameOver } from './engine/endingEngine';
 import { evaluateAchievements, type UnlockedAchievementInfo } from './engine/achievementEngine';
-import { askNpcFavor, meetNpc, resolveEventChoice, buildEventModal } from './engine/eventEngine';
+import { askNpcFavor, evaluateNpcUnlocks, meetNpc, resolveEventChoice, buildEventModal } from './engine/eventEngine';
 import {
   advanceToNextDay,
   appendDiaryLog,
@@ -42,6 +42,7 @@ import {
   sellMarketItem,
 } from './engine/inventoryEngine';
 import {
+  buildIllegalWorkEnding,
   finalizeInterviewOffer,
   performSideGig,
   quitCurrentJob,
@@ -121,6 +122,7 @@ export default function App() {
   const [saveFeedback, setSaveFeedback] = useState<string | null>(null);
   const [showNightModal, setShowNightModal] = useState(false);
   const [showFullApEndConfirm, setShowFullApEndConfirm] = useState(false);
+  const [sunriseAnim, setSunriseAnim] = useState<{ id: number; day: number } | null>(null);
   const [achievementQueue, setAchievementQueue] = useState<UnlockedAchievementInfo[]>([]);
   const [workAnim, setWorkAnim] = useState<{ id: number; text: string } | null>(null);
   const [travelAnim, setTravelAnim] = useState<{
@@ -216,7 +218,9 @@ export default function App() {
         };
       }
       if (updated.phase === 'ended' && updated.ending) {
-        const refreshedEnding = updated.ending.isEarlyGameOver
+        const refreshedEnding = updated.ending.earlyReason
+          ? buildIllegalWorkEnding(updated, updated.ending.earlyReason, nextLang)
+          : updated.ending.isEarlyGameOver
           ? checkEarlyGameOver(updated, nextLang)
           : evaluateDay40Ending(updated, nextLang);
         if (refreshedEnding) updated = { ...updated, ending: refreshedEnding };
@@ -310,6 +314,14 @@ export default function App() {
   }, [napAnim]);
 
   useEffect(() => {
+    if (!sunriseAnim) return;
+    const timer = setTimeout(() => {
+      setSunriseAnim(null);
+    }, 1800);
+    return () => clearTimeout(timer);
+  }, [sunriseAnim]);
+
+  useEffect(() => {
     if (!activityAnim) return;
     const timer = setTimeout(() => {
       notify(activityAnim.text, 'ok');
@@ -319,22 +331,41 @@ export default function App() {
   }, [activityAnim]);
 
   const commitState = (nextState: GameState): GameState => {
-    const { state: withAch, newlyUnlocked } = evaluateAchievements(nextState, lang);
-    setGameState(withAch);
+    const { state: withNpcs, newlyUnlockedIds } = evaluateNpcUnlocks(nextState);
+    const { state: withAch, newlyUnlocked } = evaluateAchievements(withNpcs, lang);
+    let finalState = withAch;
+    if (finalState.phase === 'playing' && !finalState.pendingEvent) {
+      const earlyFail = checkEarlyGameOver(finalState, lang);
+      if (earlyFail) {
+        finalState = { ...finalState, phase: 'ended', ending: earlyFail };
+        playSfx('warning');
+      }
+    }
+    setGameState(finalState);
+    saveGameToStorage(finalState);
     if (newlyUnlocked.length > 0) {
       setAchievementQueue((prev) => [...prev, ...newlyUnlocked]);
       playSfx('achievement');
-    } else if (withAch.pendingEvent && withAch.pendingEvent.eventId !== gameState?.pendingEvent?.eventId) {
-      playSfx(withAch.pendingEvent.isNegative ? 'negEvent' : 'happyEvent');
+    } else if (finalState.pendingEvent && finalState.pendingEvent.eventId !== gameState?.pendingEvent?.eventId) {
+      playSfx(finalState.pendingEvent.isNegative ? 'negEvent' : 'happyEvent');
     }
-    return withAch;
+    if (newlyUnlockedIds.length > 0) {
+      const names = newlyUnlockedIds
+        .map((id) => getNpcLocalized(id, lang)?.name ?? id)
+        .join(', ');
+      notify(
+        lang === 'zh' ? `🤝 解锁新联系人：${names}` : `🤝 New Contact Unlocked: ${names}`,
+        'ok'
+      );
+    }
+    return finalState;
   };
 
   const handleStartNew = (characterId: CharacterId, difficulty: DifficultyId, playerName: string) => {
     const fresh = createNewGame(characterId, difficulty, playerName, Math.random, lang);
     saveLastPlayerName(fresh.playerName);
     setGameState(fresh);
-    setActiveTab(null);
+    setActiveTab('housing');
     setShowNightModal(false);
     notify(t.welcomeToast, 'ok');
     saveGameToStorage(fresh);
@@ -625,7 +656,7 @@ export default function App() {
       return;
     }
     playSfx('click');
-    setGameState(res.state);
+    commitState(res.state);
   };
 
   const handleDoSideGig = (gigId: string) => {
@@ -638,7 +669,9 @@ export default function App() {
     playSfx('work');
     const logged = appendDiaryLog(res.state, 'money', res.message);
     commitState(logged);
-    notify(res.message, 'ok');
+    if (res.state.phase === 'playing') {
+      setWorkAnim({ id: Date.now(), text: res.message });
+    }
   };
 
   const handleUpgradeHousing = (id: HousingTierId) => {
@@ -1154,8 +1187,54 @@ export default function App() {
         <NightSummaryModal
           lang={lang}
           summary={gameState.lastNightSummary}
-          onClose={() => setShowNightModal(false)}
+          onClose={() => {
+            setShowNightModal(false);
+            setSunriseAnim({ id: Date.now(), day: gameState.day });
+          }}
         />
+      )}
+
+      {sunriseAnim && (
+        <div
+          key={sunriseAnim.id}
+          onClick={() => setSunriseAnim(null)}
+          className="fixed inset-0 z-[80] flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[2px] cursor-pointer animate-sunrise-backdrop"
+        >
+          <div className="relative w-full max-w-md h-64 rounded-3xl overflow-hidden border-2 border-amber-300/80 shadow-2xl animate-sunrise-sky flex flex-col items-center justify-center text-center">
+            {/* Rotating anime sunbeams + rising golden sun */}
+            <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex items-center justify-center pointer-events-none">
+              <div className="w-56 h-56 rounded-full animate-sun-rays opacity-35 bg-[conic-gradient(from_0deg,transparent_0deg,rgba(254,240,138,0.85)_12deg,transparent_24deg,transparent_45deg,rgba(254,240,138,0.85)_57deg,transparent_69deg,transparent_90deg,rgba(254,240,138,0.85)_102deg,transparent_114deg,transparent_135deg,rgba(254,240,138,0.85)_147deg,transparent_159deg,transparent_180deg,rgba(254,240,138,0.85)_192deg,transparent_204deg,transparent_225deg,rgba(254,240,138,0.85)_237deg,transparent_249deg,transparent_270deg,rgba(254,240,138,0.85)_282deg,transparent_294deg,transparent_315deg,rgba(254,240,138,0.85)_327deg,transparent_339deg)]" />
+              <div className="absolute w-24 h-24 rounded-full bg-gradient-to-b from-yellow-100 via-amber-300 to-orange-400 shadow-[0_0_45px_rgba(253,224,71,0.95)] animate-sun-orb" />
+            </div>
+
+            {/* Singapore skyline silhouette */}
+            <svg
+              viewBox="0 0 400 72"
+              className="absolute bottom-0 inset-x-0 w-full h-16 text-slate-950/90 pointer-events-none"
+              preserveAspectRatio="none"
+            >
+              <path
+                fill="currentColor"
+                d="M0,72 L0,52 L18,52 L18,38 L34,38 L34,54 L52,54 L52,32 L72,32 L72,50 L96,50 L96,42 L116,42 L116,52 L144,52 L148,18 L162,18 L165,52 L176,52 L180,18 L194,18 L197,52 L208,52 L212,18 L226,18 L229,52 L245,52 L245,36 L266,36 L266,54 L288,54 L288,28 L308,28 L308,52 L334,52 L334,40 L360,40 L360,55 L382,55 L382,44 L400,44 L400,72 Z"
+              />
+              {/* MBS SkyPark boat deck */}
+              <path
+                fill="currentColor"
+                d="M140,17 Q188,8 236,17 L232,22 L144,22 Z"
+              />
+            </svg>
+
+            {/* Anime Day Banner */}
+            <div className="relative z-10 -mt-6 px-6 animate-sunrise-text">
+              <div className="text-[11px] font-bold uppercase tracking-[0.25em] text-amber-100 drop-shadow">
+                {lang === 'zh' ? '新加坡崭新的一天' : 'A NEW MORNING IN SINGAPORE'}
+              </div>
+              <div className="text-3xl sm:text-4xl font-black text-white drop-shadow-[0_3px_12px_rgba(15,23,42,0.55)] mt-1">
+                {lang === 'zh' ? `第 ${sunriseAnim.day} 天` : `DAY ${sunriseAnim.day}`}
+              </div>
+            </div>
+          </div>
+        </div>
       )}
 
       {gameState.pendingInterview && (
@@ -1164,17 +1243,17 @@ export default function App() {
           interview={gameState.pendingInterview}
           onAnswer={(optId) => {
             playSfx('click');
-            setGameState(resolveInterviewAnswer(gameState, optId, Math.random, lang));
+            commitState(resolveInterviewAnswer(gameState, optId, Math.random, lang));
           }}
           onNegotiate={(tryRaise) => {
             const next = finalizeInterviewOffer(gameState, tryRaise, Math.random, lang);
             playSfx(next.pendingInterview?.passed ? 'cashIn' : 'warning');
-            setGameState(next);
+            commitState(next);
           }}
           onClose={() => {
             const msg = gameState.pendingInterview?.resultMessage;
             const cleared = { ...gameState, pendingInterview: null };
-            setGameState(msg ? appendDiaryLog(cleared, 'job', msg) : cleared);
+            commitState(msg ? appendDiaryLog(cleared, 'job', msg) : cleared);
           }}
         />
       )}
@@ -1309,27 +1388,58 @@ export default function App() {
           }}
           className="fixed inset-0 z-[75] flex items-center justify-center p-4 bg-slate-900/30 backdrop-blur-[2px] cursor-pointer"
         >
-          <div className="animate-work-hustle bg-gradient-to-br from-slate-900 via-slate-800 to-rose-950 text-white border-2 border-teal-400/80 rounded-3xl px-7 py-6 shadow-2xl text-center max-w-sm w-full space-y-3">
-            <div className="text-base sm:text-lg font-extrabold tracking-wide text-teal-300">
-              {lang === 'zh'
-                ? travelAnim.isGrab
-                  ? '专车疾驰前往中！'
-                  : '地铁全速前往中！'
-                : travelAnim.isGrab
-                ? 'GRAB ON THE WAY!'
-                : 'MRT IN TRANSIT!'}
+          <div
+            className={`animate-work-hustle text-white border-2 rounded-3xl px-7 py-6 shadow-2xl text-center max-w-sm w-full space-y-3 ${
+              travelAnim.isGrab
+                ? 'bg-gradient-to-br from-emerald-950 via-slate-900 to-green-950 border-emerald-400/85'
+                : 'bg-gradient-to-br from-slate-900 via-slate-800 to-rose-950 border-teal-400/80'
+            }`}
+          >
+            <div
+              className={`text-base sm:text-lg font-extrabold tracking-wide flex items-center justify-center gap-2 ${
+                travelAnim.isGrab ? 'text-emerald-300' : 'text-teal-300'
+              }`}
+            >
+              {travelAnim.isGrab && (
+                <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/50 text-emerald-200">
+                  GrabCar
+                </span>
+              )}
+              <span>
+                {lang === 'zh'
+                  ? travelAnim.isGrab
+                    ? '专车疾驰前往中！'
+                    : '地铁全速前往中！'
+                  : travelAnim.isGrab
+                  ? 'GRAB ON THE WAY!'
+                  : 'MRT IN TRANSIT!'}
+              </span>
             </div>
 
             <div className="relative py-2 px-3">
-              <div className="h-1 w-full border-b-2 border-dashed border-teal-400/60" />
-              <div className="relative h-10 overflow-hidden -mt-6">
-                <span className="animate-transit-glide inline-block text-3xl sm:text-4xl select-none">
-                  {travelAnim.isGrab ? '🚕' : '🚇'}
-                </span>
-              </div>
-              <div className="flex items-center justify-between text-[11px] font-bold text-slate-200 mt-1">
+              {travelAnim.isGrab ? (
+                <div className="relative rounded-xl bg-slate-950/75 border border-emerald-500/30 px-2 py-2 overflow-hidden">
+                  <div className="absolute inset-x-2 top-1/2 -translate-y-1/2 border-b-2 border-dashed border-amber-300/60 pointer-events-none" />
+                  <div className="relative h-10 overflow-hidden flex items-center">
+                    <span className="animate-grab-cruise inline-flex items-center gap-1 text-3xl sm:text-4xl select-none">
+                      <span>🚕</span>
+                      <span className="text-xl opacity-80">💨</span>
+                    </span>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <div className="h-1 w-full border-b-2 border-dashed border-teal-400/60" />
+                  <div className="relative h-10 overflow-hidden -mt-6">
+                    <span className="animate-transit-glide inline-block text-3xl sm:text-4xl select-none">
+                      🚇
+                    </span>
+                  </div>
+                </>
+              )}
+              <div className="flex items-center justify-between text-[11px] font-bold text-slate-200 mt-1.5">
                 <span className="truncate max-w-[44%]">📍 {travelAnim.fromName}</span>
-                <span className="text-teal-400">→</span>
+                <span className={travelAnim.isGrab ? 'text-emerald-400' : 'text-teal-400'}>→</span>
                 <span className="truncate max-w-[44%] text-amber-300">🏁 {travelAnim.toName}</span>
               </div>
             </div>

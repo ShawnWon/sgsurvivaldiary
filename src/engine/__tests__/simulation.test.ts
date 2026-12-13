@@ -8,10 +8,11 @@ import { JOBS_BY_ID } from '../../data/jobs';
 import { evaluateAchievements } from '../achievementEngine';
 import { calculateNetWorth, depositToBank, getDailyExpensesBreakdown, repayDebt, withdrawFromBank } from '../economyEngine';
 import { evaluateDay40Ending } from '../endingEngine';
-import { askNpcFavor, buildEventModal, meetNpc, pickRandomEvent, resolveEventChoice } from '../eventEngine';
+import { askNpcFavor, buildEventModal, evaluateNpcUnlocks, meetNpc, pickRandomEvent, resolveEventChoice } from '../eventEngine';
 import { advanceToNextDay, createNewGame, upgradeHousing } from '../gameController';
 import { buyMarketItem, buyRoomGear, computeBulkTradingRaidChance, sellMarketItem } from '../inventoryEngine';
 import {
+  buildIllegalWorkEnding,
   checkJobEligibility,
   finalizeInterviewOffer,
   resolveInterviewAnswer,
@@ -152,7 +153,8 @@ describe('Singapore Survival Diaries Engines', () => {
     state = shift.state;
     expect(state.todayLedger.incomeWork).toBeGreaterThan(0);
 
-    // Meet Muthu in Little India
+    // Meet Muthu in Little India (unlock first)
+    state = { ...state, npcs: { ...state.npcs, muthu: { ...state.npcs.muthu, unlocked: true } } };
     const meet = meetNpc(state, 'muthu', true);
     expect(meet.ok).toBe(true);
     state = meet.state;
@@ -184,11 +186,12 @@ describe('Singapore Survival Diaries Engines', () => {
     state = { ...state, pendingInterview: null };
 
     for (let d = 1; d <= 40 && state.phase === 'playing'; d++) {
-      // Resolve morning event if any
-      if (state.pendingEvent) {
+      // Resolve morning event(s) if any
+      while (state.pendingEvent) {
         const usable = state.pendingEvent.choices.find((c) => !c.disabled) ?? state.pendingEvent.choices[0];
         state = resolveEventChoice(state, usable.id);
-        state = { ...state, pendingEvent: null };
+        const [nextQueued, ...restQueued] = state.queuedEvents ?? [];
+        state = { ...state, pendingEvent: nextQueued ?? null, queuedEvents: restQueued };
       }
 
       // Visit clinic if health drops or stress gets dangerous
@@ -200,6 +203,16 @@ describe('Singapore Survival Diaries Engines', () => {
       ) {
         const clinic = performLocationAction(state, 'li_remit_clinic', rng);
         if (clinic.ok) state = clinic.state;
+      }
+
+      // Re-interview if laid off so EP stays valid
+      if (!state.activeJob && state.timeRemaining >= 2) {
+        const iv = startJobInterview(state, 'job_software_dev', rng);
+        if (iv.ok) {
+          state = resolveInterviewAnswer(iv.state, 'opt_practical', () => 0.05);
+          state = finalizeInterviewOffer(state, false, rng);
+          state = { ...state, pendingInterview: null };
+        }
       }
 
       // Work shift if energy allows and not burned out
@@ -1077,11 +1090,14 @@ describe('Singapore Survival Diaries Engines', () => {
     expect(sawCasinoInMb).toBe(true);
 
     const casinoEv = GAME_EVENTS.find((e) => e.id === 'ev_marina_bay_casino_loss')!;
-    expect(casinoEv.choices).toHaveLength(1);
+    expect(casinoEv.choices).toHaveLength(2);
     const modalState = { ...mbState, pendingEvent: buildEventModal(mbState, casinoEv, 'en') };
 
     const remainingCash = resolveEventChoice(modalState, 'roll_casino_dice', 'en').cash;
-    expect([400, 300, 0]).toContain(remainingCash);
+    expect([660, 540, 300, 1200]).toContain(remainingCash);
+
+    const walkedAway = resolveEventChoice(modalState, 'walk_away_casino', 'en');
+    expect(walkedAway.cash).toBe(600);
   });
 
   it('triggers Geylang street lamp event strictly in geylang', () => {
@@ -1241,24 +1257,27 @@ describe('Singapore Survival Diaries Engines', () => {
     expect(res.state.activeJob?.consecutiveShifts).toBe(1);
 
     // Day 2 shift -> consecutive 2
-    state = {
-      ...res.state,
-      day: 2,
-      timeRemaining: 12,
-      stats: { ...res.state.stats, energy: 100 },
-      activeJob: { ...res.state.activeJob!, workedToday: false },
-    };
-    res = workJobShift(state, 'en', rng);
-    expect(res.ok).toBe(true);
-    expect(res.state.pendingEvent).toBeNull();
-    expect(res.state.activeJob?.consecutiveShifts).toBe(2);
+    // Days 2..5 shifts -> consecutive 2..5 do not trigger yet
+    for (let day = 2; day <= 5; day++) {
+      state = {
+        ...res.state,
+        day,
+        timeRemaining: 12,
+        stats: { ...res.state.stats, energy: 100, skills: 70 },
+        activeJob: { ...res.state.activeJob!, workedToday: false },
+      };
+      res = workJobShift(state, 'en', rng);
+      expect(res.ok).toBe(true);
+      expect(res.state.pendingEvent).toBeNull();
+      expect(res.state.activeJob?.consecutiveShifts).toBe(day);
+    }
 
-    // Day 3 shift -> consecutive 3 triggers ev_jiahao_unexpected_friendship
+    // Day 6 shift with skills >= 65 -> consecutive 6 triggers ev_jiahao_unexpected_friendship
     state = {
       ...res.state,
-      day: 3,
+      day: 6,
       timeRemaining: 12,
-      stats: { ...res.state.stats, energy: 100 },
+      stats: { ...res.state.stats, energy: 100, skills: 70 },
       activeJob: { ...res.state.activeJob!, workedToday: false },
     };
     res = workJobShift(state, 'en', rng);
@@ -1712,5 +1731,141 @@ describe('Singapore Survival Diaries Engines', () => {
       }
     }
     expect(sawChinatownArrival).toBe(true);
+  });
+
+  it('restricts jb_commute_flat to Malaysian & Singaporean players and gates my_causeway_jam to JB renters', () => {
+    const rng = createSeededRng(5555);
+    const myPlayer = createNewGame('malaysian', 'normal', 'Wei Jie', rng);
+    const sgPlayer = createNewGame('local_grad', 'normal', 'Jason', rng);
+    const inPlayer = createNewGame('indian_it', 'normal', 'Arjun', rng);
+
+    const myMove = upgradeHousing(myPlayer, 'jb_commute_flat', 'en');
+    const sgMove = upgradeHousing(sgPlayer, 'jb_commute_flat', 'en');
+    const inMove = upgradeHousing(inPlayer, 'jb_commute_flat', 'en');
+
+    expect(myMove.ok).toBe(true);
+    expect(myMove.state.housingId).toBe('jb_commute_flat');
+    expect(sgMove.ok).toBe(true);
+    expect(sgMove.state.housingId).toBe('jb_commute_flat');
+    expect(inMove.ok).toBe(false);
+    expect(inMove.state.housingId).not.toBe('jb_commute_flat');
+
+    // Causeway jam never triggers in SG housing, and triggers when renting in JB
+    let sawJamInJb = false;
+    for (let i = 0; i < 400; i++) {
+      const evSg = pickRandomEvent({ ...myPlayer, housingId: 'shared_room' }, rng);
+      expect(evSg?.id).not.toBe('my_causeway_jam');
+      const evJb = pickRandomEvent(myMove.state, rng);
+      if (evJb?.id === 'my_causeway_jam') sawJamInJb = true;
+    }
+    expect(sawJamInJb).toBe(true);
+  });
+
+  it('starts with Uncle Tan plus persona-specific initial contacts unlocked and unlocks others via conditions', () => {
+    const rng = createSeededRng(3131);
+    const localState = createNewGame('local_grad', 'normal', 'Jason', rng);
+    const inState = createNewGame('indian_it', 'normal', 'Arjun', rng);
+    const phState = createNewGame('filipino_service', 'normal', 'Marco', rng);
+    const euState = createNewGame('european_expat', 'normal', 'Lukas', rng);
+    const myState = createNewGame('malaysian', 'normal', 'Wei Jie', rng);
+
+    expect(localState.npcs.uncle_tan.unlocked).toBe(true);
+    expect(localState.npcs.auntie_lim.unlocked).toBe(true);
+    expect(localState.npcs.muthu.unlocked).toBe(false);
+    expect(localState.npcs.chloe.unlocked).toBe(false);
+    expect(localState.npcs.jiahao.unlocked).toBe(false);
+
+    expect(inState.npcs.raju.unlocked).toBe(true);
+    expect(phState.npcs.mateo.unlocked).toBe(true);
+    expect(euState.npcs.bernard.unlocked).toBe(true);
+    expect(myState.npcs.mei_ling.unlocked).toBe(true);
+
+    // Locked contact cannot be met yet
+    const blocked = meetNpc({ ...localState, currentLocation: 'little_india' }, 'muthu', false);
+    expect(blocked.ok).toBe(false);
+
+    // Traveling to Little India alone does NOT unlock Muthu; Tekka Market activity triggers ev_meet_muthu_tekka
+    const traveled = travelToLocation({ ...localState, currentLocation: 'bugis', cash: 200 }, 'little_india', 'en', rng);
+    const afterTravel = evaluateNpcUnlocks(traveled.state);
+    expect(afterTravel.state.npcs.muthu.unlocked).toBe(false);
+
+    const tekka = performLocationAction({ ...afterTravel.state, pendingEvent: null }, 'li_teh_tarik', rng, 'en');
+    expect(tekka.ok).toBe(true);
+    expect(tekka.state.pendingEvent?.eventId).toBe('ev_meet_muthu_tekka');
+
+    const resolvedMuthu = resolveEventChoice(tekka.state, 'exchange_contact_muthu', 'en');
+    expect(resolvedMuthu.npcs.muthu.unlocked).toBe(true);
+    expect(resolvedMuthu.npcs.chloe.unlocked).toBe(false);
+
+    // Mei Ling unlocks on 2nd travel to Woodlands via ev_meet_mei_ling_woodlands
+    const wd1 = travelToLocation({ ...localState, currentLocation: 'bugis', cash: 200, timeRemaining: 10 }, 'woodlands', 'en', rng);
+    expect(wd1.state.npcs.mei_ling.unlocked).toBe(false);
+    expect(wd1.state.pendingEvent?.eventId).not.toBe('ev_meet_mei_ling_woodlands');
+    const backOut = travelToLocation({ ...wd1.state, pendingEvent: null }, 'bugis', 'en', rng);
+    const wd2 = travelToLocation({ ...backOut.state, pendingEvent: null }, 'woodlands', 'en', rng);
+    expect(wd2.state.pendingEvent?.eventId).toBe('ev_meet_mei_ling_woodlands');
+    const resolvedMeiLing = resolveEventChoice(wd2.state, 'chat_save_contact_mei_ling', 'en');
+    expect(resolvedMeiLing.npcs.mei_ling.unlocked).toBe(true);
+
+    // Mateo unlocks on 2nd travel to Paya Lebar via ev_meet_mateo_paya_lebar
+    const pl1 = travelToLocation({ ...localState, currentLocation: 'bugis', cash: 200, timeRemaining: 10 }, 'paya_lebar', 'en', rng);
+    expect(pl1.state.npcs.mateo.unlocked).toBe(false);
+    const backPl = travelToLocation({ ...pl1.state, pendingEvent: null }, 'bugis', 'en', rng);
+    const pl2 = travelToLocation({ ...backPl.state, pendingEvent: null }, 'paya_lebar', 'en', rng);
+    expect(pl2.state.pendingEvent?.eventId).toBe('ev_meet_mateo_paya_lebar');
+    const resolvedMateo = resolveEventChoice(pl2.state, 'listen_and_jam_mateo', 'en');
+    expect(resolvedMateo.npcs.mateo.unlocked).toBe(true);
+
+    // Bernard unlocks on 2nd Raffles Place After-Work Mixer (rp_networking) via ev_meet_bernard_mixer
+    const rpBase = { ...localState, currentLocation: 'raffles_place' as const, cash: 200, timeRemaining: 10, stats: { ...localState.stats, energy: 90 } };
+    const mix1 = performLocationAction(rpBase, 'rp_networking', rng, 'en');
+    expect(mix1.ok).toBe(true);
+    expect(mix1.state.npcs.bernard.unlocked).toBe(false);
+    expect(mix1.state.pendingEvent?.eventId).not.toBe('ev_meet_bernard_mixer');
+    const mix2 = performLocationAction({ ...mix1.state, actionsDoneToday: [], timeRemaining: 10 }, 'rp_networking', rng, 'en');
+    expect(mix2.ok).toBe(true);
+    expect(mix2.state.pendingEvent?.eventId).toBe('ev_meet_bernard_mixer');
+    const resolvedBernard = resolveEventChoice(mix2.state, 'exchange_card_bernard', 'en');
+    expect(resolvedBernard.npcs.bernard.unlocked).toBe(true);
+
+    // Raju unlocks on 2nd travel to Jurong East via ev_meet_raju_jurong
+    const je1 = travelToLocation({ ...localState, currentLocation: 'bugis', cash: 200, timeRemaining: 10 }, 'jurong_east', 'en', rng);
+    expect(je1.state.npcs.raju.unlocked).toBe(false);
+    const backJe = travelToLocation({ ...je1.state, pendingEvent: null }, 'bugis', 'en', rng);
+    const je2 = travelToLocation({ ...backJe.state, pendingEvent: null }, 'jurong_east', 'en', rng);
+    expect(je2.state.pendingEvent?.eventId).toBe('ev_meet_raju_jurong');
+    const resolvedRaju = resolveEventChoice(je2.state, 'shake_hands_raju', 'en');
+    expect(resolvedRaju.npcs.raju.unlocked).toBe(true);
+    expect(resolvedRaju.npcs.raju.metCount).toBe(1);
+  });
+
+  it('excludes zero-weight events in pickRandomEvent, gates locked-NPC events, and requires 2 actual trips to starting district', () => {
+    const rng = createSeededRng(4242);
+    const euState = createNewGame('european_expat', 'normal', 'Lukas', rng);
+    expect(euState.currentLocation).toBe('bugis');
+    expect(euState.lifetimeStats.locationVisitCounts?.bugis).toBeUndefined();
+
+    // Leaving Bugis and returning once is only trip #1 to Bugis (Chloe still locked)
+    const out1 = travelToLocation({ ...euState, cash: 300, timeRemaining: 10 }, 'orchard', 'en', rng);
+    const back1 = travelToLocation({ ...out1.state, pendingEvent: null }, 'bugis', 'en', rng);
+    expect(back1.state.lifetimeStats.locationVisitCounts?.bugis).toBe(1);
+    expect(back1.state.pendingEvent?.eventId).not.toBe('ev_meet_chloe_bugis');
+
+    // Second trip to Bugis triggers ev_meet_chloe_bugis
+    const out2 = travelToLocation({ ...back1.state, pendingEvent: null }, 'orchard', 'en', rng);
+    const back2 = travelToLocation({ ...out2.state, pendingEvent: null }, 'bugis', 'en', rng);
+    expect(back2.state.lifetimeStats.locationVisitCounts?.bugis).toBe(2);
+    expect(back2.state.pendingEvent?.eventId).toBe('ev_meet_chloe_bugis');
+
+    // Even when all positive-weight general events have been seen, zero-weight events never fire
+    const allPositiveSeen = GAME_EVENTS.filter((e) => e.weight > 0).map((e) => e.id);
+    const exhaustedState = { ...euState, seenEventIds: allPositiveSeen };
+    expect(pickRandomEvent(exhaustedState, () => 0, { excludeLocationEvents: true })).toBeNull();
+
+    // Illegal work endings re-localize cleanly between English and Chinese
+    const endEn = buildIllegalWorkEnding(euState, 'illegal_delivery', 'en');
+    const endZh = buildIllegalWorkEnding(euState, 'illegal_delivery', 'zh');
+    expect(endEn.earlyReason).toBe('illegal_delivery');
+    expect(endZh.title).not.toBe(endEn.title);
   });
 });

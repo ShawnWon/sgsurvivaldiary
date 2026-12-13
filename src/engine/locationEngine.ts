@@ -490,6 +490,102 @@ export function travelToLocation(
     },
   };
 
+  // Unlock Mei Ling via Woodlands kopitiam encounter on 2nd travel to Woodlands
+  if (
+    targetLocation === 'woodlands' &&
+    (nextState.lifetimeStats.locationVisitCounts?.woodlands ?? 0) >= 2 &&
+    !nextState.npcs.mei_ling?.unlocked &&
+    !nextState.pendingEvent
+  ) {
+    const meiLingEv = GAME_EVENTS.find((e) => e.id === 'ev_meet_mei_ling_woodlands');
+    if (meiLingEv) {
+      nextState = {
+        ...nextState,
+        pendingEvent: buildEventModal(nextState, meiLingEv, lang),
+      };
+    }
+  }
+
+  // Unlock Mateo via Paya Lebar plaza encounter on 2nd travel to Paya Lebar
+  if (
+    targetLocation === 'paya_lebar' &&
+    (nextState.lifetimeStats.locationVisitCounts?.paya_lebar ?? 0) >= 2 &&
+    !nextState.npcs.mateo?.unlocked &&
+    !nextState.pendingEvent
+  ) {
+    const mateoEv = GAME_EVENTS.find((e) => e.id === 'ev_meet_mateo_paya_lebar');
+    if (mateoEv) {
+      nextState = {
+        ...nextState,
+        pendingEvent: buildEventModal(nextState, mateoEv, lang),
+      };
+    }
+  }
+
+  // Unlock Raju via Jurong East encounter on 2nd travel to Jurong East
+  if (
+    targetLocation === 'jurong_east' &&
+    (nextState.lifetimeStats.locationVisitCounts?.jurong_east ?? 0) >= 2 &&
+    !nextState.npcs.raju?.unlocked &&
+    !nextState.pendingEvent
+  ) {
+    const rajuEv = GAME_EVENTS.find((e) => e.id === 'ev_meet_raju_jurong');
+    if (rajuEv) {
+      nextState = {
+        ...nextState,
+        pendingEvent: buildEventModal(nextState, rajuEv, lang),
+      };
+    }
+  }
+
+  // Unlock Auntie Lim via Tampines encounter on 1st travel to Tampines
+  if (
+    targetLocation === 'tampines' &&
+    (nextState.lifetimeStats.locationVisitCounts?.tampines ?? 0) >= 1 &&
+    !nextState.npcs.auntie_lim?.unlocked &&
+    !nextState.pendingEvent
+  ) {
+    const auntieEv = GAME_EVENTS.find((e) => e.id === 'ev_meet_auntie_lim_tampines');
+    if (auntieEv) {
+      nextState = {
+        ...nextState,
+        pendingEvent: buildEventModal(nextState, auntieEv, lang),
+      };
+    }
+  }
+
+  // Unlock Chloe via Bugis encounter on 2nd travel to Bugis
+  if (
+    targetLocation === 'bugis' &&
+    (nextState.lifetimeStats.locationVisitCounts?.bugis ?? 0) >= 2 &&
+    !nextState.npcs.chloe?.unlocked &&
+    !nextState.pendingEvent
+  ) {
+    const chloeEv = GAME_EVENTS.find((e) => e.id === 'ev_meet_chloe_bugis');
+    if (chloeEv) {
+      nextState = {
+        ...nextState,
+        pendingEvent: buildEventModal(nextState, chloeEv, lang),
+      };
+    }
+  }
+
+  // Unlock Kelvin via Orchard Road encounter on 2nd travel to Orchard Road
+  if (
+    targetLocation === 'orchard' &&
+    (nextState.lifetimeStats.locationVisitCounts?.orchard ?? 0) >= 2 &&
+    !nextState.npcs.kelvin?.unlocked &&
+    !nextState.pendingEvent
+  ) {
+    const kelvinEv = GAME_EVENTS.find((e) => e.id === 'ev_meet_kelvin_orchard');
+    if (kelvinEv) {
+      nextState = {
+        ...nextState,
+        pendingEvent: buildEventModal(nextState, kelvinEv, lang),
+      };
+    }
+  }
+
   // Daytime arrival location event (25% chance per trip, max once per day; excludes night-only events)
   if (
     !nextState.pendingEvent &&
@@ -583,7 +679,7 @@ export function performLocationAction(
   ]);
   const hawkerDelta = HAWKER_ACTION_IDS.has(action.id) ? 1 : 0;
 
-  const nextState: GameState = {
+  let nextState: GameState = {
     ...state,
     cash: state.cash - effectiveCost + cashEarned,
     timeRemaining: state.timeRemaining - action.timeCost,
@@ -610,6 +706,46 @@ export function performLocationAction(
       },
     },
   };
+
+  if (
+    action.id === 'li_teh_tarik' &&
+    !nextState.npcs.muthu?.unlocked &&
+    !nextState.pendingEvent
+  ) {
+    const muthuEv = GAME_EVENTS.find((e) => e.id === 'ev_meet_muthu_tekka');
+    if (muthuEv) {
+      nextState = {
+        ...nextState,
+        pendingEvent: buildEventModal(nextState, muthuEv, lang),
+      };
+    }
+  } else if (
+    action.id === 'rp_networking' &&
+    (nextState.lifetimeStats.activityCounts?.rp_networking ?? 0) >= 2 &&
+    !nextState.npcs.bernard?.unlocked &&
+    !nextState.pendingEvent
+  ) {
+    const bernardEv = GAME_EVENTS.find((e) => e.id === 'ev_meet_bernard_mixer');
+    if (bernardEv) {
+      nextState = {
+        ...nextState,
+        pendingEvent: buildEventModal(nextState, bernardEv, lang),
+      };
+    }
+  } else if (
+    action.id === 'cl_study_hub' &&
+    (nextState.lifetimeStats.activityCounts?.cl_study_hub ?? 0) >= 3 &&
+    !nextState.npcs.yuxin?.unlocked &&
+    !nextState.pendingEvent
+  ) {
+    const yuxinEv = GAME_EVENTS.find((e) => e.id === 'ev_meet_yuxin_nus');
+    if (yuxinEv) {
+      nextState = {
+        ...nextState,
+        pendingEvent: buildEventModal(nextState, yuxinEv, lang),
+      };
+    }
+  }
 
   return {
     state: nextState,

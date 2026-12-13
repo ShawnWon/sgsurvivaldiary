@@ -78,6 +78,25 @@ export const TopDashboard: React.FC<TopDashboardProps> = ({
   const loc = getLocationLocalized(state.currentLocation, lang);
   const char = getCharLocalized(state.characterId, lang);
 
+  const healthState =
+    state.stats.health >= 70
+      ? {
+          icon: '😊',
+          label: lang === 'zh' ? '健康状态良好' : 'Healthy',
+          barClass: 'bg-emerald-500',
+        }
+      : state.stats.health >= 35
+      ? {
+          icon: '😷',
+          label: lang === 'zh' ? '身体略感疲惫' : 'Unwell',
+          barClass: 'bg-amber-500',
+        }
+      : {
+          icon: '🤒',
+          label: lang === 'zh' ? '健康告急' : 'Critical',
+          barClass: 'bg-rose-500',
+        };
+
   return (
     <header className="win-panel overflow-hidden">
       {/* Header Bar + Hover/Click Slide-Down Utility Row */}
@@ -92,17 +111,25 @@ export const TopDashboard: React.FC<TopDashboardProps> = ({
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="text-lg shrink-0">🇸🇬</span>
             <span className="font-bold text-sm sm:text-base tracking-tight truncate">{t.appTitle}</span>
-            <span className="hidden sm:inline-block text-xs bg-white/15 backdrop-blur-sm px-2.5 py-0.5 rounded-full text-slate-100 shrink-0">
-              {state.playerName} •{' '}
-              {state.demotedToSp
-                ? lang === 'zh'
-                  ? 'S 准证 (已降级)'
-                  : 'S Pass (Downgraded)'
-                : state.upgradedToEp
-                ? lang === 'zh'
-                  ? '就业准证 (EP)'
-                  : 'Employment Pass'
-                : char.passType}
+            <span
+              className="hidden sm:inline-flex items-center gap-1.5 text-xs bg-white/15 backdrop-blur-sm px-2.5 py-0.5 rounded-full text-slate-100 shrink-0"
+              title={`${t.health}: ${state.stats.health}/100 (${healthState.label})`}
+            >
+              <span className="text-sm leading-none" aria-label={healthState.label}>
+                {healthState.icon}
+              </span>
+              <span>
+                {state.playerName} •{' '}
+                {state.demotedToSp
+                  ? lang === 'zh'
+                    ? 'S 准证 (已降级)'
+                    : 'S Pass (Downgraded)'
+                  : state.upgradedToEp
+                  ? lang === 'zh'
+                    ? '就业准证 (EP)'
+                    : 'Employment Pass'
+                  : char.passType}
+              </span>
             </span>
           </div>
 
@@ -281,16 +308,19 @@ export const TopDashboard: React.FC<TopDashboardProps> = ({
         <div className="win-panel-inset px-3 py-2 flex flex-col justify-between">
           <div className="text-[11px] font-medium text-slate-500 flex items-center justify-between">
             <span>{t.health}</span>
-            <Heart className="w-3.5 h-3.5 text-rose-500" />
+            <span className="flex items-center gap-1" title={healthState.label}>
+              <span className="text-sm leading-none" aria-label={healthState.label}>
+                {healthState.icon}
+              </span>
+              <Heart className="w-3.5 h-3.5 text-rose-500" />
+            </span>
           </div>
           <div className="font-mono-num font-bold text-sm text-slate-900 mt-0.5">
             {state.stats.health}/100
           </div>
           <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden mt-1">
             <div
-              className={`h-full rounded-full transition-all ${
-                state.stats.health < 35 ? 'bg-rose-500' : 'bg-emerald-500'
-              }`}
+              className={`h-full rounded-full transition-all ${healthState.barClass}`}
               style={{ width: `${state.stats.health}%` }}
             />
           </div>

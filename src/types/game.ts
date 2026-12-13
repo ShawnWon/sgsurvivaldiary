@@ -47,6 +47,7 @@ export type TransportTier = 'mrt_bus' | 'grab_taxi';
 export type MobilePlanTier = 'sim_only' | 'standard_5g';
 
 export type HousingTierId =
+  | 'jb_commute_flat'
   | 'shared_room'
   | 'small_hdb'
   | 'furnished_hdb'
@@ -257,6 +258,7 @@ export interface HousingTier {
   depositCost: number;
   description: string;
   perks: string[];
+  allowedCharacters?: CharacterId[];
 }
 
 export interface RoomGearDef {
@@ -292,6 +294,8 @@ export interface NpcDef {
   favorDescription: string;
   favorCooldownDays: number;
   hiddenUntilUnlocked?: boolean;
+  unlockHint?: string;
+  unlockHintZh?: string;
 }
 
 export interface NpcState {
@@ -360,6 +364,7 @@ export interface GameEventDef {
   requireHousing?: HousingTierId;
   requireTransport?: TransportTier;
   requireEpHolder?: boolean;
+  requireUnlockedNpcId?: string;
   minStress?: number;
   minSkills?: number;
   minReputation?: number;
@@ -454,6 +459,7 @@ export interface EndingResult {
   badge: string;
   isVictory: boolean;
   isEarlyGameOver: boolean;
+  earlyReason?: 'illegal_delivery' | 'illegal_student_fulltime';
   summary: string;
   epilogue: string;
   finalNetWorth: number;
