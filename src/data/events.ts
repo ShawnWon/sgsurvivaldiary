@@ -646,12 +646,12 @@ export const GAME_EVENTS: GameEventDef[] = [
     category: 'Social',
     requireUnlockedNpcId: 'chloe',
     description:
-      'During a minor train delay, you help a stressed-out stranger retrieve a dropped folder of design boards. Turns out they run freelance projects nearby.',
+      'During a minor train delay, you spot Chloe juggling a dropped folder of pop-up design boards and rush over to help her gather them.',
     weight: 7,
     choices: [
       {
         id: 'exchange_linkedin',
-        label: 'Chat warmly & exchange contacts',
+        label: 'Catch up warmly and brainstorm her upcoming freelance drop',
         hint: '+6 Reputation, +3 Skills, +6 Chloe rel',
         resolve: () => ({
           narrative:
@@ -959,7 +959,7 @@ export const GAME_EVENTS: GameEventDef[] = [
     locations: ['raffles_place', 'marina_bay'],
     requireUnlockedNpcId: 'bernard',
     description:
-      'While waiting for coffee in a CBD lobby, a startup director asks what you do in Singapore.',
+      'While waiting for coffee in a CBD lobby, Bernard introduces you to a visiting startup director and invites you to pitch what you’ve been building in Singapore.',
     weight: 10,
     choices: [
       {

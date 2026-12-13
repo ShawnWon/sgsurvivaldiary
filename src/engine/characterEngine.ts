@@ -7,6 +7,17 @@ export function clampStat(val: number): number {
   return Math.max(0, Math.min(100, Math.round(val)));
 }
 
+function applyProgressionDelta(current: number, delta: number): number {
+  if (delta <= 0) return clampStat(current + delta);
+  let effective = delta;
+  if (current >= 80) {
+    effective = delta >= 4 ? Math.floor(delta * 0.25) : delta >= 2 ? 1 : 0;
+  } else if (current >= 60) {
+    effective = Math.max(1, Math.floor(delta * 0.5));
+  }
+  return clampStat(current + effective);
+}
+
 export function applyStatsDelta(
   stats: PlayerStats,
   deltas: Partial<PlayerStats>
@@ -15,8 +26,8 @@ export function applyStatsDelta(
     health: clampStat(stats.health + (deltas.health ?? 0)),
     energy: clampStat(stats.energy + (deltas.energy ?? 0)),
     stress: clampStat(stats.stress + (deltas.stress ?? 0)),
-    reputation: clampStat(stats.reputation + (deltas.reputation ?? 0)),
-    skills: clampStat(stats.skills + (deltas.skills ?? 0)),
+    reputation: applyProgressionDelta(stats.reputation, deltas.reputation ?? 0),
+    skills: applyProgressionDelta(stats.skills, deltas.skills ?? 0),
     happiness: clampStat(stats.happiness + (deltas.happiness ?? 0)),
   };
 }

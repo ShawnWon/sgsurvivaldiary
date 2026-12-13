@@ -1063,10 +1063,10 @@ export const EVENTS_ZH: Record<
   },
   ev_helpful_contact: {
     title: '地铁排队时的小小善意',
-    description: '列车微延误时，你帮一位手忙脚乱的陌生人捡起散落一地的设计画板，对方正好在接外包项目。',
+    description: '列车微延误时，你正好看到克洛伊手忙脚乱地掉了满地快闪店设计画板，立刻上前帮她一一捡起。',
     choices: {
       exchange_linkedin: {
-        label: '热情寒暄并互换联系方式',
+        label: '热情寒暄并顺手帮她出谋划策外包项目',
         hint: '+30 现金推荐费，+6 声望，+3 技能，克洛伊好感 +6',
         narrative: '到站前你们相谈甚欢，还顺手拿到了一笔 30 新元的小介绍费。',
       },
@@ -1191,7 +1191,7 @@ export const EVENTS_ZH: Record<
   },
   ev_loc_cbd_pitch: {
     title: '莱佛士坊电梯偶遇',
-    description: '在写字楼大堂等咖啡时，一位初创公司总监随口问你在新加坡做什么。',
+    description: '在写字楼大堂等咖啡时，伯纳德正好把你引荐给一位来访的初创公司总监，示意你聊聊最近在新加坡的打拼。',
     choices: {
       sharp_pitch: {
         label: '自信完成 20 秒精准自我介绍',
