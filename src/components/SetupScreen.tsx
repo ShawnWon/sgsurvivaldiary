@@ -14,6 +14,7 @@ import {
 import { getCharLocalized, getDifficultyLocalized, getLocationLocalized } from '../i18n/localize';
 import { UI_STRINGS, type Language } from '../i18n/ui';
 import type { CharacterId, DifficultyId, LeaderboardEntry } from '../types/game';
+import { PersonaAvatar } from './PersonaAvatar';
 import {
   ArrowLeft,
   ArrowUpToLine,
@@ -286,7 +287,7 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
                 const loc = getLocationLocalized(char.startingLocation, lang);
                 const isFocused = char.id === focusedChar;
                 return (
-                  <SwiperSlide key={char.id} className="h-auto">
+                  <SwiperSlide key={char.id} className="!h-auto flex">
                     <div
                       role="button"
                       tabIndex={0}
@@ -297,34 +298,57 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
                           handleOpenDetail(char.id, idx);
                         }
                       }}
-                      className={`w-full h-full text-left p-4 rounded-2xl cursor-pointer transition-all duration-200 border flex flex-col justify-between min-h-[218px] ${
+                      className={`w-full h-full min-h-[220px] text-left p-4 rounded-2xl cursor-pointer transition-all duration-200 border flex flex-col justify-between ${
                         isFocused
                           ? 'bg-white border-rose-500 ring-2 ring-rose-500/20 shadow-lg'
                           : 'bg-slate-50/90 border-slate-200 opacity-80 hover:opacity-100 hover:bg-white hover:shadow-md'
                       }`}
                     >
-                      <div className="space-y-2.5">
+                      <div className="space-y-3">
+                        {/* Row 1: Pass badge + Starting district */}
                         <div className="flex items-center justify-between gap-2">
                           <span
-                            className="inline-block text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full text-white"
+                            className="inline-block text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full text-white truncate max-w-[65%]"
                             style={{ backgroundColor: char.badgeColor }}
+                            title={char.passType}
                           >
                             {char.passType}
                           </span>
-                          <span className="text-xs text-slate-500 font-medium">{loc.name}</span>
+                          <span className="text-[11px] text-slate-500 font-medium shrink-0">
+                            📍 {loc.name}
+                          </span>
                         </div>
-                        <div className="font-bold text-base text-slate-900 leading-snug">
-                          {char.title}
+
+                        {/* Row 2: Avatar + Title */}
+                        <div className="flex items-center gap-3">
+                          <PersonaAvatar characterId={char.id} alt={char.title} size="sm" />
+                          <div className="font-bold text-sm sm:text-base text-slate-900 leading-snug min-w-0">
+                            {char.title}
+                          </div>
                         </div>
+
+                        {/* Row 3: Subtitle */}
                         <p className="text-xs text-slate-600 leading-relaxed">{char.subtitle}</p>
                       </div>
 
                       <div className="mt-4 pt-3 border-t border-slate-100 space-y-2.5">
-                        <div className="flex justify-between text-xs font-mono-num">
-                          <span className="text-emerald-600 font-semibold">
-                            {t.startingCash} ${char.startingCash}
-                          </span>
-                          <span className="text-rose-600 font-semibold">-${char.startingDebt}</span>
+                        <div className="grid grid-cols-2 gap-2 text-xs font-mono-num">
+                          <div className="rounded-xl bg-emerald-50/80 border border-emerald-200/70 px-2.5 py-1.5">
+                            <div className="text-[10px] font-sans font-medium text-emerald-700">
+                              {t.startingCash}
+                            </div>
+                            <div className="text-emerald-700 font-bold">
+                              ${char.startingCash.toLocaleString()}
+                            </div>
+                          </div>
+                          <div className="rounded-xl bg-rose-50/80 border border-rose-200/70 px-2.5 py-1.5">
+                            <div className="text-[10px] font-sans font-medium text-rose-700">
+                              {lang === 'zh' ? '初始债务' : 'Starting Debt'}
+                            </div>
+                            <div className="text-rose-700 font-bold">
+                              -${char.startingDebt.toLocaleString()}
+                            </div>
+                          </div>
                         </div>
                         <div
                           className={`w-full py-2 rounded-xl text-center text-xs font-semibold transition ${
@@ -540,19 +564,25 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
             </div>
 
             <div className="p-5 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span
-                    className="text-xs font-bold uppercase px-2.5 py-0.5 rounded-full text-white"
-                    style={{ backgroundColor: activePreset.badgeColor }}
-                  >
-                    {activePreset.passType}
-                  </span>
-                  <span className="text-xs text-slate-500">
-                    {t.arrivesIn} <strong className="text-slate-900">{startLoc.name}</strong>
-                  </span>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <PersonaAvatar characterId={activePreset.id} alt={activePreset.title} size="lg" />
+                  <div className="flex flex-col gap-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span
+                        className="text-xs font-bold uppercase px-2.5 py-0.5 rounded-full text-white"
+                        style={{ backgroundColor: activePreset.badgeColor }}
+                      >
+                        {activePreset.passType}
+                      </span>
+                      <span className="text-xs text-slate-500">
+                        {t.arrivesIn} <strong className="text-slate-900">{startLoc.name}</strong>
+                      </span>
+                    </div>
+                    <div className="text-xs text-slate-600 line-clamp-2">{activePreset.subtitle}</div>
+                  </div>
                 </div>
-                <div className="flex gap-3 text-xs font-mono-num">
+                <div className="flex gap-3 text-xs font-mono-num shrink-0">
                   <span className="text-emerald-600 font-bold">${activePreset.startingCash}</span>
                   <span className="text-rose-600 font-bold">-${activePreset.startingDebt}</span>
                 </div>

@@ -12,6 +12,7 @@ import {
 } from '../i18n/localize';
 import { UI_STRINGS, type Language } from '../i18n/ui';
 import type { GameState, LocationId } from '../types/game';
+import { PersonaAvatar } from './PersonaAvatar';
 import { Compass, HeartHandshake, Languages, Package, RotateCcw, Sparkles, Trophy } from 'lucide-react';
 
 interface EndingScreenProps {
@@ -127,10 +128,15 @@ export const EndingScreen: React.FC<EndingScreenProps> = ({
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 font-mono-num text-xs">
-            <div className="win-panel-inset p-3.5">
-              <div className="text-slate-500">{t.characterLabel}</div>
-              <div className="font-bold text-sm font-sans mt-0.5 text-slate-900">{state.playerName}</div>
-              <div className="text-[11px] text-slate-500 font-sans">{char.title}</div>
+            <div className="win-panel-inset p-3.5 flex items-center gap-2.5">
+              <PersonaAvatar characterId={state.characterId} alt={char.title} size="md" />
+              <div className="min-w-0">
+                <div className="text-slate-500">{t.characterLabel}</div>
+                <div className="font-bold text-sm font-sans mt-0.5 text-slate-900 truncate">
+                  {state.playerName}
+                </div>
+                <div className="text-[11px] text-slate-500 font-sans truncate">{char.title}</div>
+              </div>
             </div>
             <div className="win-panel-inset p-3.5">
               <div className="text-slate-500">{t.finalNetWorth}</div>

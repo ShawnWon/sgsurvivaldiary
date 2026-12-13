@@ -363,6 +363,10 @@
   padding: 8px 4px 36px !important;
 }
 
+.story-swiper .swiper-wrapper {
+  align-items: stretch;
+}
+
 .story-swiper .swiper-pagination {
   bottom: 4px !important;
 }

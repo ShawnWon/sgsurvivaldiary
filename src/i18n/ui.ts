@@ -422,7 +422,7 @@ export const UI_STRINGS: Record<Language, UiStrings> = {
     saveFailed: 'Save Failed',
     newGame: 'New Game',
     buyMeCoffee: 'Buy Me a Coffee',
-    leaderboardTitle: 'Top 10 Lion City Survivors',
+    leaderboardTitle: 'Lion City Hall of Survivors',
     leaderboardSubtitle: 'Highest-scoring players who conquered all 40 days with a victorious ending.',
     leaderboardEmpty: 'No 40-day survivors recorded yet — finish Day 40 with a victory to claim #1!',
     leaderboardCols: {
@@ -740,7 +740,7 @@ export const UI_STRINGS: Record<Language, UiStrings> = {
     saveFailed: '存档失败',
     newGame: '重新开始',
     buyMeCoffee: '请我喝杯咖啡',
-    leaderboardTitle: '狮城四十天幸存者前十榜',
+    leaderboardTitle: '狮城四十天幸存者风云榜',
     leaderboardSubtitle: '收录顺利熬过四十天并达成正向结局的最高分玩家记录。',
     leaderboardEmpty: '暂无四十天通关记录——完成第 40 天正向结局即可登上榜首！',
     leaderboardCols: {
