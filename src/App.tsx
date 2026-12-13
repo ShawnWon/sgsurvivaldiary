@@ -123,6 +123,8 @@ export default function App() {
   const [showNightModal, setShowNightModal] = useState(false);
   const [showFullApEndConfirm, setShowFullApEndConfirm] = useState(false);
   const [housingGuideStep, setHousingGuideStep] = useState<0 | 1 | 2 | 3 | null>(null);
+  const [mainGuideStep, setMainGuideStep] = useState<0 | 1 | 2 | 3 | 4 | 5 | null>(null);
+  const [mainGuidePending, setMainGuidePending] = useState(false);
   const [sunriseAnim, setSunriseAnim] = useState<{ id: number; day: number } | null>(null);
   const [achievementQueue, setAchievementQueue] = useState<UnlockedAchievementInfo[]>([]);
   const [workAnim, setWorkAnim] = useState<{ id: number; text: string } | null>(null);
@@ -368,6 +370,8 @@ export default function App() {
     setGameState(fresh);
     setActiveTab('housing');
     setHousingGuideStep(0);
+    setMainGuideStep(null);
+    setMainGuidePending(true);
     setShowNightModal(false);
     notify(t.welcomeToast, 'ok');
     saveGameToStorage(fresh);
@@ -888,6 +892,8 @@ export default function App() {
             playSfx('click');
             setActiveTab('bank');
           }}
+          guideStep={mainGuideStep}
+          onChangeGuideStep={setMainGuideStep}
           actionBar={
             <SidebarNav
               lang={lang}
@@ -1101,7 +1107,14 @@ export default function App() {
         {activeTab !== null && (
           <div
             className="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-2 sm:p-5"
-            onClick={() => setActiveTab(null)}
+            onClick={() => {
+              setHousingGuideStep(null);
+              if (activeTab === 'housing' && mainGuidePending) {
+                setMainGuidePending(false);
+                setMainGuideStep(0);
+              }
+              setActiveTab(null);
+            }}
           >
             <div
               className="w-full max-w-6xl max-h-[90vh] win-panel overflow-hidden flex flex-col shadow-2xl"
@@ -1115,6 +1128,10 @@ export default function App() {
                     aria-label={t.closeBtn}
                     onClick={() => {
                       setHousingGuideStep(null);
+                      if (activeTab === 'housing' && mainGuidePending) {
+                        setMainGuidePending(false);
+                        setMainGuideStep(0);
+                      }
                       setActiveTab(null);
                     }}
                     className={`bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-lg px-3 py-1 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer ${

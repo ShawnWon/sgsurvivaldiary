@@ -18,6 +18,7 @@ import {
   Coffee,
   Volume2,
   VolumeX,
+  HelpCircle,
 } from 'lucide-react';
 
 const BUY_ME_A_COFFEE_URL =
@@ -36,6 +37,8 @@ interface TopDashboardProps {
   onOpenMap: () => void;
   onOpenBank: () => void;
   actionBar?: React.ReactNode;
+  guideStep?: 0 | 1 | 2 | 3 | 4 | 5 | null;
+  onChangeGuideStep?: (step: 0 | 1 | 2 | 3 | 4 | 5 | null) => void;
 }
 
 export const TopDashboard: React.FC<TopDashboardProps> = ({
@@ -51,6 +54,8 @@ export const TopDashboard: React.FC<TopDashboardProps> = ({
   onOpenMap,
   onOpenBank,
   actionBar,
+  guideStep = null,
+  onChangeGuideStep,
 }) => {
   const [toolsHovered, setToolsHovered] = useState(false);
   const [toolsPinned, setToolsPinned] = useState(false);
@@ -139,6 +144,21 @@ export const TopDashboard: React.FC<TopDashboardProps> = ({
                 {saveFeedback}
               </span>
             )}
+            {onChangeGuideStep && (
+              <button
+                type="button"
+                onClick={() => onChangeGuideStep(guideStep === null ? 0 : null)}
+                aria-label={lang === 'zh' ? '主界面引导' : 'Dashboard Guide'}
+                title={lang === 'zh' ? '查看主界面引导' : 'Replay Dashboard Guide'}
+                className={`border rounded-lg p-1.5 flex items-center justify-center transition cursor-pointer ${
+                  guideStep !== null
+                    ? 'bg-amber-400/30 border-amber-300 text-amber-200'
+                    : 'bg-white/10 hover:bg-white/20 text-white border-white/20'
+                }`}
+              >
+                <HelpCircle className="w-4 h-4" />
+              </button>
+            )}
             <button
               type="button"
               onClick={onToggleSound}
@@ -222,15 +242,86 @@ export const TopDashboard: React.FC<TopDashboardProps> = ({
 
       {/* Action Buttons Strip Between Title and Grid */}
       {actionBar && (
-        <div className="px-3 sm:px-4 py-2 bg-slate-50/80 border-b border-slate-200/80">
+        <div
+          className={`px-3 sm:px-4 py-2 bg-slate-50/80 border-b border-slate-200/80 transition ${
+            guideStep === 4 ? 'ring-2 ring-inset ring-amber-400 bg-amber-50/60' : ''
+          }`}
+        >
           {actionBar}
+        </div>
+      )}
+
+      {/* Main View Quick Guide Bubble Banner */}
+      {guideStep !== null && onChangeGuideStep && (
+        <div className="px-3 sm:px-4 pt-3 bg-white">
+          <div className="rounded-2xl bg-slate-900 text-white border-2 border-amber-400 shadow-lg px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 animate-toast-pop">
+            <div className="space-y-0.5 min-w-0">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-amber-300">
+                {lang === 'zh' ? `主界面引导 (${guideStep + 1}/6)` : `Dashboard Guide (${guideStep + 1}/6)`}
+              </div>
+              <p className="text-xs leading-relaxed text-slate-100">
+                {guideStep === 0 &&
+                  (lang === 'zh'
+                    ? '⏱️ 行动力 (AP)：每天拥有 12 点行动力，用于上班打卡、跨区出行、市集交易和社交叙旧。'
+                    : '⏱️ Action Points (AP): You get 12 AP each day for work shifts, traveling, trading, and catching up with contacts.')}
+                {guideStep === 1 &&
+                  (lang === 'zh'
+                    ? '📍 当前街区：点击这里可参加当地特色活动、偶遇街头事件，或乘车前往新加坡其他街区。'
+                    : '📍 Current District: Click here to join local district activities, explore street encounters, or travel to other Singapore districts.')}
+                {guideStep === 2 &&
+                  (lang === 'zh'
+                    ? '🏦 债务与银行：点击这里尽早偿还高息债务，或将闲钱存入银行赚取每日利息。'
+                    : '🏦 Debt & Bank: Click here to pay off high-interest debt early or deposit spare cash into the bank for daily interest.')}
+                {guideStep === 3 &&
+                  (lang === 'zh'
+                    ? '❤️ 健康状态：务必留意健康值！低于 30 无法上班，跌至 0 会因紧急就医提前结束旅程。'
+                    : '❤️ Health: Watch your Health closely! Below 30 blocks work shifts, and hitting 0 triggers an early Medical Exit.')}
+                {guideStep === 4 &&
+                  (lang === 'zh'
+                    ? '🧭 今日行动栏：点击上方「今日行动」菜单可找工作、上班打卡、市集买卖、联系好友或调整租房与生活。'
+                    : '🧭 Take Action Bar: Use the Take Action menu above to find jobs, check in for shifts, trade goods, meet contacts, or manage rent & lifestyle.')}
+                {guideStep === 5 &&
+                  (lang === 'zh'
+                    ? '🌙 结束今天：当天的行动安排完毕后，点击右下角「结束今天」结算每日账单、休息并进入下一天！'
+                    : '🌙 End Day: Once you finish today’s actions, click End Day to settle nightly bills, rest, and advance to the next morning!')}
+              </p>
+            </div>
+            <div className="flex items-center gap-3 shrink-0 self-end sm:self-center">
+              <button
+                type="button"
+                onClick={() => onChangeGuideStep(null)}
+                className="text-[11px] text-slate-400 hover:text-white cursor-pointer"
+              >
+                {lang === 'zh' ? '跳过' : 'Skip'}
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  onChangeGuideStep(guideStep < 5 ? ((guideStep + 1) as 1 | 2 | 3 | 4 | 5) : null)
+                }
+                className="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold cursor-pointer"
+              >
+                {guideStep < 5
+                  ? lang === 'zh'
+                    ? '下一步 →'
+                    : 'Next →'
+                  : lang === 'zh'
+                  ? '开始生存挑战 ✓'
+                  : 'Start Playing ✓'}
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
       {/* Main Metrics Grid */}
       <div className="p-3 sm:p-4 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5 items-stretch bg-white">
         {/* Day & Time */}
-        <div className="win-panel-inset px-3 py-2 flex flex-col justify-between">
+        <div
+          className={`win-panel-inset px-3 py-2 flex flex-col justify-between transition ${
+            guideStep === 0 ? 'ring-2 ring-amber-400 bg-amber-50/40' : ''
+          }`}
+        >
           <div className="text-[11px] font-medium text-slate-500 flex items-center justify-between">
             <span>{t.timeline}</span>
             <Clock className="w-3.5 h-3.5 text-slate-400" />
@@ -248,7 +339,9 @@ export const TopDashboard: React.FC<TopDashboardProps> = ({
           type="button"
           onClick={onOpenMap}
           title={lang === 'zh' ? '点击前往出行与探索地图' : 'Click to open Travel & Explore'}
-          className="win-panel-inset px-3 py-2 flex flex-col justify-between text-left hover:border-rose-400 hover:bg-rose-50/40 focus:outline-none focus:ring-2 focus:ring-rose-500/30 transition cursor-pointer group"
+          className={`win-panel-inset px-3 py-2 flex flex-col justify-between text-left hover:border-rose-400 hover:bg-rose-50/40 focus:outline-none focus:ring-2 focus:ring-rose-500/30 transition cursor-pointer group ${
+            guideStep === 1 ? 'ring-2 ring-amber-400 bg-amber-50/40' : ''
+          }`}
         >
           <div className="text-[11px] font-medium text-slate-500 flex items-center justify-between w-full">
             <span>{t.district}</span>
@@ -281,7 +374,9 @@ export const TopDashboard: React.FC<TopDashboardProps> = ({
           type="button"
           onClick={onOpenBank}
           title={lang === 'zh' ? '点击前往银行与还债' : 'Click to open Bank & Debt'}
-          className="win-panel-inset px-3 py-2 flex flex-col justify-between text-left hover:border-rose-400 hover:bg-rose-50/40 focus:outline-none focus:ring-2 focus:ring-rose-500/30 transition cursor-pointer group"
+          className={`win-panel-inset px-3 py-2 flex flex-col justify-between text-left hover:border-rose-400 hover:bg-rose-50/40 focus:outline-none focus:ring-2 focus:ring-rose-500/30 transition cursor-pointer group ${
+            guideStep === 2 ? 'ring-2 ring-amber-400 bg-amber-50/40' : ''
+          }`}
         >
           <div className="text-[11px] font-medium text-slate-500 flex items-center justify-between w-full">
             <span>{t.debtNetWorth}</span>
@@ -305,7 +400,11 @@ export const TopDashboard: React.FC<TopDashboardProps> = ({
         </button>
 
         {/* Health */}
-        <div className="win-panel-inset px-3 py-2 flex flex-col justify-between">
+        <div
+          className={`win-panel-inset px-3 py-2 flex flex-col justify-between transition ${
+            guideStep === 3 ? 'ring-2 ring-amber-400 bg-amber-50/40' : ''
+          }`}
+        >
           <div className="text-[11px] font-medium text-slate-500 flex items-center justify-between">
             <span>{t.health}</span>
             <span className="flex items-center gap-1" title={healthState.label}>
@@ -369,7 +468,9 @@ export const TopDashboard: React.FC<TopDashboardProps> = ({
         <button
           type="button"
           onClick={onEndDay}
-          className="win-btn-primary h-full min-h-[58px] px-3 py-2 flex flex-col items-center justify-center gap-0.5 cursor-pointer"
+          className={`win-btn-primary h-full min-h-[58px] px-3 py-2 flex flex-col items-center justify-center gap-0.5 cursor-pointer ${
+            guideStep === 5 ? 'ring-4 ring-amber-400' : ''
+          }`}
         >
           <div className="flex items-center gap-1.5 font-bold text-sm">
             <Moon className="w-4 h-4" />
