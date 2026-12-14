@@ -2,6 +2,7 @@ import { AlertTriangle, CheckCircle2, Trophy, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { AchievementsView } from './components/AchievementsView';
 import { BankView } from './components/BankView';
+import { Day40FinaleSequence } from './components/Day40FinaleSequence';
 import { DiaryView } from './components/DiaryView';
 import { EmploymentView } from './components/EmploymentView';
 import { EndingScreen } from './components/EndingScreen';
@@ -11,6 +12,7 @@ import { LocationActivity3DModal } from './components/LocationActivity3DModal';
 import { MarketView } from './components/MarketView';
 import { EventModal, InterviewModal, NightSummaryModal } from './components/Modals';
 import { NewsTicker } from './components/NewsTicker';
+import { PersonaAvatar } from './components/PersonaAvatar';
 import { SetupScreen } from './components/SetupScreen';
 import { SidebarNav } from './components/SidebarNav';
 import { SingaporeMapView } from './components/SingaporeMapView';
@@ -147,6 +149,12 @@ export default function App() {
     isFavor: boolean;
   } | null>(null);
   const [napAnim, setNapAnim] = useState<{ id: number; text: string } | null>(null);
+  const [arrivalAnim, setArrivalAnim] = useState<{
+    id: number;
+    characterId: CharacterId;
+    playerName: string;
+  } | null>(null);
+  const [showDay40Finale, setShowDay40Finale] = useState(false);
   const [activityAnim, setActivityAnim] = useState<{
     id: number;
     actionId: string;
@@ -373,6 +381,8 @@ export default function App() {
     setMainGuideStep(null);
     setMainGuidePending(true);
     setShowNightModal(false);
+    setArrivalAnim({ id: Date.now(), characterId, playerName: fresh.playerName });
+    playSfx('happyEvent');
     notify(t.welcomeToast, 'ok');
     saveGameToStorage(fresh);
   };
@@ -510,16 +520,25 @@ export default function App() {
 
   if (gameState.phase === 'ended' && gameState.ending) {
     return (
-      <EndingScreen
-        lang={lang}
-        onToggleLang={handleToggleLang}
-        state={gameState}
-        onRestart={() => {
-          clearSavedGame();
-          setSavedSnapshot(null);
-          setGameState(null);
-        }}
-      />
+      <>
+        <EndingScreen
+          lang={lang}
+          onToggleLang={handleToggleLang}
+          state={gameState}
+          onRestart={() => {
+            clearSavedGame();
+            setSavedSnapshot(null);
+            setGameState(null);
+          }}
+        />
+        {showDay40Finale && (
+          <Day40FinaleSequence
+            lang={lang}
+            state={gameState}
+            onComplete={() => setShowDay40Finale(false)}
+          />
+        )}
+      </>
     );
   }
 
@@ -832,6 +851,9 @@ export default function App() {
     saveGameToStorage(committed);
     if (committed.phase === 'ended') {
       playSfx(committed.ending?.isVictory ? 'achievement' : 'warning');
+      if (!committed.ending?.isEarlyGameOver) {
+        setShowDay40Finale(true);
+      }
     } else {
       playSfx('click');
     }
@@ -894,6 +916,22 @@ export default function App() {
           }}
           guideStep={mainGuideStep}
           onChangeGuideStep={setMainGuideStep}
+          onDevJumpDay40={
+            import.meta.env.DEV
+              ? () => {
+                  setGameState((prev) =>
+                    prev
+                      ? {
+                          ...prev,
+                          day: prev.maxDays,
+                          timeRemaining: 1,
+                        }
+                      : prev
+                  );
+                  notify('DEV: Jumped to Day 40 (1 AP left) — click End Day to test finale!', 'ok');
+                }
+              : undefined
+          }
           actionBar={
             <SidebarNav
               lang={lang}
@@ -1123,6 +1161,26 @@ export default function App() {
               <div className="win-titlebar px-5 py-3 flex items-center justify-between shrink-0 relative">
                 <div className="font-bold text-sm sm:text-base">{t.nav[activeTab]}</div>
                 <div className="relative">
+                  {activeTab === 'housing' && housingGuideStep === 3 && (
+                    <span className="guide-pointer-right" aria-hidden="true">
+                      <svg className="w-8 h-8" viewBox="0 0 32 32" fill="none">
+                        <path
+                          d="M3 16h19m0 0l-9-9m9 9l-9 9"
+                          stroke="#f59e0b"
+                          strokeWidth="5.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                        <path
+                          d="M3 16h19m0 0l-9-9m9 9l-9 9"
+                          stroke="#fef08a"
+                          strokeWidth="2.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </span>
+                  )}
                   <button
                     type="button"
                     aria-label={t.closeBtn}
@@ -1136,7 +1194,7 @@ export default function App() {
                     }}
                     className={`bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-lg px-3 py-1 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer ${
                       activeTab === 'housing' && housingGuideStep === 3
-                        ? 'ring-2 ring-amber-400 bg-amber-400/25'
+                        ? 'guide-target-flash bg-amber-400/25'
                         : ''
                     }`}
                   >
@@ -1554,6 +1612,62 @@ export default function App() {
               <p className="text-xs sm:text-sm font-semibold text-slate-100 leading-snug">
                 {npcAnim.text}
               </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {arrivalAnim && (
+        <div
+          key={arrivalAnim.id}
+          onClick={() => setArrivalAnim(null)}
+          className="fixed inset-0 z-[90] flex items-center justify-center p-4 bg-gradient-to-br from-slate-900/55 via-teal-950/45 to-rose-950/45 backdrop-blur-md cursor-pointer"
+        >
+          <div className="win-panel overflow-hidden shadow-[0_24px_64px_-12px_rgba(15,23,42,0.38)] border border-white/70 text-center max-w-md w-full animate-toast-pop">
+            <div className="win-titlebar-teal px-5 py-3 flex items-center justify-center gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-teal-50">
+                {lang === 'zh' ? '第 1 天 · 狮城启程' : 'DAY 1 · ARRIVAL IN SINGAPORE'}
+              </span>
+            </div>
+            <div className="px-7 py-6 space-y-3.5 bg-gradient-to-b from-white via-white to-teal-50/40">
+              <div className="flex items-center justify-center gap-3.5">
+                <PersonaAvatar
+                  characterId={arrivalAnim.characterId}
+                  alt={arrivalAnim.playerName}
+                  size="md"
+                />
+                <div className="text-4xl select-none animate-arrival-glide">
+                  {arrivalAnim.characterId === 'local_grad'
+                    ? '🔑'
+                    : arrivalAnim.characterId === 'malaysian'
+                    ? '🚌'
+                    : '✈️'}
+                </div>
+                <span className="text-3xl select-none">🦁</span>
+              </div>
+              <div className="text-xl font-extrabold tracking-tight text-slate-900">
+                {arrivalAnim.characterId === 'local_grad'
+                  ? lang === 'zh'
+                    ? '拿到钥匙，开启独立生活！'
+                    : 'Keys in Hand — Solo Life Begins!'
+                  : arrivalAnim.characterId === 'malaysian'
+                  ? lang === 'zh'
+                    ? '跨越柔佛长堤，抵达狮城！'
+                    : 'Across the Causeway into Singapore!'
+                  : lang === 'zh'
+                  ? '落地樟宜机场，踏上狮城！'
+                  : 'Touchdown at Changi Airport!'}
+              </div>
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                {lang === 'zh'
+                  ? `${arrivalAnim.playerName}，你的 40 天新加坡生存挑战正式开始。先确认一下初始住宿与生活预算吧！`
+                  : `Welcome, ${arrivalAnim.playerName}! Your 40-day Singapore survival journey starts now. Review your initial room & lifestyle setup first.`}
+              </p>
+              <div className="pt-2">
+                <span className="win-btn-primary inline-flex items-center px-4 py-1.5 text-xs font-bold">
+                  {lang === 'zh' ? '点击任意处开始第 1 天 →' : 'Click anywhere to begin Day 1 →'}
+                </span>
+              </div>
             </div>
           </div>
         </div>

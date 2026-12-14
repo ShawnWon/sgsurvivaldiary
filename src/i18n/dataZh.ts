@@ -103,7 +103,7 @@ export const CHARACTERS_ZH: Record<
   european_expat: {
     title: '年轻欧洲外派青年',
     subtitle: '手握较高启动资金，也要面对高生活门槛与文化磨合',
-    defaultName: '卢卡斯',
+    defaultName: '埃琳娜',
     passType: '就业准证 / 创业准证',
     strengths: [
       '拥有全场最高的 3,200 新元启动资金，利于批发倒卖与创业',
@@ -364,7 +364,7 @@ export const HOUSING_ZH: Record<HousingTierId, { name: string; description: stri
   jb_commute_flat: {
     name: '新山跨境租房',
     description: '住到柔佛新山享受全场最低房租，但每天清晨五点就要摸黑过关挤长堤，身心消耗极大。',
-    perks: ['全场最低租金（12新元/天）', '仅限马来西亚籍与新加坡公民', '通勤消耗极大（每晚 -8 精力，+8 压力，-5 心情）'],
+    perks: ['全场最低租金（12新元/天）', '仅限马来西亚籍与新加坡公民', '通勤消耗极大（每晚 -16 精力，+16 压力，-10 心情）'],
   },
   shared_room: {
     name: '多人合租上下铺',
@@ -3103,7 +3103,13 @@ export const NEWS_ZH: string[] = [
 ];
 
 export const ENDINGS_ZH: Record<
-  EndingId | 'medical_exit' | 'eviction_exit' | 'pass_revoked_exit',
+  | EndingId
+  | 'medical_exit'
+  | 'eviction_exit'
+  | 'pass_revoked_exit'
+  | 'citizen_medical_exit'
+  | 'citizen_eviction_exit'
+  | 'citizen_financial_disaster',
   { title: string; subtitle: string; badge: string; summary: string; epilogue: string }
 > = {
   medical_exit: {
@@ -3113,12 +3119,26 @@ export const ENDINGS_ZH: Record<
     summary: '长期无视疲惫与病痛最终引发高额急诊账单，你不得不提前飞回家乡休养。',
     epilogue: '在新加坡拼搏，身体垮了一切归零。你带着教训收拾行李——下次一定要先顾好健康。',
   },
+  citizen_medical_exit: {
+    title: '健康亮红灯：被迫停摆',
+    subtitle: '还没撑到第40天，身体先替你按下了暂停键',
+    badge: '🏥 过劳倒下',
+    summary: '长期透支与忽视病情最终让你进了急诊室，独立生活的计划被迫中止，只能先搬回父母家休养。',
+    epilogue: '在新加坡打拼，身体垮了一切归零。喝着家里炖的汤，你决定养好身体、学会劳逸结合再重新出发。',
+  },
   eviction_exit: {
     title: '欠租违约被迫退租',
     subtitle: '连续三天未能凑齐基本房租水电导致租约终止',
     badge: '🚪 退租告别',
     summary: '连续三天现金与银行存款都无法支付每日基本住房开销，房东收回了房间。',
     epilogue: '坐在樟宜机场候机厅看着窗外暴雨，你明白留在狮城有时更需要提前压缩开销、稳扎稳打。',
+  },
+  citizen_eviction_exit: {
+    title: '租约终止：搬回父母家',
+    subtitle: '连续三天未能凑齐房租，独立租房挑战提前落幕',
+    badge: '📦 打包回家',
+    summary: '连续三天现金与银行存款都无法支付基本房租与开销，房东收回了房间，你只好叫了辆货车把行李拉回父母的组屋。',
+    epilogue: '在熟悉的旧卧室里拆着纸箱，你深刻体会到新加坡独立生活的高昂成本——先攒够底气、早点控制开销，下次再战。',
   },
   pass_revoked_exit: {
     title: '准证吊销限期离境',
@@ -3133,6 +3153,13 @@ export const ENDINGS_ZH: Record<
     badge: '💸 债务危机',
     summary: '40天艰难周转后，高额负债与持续账单拖垮了你的现金流。',
     epilogue: '你带着干瘪的钱包和写满教训的记事本踏上归途。下一次，你一定能算出更聪明的生存公式。',
+  },
+  citizen_financial_disaster: {
+    title: '财务危机：独立计划受挫',
+    subtitle: '被高息债务与新加坡独立生活成本彻底压垮',
+    badge: '💸 债务危机',
+    summary: '40天艰难周转后，高额负债与持续账单拖垮了你的现金流，只能暂时搬回父母家重整旗鼓。',
+    epilogue: '拖着行李回到熟悉的组屋，钱包瘪了，但笔记本里记满了惨痛的教训。新加坡独立生活的算术题不好解——休整之后，下一局再扳回一城。',
   },
   barely_surviving: {
     title: '勉强撑过四十天',

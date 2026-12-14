@@ -220,7 +220,7 @@ export const CHARACTERS: Record<CharacterId, CharacterPreset> = {
     id: 'european_expat',
     title: 'The Young European Expat',
     subtitle: 'Higher capital, higher expectations, steep learning curve',
-    defaultName: 'Lukas',
+    defaultName: 'Elena',
     passType: 'EP / EntrePass',
     badgeColor: '#be123c',
     startingCash: 3200,

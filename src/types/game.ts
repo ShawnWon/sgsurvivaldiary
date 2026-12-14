@@ -361,7 +361,7 @@ export interface GameEventDef {
   maxDay?: number;
   requireEmployed?: boolean;
   requireMeal?: MealTier;
-  requireHousing?: HousingTierId;
+  requireHousing?: HousingTierId | HousingTierId[];
   requireTransport?: TransportTier;
   requireEpHolder?: boolean;
   requireUnlockedNpcId?: string;

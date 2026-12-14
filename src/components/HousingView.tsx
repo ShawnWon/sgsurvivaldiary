@@ -68,12 +68,32 @@ export const HousingView: React.FC<HousingViewProps> = ({
           <button
             type="button"
             onClick={() => setSubTab('lifestyle')}
-            className={`px-3.5 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border border-b-0 flex items-center gap-1.5 cursor-pointer transition ${
+            className={`relative px-3.5 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border border-b-0 flex items-center gap-1.5 cursor-pointer transition ${
               subTab === 'lifestyle'
                 ? 'bg-white text-rose-600 border-slate-200 shadow-[0_-1px_4px_rgba(15,23,42,0.04)]'
                 : 'bg-slate-100/80 text-slate-600 border-transparent hover:text-slate-900'
-            } ${guideStep === 0 ? 'ring-2 ring-amber-400' : ''}`}
+            } ${guideStep === 0 ? 'guide-target-flash' : ''}`}
           >
+            {guideStep === 0 && (
+              <span className="guide-pointer-down" aria-hidden="true">
+                <svg className="w-8 h-8" viewBox="0 0 32 32" fill="none">
+                  <path
+                    d="M16 3v19m0 0l-9-9m9 9l9-9"
+                    stroke="#f59e0b"
+                    strokeWidth="5.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M16 3v19m0 0l-9-9m9 9l9-9"
+                    stroke="#fef08a"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </span>
+            )}
             <Sliders className="w-4 h-4" />
             <span>{t.tabLifestyle}</span>
           </button>
@@ -81,12 +101,32 @@ export const HousingView: React.FC<HousingViewProps> = ({
           <button
             type="button"
             onClick={() => setSubTab('housing')}
-            className={`px-3.5 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border border-b-0 flex items-center gap-1.5 cursor-pointer transition ${
+            className={`relative px-3.5 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border border-b-0 flex items-center gap-1.5 cursor-pointer transition ${
               subTab === 'housing'
                 ? 'bg-white text-teal-700 border-slate-200 shadow-[0_-1px_4px_rgba(15,23,42,0.04)]'
                 : 'bg-slate-100/80 text-slate-600 border-transparent hover:text-slate-900'
-            } ${guideStep === 1 ? 'ring-2 ring-amber-400' : ''}`}
+            } ${guideStep === 1 ? 'guide-target-flash' : ''}`}
           >
+            {guideStep === 1 && (
+              <span className="guide-pointer-down" aria-hidden="true">
+                <svg className="w-8 h-8" viewBox="0 0 32 32" fill="none">
+                  <path
+                    d="M16 3v19m0 0l-9-9m9 9l9-9"
+                    stroke="#f59e0b"
+                    strokeWidth="5.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M16 3v19m0 0l-9-9m9 9l9-9"
+                    stroke="#fef08a"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </span>
+            )}
             <Home className="w-4 h-4" />
             <span>{t.tabAccommodation}</span>
           </button>
@@ -94,12 +134,32 @@ export const HousingView: React.FC<HousingViewProps> = ({
           <button
             type="button"
             onClick={() => setSubTab('gear')}
-            className={`px-3.5 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border border-b-0 flex items-center gap-1.5 cursor-pointer transition ${
+            className={`relative px-3.5 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border border-b-0 flex items-center gap-1.5 cursor-pointer transition ${
               subTab === 'gear'
                 ? 'bg-white text-rose-600 border-slate-200 shadow-[0_-1px_4px_rgba(15,23,42,0.04)]'
                 : 'bg-slate-100/80 text-slate-600 border-transparent hover:text-slate-900'
-            } ${guideStep === 2 ? 'ring-2 ring-amber-400' : ''}`}
+            } ${guideStep === 2 ? 'guide-target-flash' : ''}`}
           >
+            {guideStep === 2 && (
+              <span className="guide-pointer-down" aria-hidden="true">
+                <svg className="w-8 h-8" viewBox="0 0 32 32" fill="none">
+                  <path
+                    d="M16 3v19m0 0l-9-9m9 9l9-9"
+                    stroke="#f59e0b"
+                    strokeWidth="5.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M16 3v19m0 0l-9-9m9 9l9-9"
+                    stroke="#fef08a"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </span>
+            )}
             <ShoppingCart className="w-4 h-4" />
             <span>{t.tabRoomGear}</span>
             <span className="font-mono-num text-[11px] px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-700">

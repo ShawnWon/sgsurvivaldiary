@@ -46,7 +46,12 @@ export function pickRandomEvent(
     if (ev.maxDay && state.day > ev.maxDay) return false;
     if (ev.requireEmployed && !state.activeJob) return false;
     if (ev.requireMeal && state.lifestyle.meal !== ev.requireMeal) return false;
-    if (ev.requireHousing && state.housingId !== ev.requireHousing) return false;
+    if (ev.requireHousing) {
+      const allowedHousing = Array.isArray(ev.requireHousing)
+        ? ev.requireHousing
+        : [ev.requireHousing];
+      if (!allowedHousing.includes(state.housingId)) return false;
+    }
     if (ev.requireTransport && state.lifestyle.transport !== ev.requireTransport) return false;
     if (ev.requireEpHolder) {
       const isEp =

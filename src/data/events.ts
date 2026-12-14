@@ -599,6 +599,7 @@ export const GAME_EVENTS: GameEventDef[] = [
     title: 'The Quiet Sunday Homesickness Wave',
     category: 'Social',
     requireUnlockedNpcId: 'auntie_lim',
+    requireHousing: ['small_hdb', 'furnished_hdb'],
     allowedCharacters: [
       'malaysian',
       'indian_it',
@@ -5258,6 +5259,7 @@ export const GAME_EVENTS: GameEventDef[] = [
     id: 'ev_sg_hdb_renovation_drill',
     title: 'Upstairs HDB Renovation Drilling',
     category: 'Housing',
+    requireHousing: ['small_hdb', 'furnished_hdb'],
     isNegative: true,
     triggerOnce: true,
     description:

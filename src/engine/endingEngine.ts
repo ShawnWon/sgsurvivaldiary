@@ -24,10 +24,11 @@ export const PERSONA_SCORE_MULTIPLIERS: Record<CharacterId, number> = {
 
 export function checkEarlyGameOver(state: GameState, lang: Language = 'en'): EndingResult | null {
   const netWorth = calculateNetWorth(state);
+  const isCitizen = state.characterId === 'local_grad';
 
   if (state.stats.health <= 0) {
     if (lang === 'zh') {
-      const zh = ENDINGS_ZH.medical_exit;
+      const zh = isCitizen ? ENDINGS_ZH.citizen_medical_exit : ENDINGS_ZH.medical_exit;
       return {
         id: 'financial_disaster',
         ...zh,
@@ -39,17 +40,21 @@ export function checkEarlyGameOver(state: GameState, lang: Language = 'en'): End
     }
     return {
       id: 'financial_disaster',
-      title: 'Medical Emergency Exit',
-      subtitle: 'Your body forced the pause button before Day 40',
+      title: isCitizen ? 'Medical Emergency Pause' : 'Medical Emergency Exit',
+      subtitle: isCitizen
+        ? 'Your body forced a full stop before Day 40'
+        : 'Your body forced the pause button before Day 40',
       badge: '🏥 Health Collapse',
       isVictory: false,
       isEarlyGameOver: true,
       finalNetWorth: netWorth,
       score: Math.max(0, netWorth + state.day * 20),
-      summary:
-        'Pushing past exhaustion and ignoring illness led to an urgent hospital bill and a flight home to recover.',
-      epilogue:
-        'In Singapore, hustle means nothing if your health collapses. You pack your suitcase wiser—knowing next time you’ll rest before breaking.',
+      summary: isCitizen
+        ? 'Pushing past exhaustion and ignoring illness landed you in A&E—forcing you to pause solo living and move back to your parents’ flat to recover.'
+        : 'Pushing past exhaustion and ignoring illness led to an urgent hospital bill and a flight home to recover.',
+      epilogue: isCitizen
+        ? 'In Singapore, hustle means nothing if your health collapses. Mom’s herbal soup and a few weeks of real rest remind you to pace yourself next time.'
+        : 'In Singapore, hustle means nothing if your health collapses. You pack your suitcase wiser—knowing next time you’ll rest before breaking.',
     };
   }
 
@@ -87,7 +92,7 @@ export function checkEarlyGameOver(state: GameState, lang: Language = 'en'): End
 
   if (state.rentArrearsDays >= 3) {
     if (lang === 'zh') {
-      const zh = ENDINGS_ZH.eviction_exit;
+      const zh = isCitizen ? ENDINGS_ZH.citizen_eviction_exit : ENDINGS_ZH.eviction_exit;
       return {
         id: 'financial_disaster',
         ...zh,
@@ -99,17 +104,21 @@ export function checkEarlyGameOver(state: GameState, lang: Language = 'en'): End
     }
     return {
       id: 'financial_disaster',
-      title: 'Eviction & Early Departure',
-      subtitle: 'Three consecutive days of unpaid rent ended the lease',
-      badge: '🚪 Eviction Notice',
+      title: isCitizen ? 'Lease Terminated: Back to Parents’ Place' : 'Eviction & Early Departure',
+      subtitle: isCitizen
+        ? 'Three consecutive days of unpaid rent ended your solo-living attempt'
+        : 'Three consecutive days of unpaid rent ended the lease',
+      badge: isCitizen ? '📦 Moving Back Home' : '🚪 Eviction Notice',
       isVictory: false,
       isEarlyGameOver: true,
       finalNetWorth: netWorth,
       score: Math.max(0, state.day * 15),
-      summary:
-        'After falling behind on rent three days in a row without enough cash or bank savings to cover essentials, your landlord reclaimed the room.',
-      epilogue:
-        'At Changi Terminal 1, you watch the rain streak the glass. Sometimes surviving Singapore means cutting overhead earlier—or trying a sharper strategy next run.',
+      summary: isCitizen
+        ? 'After falling behind on rent three days in a row without enough cash or bank savings to cover essentials, your landlord reclaimed the room and you had to call a GrabVan back to your parents’ HDB flat.'
+        : 'After falling behind on rent three days in a row without enough cash or bank savings to cover essentials, your landlord reclaimed the room.',
+      epilogue: isCitizen
+        ? 'Unpacking your boxes in your old bedroom, you hear the familiar hum of the ceiling fan. Solo living in Singapore is brutally expensive—time to regroup, cut overhead earlier, and try again.'
+        : 'At Changi Terminal 1, you watch the rain streak the glass. Sometimes surviving Singapore means cutting overhead earlier—or trying a sharper strategy next run.',
     };
   }
 
@@ -146,10 +155,11 @@ export function evaluateDay40Ending(state: GameState, lang: Language = 'en'): En
 
   // 1. Financial Disaster
   if (netWorth < -1200 || (state.debt > 3500 && state.cash + state.bankSavings < 300)) {
+    const isCitizen = state.characterId === 'local_grad';
     if (lang === 'zh') {
       return {
         id: 'financial_disaster',
-        ...ENDINGS_ZH.financial_disaster,
+        ...(isCitizen ? ENDINGS_ZH.citizen_financial_disaster : ENDINGS_ZH.financial_disaster),
         isVictory: false,
         isEarlyGameOver: false,
         finalNetWorth: netWorth,
@@ -158,16 +168,19 @@ export function evaluateDay40Ending(state: GameState, lang: Language = 'en'): En
     }
     return {
       id: 'financial_disaster',
-      title: 'Financial Disaster',
-      subtitle: 'Drowned in high-interest debt & Singapore’s cost of living',
+      title: isCitizen ? 'Financial Disaster: Solo Plan Derailed' : 'Financial Disaster',
+      subtitle: isCitizen
+        ? 'Drowned in high-interest debt & Singapore’s solo-living costs'
+        : 'Drowned in high-interest debt & Singapore’s cost of living',
       badge: '💸 Crisis Mode',
       isVictory: false,
       isEarlyGameOver: false,
       finalNetWorth: netWorth,
       score,
       summary: `After 40 relentless days, debt ($${state.debt}) and relentless bills crushed your cash cushion, ending with a net worth of $${netWorth}.`,
-      epilogue:
-        'You board the midnight bus/flight with a bruised wallet and a notebook full of painful lessons. Singapore taught you hard arithmetic—maybe round two will be yours.',
+      epilogue: isCitizen
+        ? 'You haul your luggage back to your parents’ HDB flat with a bruised wallet and a notebook full of painful lessons. Living independently in Singapore taught you hard arithmetic—maybe round two will be yours.'
+        : 'You board the midnight bus/flight with a bruised wallet and a notebook full of painful lessons. Singapore taught you hard arithmetic—maybe round two will be yours.',
     };
   }
 

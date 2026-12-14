@@ -494,3 +494,160 @@
 .animate-sunrise-text {
   animation: sunrise-text-pop 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
+
+/* Onboarding Guide: Big Flashing Target Ring & Bouncing Pointer */
+@keyframes guide-target-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 3px rgba(251, 191, 36, 0.95),
+      0 0 0 8px rgba(245, 158, 11, 0.35),
+      0 0 18px rgba(251, 191, 36, 0.55);
+  }
+  50% {
+    box-shadow:
+      0 0 0 4px rgba(244, 63, 94, 0.95),
+      0 0 0 12px rgba(251, 191, 36, 0.5),
+      0 0 26px rgba(244, 63, 94, 0.65);
+  }
+}
+
+@keyframes guide-pointer-bounce-down {
+  0%,
+  100% {
+    transform: translate(-50%, 0) scale(1);
+    filter: drop-shadow(0 2px 6px rgba(245, 158, 11, 0.85));
+    opacity: 1;
+  }
+  50% {
+    transform: translate(-50%, -7px) scale(1.18);
+    filter: drop-shadow(0 4px 12px rgba(244, 63, 94, 0.95));
+    opacity: 0.78;
+  }
+}
+
+@keyframes guide-pointer-bounce-right {
+  0%,
+  100% {
+    transform: translate(0, -50%) scale(1);
+    filter: drop-shadow(0 2px 6px rgba(245, 158, 11, 0.85));
+    opacity: 1;
+  }
+  50% {
+    transform: translate(-8px, -50%) scale(1.18);
+    filter: drop-shadow(0 4px 12px rgba(244, 63, 94, 0.95));
+    opacity: 0.78;
+  }
+}
+
+.guide-target-flash {
+  position: relative;
+  z-index: 20;
+  animation: guide-target-pulse 0.95s ease-in-out infinite;
+}
+
+.guide-pointer-down {
+  position: absolute;
+  left: 50%;
+  top: -1.15rem;
+  z-index: 30;
+  pointer-events: none;
+  font-size: 1.55rem;
+  line-height: 1;
+  animation: guide-pointer-bounce-down 0.75s ease-in-out infinite;
+}
+
+.guide-pointer-right {
+  position: absolute;
+  right: calc(100% + 0.45rem);
+  top: 50%;
+  z-index: 30;
+  pointer-events: none;
+  font-size: 1.55rem;
+  line-height: 1;
+  animation: guide-pointer-bounce-right 0.75s ease-in-out infinite;
+}
+
+/* First-Landing Arrival Animation */
+@keyframes arrival-vehicle-glide {
+  0% {
+    transform: translate(-55px, -18px) scale(0.82) rotate(-8deg);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  70% {
+    transform: translate(12px, 4px) scale(1.06) rotate(2deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(38px, 6px) scale(1) rotate(0deg);
+    opacity: 0.95;
+  }
+}
+
+.animate-arrival-glide {
+  animation: arrival-vehicle-glide 2.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Day 40 Finale Dissolve & Sequential Reflection Toasts */
+@keyframes finale-dissolve-in {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes finale-dissolve-out {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes finale-toast-in {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes finale-toast-out {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.98);
+  }
+}
+
+.animate-finale-dissolve {
+  animation: finale-dissolve-in 0.8s ease-out forwards;
+}
+
+.animate-finale-dissolve-out {
+  animation: finale-dissolve-out 1.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.animate-finale-toast {
+  animation: finale-toast-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-finale-toast-out {
+  animation: finale-toast-out 0.3s ease-in forwards;
+}
+
+.animate-finale-toast-out-slow {
+  animation: finale-toast-out 1.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}

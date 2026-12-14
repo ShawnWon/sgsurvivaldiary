@@ -39,6 +39,7 @@ interface TopDashboardProps {
   actionBar?: React.ReactNode;
   guideStep?: 0 | 1 | 2 | 3 | 4 | 5 | null;
   onChangeGuideStep?: (step: 0 | 1 | 2 | 3 | 4 | 5 | null) => void;
+  onDevJumpDay40?: () => void;
 }
 
 export const TopDashboard: React.FC<TopDashboardProps> = ({
@@ -56,6 +57,7 @@ export const TopDashboard: React.FC<TopDashboardProps> = ({
   actionBar,
   guideStep = null,
   onChangeGuideStep,
+  onDevJumpDay40,
 }) => {
   const [toolsHovered, setToolsHovered] = useState(false);
   const [toolsPinned, setToolsPinned] = useState(false);
@@ -143,6 +145,16 @@ export const TopDashboard: React.FC<TopDashboardProps> = ({
               <span className="text-xs bg-emerald-500 text-white px-2.5 py-0.5 rounded-full font-semibold">
                 {saveFeedback}
               </span>
+            )}
+            {import.meta.env.DEV && onDevJumpDay40 && (
+              <button
+                type="button"
+                onClick={onDevJumpDay40}
+                title="DEV: Jump straight to Day 40"
+                className="bg-fuchsia-500/30 hover:bg-fuchsia-500/50 text-fuchsia-100 border border-fuchsia-300/60 rounded-lg px-2 py-1 text-[11px] font-bold transition cursor-pointer"
+              >
+                DEV → D40
+              </button>
             )}
             {onChangeGuideStep && (
               <button
@@ -243,10 +255,30 @@ export const TopDashboard: React.FC<TopDashboardProps> = ({
       {/* Action Buttons Strip Between Title and Grid */}
       {actionBar && (
         <div
-          className={`px-3 sm:px-4 py-2 bg-slate-50/80 border-b border-slate-200/80 transition ${
-            guideStep === 4 ? 'ring-2 ring-inset ring-amber-400 bg-amber-50/60' : ''
+          className={`relative px-3 sm:px-4 py-2 bg-slate-50/80 border-b border-slate-200/80 transition ${
+            guideStep === 4 ? 'guide-target-flash bg-amber-50/70' : ''
           }`}
         >
+          {guideStep === 4 && (
+            <span className="guide-pointer-down" aria-hidden="true">
+              <svg className="w-8 h-8" viewBox="0 0 32 32" fill="none">
+                <path
+                  d="M16 3v19m0 0l-9-9m9 9l9-9"
+                  stroke="#f59e0b"
+                  strokeWidth="5.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M16 3v19m0 0l-9-9m9 9l9-9"
+                  stroke="#fef08a"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </span>
+          )}
           {actionBar}
         </div>
       )}
@@ -318,10 +350,30 @@ export const TopDashboard: React.FC<TopDashboardProps> = ({
       <div className="p-3 sm:p-4 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5 items-stretch bg-white">
         {/* Day & Time */}
         <div
-          className={`win-panel-inset px-3 py-2 flex flex-col justify-between transition ${
-            guideStep === 0 ? 'ring-2 ring-amber-400 bg-amber-50/40' : ''
+          className={`relative win-panel-inset px-3 py-2 flex flex-col justify-between transition ${
+            guideStep === 0 ? 'guide-target-flash bg-amber-50/60' : ''
           }`}
         >
+          {guideStep === 0 && (
+            <span className="guide-pointer-down" aria-hidden="true">
+              <svg className="w-8 h-8" viewBox="0 0 32 32" fill="none">
+                <path
+                  d="M16 3v19m0 0l-9-9m9 9l9-9"
+                  stroke="#f59e0b"
+                  strokeWidth="5.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M16 3v19m0 0l-9-9m9 9l9-9"
+                  stroke="#fef08a"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </span>
+          )}
           <div className="text-[11px] font-medium text-slate-500 flex items-center justify-between">
             <span>{t.timeline}</span>
             <Clock className="w-3.5 h-3.5 text-slate-400" />
@@ -339,10 +391,30 @@ export const TopDashboard: React.FC<TopDashboardProps> = ({
           type="button"
           onClick={onOpenMap}
           title={lang === 'zh' ? '点击前往出行与探索地图' : 'Click to open Travel & Explore'}
-          className={`win-panel-inset px-3 py-2 flex flex-col justify-between text-left hover:border-rose-400 hover:bg-rose-50/40 focus:outline-none focus:ring-2 focus:ring-rose-500/30 transition cursor-pointer group ${
-            guideStep === 1 ? 'ring-2 ring-amber-400 bg-amber-50/40' : ''
+          className={`relative win-panel-inset px-3 py-2 flex flex-col justify-between text-left hover:border-rose-400 hover:bg-rose-50/40 focus:outline-none focus:ring-2 focus:ring-rose-500/30 transition cursor-pointer group ${
+            guideStep === 1 ? 'guide-target-flash bg-amber-50/60' : ''
           }`}
         >
+          {guideStep === 1 && (
+            <span className="guide-pointer-down" aria-hidden="true">
+              <svg className="w-8 h-8" viewBox="0 0 32 32" fill="none">
+                <path
+                  d="M16 3v19m0 0l-9-9m9 9l9-9"
+                  stroke="#f59e0b"
+                  strokeWidth="5.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M16 3v19m0 0l-9-9m9 9l9-9"
+                  stroke="#fef08a"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </span>
+          )}
           <div className="text-[11px] font-medium text-slate-500 flex items-center justify-between w-full">
             <span>{t.district}</span>
             <MapPin className="w-3.5 h-3.5 text-rose-500 group-hover:scale-110 transition-transform" />
@@ -374,10 +446,30 @@ export const TopDashboard: React.FC<TopDashboardProps> = ({
           type="button"
           onClick={onOpenBank}
           title={lang === 'zh' ? '点击前往银行与还债' : 'Click to open Bank & Debt'}
-          className={`win-panel-inset px-3 py-2 flex flex-col justify-between text-left hover:border-rose-400 hover:bg-rose-50/40 focus:outline-none focus:ring-2 focus:ring-rose-500/30 transition cursor-pointer group ${
-            guideStep === 2 ? 'ring-2 ring-amber-400 bg-amber-50/40' : ''
+          className={`relative win-panel-inset px-3 py-2 flex flex-col justify-between text-left hover:border-rose-400 hover:bg-rose-50/40 focus:outline-none focus:ring-2 focus:ring-rose-500/30 transition cursor-pointer group ${
+            guideStep === 2 ? 'guide-target-flash bg-amber-50/60' : ''
           }`}
         >
+          {guideStep === 2 && (
+            <span className="guide-pointer-down" aria-hidden="true">
+              <svg className="w-8 h-8" viewBox="0 0 32 32" fill="none">
+                <path
+                  d="M16 3v19m0 0l-9-9m9 9l9-9"
+                  stroke="#f59e0b"
+                  strokeWidth="5.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M16 3v19m0 0l-9-9m9 9l9-9"
+                  stroke="#fef08a"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </span>
+          )}
           <div className="text-[11px] font-medium text-slate-500 flex items-center justify-between w-full">
             <span>{t.debtNetWorth}</span>
             <span className="text-[10px] font-semibold text-rose-600 shrink-0">
@@ -401,10 +493,30 @@ export const TopDashboard: React.FC<TopDashboardProps> = ({
 
         {/* Health */}
         <div
-          className={`win-panel-inset px-3 py-2 flex flex-col justify-between transition ${
-            guideStep === 3 ? 'ring-2 ring-amber-400 bg-amber-50/40' : ''
+          className={`relative win-panel-inset px-3 py-2 flex flex-col justify-between transition ${
+            guideStep === 3 ? 'guide-target-flash bg-amber-50/60' : ''
           }`}
         >
+          {guideStep === 3 && (
+            <span className="guide-pointer-down" aria-hidden="true">
+              <svg className="w-8 h-8" viewBox="0 0 32 32" fill="none">
+                <path
+                  d="M16 3v19m0 0l-9-9m9 9l9-9"
+                  stroke="#f59e0b"
+                  strokeWidth="5.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M16 3v19m0 0l-9-9m9 9l9-9"
+                  stroke="#fef08a"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </span>
+          )}
           <div className="text-[11px] font-medium text-slate-500 flex items-center justify-between">
             <span>{t.health}</span>
             <span className="flex items-center gap-1" title={healthState.label}>
@@ -468,10 +580,30 @@ export const TopDashboard: React.FC<TopDashboardProps> = ({
         <button
           type="button"
           onClick={onEndDay}
-          className={`win-btn-primary h-full min-h-[58px] px-3 py-2 flex flex-col items-center justify-center gap-0.5 cursor-pointer ${
-            guideStep === 5 ? 'ring-4 ring-amber-400' : ''
+          className={`relative win-btn-primary h-full min-h-[58px] px-3 py-2 flex flex-col items-center justify-center gap-0.5 cursor-pointer ${
+            guideStep === 5 ? 'guide-target-flash' : ''
           }`}
         >
+          {guideStep === 5 && (
+            <span className="guide-pointer-down" aria-hidden="true">
+              <svg className="w-8 h-8" viewBox="0 0 32 32" fill="none">
+                <path
+                  d="M16 3v19m0 0l-9-9m9 9l9-9"
+                  stroke="#f59e0b"
+                  strokeWidth="5.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M16 3v19m0 0l-9-9m9 9l9-9"
+                  stroke="#fef08a"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </span>
+          )}
           <div className="flex items-center gap-1.5 font-bold text-sm">
             <Moon className="w-4 h-4" />
             <span>{state.day >= state.maxDays ? t.finishDay40 : t.endDay}</span>

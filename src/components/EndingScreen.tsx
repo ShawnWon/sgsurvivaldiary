@@ -88,8 +88,8 @@ export const EndingScreen: React.FC<EndingScreenProps> = ({
   const topItemDef = topItemEntry ? getItemLocalized(topItemEntry[0], lang) : null;
 
   return (
-    <div className="min-h-screen p-3 sm:p-6 flex items-center justify-center">
-      <div className="w-full max-w-3xl win-panel overflow-hidden shadow-2xl">
+    <div className="min-h-screen p-3 sm:p-6 flex items-center justify-center animate-finale-dissolve">
+      <div className="w-full max-w-3xl win-panel overflow-hidden shadow-2xl animate-finale-toast">
         <div
           className={`px-5 py-3 flex items-center justify-between ${
             ending.isVictory ? 'win-titlebar-teal' : 'win-titlebar'

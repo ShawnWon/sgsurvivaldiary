@@ -133,10 +133,10 @@ export const HOUSING_TIERS: Record<HousingTierId, HousingTier> = {
     name: 'JB Cross-Border Flat',
     dailyRent: 12,
     storageCapacity: 8,
-    nightlyEnergyBonus: -8,
-    nightlyStressDelta: 8,
-    nightlyHappinessDelta: -5,
-    reputationBonus: -2,
+    nightlyEnergyBonus: -16,
+    nightlyStressDelta: 16,
+    nightlyHappinessDelta: -10,
+    reputationBonus: -4,
     depositCost: 80,
     allowedCharacters: ['malaysian', 'local_grad'],
     description:
@@ -144,7 +144,7 @@ export const HOUSING_TIERS: Record<HousingTierId, HousingTier> = {
     perks: [
       'Lowest rent ($12/day)',
       'Malaysian & Singaporean only',
-      'Heavy commute toll (-8 Energy, +8 Stress, -5 Happiness/night)',
+      'Heavy commute toll (-16 Energy, +16 Stress, -10 Happiness/night)',
     ],
   },
   shared_room: {
@@ -153,8 +153,8 @@ export const HOUSING_TIERS: Record<HousingTierId, HousingTier> = {
     dailyRent: 24,
     storageCapacity: 10,
     nightlyEnergyBonus: 0,
-    nightlyStressDelta: 4,
-    nightlyHappinessDelta: -2,
+    nightlyStressDelta: 8,
+    nightlyHappinessDelta: -4,
     reputationBonus: 0,
     depositCost: 120,
     description: 'A cramped twin/quad room with thin curtains, shared bathroom, and lively snoring.',
@@ -336,7 +336,7 @@ export const TRANSPORT_OPTIONS: Record<
     dailyBaseCost: 4,
     tripCost: 2,
     tripTime: 1,
-    stressDelta: 1,
+    stressDelta: 2,
     description: 'Cheap, punctual, and crowded at 8:30 AM. Costs 1 AP & $2/trip.',
   },
   grab_taxi: {

@@ -157,7 +157,7 @@ export const NPCS: NpcDef[] = [
   {
     id: 'raju',
     name: 'Raju',
-    role: 'Experienced Foreign Worker',
+    role: 'Experienced Foreign Engineer',
     homeLocation: 'jurong_east',
     unlockHint: 'Travel to Jurong East or complete 2 side gigs',
     unlockHintZh: '前往裕廊东，或完成 2 次兼职零工',
