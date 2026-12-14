@@ -4114,7 +4114,7 @@ export const GAME_EVENTS: GameEventDef[] = [
     title: 'Unexpected Friendship Around the Corner',
     category: 'Social',
     description:
-      'After three straight days of clocking in reliably as a Full-Stack Software Engineer, you spot Jiahao—a shy, chubby Chinese developer from the corner cubicle—nervously holding two cups of iced Milo after everyone else leaves: "Uh… your PR was super clean. Want one?"',
+      'As the office empties out after a productive evening shift, you spot Jiahao—a chubby Chinese developer from the corner cubicle — holding two cups of iced Milo: "Uh… your PR was super clean. Want one?"',
     weight: 0,
     choices: [
       {

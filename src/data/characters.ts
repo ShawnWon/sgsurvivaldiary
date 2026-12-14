@@ -311,8 +311,8 @@ export const CHARACTERS: Record<CharacterId, CharacterPreset> = {
 
   myanmar_exile: {
     id: 'myanmar_exile',
-    title: 'The Exiled Burmese Newcomer',
-    subtitle: 'Left everything behind in Yangon to rebuild a life from zero',
+    title: 'The Exiled Singer & Activist',
+    subtitle: 'Once packed Yangon stages—now rebuilding from a bunk bed in Singapore',
     defaultName: 'Kyaw Min',
     passType: 'Work Permit / S Pass',
     badgeColor: '#0d9488',
@@ -325,21 +325,21 @@ export const CHARACTERS: Record<CharacterId, CharacterPreset> = {
       health: 80,
       energy: 86,
       stress: 34,
-      reputation: 38,
+      reputation: 44,
       skills: 48,
       happiness: 52,
     },
     strengths: [
+      'Stage charisma & activist conviction — starts with 44 Reputation & strong people skills',
       'Fierce resilience & grit — built to adapt under extreme pressure',
-      'Solid bilingual, admin, and tech-support foundation (48 starting Skills)',
-      'Strong mutual-aid community around Peninsula Plaza & Chinatown',
+      'Loyal diaspora fans & mutual-aid network around Peninsula Plaza & Chinatown',
     ],
     challenges: [
       'Lowest starting cash ($1,350) alongside $15/day support sent back home',
-      'Higher starting Stress (34) and $2,900 emergency relocation debt',
+      'Higher starting Stress (34) and $2,900 emergency relocation debt; past fame doesn’t pay SG rent',
     ],
     backstory:
-      'After fleeing Myanmar for safety, you arrived in Singapore with one carry-on bag and a battered laptop. Every dollar counts—for your own bunk here and the family still waiting back home.',
+      'Once a beloved pop singer in Yangon, you spoke out for democracy and had to flee overnight with one carry-on bag and a battered guitar. Now on a modest pass in Singapore, you take whatever shifts keep the lights on while quietly supporting family and friends back home.',
     passRulesNote:
       'Work Permit / S Pass track: eligible for F&B, retail, logistics, admin, customer service, and IT support roles.',
     eligibleJobCategories: [
