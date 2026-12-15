@@ -2472,6 +2472,28 @@ export const EVENTS_ZH: Record<
       },
     },
   },
+  ev_geylang_street_lamp_female: {
+    title: '芽笼路灯下的暧昧霓虹',
+    description:
+      '夜宵后走在昏黄的芽笼巷口，一位穿着笔挺衬衫、笑容迷人的年轻公关倚在暖黄路灯下朝你轻眨眼：“小姐姐这周很累吧？楼上 VIP 厢房有好酒好歌，上去放松一下嘛。”',
+    choices: {
+      politely_decline_walk: {
+        label: '礼貌摆手笑称“下次先啦”，转身去吃 4 新元夜宵',
+        hint: '-4 现金，+4 精力，-3 压力，+3 声望',
+        narrative: '你成功守住了钱包，在明亮的咖啡店灯光下安安心心吃了一顿热乎夜宵。',
+      },
+      follow_the_wink: {
+        label: '一时心动，跟着他走上霓虹闪烁的楼上厢房',
+        hint: '-120 现金，-10 精力，-12 压力，+10 心情，-6 声望',
+        narrative: '一小时的甜言蜜语、微醺特调与欢唱过后，你走出巷口时压力彻底释放，钱包却直接少了整整一百二。',
+      },
+      sprint_to_mrt: {
+        label: '低头看一眼干瘪钱包，快步溜向阿裕尼地铁站',
+        hint: '-3 精力，+2 压力',
+        narrative: '在新加坡，没有什么比看一眼账户余额更能让人瞬间清醒的了。',
+      },
+    },
+  },
   ev_chinatown_peoples_park_massage: {
     title: '珍珠坊脚底按摩与凉茶推销',
     description:

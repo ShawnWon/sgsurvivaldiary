@@ -107,6 +107,7 @@ export function pickRandomEvent(
 
 const END_OF_DAY_ONLY_LOCATION_EVENT_IDS = new Set([
   'ev_geylang_street_lamp',
+  'ev_geylang_street_lamp_female',
   'ev_marina_bay_casino_loss',
   'ev_loc_mustafa',
 ]);

@@ -3920,6 +3920,7 @@ export const GAME_EVENTS: GameEventDef[] = [
     title: 'Neon Glow Under the Geylang Street Lamp',
     category: 'Social',
     locations: ['geylang'],
+    allowedCharacters: ['malaysian', 'indian_it', 'local_grad', 'myanmar_exile'],
     description:
       'Walking down a dim Geylang lorong after supper, a glamorous stranger in heels steps under the warm street lamp and flashes you a wink: "Lonely tonight? Come chill upstairs for a bit."',
     weight: 22,
@@ -3960,6 +3961,58 @@ export const GAME_EVENTS: GameEventDef[] = [
         resolve: () => ({
           narrative:
             'Nothing keeps you disciplined faster than checking your bank balance in Singapore.',
+          energyDelta: -3,
+          stressDelta: 2,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_geylang_street_lamp_female',
+    title: 'Neon Glow Under the Geylang Street Lamp',
+    category: 'Social',
+    locations: ['geylang'],
+    allowedCharacters: ['filipino_service', 'intl_student', 'european_expat'],
+    description:
+      'Walking down a dim Geylang lorong after supper, a smooth-talking young host in a crisp unbuttoned shirt leans under the warm street lamp and flashes a charming smile: "Long week, miss? Come upstairs to our VIP lounge—let me pour you a drink and help you unwind."',
+    weight: 22,
+    choices: [
+      {
+        id: 'politely_decline_walk',
+        label: 'Smile politely, say "Next time lah", and grab $4 supper nearby',
+        hint: '-$4 cash, +4 Energy, -3 Stress, +3 Reputation',
+        requireCash: 4,
+        resolve: () => ({
+          narrative:
+            'You keep your wallet intact and treat yourself to warm supper under the bright coffeeshop lights instead.',
+          cashDelta: -4,
+          energyDelta: 4,
+          stressDelta: -3,
+          reputationDelta: 3,
+        }),
+      },
+      {
+        id: 'follow_the_wink',
+        label: 'Give in to temptation and follow him up to the velvet-lit lounge',
+        hint: '-$120 cash, -10 Energy, -12 Stress, +10 Happiness, -6 Reputation',
+        requireCash: 120,
+        resolve: () => ({
+          narrative:
+            'An hour of flattery, karaoke, and overpriced cocktails later, you step back onto the lorong $120 lighter—your stress melted away, though your wallet and reputation both took a hit.',
+          cashDelta: -120,
+          energyDelta: -10,
+          stressDelta: -12,
+          happinessDelta: 10,
+          reputationDelta: -6,
+        }),
+      },
+      {
+        id: 'sprint_to_mrt',
+        label: 'Glance at your bank balance and brisk-walk straight to Aljunied MRT',
+        hint: '-3 Energy, +2 Stress',
+        resolve: () => ({
+          narrative:
+            'Nothing keeps you immune to charm in Singapore quite like checking your savings balance.',
           energyDelta: -3,
           stressDelta: 2,
         }),
