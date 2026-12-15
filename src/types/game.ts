@@ -360,6 +360,7 @@ export interface GameEventDef {
   minDay?: number;
   maxDay?: number;
   requireEmployed?: boolean;
+  requireJobCategories?: JobCategory[];
   requireMeal?: MealTier;
   requireHousing?: HousingTierId | HousingTierId[];
   requireTransport?: TransportTier;

@@ -3102,6 +3102,366 @@ export const EVENTS_ZH: Record<
       },
     },
   },
+  ev_donki_deli_clearance: {
+    title: '唐吉诃德深夜熟食四折大发现',
+    description:
+      '晚上九点半后溜进 Don Don Donki，耳边循环着洗脑神曲“Don Don Don, Donki~”，你突然发现了隐藏宝藏：店员正往新鲜三文鱼刺身、炸猪排便当和烤红薯上疯狂贴 40% OFF 清仓贴纸！',
+    choices: {
+      grab_sashimi_bento: {
+        label: '果断拿下四折三文鱼刺身 + 猪排便当大餐（9 新元）',
+        hint: '-9 现金，+10 精力，+4 健康，+9 心情，-8 压力',
+        narrative: '在新加坡花 9 新元吃上新鲜刺身和热乎猪排便当，简直像解锁了隐藏作弊码，本周最满足的一顿夜宵！',
+      },
+      stock_onigiri_sweet_potato: {
+        label: '精打细算买 5 新元打折饭团与热腾腾烤红薯',
+        hint: '-5 现金，+8 精力，+5 心情，-5 压力',
+        narrative: '香甜软糯的日式烤红薯配两个饭团只要 5 新元，钱包和胃袋同时发出满意的叹息。',
+      },
+      hum_jingle_walk_away: {
+        label: '把“九点半打折攻略”记进备忘录，哼着神曲潇洒离开',
+        hint: '+3 心情，-3 压力',
+        narrative: '你守住了今日预算空手而出——只是“Don Don Don, Donki~”的旋律一直循环到半夜。',
+      },
+    },
+  },
+  ev_job_it_prod_drop: {
+    title: '周五 17:55：我删的到底是测试库还是生产库？！',
+    description:
+      '周五下班前五分钟，你随手跑了一条清理脚本——下一秒 Slack 瞬间炸出 40 条 @here 警报与满屏红灯！',
+    choices: {
+      heroic_rollback: {
+        label: '稳住心态，12 分钟完成快照回滚并写出清晰复盘报告',
+        hint: '-12 精力，+8 压力，+3 技能，+4 声望',
+        narrative: '双手还在发抖，但回滚干脆利落！技术主管对你的应急处理刮目相看。',
+      },
+      bbt_apology_devops: {
+        label: '立刻坦白并花 36 新元请帮忙救火的运维团队喝奶茶',
+        hint: '-36 现金，-6 精力，-4 压力，+3 声望',
+        narrative: '黑糖珍珠奶茶永远有效，大伙笑着帮你把生产权限锁得严严实实。',
+      },
+      panic_sweat_it_out: {
+        label: '满头大汗偷偷打补丁，祈祷没人看操作日志',
+        hint: '-8 精力，+12 压力，-4 声望',
+        narrative: '很遗憾，果然有人看了日志。周一早会注定社死。',
+      },
+    },
+  },
+  ev_job_fnb_milo_spill: {
+    title: '美禄恐龙“精准空降”白衬衫',
+    description:
+      '午市高峰端盘转身时，托盘轻轻一碰椅背，整杯堆成小山的冰美禄恐龙直直泼在了一位 CBD 高管的雪白衬衫上！',
+    choices: {
+      pay_dry_cleaning: {
+        label: '诚恳道歉并主动掏出 35 新元作为加急干洗费',
+        hint: '-35 现金，-4 压力，+5 声望',
+        narrative: '高管瞬间消气，赞叹你的职业担当，离开前还特意给经理留了好评。',
+      },
+      comp_dessert_charm: {
+        label: '立刻拿苏打水、纸巾帮忙处理，并诚意赠送一份甜品赔礼',
+        hint: '-6 精力，+2 技能，+2 声望，+4 压力',
+        narrative: '反应神速保住了衬衫没留渍！客人反而笑称这是他最难忘的一顿午饭。',
+      },
+      hide_in_kitchen: {
+        label: '吓得僵在原地，只能让值班领班出来挨骂',
+        hint: '+10 压力，-5 声望，-4 心情',
+        narrative: '这班勉强撑完了，但打烊后被领班足足念叨了二十分钟。',
+      },
+    },
+  },
+  ev_job_delivery_condo_maze: {
+    title: '豪宅公寓保安迷宫与货梯维修',
+    description:
+      '武吉知马豪宅保安让你填了三张登记表、绕进地下货运通道——结果发现通往 15 楼的货梯正在维修！',
+    choices: {
+      climb_stairs_hero: {
+        label: '一口气狂奔爬上 15 楼，保证餐点热气腾腾送达',
+        hint: '-14 精力，+3 健康，+12 小费，+4 声望',
+        narrative: '小腿酸到发抖，但感动的客人直接塞给你 12 新元小费和一瓶冰镇运动饮料！',
+      },
+      call_customer_lobby: {
+        label: '礼貌致电说明货梯故障，请客人下楼大堂取餐',
+        hint: '-4 精力，+2 压力，+1 声望',
+        narrative: '客人一边吐槽物业一边穿着拖鞋下来取餐，好在没怪到你头上。',
+      },
+    },
+  },
+  ev_job_retail_pyramid_avalanche: {
+    title: '乌节路促销礼盒“雪崩现场”',
+    description:
+      '一位热情的安娣非要抽你刚码好的促销金字塔最底下一盒——瞬间引发 60 罐零食礼盒慢动作雪崩，滚满整条过道！',
+    choices: {
+      laugh_and_upsell: {
+        label: '笑着打圆场，顺势向安娣推荐三盒装超值优惠',
+        hint: '-6 精力，+20 提成，+3 技能，+3 心情',
+        narrative: '安娣被你的好脾气逗得合不拢嘴，一口气买了三套礼盒送亲戚——提成到手！',
+      },
+      restack_speedrun: {
+        label: '趁店长还没转过来，手速全开极限重码金字塔',
+        hint: '-10 精力，+5 压力，+3 声望',
+        narrative: '满头大汗在店长现身前摆得比原来还整齐，完美化解危机。',
+      },
+    },
+  },
+  ev_job_warehouse_durian_plushies: {
+    title: '五百只尖叫榴莲玩偶大逃亡',
+    description:
+      '裕廊仓库卸货时一箱未贴标的纸箱滑落——五百只一捏就响的榴莲毛绒玩偶在地上弹成一片，此起彼伏地尖叫，正好撞上主管巡场！',
+    choices: {
+      rally_crew_laugh: {
+        label: '顺势发起“五分钟抓榴莲大赛”，把现场变成欢乐团建',
+        hint: '-6 精力，+6 心情，-5 压力，+3 声望',
+        narrative: '连平时最严肃的仓库主管都忍不住笑着一起往箱里扔榴莲，全队士气大涨！',
+      },
+      solo_cleanup: {
+        label: '利落道歉，自己一只只捡完重新封箱清点',
+        hint: '-10 精力，+4 压力，+2 声望',
+        narrative: '零货损完美收尾——只是今晚梦里全都是榴莲玩偶的尖叫声。',
+      },
+    },
+  },
+  ev_job_admin_reply_all: {
+    title: '手滑把吐槽“全部回复”给了全公司 400 人',
+    description:
+      '你本来想私聊同事吐槽“哇这场全员大会真的发封邮件就行了”——结果手一滑点成了全部回复，发给了新加坡办公室 400 位同事！',
+    choices: {
+      graceful_follow_up: {
+        label: '大方补发一封幽默又专业的会议要点摘要巧妙救场',
+        hint: '-6 精力，+4 压力，+3 技能，+4 声望',
+        narrative: '半个办公室在私聊里给你点赞，连总监都回复：“说得有道理，感谢清晰的纪要！”',
+      },
+      treat_team_kopi: {
+        label: '花 24 新元请部门同事喝冰咖啡化解社死',
+        hint: '-24 现金，-6 压力，+5 心情，+2 声望',
+        narrative: '一杯冰奶茶让你成了茶水间传奇，HR 也笑着眨眨眼翻了篇。',
+      },
+      hide_at_desk: {
+        label: '死死盯住表格，假装刚才键盘中病毒了',
+        hint: '+10 压力，-4 声望，-3 心情',
+        narrative: '没人信“键盘中病毒”的借口，茶水间的窃窃私语持续了一整个下午。',
+      },
+    },
+  },
+  ev_job_marketing_draft_live: {
+    title: '把“此处填甲方废话”草稿直接发上线了',
+    description:
+      '定时发布的品牌社媒帖顶着你的吐槽占位符文案在线挂了整整三分钟——网友截图已经刷出几百条爆笑评论！',
+    choices: {
+      lean_into_viral: {
+        label: '顺水推舟发一条机智自嘲回应，把事故变成爆款公关',
+        hint: '-6 精力，+4 技能，+6 声望，+8 心情',
+        narrative: '网友狂赞“全新加坡最诚实的官方账号”！互动量一夜暴涨三倍，甲方笑开花。',
+      },
+      silent_delete_apology: {
+        label: '光速删帖并给甲方发去正式致歉邮件',
+        hint: '+8 压力，-3 声望',
+        narrative: '危机总算按住了，但你的心率足足花了一个小时才降回正常。',
+      },
+    },
+  },
+  ev_job_online_typo_flash_sale: {
+    title: '少打一个零引发的 0.99 新元秒杀乌龙',
+    description:
+      '上架热销快充头时你不小心少敲了一个零——短短 45 秒内就被 18 位薅羊毛达人按 0.99 新元拍空！',
+    choices: {
+      honour_orders_goodwill: {
+        label: '咬牙自掏 45 新元按“惊喜闪购”照常发货，顺便求五星好评',
+        hint: '-45 现金，+8 声望，+5 心情，+2 技能',
+        narrative: '18 位买家清一色给出五星好评还帮忙转发店铺链接，乌龙瞬间变成忠实回头客！',
+      },
+      cancel_with_voucher: {
+        label: '诚恳致歉取消错价订单，并补发一张八折优惠券',
+        hint: '+6 压力，-3 声望',
+        narrative: '大多数买家理解你的失误，但两条差评还是让你心里有点堵。',
+      },
+    },
+  },
+  ev_job_it_coffee_machine_down: {
+    title: '茶水间咖啡机宕机：P0 级最高警报',
+    description:
+      '周一早上九点，办公室意式咖啡机突然闪起神秘红灯。半层楼的工程师立刻宣布进入 P0 级故障状态，咖啡不恢复绝不写代码！',
+    choices: {
+      debug_espresso_valve: {
+        label: '翻出说明书清理堵塞的蒸汽阀，亲手恢复全员咖啡因供应',
+        hint: '-5 精力，+3 技能，+5 声望，+5 心情',
+        narrative: '四分钟排障成功！同事们欢呼得像你刚扛住了双十一流量洪峰。',
+      },
+      lead_kopi_peng_run: {
+        label: '豪气花 18 新元带队下楼去咖啡店打包冰美禄与冰咖啡救急',
+        hint: '-18 现金，-3 压力，+4 声望，+4 心情',
+        narrative: '拎着满满一提冰咖啡少糖回到工位，你当之无愧成为今天早会的 MVP。',
+      },
+    },
+  },
+  ev_job_fnb_vip_food_blogger: {
+    title: '爆款美食博主突击探店直播',
+    description:
+      '一位知名新加坡美食博主举着稳定器走进店里现场直播探店——偏偏点中了你负责的那道最讲究火候的招牌菜！',
+    choices: {
+      nail_camera_service: {
+        label: '摆盘做到极致，面带微笑大方介绍招牌菜的独家吃法',
+        hint: '-8 精力，+25 奖金小费，+3 技能，+6 声望，+5 心情',
+        narrative: '视频当晚播放量破八万！老板笑得合不拢嘴，直接发了 25 新元奖金夸你给店里长脸。',
+      },
+      steady_sop_service: {
+        label: '保持低调不抢镜，按标准流程利落出餐服务',
+        hint: '-3 精力，-2 压力，+2 声望',
+        narrative: '出餐快、零失误，味道自己会说话，博主满意地竖起了大拇指。',
+      },
+    },
+  },
+  ev_job_delivery_monsoon_surge: {
+    title: '热带暴雨触发 2.5 倍高峰配送溢价',
+    description:
+      '晚高峰突降倾盆雷阵雨，全岛邻里瞬间亮起 2.5 倍高额暴雨补贴，接单界面红得发烫！',
+    choices: {
+      grind_monsoon_surge: {
+        label: '拉紧雨衣冲进雨幕，连跑三单高额溢价单',
+        hint: '+58 现金，-12 精力，-4 健康，+5 压力',
+        narrative: '球鞋全湿透了，但一个半小时净赚 58 新元，每一脚水花都踩得值！',
+      },
+      shelter_teh_halia: {
+        label: '先躲进组屋底层喝杯 3 新元热姜奶茶避过最猛雨势',
+        hint: '-3 现金，+6 精力，+3 健康，-5 压力',
+        narrative: '捧着暖呼呼的姜奶茶看窗外雨幕，身体和刹车片都平平安安。',
+      },
+    },
+  },
+  ev_job_retail_tourist_bulk_buy: {
+    title: '打烊前十分钟涌进二十位退税游客团',
+    description:
+      '离拉闸打烊只剩十分钟，一辆旅游大巴放下二十位热情游客，纷纷要求试尺码、礼品包装和开具游客退税单！',
+    choices: {
+      stay_close_megasale: {
+        label: '主动加班半小时，高效控场把整团大单全部拿下',
+        hint: '+42 提成，-10 精力，+4 技能，+4 声望',
+        narrative: '脚底板酸胀，但你一个人帮门店超额完成全天指标，直接入账 42 新元提成！',
+      },
+      close_on_time: {
+        label: '礼貌告知已到营业截止时间，请他们明早再来逛',
+        hint: '+4 精力，-3 压力，-2 声望',
+        narrative: '准点赶上早班地铁回家休息，只是店长看着溜走的业绩微微叹了口气。',
+      },
+    },
+  },
+  ev_job_warehouse_forklift_pro: {
+    title: '加急冷链空运货柜限时卸货奖金',
+    description:
+      '一柜加急冷链空运货提前抵达物流站——主管宣布谁能在中午前完成分拣扫码入库，当场发 35 新元速效奖金！',
+    choices: {
+      lead_express_unload: {
+        label: '统筹托盘流转节奏，提前啃下加急卸货任务',
+        hint: '+35 奖金，-10 精力，+3 技能，+4 声望',
+        narrative: '零拥堵、扫码零差错，午饭前稳稳把 35 新元现金奖金揣进口袋！',
+      },
+      steady_safe_pace: {
+        label: '按安全节奏稳扎稳打，不拿腰椎硬拼加急单',
+        hint: '+3 健康，-3 压力，+1 声望',
+        narrative: '腰背轻松无伤，你负责的常规货区一下午也井井有条。',
+      },
+    },
+  },
+  ev_job_admin_boss_flight_rescue: {
+    title: '极限抢救总监订错日期的樟宜航班',
+    description:
+      '距离重要区域路演起飞只剩四小时，总监惊觉机票错订成了下周——急得直接打电话向你求救！',
+    choices: {
+      airline_hotline_magic: {
+        label: '火速打通航司专线抢到改签位，二十分钟内发好登机牌',
+        hint: '-8 精力，+40 奖励，+3 技能，+6 声望',
+        narrative: '你硬生生完成了不可能的当天改签！总监发来 40 新元感谢红包并抄送 HR 表扬。',
+      },
+      escalate_travel_agency: {
+        label: '冷静转交企业差旅专线处理，同时提前备好线上会议链接',
+        hint: '-3 精力，-2 压力，+2 声望',
+        narrative: '稳妥的双保险方案！就算航班延误，路演也能无缝衔接。',
+      },
+    },
+  },
+  ev_job_marketing_merlion_trend: {
+    title: '野生水獭逛 CBD 引爆全岛热点借势',
+    description:
+      '一群野生水獭大摇大摆走过莱佛士坊斑马线，全新加坡社媒瞬间刷屏——客户要求三十分钟内出一条机智借势海报！',
+    choices: {
+      rapid_otter_graphic: {
+        label: '二十分钟火速做出神梗海报，精准蹭上全岛热搜',
+        hint: '-8 精力，+45 奖金，+5 技能，+5 声望，+4 心情',
+        narrative: '你的水獭梗图被三家本地新闻号转发！客户当场批了 45 新元创意奖金。',
+      },
+      focus_longterm_deck: {
+        label: '不凑热闹，安心打磨季度长期策略方案',
+        hint: '+3 技能，-4 压力',
+        narrative: '省下临时救火的焦虑，你扎实的季度方案在评审会上赢得了一致好评。',
+      },
+    },
+  },
+  ev_job_online_viral_tiktok_spike: {
+    title: '本地小网红自发开箱夸爆你的网店！',
+    description:
+      '一觉醒来手机弹出 42 条新订单——原来一位新加坡 TikTok 博主开箱狂赞你的精致包装和手写感谢卡！',
+    choices: {
+      all_afternoon_packing_sprint: {
+        label: '放起歌单火力全开，一口气把 42 个包裹今天全发完',
+        hint: '+85 利润，-12 精力，+5 声望，+5 心情',
+        narrative: '满屋气泡膜、手指酸痛，但 85 新元纯利加上满屏五星好评简直太爽了！',
+      },
+      cap_orders_paced: {
+        label: '今天先发第一批，其余设为两天预售保住节奏',
+        hint: '+35 利润，-4 精力，-3 压力，+3 心情',
+        narrative: '节奏拿捏得刚刚好！买家很认可透明的发货时效，你晚上还能好好吃顿饭。',
+      },
+    },
+  },
+  ev_sg_dengue_cluster_fever: {
+    title: '骨痛热症红区警报与突发高烧',
+    description:
+      '楼下刚挂起鲜红的骨痛热症高危区横幅，你一早醒来浑身关节酸痛、头痛欲裂，体温直飙 38.8°C！',
+    choices: {
+      clinic_dengue_test: {
+        label: '立刻去邻里诊所做骨痛热症血检并拿药（65 新元）',
+        hint: '-65 现金，-4 健康，-6 精力，+5 压力',
+        narrative: '万幸只是病毒性高烧并非重症骨痛热症，及时吃药稳住了病情。',
+      },
+      tough_out_fever: {
+        label: '省下诊费，裹紧被子硬扛退烧',
+        hint: '-16 健康，-12 精力，+12 压力，-6 心情',
+        narrative: '诊费是省下了，但高烧把身体折腾得元气大伤。',
+      },
+    },
+  },
+  ev_sg_parcel_stolen_doorstep: {
+    title: '门外网购日用品包裹离奇失踪',
+    description:
+      '物流软件显示“已放门口”，可你下班回家一看——价值 70 新元的生活日用品包裹在走廊凭空消失了！',
+    choices: {
+      reorder_essentials: {
+        label: '认栽重新下单买齐必需品（70 新元）',
+        hint: '-70 现金，+5 压力，-4 心情',
+        narrative: '同一批日用品花两份钱太憋屈了，从此你把所有快递都改成了自提柜。',
+      },
+      file_dispute_wait: {
+        label: '花一晚上跟客服申诉维权，先凑合过日子',
+        hint: '-6 精力，+10 压力，-8 心情',
+        narrative: '跟智能客服绕了三圈，最后只收到一句“14 个工作日内审核”。',
+      },
+    },
+  },
+  ev_sg_bank_card_fraud_freeze: {
+    title: '境外异常消费触发银行卡紧急冻结',
+    description:
+      '银行发来预警短信称检测到境外可疑盗刷，已自动冻结你的借记卡——偏偏账单马上就要扣款！',
+    choices: {
+      express_card_replacement: {
+        label: '抽空赶去银行网点加急补卡并支付交通手续费（40 新元）',
+        hint: '-40 现金，-8 精力，+7 压力',
+        narrative: '当天下午顺利拿到新卡，但来回奔波加上费用花掉了 40 新元和整个傍晚。',
+      },
+      wait_hotline_queue: {
+        label: '死守 90 分钟银行客服热线核实并等邮寄新卡',
+        hint: '-10 精力，+12 压力，-5 心情',
+        narrative: '等待音乐在耳边循环了整整一个半小时——账户保住了，人也快崩溃了。',
+      },
+    },
+  },
 };
 
 export const NEWS_ZH: string[] = [

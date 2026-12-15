@@ -1118,7 +1118,7 @@ export const GAME_EVENTS: GameEventDef[] = [
     id: 'in_oncall_outage',
     title: '2 AM Production Pager Alert',
     category: 'Career',
-    allowedCharacters: ['indian_it'],
+    requireJobCategories: ['it_support', 'software_developer'],
     requireUnlockedNpcId: 'raju',
     description:
       'Your regional cluster throws memory spikes right before a client review, and Slack lights up asking who can jump on the incident bridge.',
@@ -1648,7 +1648,7 @@ export const GAME_EVENTS: GameEventDef[] = [
     id: 'in_cert_voucher',
     title: 'Cloud Certification Exam Window',
     category: 'Career',
-    allowedCharacters: ['indian_it'],
+    requireJobCategories: ['it_support', 'software_developer'],
     requireUnlockedNpcId: 'raju',
     description:
       'Your engineering lead announces subsidized exam slots for a cloud architecture certification expiring at the end of the month.',
@@ -5430,6 +5430,814 @@ export const GAME_EVENTS: GameEventDef[] = [
             'Two friends sign up from your post, and you get a peaceful morning of rest.',
           energyDelta: 6,
           happinessDelta: 2,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_donki_deli_clearance',
+    title: 'Don Don Donki Nightly 40% Off Deli Discovery',
+    category: 'Financial',
+    triggerOnce: true,
+    description:
+      'Ducking into Don Don Donki past 9:30 PM while the catchy "Don Don Don, Donki~" jingle loops overhead, you stumble upon a magical sight: staff slapping bright 40% OFF clearance stickers onto fresh salmon sashimi, katsu bentos, and roasted sweet potatoes!',
+    weight: 9,
+    choices: [
+      {
+        id: 'grab_sashimi_bento',
+        label: 'Grab a 40%-off salmon sashimi & katsu bento feast ($9)',
+        hint: '-$9 cash, +10 Energy, +4 Health, +9 Happiness, -8 Stress',
+        requireCash: 9,
+        resolve: () => ({
+          narrative:
+            'Fresh sashimi and warm tonkatsu for nine bucks in Singapore feels like unlocking a secret cheat code. Best supper all week!',
+          cashDelta: -9,
+          energyDelta: 10,
+          healthDelta: 4,
+          happinessDelta: 9,
+          stressDelta: -8,
+        }),
+      },
+      {
+        id: 'stock_onigiri_sweet_potato',
+        label: 'Pick up $5 discounted onigiri & a steaming roasted sweet potato',
+        hint: '-$5 cash, +8 Energy, +5 Happiness, -5 Stress',
+        requireCash: 5,
+        resolve: () => ({
+          narrative:
+            'Sweet, caramelized Japanese sweet potato and two onigiri for $5—your wallet and stomach both thank you.',
+          cashDelta: -5,
+          energyDelta: 8,
+          happinessDelta: 5,
+          stressDelta: -5,
+        }),
+      },
+      {
+        id: 'hum_jingle_walk_away',
+        label: 'Bookmark the 9:30 PM trick for later and walk out humming the jingle',
+        hint: '+3 Happiness, -3 Stress',
+        resolve: () => ({
+          narrative:
+            'You leave empty-handed with your budget intact—though "Don Don Don, Donki~" is now stuck in your head until midnight.',
+          happinessDelta: 3,
+          stressDelta: -3,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_job_it_prod_drop',
+    title: 'Friday 5:55 PM: Was That Staging… or Prod?!',
+    category: 'Career',
+    isNegative: true,
+    triggerOnce: true,
+    requireJobCategories: ['software_developer', 'it_support'],
+    description:
+      'Five minutes before knocking off on Friday, you run a quick database cleanup script—and suddenly Slack explodes with 40 @here pings and red monitoring alerts!',
+    weight: 9,
+    choices: [
+      {
+        id: 'heroic_rollback',
+        label: 'Stay calm, restore the snapshot in 12 minutes, and write a clean post-mortem',
+        hint: '-12 Energy, +8 Stress, +3 Skills, +4 Reputation',
+        resolve: () => ({
+          narrative:
+            'Your hands are shaking, but the rollback lands cleanly! Your tech lead nods in respect at your incident response.',
+          energyDelta: -12,
+          stressDelta: 8,
+          skillsDelta: 3,
+          reputationDelta: 4,
+        }),
+      },
+      {
+        id: 'bbt_apology_devops',
+        label: 'Own up immediately and buy $36 bubble tea for the DevOps team helping you',
+        hint: '-$36 cash, -6 Energy, -4 Stress, +3 Reputation',
+        requireCash: 36,
+        resolve: () => ({
+          narrative:
+            'Brown-sugar pearl milk tea works miracles. Everyone laughs it off and helps you lock down prod permissions.',
+          cashDelta: -36,
+          energyDelta: -6,
+          stressDelta: -4,
+          reputationDelta: 3,
+        }),
+      },
+      {
+        id: 'panic_sweat_it_out',
+        label: 'Panic-patch in silence and pray nobody checks the audit logs',
+        hint: '-8 Energy, +12 Stress, -4 Reputation',
+        resolve: () => ({
+          narrative:
+            'Someone definitely checked the audit logs. Monday standup is going to be awkward.',
+          energyDelta: -8,
+          stressDelta: 12,
+          reputationDelta: -4,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_job_fnb_milo_spill',
+    title: 'The Great Milo Dinosaur Spill',
+    category: 'Career',
+    isNegative: true,
+    triggerOnce: true,
+    requireJobCategories: ['restaurant_crew'],
+    description:
+      'During the chaotic lunch rush, your tray clips a chair and launches a towering iced Milo Dinosaur straight onto a grumpy CBD executive’s crisp white shirt!',
+    weight: 9,
+    choices: [
+      {
+        id: 'pay_dry_cleaning',
+        label: 'Apologize sincerely and offer $35 cash for express dry-cleaning',
+        hint: '-$35 cash, -4 Stress, +5 Reputation',
+        requireCash: 35,
+        resolve: () => ({
+          narrative:
+            'The executive softens immediately, impressed by your professionalism, and even leaves a glowing review for your manager.',
+          cashDelta: -35,
+          stressDelta: -4,
+          reputationDelta: 5,
+        }),
+      },
+      {
+        id: 'comp_dessert_charm',
+        label: 'Grab soda water, napkins, and a complimentary dessert with a warm apology',
+        hint: '-6 Energy, +2 Skills, +2 Reputation, +4 Stress',
+        resolve: () => ({
+          narrative:
+            'Quick thinking saves the shirt from staining! The customer chuckles and calls it their most memorable lunch.',
+          energyDelta: -6,
+          skillsDelta: 2,
+          reputationDelta: 2,
+          stressDelta: 4,
+        }),
+      },
+      {
+        id: 'hide_in_kitchen',
+        label: 'Freeze up and let the shift supervisor handle the shouting',
+        hint: '+10 Stress, -5 Reputation, -4 Happiness',
+        resolve: () => ({
+          narrative:
+            'You survive the shift, but the supervisor lectures you for twenty minutes after closing.',
+          stressDelta: 10,
+          reputationDelta: -5,
+          happinessDelta: -4,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_job_delivery_condo_maze',
+    title: 'Luxury Condo Security Maze',
+    category: 'Career',
+    isNegative: true,
+    triggerOnce: true,
+    requireJobCategories: ['delivery_worker'],
+    description:
+      'A Bukit Timah luxury condo guard makes you fill three forms, detour through the basement service tunnel—and then you discover the service lift is under maintenance for a 15th-floor order!',
+    weight: 9,
+    choices: [
+      {
+        id: 'climb_stairs_hero',
+        label: 'Sprint up the stairwell so the food arrives piping hot',
+        hint: '-14 Energy, +3 Health, +$12 tip, +4 Reputation',
+        resolve: () => ({
+          narrative:
+            'Your calves are on fire, but the amazed customer hands you a crisp $12 tip and a cold bottle of isotonic drink!',
+          energyDelta: -14,
+          healthDelta: 3,
+          cashDelta: 12,
+          reputationDelta: 4,
+        }),
+      },
+      {
+        id: 'call_customer_lobby',
+        label: 'Politely explain the lift outage and meet the customer at the lobby',
+        hint: '-4 Energy, +2 Stress, +1 Reputation',
+        resolve: () => ({
+          narrative:
+            'The customer grumbles about condo management instead of you and comes down in slippers to collect dinner.',
+          energyDelta: -4,
+          stressDelta: 2,
+          reputationDelta: 1,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_job_retail_pyramid_avalanche',
+    title: 'The Orchard Display Pyramid Avalanche',
+    category: 'Career',
+    isNegative: true,
+    triggerOnce: true,
+    requireJobCategories: ['retail_assistant'],
+    description:
+      'An enthusiastic auntie pulls the bottom box from your freshly stacked Orchard Road promotional pyramid—triggering a slow-motion avalanche of 60 colourful snack tins across the aisle!',
+    weight: 9,
+    choices: [
+      {
+        id: 'laugh_and_upsell',
+        label: 'Laugh it off warmly and smoothly upsell her three bonus bundle tins',
+        hint: '-6 Energy, +$20 commission, +3 Skills, +3 Happiness',
+        resolve: () => ({
+          narrative:
+            'She’s so charmed by your good humour that she buys three gift sets for her relatives—instant commission!',
+          energyDelta: -6,
+          cashDelta: 20,
+          skillsDelta: 3,
+          happinessDelta: 3,
+        }),
+      },
+      {
+        id: 'restack_speedrun',
+        label: 'Dive in and rebuild the entire pyramid in record time before the manager sees',
+        hint: '-10 Energy, +5 Stress, +3 Reputation',
+        resolve: () => ({
+          narrative:
+            'Sweating buckets, you rebuild an even neater display before the store manager turns the corner.',
+          energyDelta: -10,
+          stressDelta: 5,
+          reputationDelta: 3,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_job_warehouse_durian_plushies',
+    title: '500 Loose Squeaky Durian Plushies',
+    category: 'Career',
+    triggerOnce: true,
+    requireJobCategories: ['warehouse_worker'],
+    description:
+      'A mislabelled carton slips off your pallet jack on the Jurong loading bay—and 500 squeaky plush durians bounce across the floor in a chorus of tiny squeaks right as the supervisor walks in!',
+    weight: 9,
+    choices: [
+      {
+        id: 'rally_crew_laugh',
+        label: 'Turn it into a 5-minute team pickup race and crack a joke',
+        hint: '-6 Energy, +6 Happiness, -5 Stress, +3 Reputation',
+        resolve: () => ({
+          narrative:
+            'Even the stern warehouse supervisor cracks a grin while tossing squeaky durians back into the crate. Morale skyrockets!',
+          energyDelta: -6,
+          happinessDelta: 6,
+          stressDelta: -5,
+          reputationDelta: 3,
+        }),
+      },
+      {
+        id: 'solo_cleanup',
+        label: 'Apologize briskly and repack every single plushie yourself',
+        hint: '-10 Energy, +4 Stress, +2 Reputation',
+        resolve: () => ({
+          narrative:
+            'Zero damaged stock and spotless accountability—though the squeaking sound echoes in your dreams tonight.',
+          energyDelta: -10,
+          stressDelta: 4,
+          reputationDelta: 2,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_job_admin_reply_all',
+    title: 'Accidental "Reply All" to 400 Colleagues',
+    category: 'Career',
+    isNegative: true,
+    triggerOnce: true,
+    requireJobCategories: ['admin_assistant', 'customer_service'],
+    description:
+      'You meant to DM your work bestie "Wah this townhall really could have been an email leh"—and accidentally hit Reply All to the entire 400-person Singapore office!',
+    weight: 9,
+    choices: [
+      {
+        id: 'graceful_follow_up',
+        label: 'Send a witty, polite follow-up summarizing the key action items cleanly',
+        hint: '-6 Energy, +4 Stress, +3 Skills, +4 Reputation',
+        resolve: () => ({
+          narrative:
+            'Half the office secretly applauds you, and even the director replies "Fair point—thanks for the crisp summary!"',
+          energyDelta: -6,
+          stressDelta: 4,
+          skillsDelta: 3,
+          reputationDelta: 4,
+        }),
+      },
+      {
+        id: 'treat_team_kopi',
+        label: 'Buy $24 of iced kopi for your department to laugh off the embarrassment',
+        hint: '-$24 cash, -6 Stress, +5 Happiness, +2 Reputation',
+        requireCash: 24,
+        resolve: () => ({
+          narrative:
+            'You become an instant office legend over teh peng, and HR lets it slide with a wink.',
+          cashDelta: -24,
+          stressDelta: -6,
+          happinessDelta: 5,
+          reputationDelta: 2,
+        }),
+      },
+      {
+        id: 'hide_at_desk',
+        label: 'Stare at your spreadsheet and pretend your keyboard was hacked',
+        hint: '+10 Stress, -4 Reputation, -3 Happiness',
+        resolve: () => ({
+          narrative:
+            'Nobody buys the "keyboard glitch" story, and the pantry whispers last all afternoon.',
+          stressDelta: 10,
+          reputationDelta: -4,
+          happinessDelta: -3,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_job_marketing_draft_live',
+    title: 'Published "INSERT CLIENT BUZZWORDS HERE" Live',
+    category: 'Career',
+    triggerOnce: true,
+    requireJobCategories: ['marketing_exec', 'freelance_designer'],
+    description:
+      'A scheduled campaign post goes live with your cheeky placeholder caption for three full minutes—and screenshots are already racking up hundreds of amused comments!',
+    weight: 9,
+    choices: [
+      {
+        id: 'lean_into_viral',
+        label: 'Lean into the joke with a clever follow-up post—turn it into viral PR',
+        hint: '-6 Energy, +4 Skills, +6 Reputation, +8 Happiness',
+        resolve: () => ({
+          narrative:
+            'Netizens call it "the most refreshingly honest brand in Singapore"! Engagement triples overnight and the client is thrilled.',
+          energyDelta: -6,
+          skillsDelta: 4,
+          reputationDelta: 6,
+          happinessDelta: 8,
+        }),
+      },
+      {
+        id: 'silent_delete_apology',
+        label: 'Delete it at lightspeed and send the client a formal apology email',
+        hint: '+8 Stress, -3 Reputation',
+        resolve: () => ({
+          narrative:
+            'Crisis contained, though your heart rate took an hour to drop back below 110.',
+          stressDelta: 8,
+          reputationDelta: -3,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_job_online_typo_flash_sale',
+    title: 'The $0.99 Flash Sale Typo',
+    category: 'Financial',
+    isNegative: true,
+    triggerOnce: true,
+    requireJobCategories: ['online_business'],
+    description:
+      'You missed a zero when listing your hot-selling GaN chargers—and 18 bargain hunters checkout at $0.99 each in 45 seconds before you spot the typo!',
+    weight: 9,
+    choices: [
+      {
+        id: 'honour_orders_goodwill',
+        label: 'Honour the $45 loss as a "surprise flash promo" and ask for 5-star reviews',
+        hint: '-$45 cash, +8 Reputation, +5 Happiness, +2 Skills',
+        requireCash: 45,
+        resolve: () => ({
+          narrative:
+            'Every single buyer leaves a glowing 5-star review and shares your shop link—turning a typo into loyal repeat customers!',
+          cashDelta: -45,
+          reputationDelta: 8,
+          happinessDelta: 5,
+          skillsDelta: 2,
+        }),
+      },
+      {
+        id: 'cancel_with_voucher',
+        label: 'Politely cancel the pricing-error orders and send a 20% discount voucher',
+        hint: '+6 Stress, -3 Reputation',
+        resolve: () => ({
+          narrative:
+            'Most buyers understand after you explain the honest typo, though two grumpy reviews sting a little.',
+          stressDelta: 6,
+          reputationDelta: -3,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_job_it_coffee_machine_down',
+    title: 'Pantry Espresso Machine Outage: Severity 0',
+    category: 'Career',
+    triggerOnce: true,
+    requireJobCategories: ['software_developer', 'it_support'],
+    description:
+      'Monday 9:00 AM: the office espresso machine flashes a cryptic red error code. Half the engineering floor declares a SEV-0 incident until caffeine is restored!',
+    weight: 9,
+    choices: [
+      {
+        id: 'debug_espresso_valve',
+        label: 'Read the manual, clear the jammed steam valve, and restore office caffeine',
+        hint: '-5 Energy, +3 Skills, +5 Reputation, +5 Happiness',
+        resolve: () => ({
+          narrative:
+            'You clear the clog in four minutes flat. Coworkers cheer like you just saved Black Friday traffic.',
+          energyDelta: -5,
+          skillsDelta: 3,
+          reputationDelta: 5,
+          happinessDelta: 5,
+        }),
+      },
+      {
+        id: 'lead_kopi_peng_run',
+        label: 'Lead a $18 kopi-peng rescue run to the downstairs kopitiam',
+        hint: '-$18 cash, -3 Stress, +4 Reputation, +4 Happiness',
+        requireCash: 18,
+        resolve: () => ({
+          narrative:
+            'Returning with a carrier of iced kopi-O kosong and teh-C siew dai makes you the undisputed MVP of the morning standup.',
+          cashDelta: -18,
+          stressDelta: -3,
+          reputationDelta: 4,
+          happinessDelta: 4,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_job_fnb_vip_food_blogger',
+    title: 'Surprise Visit from a Viral Food Vlogger',
+    category: 'Career',
+    triggerOnce: true,
+    requireJobCategories: ['restaurant_crew'],
+    description:
+      'A well-known Singapore food vlogger strolls in with a gimbal camera filming a live review right at your counter—and orders your trickiest signature dish!',
+    weight: 9,
+    choices: [
+      {
+        id: 'nail_camera_service',
+        label: 'Plate it to perfection with a warm smile and share the chef’s secret tip',
+        hint: '-8 Energy, +$25 bonus tip, +3 Skills, +6 Reputation, +5 Happiness',
+        resolve: () => ({
+          narrative:
+            'The clip hits 80,000 views by evening! Your boss beams and slips you a $25 bonus for putting the shop on the map.',
+          energyDelta: -8,
+          cashDelta: 25,
+          skillsDelta: 3,
+          reputationDelta: 6,
+          happinessDelta: 5,
+        }),
+      },
+      {
+        id: 'steady_sop_service',
+        label: 'Stay camera-shy and serve them smoothly by standard SOP',
+        hint: '-3 Energy, -2 Stress, +2 Reputation',
+        resolve: () => ({
+          narrative:
+            'Clean, fast, and zero awkwardness—the food speaks for itself and earns a solid thumbs-up.',
+          energyDelta: -3,
+          stressDelta: -2,
+          reputationDelta: 2,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_job_delivery_monsoon_surge',
+    title: '2.5× Monsoon Surge Hour Across Heartland Blocks',
+    category: 'Financial',
+    triggerOnce: true,
+    requireJobCategories: ['delivery_worker'],
+    description:
+      'A sudden tropical thunderstorm rolls in at dinner peak, lighting up the delivery app with juicy 2.5× surge multipliers across every neighbourhood!',
+    weight: 9,
+    choices: [
+      {
+        id: 'grind_monsoon_surge',
+        label: 'Zip up your raincoat and power through three back-to-back surge orders',
+        hint: '+$58 cash, -12 Energy, -4 Health, +5 Stress',
+        resolve: () => ({
+          narrative:
+            'You’re soaked to the sneakers, but $58 in ninety minutes makes every puddle worth it.',
+          cashDelta: 58,
+          energyDelta: -12,
+          healthDelta: -4,
+          stressDelta: 5,
+        }),
+      },
+      {
+        id: 'shelter_teh_halia',
+        label: 'Wait out the worst squall at a void deck with a $3 hot teh halia',
+        hint: '-$3 cash, +6 Energy, +3 Health, -5 Stress',
+        requireCash: 3,
+        resolve: () => ({
+          narrative:
+            'Warm ginger milk tea while watching the rain sheet down—your health and bike brakes both stay safe.',
+          cashDelta: -3,
+          energyDelta: 6,
+          healthDelta: 3,
+          stressDelta: -5,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_job_retail_tourist_bulk_buy',
+    title: 'Tour Bus Drops 20 Tax-Free Shoppers at Closing',
+    category: 'Career',
+    triggerOnce: true,
+    requireJobCategories: ['retail_assistant'],
+    description:
+      'Ten minutes before shuttering the shop, a lively tour group floods in asking for gift wrapping, size checks, and tourist GST refund forms!',
+    weight: 9,
+    choices: [
+      {
+        id: 'stay_close_megasale',
+        label: 'Stay 30 minutes extra, juggle the queue, and close the entire group sale',
+        hint: '+$42 commission, -10 Energy, +4 Skills, +4 Reputation',
+        resolve: () => ({
+          narrative:
+            'Your feet ache, but you smash the store’s daily target single-handedly and pocket $42 in commission!',
+          cashDelta: 42,
+          energyDelta: -10,
+          skillsDelta: 4,
+          reputationDelta: 4,
+        }),
+      },
+      {
+        id: 'close_on_time',
+        label: 'Politely announce closing time and invite them back tomorrow morning',
+        hint: '+4 Energy, -3 Stress, -2 Reputation',
+        resolve: () => ({
+          narrative:
+            'You catch the early MRT home with your sanity intact, though the shift lead sighs at the missed sales.',
+          energyDelta: 4,
+          stressDelta: -3,
+          reputationDelta: -2,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_job_warehouse_forklift_pro',
+    title: 'Express Chilled-Cargo Unload Bonus',
+    category: 'Career',
+    triggerOnce: true,
+    requireJobCategories: ['warehouse_worker'],
+    description:
+      'An urgent chilled air-freight container arrives early at the logistics bay—the operations lead offers a $35 spot bonus to whoever clears and scans it before noon!',
+    weight: 9,
+    choices: [
+      {
+        id: 'lead_express_unload',
+        label: 'Organize the pallet flow and knock out the express unload ahead of schedule',
+        hint: '+$35 bonus, -10 Energy, +3 Skills, +4 Reputation',
+        resolve: () => ({
+          narrative:
+            'Zero bottlenecks, spotless barcode scans, and a crisp $35 spot bonus before lunch!',
+          cashDelta: 35,
+          energyDelta: -10,
+          skillsDelta: 3,
+          reputationDelta: 4,
+        }),
+      },
+      {
+        id: 'steady_safe_pace',
+        label: 'Keep a steady, injury-free pace and let the express crew take the rush',
+        hint: '+3 Health, -3 Stress, +1 Reputation',
+        resolve: () => ({
+          narrative:
+            'Your back thanks you, and your regular bay stays spotless all afternoon.',
+          healthDelta: 3,
+          stressDelta: -3,
+          reputationDelta: 1,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_job_admin_boss_flight_rescue',
+    title: 'Rescuing the Director’s Last-Minute Changi Flight',
+    category: 'Career',
+    triggerOnce: true,
+    requireJobCategories: ['admin_assistant', 'customer_service'],
+    description:
+      'Four hours before a key regional pitch, the director realizes their Changi flight was booked for next week by mistake—and calls you in a panic!',
+    weight: 9,
+    choices: [
+      {
+        id: 'airline_hotline_magic',
+        label: 'Work the airline hotline, rebook a seat, and email the boarding pass in 20 minutes',
+        hint: '-8 Energy, +$40 spot bonus, +3 Skills, +6 Reputation',
+        resolve: () => ({
+          narrative:
+            'You pull off an impossible same-day seat transfer! The director sends a $40 thank-you voucher and CC’s HR on their praise.',
+          energyDelta: -8,
+          cashDelta: 40,
+          skillsDelta: 3,
+          reputationDelta: 6,
+        }),
+      },
+      {
+        id: 'escalate_travel_agency',
+        label: 'Hand it calmly to the corporate travel desk and prep a backup Zoom link',
+        hint: '-3 Energy, -2 Stress, +2 Reputation',
+        resolve: () => ({
+          narrative:
+            'Smart backup planning! Even if the flight slips, the pitch still goes ahead without a hitch.',
+          energyDelta: -3,
+          stressDelta: -2,
+          reputationDelta: 2,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_job_marketing_merlion_trend',
+    title: 'Overnight Viral Otters-at-CBD Meme Wave',
+    category: 'Career',
+    triggerOnce: true,
+    requireJobCategories: ['marketing_exec', 'freelance_designer'],
+    description:
+      'A family of wild otters just waddled across Raffles Place during morning rush, and Singapore social media is exploding—your client wants a witty post within 30 minutes!',
+    weight: 9,
+    choices: [
+      {
+        id: 'rapid_otter_graphic',
+        label: 'Whip up a clever rapid-response graphic and ride the trending wave',
+        hint: '-8 Energy, +$45 bonus, +5 Skills, +5 Reputation, +4 Happiness',
+        resolve: () => ({
+          narrative:
+            'Your otter meme gets shared by three local news pages! The client awards a $45 spot bonus on the spot.',
+          energyDelta: -8,
+          cashDelta: 45,
+          skillsDelta: 5,
+          reputationDelta: 5,
+          happinessDelta: 4,
+        }),
+      },
+      {
+        id: 'focus_longterm_deck',
+        label: 'Skip the meme rush and polish your quarterly strategy deck instead',
+        hint: '+3 Skills, -4 Stress',
+        resolve: () => ({
+          narrative:
+            'No frantic last-minute edits—your clean, thoughtful deck wins quiet respect at the review.',
+          skillsDelta: 3,
+          stressDelta: -4,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_job_online_viral_tiktok_spike',
+    title: 'A Local Micro-Influencer Randomly Reviews Your Shop!',
+    category: 'Financial',
+    triggerOnce: true,
+    requireJobCategories: ['online_business'],
+    description:
+      'You wake up to 42 fresh order notifications after a Singapore TikToker unboxed your parcel and raved about your neat packaging and handwritten thank-you card!',
+    weight: 9,
+    choices: [
+      {
+        id: 'all_afternoon_packing_sprint',
+        label: 'Put on a playlist and power through packing all 42 orders today',
+        hint: '+$85 profit, -12 Energy, +5 Reputation, +5 Happiness',
+        resolve: () => ({
+          narrative:
+            'Bubble wrap everywhere and sore fingers—but $85 net profit and a wave of 5-star reviews feel incredible!',
+          cashDelta: 85,
+          energyDelta: -12,
+          reputationDelta: 5,
+          happinessDelta: 5,
+        }),
+      },
+      {
+        id: 'cap_orders_paced',
+        label: 'Ship the first batch today and set a realistic 2-day pre-order window',
+        hint: '+$35 profit, -4 Energy, -3 Stress, +3 Happiness',
+        resolve: () => ({
+          narrative:
+            'Smart pacing! Customers appreciate the transparent shipping timeline and you still have energy left for dinner.',
+          cashDelta: 35,
+          energyDelta: -4,
+          stressDelta: -3,
+          happinessDelta: 3,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_sg_dengue_cluster_fever',
+    title: 'Red Dengue Cluster Alert & Sudden High Fever',
+    category: 'Health',
+    isNegative: true,
+    triggerOnce: true,
+    description:
+      'Bright red dengue-cluster banners just went up downstairs—and you wake up with aching joints, a pounding headache, and a 38.8°C fever!',
+    weight: 8,
+    choices: [
+      {
+        id: 'clinic_dengue_test',
+        label: 'Head straight to the GP clinic for a dengue blood test & meds ($65)',
+        hint: '-$65 cash, -4 Health, -6 Energy, +5 Stress',
+        requireCash: 65,
+        resolve: () => ({
+          narrative:
+            'Thankfully it’s a nasty viral fever rather than severe dengue—proper medication keeps you from crashing further.',
+          cashDelta: -65,
+          healthDelta: -4,
+          energyDelta: -6,
+          stressDelta: 5,
+        }),
+      },
+      {
+        id: 'tough_out_fever',
+        label: 'Skip the clinic bill and sweat it out under the blanket',
+        hint: '-16 Health, -12 Energy, +12 Stress, -6 Happiness',
+        resolve: () => ({
+          narrative:
+            'You save the clinic fee, but the fever wrecks your body and leaves you dangerously weak.',
+          healthDelta: -16,
+          energyDelta: -12,
+          stressDelta: 12,
+          happinessDelta: -6,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_sg_parcel_stolen_doorstep',
+    title: 'Missing Online Parcel Outside the Gate',
+    category: 'Financial',
+    isNegative: true,
+    triggerOnce: true,
+    description:
+      'The courier app proudly shows "Delivered at doorstep"—yet when you get home, your $70 box of household essentials and toiletries has vanished from the corridor!',
+    weight: 8,
+    choices: [
+      {
+        id: 'reorder_essentials',
+        label: 'Bite the bullet and re-order the missing essentials ($70)',
+        hint: '-$70 cash, +5 Stress, -4 Happiness',
+        requireCash: 70,
+        resolve: () => ({
+          narrative:
+            'Paying twice for the exact same necessities stings, and you switch all future deliveries to self-collection lockers.',
+          cashDelta: -70,
+          stressDelta: 5,
+          happinessDelta: -4,
+        }),
+      },
+      {
+        id: 'file_dispute_wait',
+        label: 'Spend your evening filing courier disputes and make do without',
+        hint: '-6 Energy, +10 Stress, -8 Happiness',
+        resolve: () => ({
+          narrative:
+            'Three automated chatbot loops later, your ticket is "under review for 14 working days."',
+          energyDelta: -6,
+          stressDelta: 10,
+          happinessDelta: -8,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_sg_bank_card_fraud_freeze',
+    title: 'Bank Card Frozen Over Suspicious Overseas Charge',
+    category: 'Financial',
+    isNegative: true,
+    triggerOnce: true,
+    description:
+      'Your bank alerts you to a suspicious overseas charge and immediately freezes your debit card—leaving you scrambling right before bills are due!',
+    weight: 8,
+    choices: [
+      {
+        id: 'express_card_replacement',
+        label: 'Rush to the bank branch for express card replacement & transport ($40)',
+        hint: '-$40 cash, -8 Energy, +7 Stress',
+        requireCash: 40,
+        resolve: () => ({
+          narrative:
+            'You get a fresh card issued the same afternoon, though the detour eats your evening and $40 in fees and Grab fares.',
+          cashDelta: -40,
+          energyDelta: -8,
+          stressDelta: 7,
+        }),
+      },
+      {
+        id: 'wait_hotline_queue',
+        label: 'Sit on the 90-minute bank hotline queue to verify and wait for mail',
+        hint: '-10 Energy, +12 Stress, -5 Happiness',
+        resolve: () => ({
+          narrative:
+            'Hold music loops in your ear for ninety minutes straight—your account is safe, but your nerves are fried.',
+          energyDelta: -10,
+          stressDelta: 12,
+          happinessDelta: -5,
         }),
       },
     ],
