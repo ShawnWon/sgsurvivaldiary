@@ -3920,7 +3920,7 @@ export const GAME_EVENTS: GameEventDef[] = [
     title: 'Neon Glow Under the Geylang Street Lamp',
     category: 'Social',
     locations: ['geylang'],
-    allowedCharacters: ['malaysian', 'indian_it', 'local_grad', 'myanmar_exile'],
+    allowedCharacters: ['malaysian', 'indian_it', 'local_grad', 'myanmar_exile', 'intl_student'],
     description:
       'Walking down a dim Geylang lorong after supper, a glamorous stranger in heels steps under the warm street lamp and flashes you a wink: "Lonely tonight? Come chill upstairs for a bit."',
     weight: 22,
@@ -3972,7 +3972,7 @@ export const GAME_EVENTS: GameEventDef[] = [
     title: 'Neon Glow Under the Geylang Street Lamp',
     category: 'Social',
     locations: ['geylang'],
-    allowedCharacters: ['filipino_service', 'intl_student', 'european_expat'],
+    allowedCharacters: ['filipino_service', 'european_expat'],
     description:
       'Walking down a dim Geylang lorong after supper, a smooth-talking young host in a crisp unbuttoned shirt leans under the warm street lamp and flashes a charming smile: "Long week, miss? Come upstairs to our VIP lounge—let me pour you a drink and help you unwind."',
     weight: 22,
