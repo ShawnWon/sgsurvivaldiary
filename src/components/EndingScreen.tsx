@@ -11,14 +11,16 @@ import {
   getNpcLocalized,
 } from '../i18n/localize';
 import { UI_STRINGS, type Language } from '../i18n/ui';
-import type { GameState, LocationId } from '../types/game';
+import type { GameState, LeaderboardEntry, LocationId } from '../types/game';
 import { PersonaAvatar } from './PersonaAvatar';
-import { Compass, HeartHandshake, Languages, Package, RotateCcw, Sparkles, Trophy } from 'lucide-react';
+import { Award, Compass, HeartHandshake, Languages, Package, RotateCcw, Sparkles, Trophy } from 'lucide-react';
 
 interface EndingScreenProps {
   lang: Language;
   onToggleLang: () => void;
   state: GameState;
+  leaderboard?: LeaderboardEntry[];
+  revealChop?: boolean;
   onRestart: () => void;
 }
 
@@ -41,6 +43,8 @@ export const EndingScreen: React.FC<EndingScreenProps> = ({
   lang,
   onToggleLang,
   state,
+  leaderboard = [],
+  revealChop = true,
   onRestart,
 }) => {
   const ending = state.ending;
@@ -91,6 +95,21 @@ export const EndingScreen: React.FC<EndingScreenProps> = ({
   )[0];
   const topItemDef = topItemEntry ? getItemLocalized(topItemEntry[0], lang) : null;
 
+  // Leaderboard rank calculation for victorious runs
+  const sortedLeaderboard = [...leaderboard].sort((a, b) => b.score - a.score);
+  const exactIdx = sortedLeaderboard.findIndex(
+    (e) =>
+      e.score === ending.score &&
+      e.playerName === state.playerName &&
+      e.characterId === state.characterId
+  );
+  const leaderboardRank = ending.isVictory
+    ? exactIdx >= 0
+      ? exactIdx + 1
+      : sortedLeaderboard.filter((e) => e.score > ending.score).length + 1
+    : null;
+  const totalSurvivors = Math.max(sortedLeaderboard.length, leaderboardRank ?? 0);
+
   return (
     <div className="min-h-screen p-3 sm:p-6 flex items-center justify-center animate-finale-dissolve">
       <div className="w-full max-w-3xl win-panel overflow-hidden shadow-2xl animate-finale-toast">
@@ -119,6 +138,73 @@ export const EndingScreen: React.FC<EndingScreenProps> = ({
         </div>
 
         <div className="p-5 sm:p-6 space-y-5">
+          {/* Leaderboard Rank Award & Animated Chop Stamp */}
+          {ending.isVictory && leaderboardRank !== null && (
+            <div className="relative overflow-hidden rounded-2xl border-2 border-amber-300/90 bg-gradient-to-r from-amber-50/90 via-rose-50/60 to-teal-50/80 px-4 py-3.5 sm:px-5 sm:py-4 pr-24 sm:pr-28 shadow-sm">
+              <div className="space-y-1 text-left relative z-10">
+                <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-800 bg-amber-200/70 px-2.5 py-0.5 rounded-full">
+                  <Award className="w-3.5 h-3.5" />
+                  <span>
+                    {lang === 'zh' ? '狮城四十天幸存者风云榜认证' : 'Lion City Hall of Survivors'}
+                  </span>
+                </div>
+                <div className="text-base sm:text-lg font-extrabold text-slate-900">
+                  {lang === 'zh'
+                    ? `恭喜！本次成绩荣登全服第 ${leaderboardRank} 名`
+                    : `Ranked #${leaderboardRank} on the Survivors Leaderboard!`}
+                </div>
+                <p className="text-xs text-slate-600">
+                  {leaderboardRank === 1
+                    ? lang === 'zh'
+                      ? `全服共 ${totalSurvivors} 位通关幸存者，你以 ${ending.score.toLocaleString()} 分登顶狮城榜首！`
+                      : `Top #1 out of ${totalSurvivors} survivors with ${ending.score.toLocaleString()} pts — a true Lion City Legend!`
+                    : leaderboardRank <= 3
+                    ? lang === 'zh'
+                      ? `在 ${totalSurvivors} 位幸存者中跻身前三甲（${ending.score.toLocaleString()} 分），实力非凡！`
+                      : `Podium finish (#${leaderboardRank} of ${totalSurvivors}) with ${ending.score.toLocaleString()} pts!`
+                    : leaderboardRank <= 10
+                    ? lang === 'zh'
+                      ? `在 ${totalSurvivors} 位幸存者中强势杀入前十（${ending.score.toLocaleString()} 分）！`
+                      : `Top 10 finish (#${leaderboardRank} of ${totalSurvivors}) with ${ending.score.toLocaleString()} pts!`
+                    : lang === 'zh'
+                    ? `全服共 ${totalSurvivors} 位幸存者，你的狮城故事已被永久载入风云榜。`
+                    : `Recorded among ${totalSurvivors} survivors with ${ending.score.toLocaleString()} pts.`}
+                </p>
+              </div>
+
+              {/* Animated Official Chop / Seal Stamp overlaid on right side */}
+              {revealChop && (
+                <div className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 pointer-events-none select-none z-20">
+                  <div
+                    className={`animate-chop-stamp w-20 h-20 sm:w-22 sm:h-22 rounded-full border-[3.5px] border-dashed flex flex-col items-center justify-center shadow-sm backdrop-blur-[1px] ${
+                      leaderboardRank === 1
+                        ? 'border-amber-600/85 bg-amber-100/75 text-amber-800'
+                        : leaderboardRank <= 3
+                        ? 'border-rose-600/85 bg-rose-100/75 text-rose-800'
+                        : 'border-teal-700/85 bg-teal-100/75 text-teal-900'
+                    }`}
+                  >
+                    <span className="text-base leading-none">
+                      {leaderboardRank === 1
+                        ? '🏆'
+                        : leaderboardRank === 2
+                        ? '🥈'
+                        : leaderboardRank === 3
+                        ? '🥉'
+                        : '🏅'}
+                    </span>
+                    <span className="font-mono-num text-xl sm:text-2xl font-black leading-tight tracking-tight">
+                      #{leaderboardRank}
+                    </span>
+                    <span className="text-[8px] font-extrabold uppercase tracking-widest opacity-90">
+                      {lang === 'zh' ? '风云榜认证' : 'VERIFIED'}
+                    </span>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
           <div className="win-panel-inset p-5 space-y-2.5">
             <div className="inline-block text-xs font-bold px-2.5 py-0.5 bg-slate-900 text-amber-300 rounded-full">
               {ending.badge}

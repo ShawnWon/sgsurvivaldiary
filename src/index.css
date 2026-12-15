@@ -651,3 +651,26 @@
 .animate-finale-toast-out-slow {
   animation: finale-toast-out 1.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
+
+/* Ending Summary: Official Leaderboard Rank Chop / Stamp Animation */
+@keyframes chop-stamp-slam {
+  0% {
+    opacity: 0;
+    transform: scale(2.3) rotate(-18deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(0.92) rotate(-5deg);
+  }
+  82% {
+    transform: scale(1.05) rotate(-7deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-6deg);
+  }
+}
+
+.animate-chop-stamp {
+  animation: chop-stamp-slam 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both;
+}

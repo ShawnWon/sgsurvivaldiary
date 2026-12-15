@@ -525,6 +525,8 @@ export default function App() {
           lang={lang}
           onToggleLang={handleToggleLang}
           state={gameState}
+          leaderboard={leaderboard}
+          revealChop={!showDay40Finale}
           onRestart={() => {
             clearSavedGame();
             setSavedSnapshot(null);
