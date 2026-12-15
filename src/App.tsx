@@ -1629,7 +1629,26 @@ export default function App() {
                 {lang === 'zh' ? '第 1 天 · 狮城启程' : 'DAY 1 · ARRIVAL IN SINGAPORE'}
               </span>
             </div>
-            <div className="px-7 py-6 space-y-3.5 bg-gradient-to-b from-white via-white to-teal-50/40">
+            <div className="w-full overflow-hidden border-b border-slate-200">
+              <img
+                src={
+                  arrivalAnim.characterId === 'local_grad'
+                    ? '/arrival_local_grad.jpg'
+                    : arrivalAnim.characterId === 'malaysian'
+                    ? '/arrival_causeway.jpg'
+                    : '/arrival_changi.jpg'
+                }
+                alt={
+                  arrivalAnim.characterId === 'local_grad'
+                    ? 'Moving out from HDB corridor'
+                    : arrivalAnim.characterId === 'malaysian'
+                    ? 'Crossing the Johor-Singapore Causeway'
+                    : 'Jewel Changi Airport Rain Vortex'
+                }
+                className="w-full aspect-[2/1] object-cover"
+              />
+            </div>
+            <div className="px-7 py-6 space-y-3.5 bg-gradient-to-b from-amber-50/70 via-stone-50 to-teal-50/80">
               <div className="flex items-center justify-center gap-3.5">
                 <PersonaAvatar
                   characterId={arrivalAnim.characterId}

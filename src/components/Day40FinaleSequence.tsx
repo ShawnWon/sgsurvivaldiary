@@ -218,9 +218,9 @@ export const Day40FinaleSequence: React.FC<Day40FinaleSequenceProps> = ({
         isExitingFinale ? 'animate-finale-dissolve-out pointer-events-none' : 'animate-finale-dissolve'
       }`}
       style={{
-        backgroundColor: '#f8fafc',
+        backgroundColor: '#f5f3ef',
         backgroundImage:
-          'radial-gradient(at 18% 15%, rgba(225, 29, 72, 0.10) 0px, transparent 50%), radial-gradient(at 84% 12%, rgba(13, 148, 136, 0.12) 0px, transparent 50%), radial-gradient(at 50% 95%, rgba(245, 158, 11, 0.09) 0px, transparent 52%)',
+          'radial-gradient(at 18% 15%, rgba(225, 29, 72, 0.09) 0px, transparent 50%), radial-gradient(at 84% 12%, rgba(13, 148, 136, 0.11) 0px, transparent 50%), radial-gradient(at 50% 95%, rgba(245, 158, 11, 0.11) 0px, transparent 54%)',
       }}
     >
       {/* Skip button */}
@@ -254,7 +254,7 @@ export const Day40FinaleSequence: React.FC<Day40FinaleSequenceProps> = ({
       {/* Animated Toast Slide */}
       <div
         key={current.id}
-        className={`relative overflow-hidden bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-3xl shadow-[0_20px_60px_-15px_rgba(15,23,42,0.16)] max-w-xl w-full text-center space-y-4 px-7 py-8 sm:px-10 sm:py-10 ${
+        className={`relative overflow-hidden bg-gradient-to-b from-amber-50/65 via-stone-50/95 to-teal-50/75 backdrop-blur-md border border-stone-200/90 rounded-3xl shadow-[0_20px_60px_-15px_rgba(15,23,42,0.16)] max-w-xl w-full text-center space-y-4 px-7 py-8 sm:px-10 sm:py-10 ${
           isExitingFinale
             ? 'animate-finale-toast-out-slow'
             : isLeaving
