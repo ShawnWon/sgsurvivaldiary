@@ -11,7 +11,7 @@ interface LocationActivity3DModalProps {
 }
 
 const PHOTO_SCENES: Record<string, string> = {
-  mb_promenade: '/marina-barrage-jog.jpg',
+  mb_promenade: '/activities/mb_promenade.jpg',
   je_hawker: '/activities/je_hawker.jpg',
   je_warehouse_temp: '/activities/je_warehouse_temp.jpg',
   wd_causeway_trip: '/activities/wd_causeway_trip.jpg',

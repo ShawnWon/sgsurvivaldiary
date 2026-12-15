@@ -558,6 +558,7 @@ export interface GameState {
     rentHikesSurvived: number;
     visitedLocations: LocationId[];
     locationVisitCounts?: Partial<Record<LocationId, number>>;
+    locationStayDays?: Partial<Record<LocationId, number>>;
     activityCounts?: Record<string, number>;
     itemTradeCounts?: Record<string, number>;
   };

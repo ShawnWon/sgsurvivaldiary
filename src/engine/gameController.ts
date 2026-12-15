@@ -175,6 +175,7 @@ export function createNewGame(
       rentHikesSurvived: 0,
       visitedLocations: [char.startingLocation],
       locationVisitCounts: {},
+      locationStayDays: {},
       activityCounts: {},
       itemTradeCounts: {},
     },
@@ -512,6 +513,11 @@ export function advanceToNextDay(
       totalRemitted: state.lifetimeStats.totalRemitted + paidRemittance,
       hawkerMealsCount: (state.lifetimeStats.hawkerMealsCount ?? 0) + hawkerMealToday,
       rentHikesSurvived: (state.lifetimeStats.rentHikesSurvived ?? 0) + survivedSurcharge,
+      locationStayDays: {
+        ...(state.lifetimeStats.locationStayDays ?? {}),
+        [state.currentLocation]:
+          (state.lifetimeStats.locationStayDays?.[state.currentLocation] ?? 0) + 1,
+      },
     },
   };
 

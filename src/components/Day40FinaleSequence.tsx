@@ -60,14 +60,19 @@ export const Day40FinaleSequence: React.FC<Day40FinaleSequenceProps> = ({
     const bestNpcDef = bestNpcEntry ? getNpcLocalized(bestNpcEntry[0], lang) : null;
     const bestNpcRel = bestNpcEntry ? bestNpcEntry[1].relationship : 0;
 
-    // Most visited district
-    const visitEntries = Object.entries(state.lifetimeStats.locationVisitCounts ?? {}) as [
-      LocationId,
-      number,
-    ][];
-    const topVisit = visitEntries.sort((a, b) => b[1] - a[1])[0];
+    // Most visited / stayed district (combines travel visits + days stayed)
+    const districtScores = new Map<LocationId, number>();
+    for (const [locId, count] of Object.entries(state.lifetimeStats.locationVisitCounts ?? {})) {
+      districtScores.set(locId as LocationId, (districtScores.get(locId as LocationId) ?? 0) + (count ?? 0));
+    }
+    for (const [locId, days] of Object.entries(state.lifetimeStats.locationStayDays ?? {})) {
+      districtScores.set(locId as LocationId, (districtScores.get(locId as LocationId) ?? 0) + (days ?? 0));
+    }
+    const topVisit = Array.from(districtScores.entries()).sort((a, b) => b[1] - a[1])[0];
     const topLocId: LocationId = topVisit ? topVisit[0] : state.currentLocation;
-    const topLocVisits = topVisit ? topVisit[1] : 1;
+    const topLocVisits = state.lifetimeStats.locationVisitCounts?.[topLocId] ?? 0;
+    const topLocDays = state.lifetimeStats.locationStayDays?.[topLocId] ?? 0;
+    const topLocTotal = topLocVisits + topLocDays || 1;
     const topLoc = getLocationLocalized(topLocId, lang);
 
     // Most participated activity
@@ -154,8 +159,12 @@ export const Day40FinaleSequence: React.FC<Day40FinaleSequenceProps> = ({
         headline: topLoc.name,
         detail:
           lang === 'zh'
-            ? `你在这里留下了 ${topLocVisits} 次足迹，早已熟门熟路。`
-            : `Visited ${topLocVisits} time${topLocVisits === 1 ? '' : 's'} — it practically feels like your turf now.`,
+            ? topLocDays > 0 && topLocVisits > 0
+              ? `你在这里停留了 ${topLocDays} 天、专程造访 ${topLocVisits} 次，早已熟门熟路。`
+              : `你在这里留下了 ${topLocTotal} 次足迹与停留，早已熟门熟路。`
+            : topLocDays > 0 && topLocVisits > 0
+            ? `Stayed ${topLocDays} day${topLocDays === 1 ? '' : 's'} & visited ${topLocVisits} time${topLocVisits === 1 ? '' : 's'} — it practically feels like your turf now.`
+            : `${topLocTotal} day${topLocTotal === 1 ? '' : 's'}/visit${topLocTotal === 1 ? '' : 's'} here — it practically feels like your turf now.`,
       },
       {
         id: 'activity',

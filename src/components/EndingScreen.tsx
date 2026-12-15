@@ -57,11 +57,15 @@ export const EndingScreen: React.FC<EndingScreenProps> = ({
     .sort((a, b) => b[1].relationship - a[1].relationship || b[1].metCount - a[1].metCount)[0];
   const bestFriendDef = bestFriendEntry ? getNpcLocalized(bestFriendEntry[0], lang) : null;
 
-  // Most Visited District
-  const visitEntries = Object.entries(state.lifetimeStats.locationVisitCounts ?? {}) as Array<
-    [LocationId, number]
-  >;
-  const topLocEntry = visitEntries.sort((a, b) => b[1] - a[1])[0];
+  // Most Visited / Stayed District (combines travel visits + days stayed)
+  const districtScores = new Map<LocationId, number>();
+  for (const [locId, count] of Object.entries(state.lifetimeStats.locationVisitCounts ?? {})) {
+    districtScores.set(locId as LocationId, (districtScores.get(locId as LocationId) ?? 0) + (count ?? 0));
+  }
+  for (const [locId, days] of Object.entries(state.lifetimeStats.locationStayDays ?? {})) {
+    districtScores.set(locId as LocationId, (districtScores.get(locId as LocationId) ?? 0) + (days ?? 0));
+  }
+  const topLocEntry = Array.from(districtScores.entries()).sort((a, b) => b[1] - a[1])[0];
   const topLocId: LocationId = topLocEntry ? topLocEntry[0] : state.currentLocation;
   const topLocName = getLocationLocalized(topLocId, lang).name;
 
