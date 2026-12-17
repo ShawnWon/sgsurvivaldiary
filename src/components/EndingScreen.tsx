@@ -1,10 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ACHIEVEMENTS } from '../data/achievements';
 import { LOCATION_LIST } from '../data/locations';
 import { getAchievementLocalized } from '../engine/achievementEngine';
 import { calculateSocialNetworkScore } from '../engine/characterEngine';
+import { generateSummaryCardBlob } from '../engine/shareCardGenerator';
 import {
   getCharLocalized,
+  getEventLocalized,
   getHousingLocalized,
   getItemLocalized,
   getLocationLocalized,
@@ -13,7 +15,7 @@ import {
 import { UI_STRINGS, type Language } from '../i18n/ui';
 import type { GameState, LeaderboardEntry, LocationId } from '../types/game';
 import { PersonaAvatar } from './PersonaAvatar';
-import { Award, Compass, HeartHandshake, Languages, Package, RotateCcw, Sparkles, Trophy } from 'lucide-react';
+import { Award, Check, Compass, HeartHandshake, Languages, Package, RotateCcw, Share2, Sparkles, Trophy } from 'lucide-react';
 
 interface EndingScreenProps {
   lang: Language;
@@ -47,6 +49,9 @@ export const EndingScreen: React.FC<EndingScreenProps> = ({
   revealChop = true,
   onRestart,
 }) => {
+  const [sharing, setSharing] = useState(false);
+  const [shareFeedback, setShareFeedback] = useState<string | null>(null);
+
   const ending = state.ending;
   if (!ending) return null;
 
@@ -73,7 +78,7 @@ export const EndingScreen: React.FC<EndingScreenProps> = ({
   const topLocId: LocationId = topLocEntry ? topLocEntry[0] : state.currentLocation;
   const topLocName = getLocationLocalized(topLocId, lang).name;
 
-  // Most Involved Activity
+  // Most Involved Activity (includes district activities + participated location events)
   const topActEntry = Object.entries(state.lifetimeStats.activityCounts ?? {}).sort(
     (a, b) => b[1] - a[1]
   )[0];
@@ -86,6 +91,9 @@ export const EndingScreen: React.FC<EndingScreenProps> = ({
         topActLabel = found.label;
         break;
       }
+    }
+    if (!topActLabel) {
+      topActLabel = getEventLocalized(topActEntry[0], lang)?.title ?? null;
     }
   }
 
@@ -109,6 +117,80 @@ export const EndingScreen: React.FC<EndingScreenProps> = ({
       : sortedLeaderboard.filter((e) => e.score > ending.score).length + 1
     : null;
   const totalSurvivors = Math.max(sortedLeaderboard.length, leaderboardRank ?? 0);
+
+  const handleShareSummary = async () => {
+    if (sharing) return;
+    setSharing(true);
+    setShareFeedback(null);
+    try {
+      const gameUrl =
+        typeof window !== 'undefined' ? window.location.origin : 'https://sgsurvivaldiary.pages.dev';
+      const blob = await generateSummaryCardBlob({
+        lang,
+        playerName: state.playerName,
+        personaTitle: char.title,
+        avatarSrc: `/personas/${state.characterId}.jpg`,
+        endingTitle: ending.title,
+        endingSubtitle: ending.subtitle,
+        endingBadge: ending.badge,
+        isVictory: ending.isVictory,
+        day: state.day,
+        score: ending.score,
+        finalNetWorth: ending.finalNetWorth,
+        cashAndBank: state.cash + state.bankSavings,
+        debt: state.debt,
+        health: state.stats.health,
+        skills: state.stats.skills,
+        social,
+        housingName: housing.name,
+        leaderboardRank,
+        totalSurvivors,
+        bestFriendName: bestFriendDef?.name ?? null,
+        topDistrictName: topLocName,
+        topActivityName: topActLabel,
+        achievementsCount: (state.unlockedAchievements ?? []).length,
+        totalAchievements: ACHIEVEMENTS.length,
+        gameUrl,
+      });
+      if (!blob) return;
+
+      const fileName = `sg-survival-day${state.day}-${state.characterId}.png`;
+      const shareText =
+        lang === 'zh'
+          ? `我在《新加坡浮生记》撑过了第 ${state.day} 天，达成结局「${ending.title}」，总分 ${ending.score.toLocaleString()}${leaderboardRank ? `（全服第 #${leaderboardRank} 名）` : ''}！你能活过 40 天吗？ ${gameUrl}`
+          : `I finished Day ${state.day} in Singapore Survival Diaries with "${ending.title}" — Score: ${ending.score.toLocaleString()}${leaderboardRank ? ` (Rank #${leaderboardRank})` : ''}! Can you survive 40 days in the Lion City? ${gameUrl}`;
+
+      const file = new File([blob], fileName, { type: 'image/png' });
+      if (typeof navigator !== 'undefined' && navigator.canShare?.({ files: [file] })) {
+        await navigator.share({
+          title: lang === 'zh' ? '新加坡浮生记 · 战绩分享' : 'Singapore Survival Diaries Summary',
+          text: shareText,
+          url: gameUrl,
+          files: [file],
+        });
+        setShareFeedback(lang === 'zh' ? '已调起分享！' : 'Shared!');
+      } else {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        try {
+          await navigator.clipboard?.writeText(shareText);
+          setShareFeedback(
+            lang === 'zh' ? '战绩图已保存，分享文案已复制！' : 'Summary image saved & caption copied!'
+          );
+        } catch {
+          setShareFeedback(lang === 'zh' ? '战绩图已保存！' : 'Summary image saved!');
+        }
+      }
+    } finally {
+      setSharing(false);
+    }
+  };
 
   return (
     <div className="min-h-screen p-3 sm:p-6 flex items-center justify-center animate-finale-dissolve">
@@ -438,14 +520,39 @@ export const EndingScreen: React.FC<EndingScreenProps> = ({
             )}
           </div>
 
-          <button
-            type="button"
-            onClick={onRestart}
-            className="win-btn-primary w-full py-3 font-semibold text-base flex items-center justify-center gap-2 cursor-pointer"
-          >
-            <RotateCcw className="w-4 h-4" />
-            {t.playAgainBtn}
-          </button>
+          {shareFeedback && (
+            <div className="text-center text-xs font-semibold text-teal-700 bg-teal-50 border border-teal-200 rounded-xl py-2 px-3 flex items-center justify-center gap-1.5">
+              <Check className="w-3.5 h-3.5" />
+              <span>{shareFeedback}</span>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              disabled={sharing}
+              onClick={handleShareSummary}
+              className="win-btn w-full py-3 font-semibold text-base flex items-center justify-center gap-2 cursor-pointer border-teal-300 text-teal-800 hover:bg-teal-50"
+            >
+              <Share2 className="w-4 h-4" />
+              {sharing
+                ? lang === 'zh'
+                  ? '正在生成战绩图...'
+                  : 'Generating Image...'
+                : lang === 'zh'
+                ? '分享战绩图'
+                : 'Share Summary Image'}
+            </button>
+
+            <button
+              type="button"
+              onClick={onRestart}
+              className="win-btn-primary w-full py-3 font-semibold text-base flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <RotateCcw className="w-4 h-4" />
+              {t.playAgainBtn}
+            </button>
+          </div>
         </div>
       </div>
     </div>

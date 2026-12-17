@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { LOCATION_LIST } from '../data/locations';
 import { calculateNetWorth } from '../engine/economyEngine';
-import { getLocationLocalized, getNpcLocalized } from '../i18n/localize';
+import { getEventLocalized, getLocationLocalized, getNpcLocalized } from '../i18n/localize';
 import type { Language } from '../i18n/ui';
 import type { GameState, LocationId } from '../types/game';
 
@@ -75,17 +75,26 @@ export const Day40FinaleSequence: React.FC<Day40FinaleSequenceProps> = ({
     const topLocTotal = topLocVisits + topLocDays || 1;
     const topLoc = getLocationLocalized(topLocId, lang);
 
-    // Most participated activity
+    // Most participated activity (includes district activities + participated location events)
     const actionEntries = Object.entries(state.lifetimeStats.activityCounts ?? {});
     const topAction = actionEntries.sort((a, b) => b[1] - a[1])[0];
     let topActionTitle: string | null = null;
+    let topActionImg: string | undefined;
     if (topAction) {
       for (const loc of LOCATION_LIST) {
         const localized = getLocationLocalized(loc.id, lang);
         const found = localized.actions.find((a) => a.id === topAction[0]);
         if (found) {
           topActionTitle = found.label;
+          topActionImg = `/activities/${topAction[0]}.jpg`;
           break;
+        }
+      }
+      if (!topActionTitle) {
+        const evLoc = getEventLocalized(topAction[0], lang);
+        if (evLoc) {
+          topActionTitle = evLoc.title;
+          topActionImg = `/events/${topAction[0]}.jpg`;
         }
       }
     }
@@ -170,7 +179,7 @@ export const Day40FinaleSequence: React.FC<Day40FinaleSequenceProps> = ({
         id: 'activity',
         eyebrow: lang === 'zh' ? '最常参与的活动' : 'MOST PARTICIPATED ACTIVITY',
         icon: '✨',
-        bannerImg: topAction && topActionTitle ? `/activities/${topAction[0]}.jpg` : undefined,
+        bannerImg: topActionImg,
         headline: topActionTitle
           ? topActionTitle
           : lang === 'zh'

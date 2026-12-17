@@ -6242,4 +6242,56 @@ export const GAME_EVENTS: GameEventDef[] = [
       },
     ],
   },
+  {
+    id: 'ev_job_it_indie_sg_game',
+    title: 'After-Hours Passion Project: "Singapore Survival Diaries"',
+    category: 'Funny',
+    triggerOnce: true,
+    requireJobCategories: ['software_developer', 'it_support'],
+    description:
+      'You poured weeks of late nights after work into building a heartfelt web game called "Singapore Survival Diaries"—complete with hawker centres, MRT delays, and Changi arrivals. You finally launch it and check the analytics: 9 total visits (and 4 of them were your own test tabs).',
+    weight: 9,
+    choices: [
+      {
+        id: 'post_on_reddit_sg',
+        label: 'Share it humbly on r/singapore and local dev chats anyway',
+        hint: '-6 Energy, +$5 kopi tip, +4 Skills, +5 Reputation, +6 Happiness',
+        resolve: () => ({
+          narrative:
+            'A handful of strangers try it and comment "wah this is weirdly accurate lah"—and one kind soul even clicks Buy Me a Coffee for $5!',
+          energyDelta: -6,
+          cashDelta: 5,
+          skillsDelta: 4,
+          reputationDelta: 5,
+          happinessDelta: 6,
+        }),
+      },
+      {
+        id: 'keep_polishing_for_joy',
+        label: 'Laugh it off, tweak one more animation, and enjoy the pure craft',
+        hint: '-4 Energy, +5 Skills, -5 Stress, +8 Happiness',
+        resolve: () => ({
+          narrative:
+            'Less than 10 visits today, sure—but your TypeScript is sharper than ever, and building something purely yours feels surprisingly healing.',
+          energyDelta: -4,
+          skillsDelta: 5,
+          stressDelta: -5,
+          happinessDelta: 8,
+        }),
+      },
+      {
+        id: 'refresh_analytics_bbt',
+        label: 'Refresh the visitor counter 14 times and buy $6 bubble tea to cope',
+        hint: '-$6 cash, -4 Stress, +4 Happiness',
+        requireCash: 6,
+        resolve: () => ({
+          narrative:
+            'Still 9 visits. At least brown-sugar boba never leaves your side project on read.',
+          cashDelta: -6,
+          stressDelta: -4,
+          happinessDelta: 4,
+        }),
+      },
+    ],
+  },
 ];

@@ -1,0 +1,139 @@
+import { CHARACTER_LIST } from '../data/characters';
+import { LOCATION_LIST } from '../data/locations';
+import { NPCS } from '../data/npcs';
+
+const IMAGE_CACHE = 'sg-survival-images-v1';
+
+const EVENT_IMAGE_IDS = [
+  'ev_bugis_street_earbuds_haggle',
+  'ev_chinatown_peoples_park_massage',
+  'ev_cny_colleague_invite',
+  'ev_deepavali_colleague_invite',
+  'ev_donki_deli_clearance',
+  'ev_east_coast_park_bbq',
+  'ev_geylang_street_lamp',
+  'ev_geylang_street_lamp_female',
+  'ev_hari_raya_colleague_invite',
+  'ev_indonesia_haze_smog',
+  'ev_jiahao_unexpected_friendship',
+  'ev_loc_mustafa',
+  'ev_marina_bay_casino_loss',
+  'ev_meet_yuxin_nus',
+  'ev_orchard_skincare_ambush',
+  'ev_rail_corridor_hike',
+  'ev_sg_enabling_village_volunteer',
+  'ev_shared_condo_pool_bbq',
+  'in_cert_voucher',
+  'in_deepavali_tiffin',
+];
+
+function buildPrioritizedImageUrls(): string[] {
+  const urls: string[] = [];
+
+  // 1. Immediate Setup & Day 1 Arrival assets
+  for (const c of CHARACTER_LIST) {
+    urls.push(`/personas/${c.id}.jpg`);
+  }
+  urls.push('/arrival_changi.jpg', '/arrival_causeway.jpg', '/arrival_local_grad.jpg');
+
+  // 2. All 12 Singapore district landmarks
+  for (const loc of LOCATION_LIST) {
+    urls.push(`/locations/${loc.id}.jpg`);
+  }
+
+  // 3. All NPC portraits + favor portraits
+  for (const npc of NPCS) {
+    urls.push(`/npcs/${npc.id}.jpg`, `/npcs/${npc.id}_favor.jpg`);
+  }
+
+  // 4. All district activity scenes
+  for (const loc of LOCATION_LIST) {
+    for (const act of loc.actions) {
+      urls.push(`/activities/${act.id}.jpg`);
+    }
+  }
+
+  // 5. Key event illustrations
+  for (const evId of EVENT_IMAGE_IDS) {
+    urls.push(`/events/${evId}.jpg`);
+  }
+
+  return Array.from(new Set(urls));
+}
+
+function scheduleIdle(cb: () => void, timeoutMs = 1500) {
+  if (typeof window === 'undefined') return;
+  const win = window as Window & {
+    requestIdleCallback?: (fn: () => void, opts?: { timeout: number }) => number;
+  };
+  if (typeof win.requestIdleCallback === 'function') {
+    win.requestIdleCallback(cb, { timeout: timeoutMs });
+  } else {
+    window.setTimeout(cb, 250);
+  }
+}
+
+async function prefetchInBatches(urls: string[], batchSize = 4) {
+  if (typeof caches === 'undefined') return;
+  let cache: Cache;
+  try {
+    cache = await caches.open(IMAGE_CACHE);
+  } catch {
+    return;
+  }
+
+  let idx = 0;
+
+  const runNextBatch = () => {
+    if (idx >= urls.length) return;
+    const batch = urls.slice(idx, idx + batchSize);
+    idx += batchSize;
+
+    void Promise.all(
+      batch.map(async (url) => {
+        try {
+          const hit = await cache.match(url);
+          if (hit) return;
+          const res = await fetch(url, { credentials: 'same-origin' });
+          if (res.ok) {
+            await cache.put(url, res);
+          }
+        } catch {
+          // Ignore transient network errors; image will be cached on demand later
+        }
+      })
+    ).finally(() => {
+      if (idx < urls.length) {
+        scheduleIdle(runNextBatch, 2000);
+      }
+    });
+  };
+
+  scheduleIdle(runNextBatch, 2000);
+}
+
+let started = false;
+
+export function startBackgroundImageCaching() {
+  if (started || typeof window === 'undefined') return;
+  started = true;
+
+  // Respect user's Data Saver preference
+  const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
+  if (nav.connection?.saveData) return;
+
+  // Register lightweight Cache-First Service Worker for images
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      void navigator.serviceWorker.register('/sw.js').catch(() => {
+        // SW registration optional (e.g. insecure context); Cache API prefetch still works
+      });
+    });
+  }
+
+  // Start gentle idle-time background caching after initial paint settles
+  window.setTimeout(() => {
+    const urls = buildPrioritizedImageUrls();
+    void prefetchInBatches(urls, 4);
+  }, 1500);
+}

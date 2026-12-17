@@ -109,6 +109,20 @@ export function pickRandomEvent(
   return weighted[0].ev;
 }
 
+const LOCATION_EVENT_PARTICIPATE_CHOICES: Record<string, Set<string>> = {
+  ev_marina_bay_casino_loss: new Set(['roll_casino_dice']),
+  ev_geylang_street_lamp: new Set(['follow_the_wink']),
+  ev_geylang_street_lamp_female: new Set(['follow_the_wink']),
+  ev_loc_mustafa: new Set(['flip_snack_box', 'visit_muthu']),
+  ev_loc_orchard_sticker: new Set(['observe_sales']),
+  ev_loc_woodlands_jam: new Set(['buy_excess']),
+  ev_loc_cbd_pitch: new Set(['sharp_pitch', 'humble_chat']),
+  ev_loc_clementi_grad: new Set(['snag_bike', 'help_pack_free']),
+  ev_chinatown_peoples_park_massage: new Set(['get_foot_massage', 'drink_liang_teh']),
+  ev_orchard_skincare_ambush: new Set(['trapped_buy_mini_serum']),
+  ev_bugis_street_earbuds_haggle: new Set(['buy_bugis_earbuds']),
+};
+
 const END_OF_DAY_ONLY_LOCATION_EVENT_IDS = new Set([
   'ev_geylang_street_lamp',
   'ev_geylang_street_lamp_female',
@@ -346,6 +360,14 @@ export function resolveEventChoice(
     lifetimeStats: {
       ...state.lifetimeStats,
       eventsResolved: state.lifetimeStats.eventsResolved + 1,
+      ...(LOCATION_EVENT_PARTICIPATE_CHOICES[ev.id]?.has(choiceId)
+        ? {
+            activityCounts: {
+              ...(state.lifetimeStats.activityCounts ?? {}),
+              [ev.id]: ((state.lifetimeStats.activityCounts ?? {})[ev.id] ?? 0) + 1,
+            },
+          }
+        : {}),
     },
     pendingEvent: {
       ...modal,
