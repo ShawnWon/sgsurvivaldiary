@@ -3904,13 +3904,14 @@ export const GAME_EVENTS: GameEventDef[] = [
       },
       {
         id: 'walk_away_casino',
-        label: 'Walk away and enjoy the Marina Bay night breeze instead',
-        hint: '$0 spent, -2 Stress, +2 Happiness',
+        label: 'Force yourself to walk away from the glittering tables',
+        hint: '-6 Energy, +6 Stress, -4 Happiness',
         resolve: () => ({
           narrative:
-            'You turn away from the flashing tables and stroll along the waterfront—your wallet stays completely safe.',
-          stressDelta: -2,
-          happinessDelta: 2,
+            'You drag yourself past the glowing tables and head home—your wallet stays safe, though the late-night fatigue and FOMO linger.',
+          energyDelta: -6,
+          stressDelta: 6,
+          happinessDelta: -4,
         }),
       },
     ],
@@ -3927,16 +3928,15 @@ export const GAME_EVENTS: GameEventDef[] = [
     choices: [
       {
         id: 'politely_decline_walk',
-        label: 'Smile politely, say "Next time lah", and grab $4 supper nearby',
-        hint: '-$4 cash, +4 Energy, -3 Stress, +3 Reputation',
-        requireCash: 4,
+        label: 'Wave off politely and flag a $18 late-night cab straight home',
+        hint: '-$18 cash, -4 Energy, +4 Stress',
+        requireCash: 18,
         resolve: () => ({
           narrative:
-            'You keep your wallet intact and treat yourself to warm supper under the bright coffeeshop lights instead.',
-          cashDelta: -4,
-          energyDelta: 4,
-          stressDelta: -3,
-          reputationDelta: 3,
+            'You pay $18 for a quick cab out of the dim lorong—your reputation stays intact, though your wallet and sleep take a small hit.',
+          cashDelta: -18,
+          energyDelta: -4,
+          stressDelta: 4,
         }),
       },
       {
@@ -3956,13 +3956,14 @@ export const GAME_EVENTS: GameEventDef[] = [
       },
       {
         id: 'sprint_to_mrt',
-        label: 'Check your thin wallet, mutter "paiseh", and power-walk to the MRT',
-        hint: '-3 Energy, +2 Stress',
+        label: 'Keep your head down and power-walk all the way to the MRT',
+        hint: '-10 Energy, +8 Stress, -5 Happiness',
         resolve: () => ({
           narrative:
-            'Nothing keeps you disciplined faster than checking your bank balance in Singapore.',
-          energyDelta: -3,
-          stressDelta: 2,
+            'You save every dollar by hurrying out on foot, arriving back at your room tense and drained.',
+          energyDelta: -10,
+          stressDelta: 8,
+          happinessDelta: -5,
         }),
       },
     ],
@@ -3979,16 +3980,15 @@ export const GAME_EVENTS: GameEventDef[] = [
     choices: [
       {
         id: 'politely_decline_walk',
-        label: 'Smile politely, say "Next time lah", and grab $4 supper nearby',
-        hint: '-$4 cash, +4 Energy, -3 Stress, +3 Reputation',
-        requireCash: 4,
+        label: 'Wave off politely and flag a $18 late-night cab straight home',
+        hint: '-$18 cash, -4 Energy, +4 Stress',
+        requireCash: 18,
         resolve: () => ({
           narrative:
-            'You keep your wallet intact and treat yourself to warm supper under the bright coffeeshop lights instead.',
-          cashDelta: -4,
-          energyDelta: 4,
-          stressDelta: -3,
-          reputationDelta: 3,
+            'You pay $18 for a quick cab out of the dim lorong—your reputation stays intact, though your wallet and sleep take a small hit.',
+          cashDelta: -18,
+          energyDelta: -4,
+          stressDelta: 4,
         }),
       },
       {
@@ -4008,13 +4008,14 @@ export const GAME_EVENTS: GameEventDef[] = [
       },
       {
         id: 'sprint_to_mrt',
-        label: 'Glance at your bank balance and brisk-walk straight to Aljunied MRT',
-        hint: '-3 Energy, +2 Stress',
+        label: 'Keep your head down and brisk-walk straight to Aljunied MRT',
+        hint: '-10 Energy, +8 Stress, -5 Happiness',
         resolve: () => ({
           narrative:
-            'Nothing keeps you immune to charm in Singapore quite like checking your savings balance.',
-          energyDelta: -3,
-          stressDelta: 2,
+            'You save every dollar by hurrying out on foot, arriving back at your room tense and drained.',
+          energyDelta: -10,
+          stressDelta: 8,
+          happinessDelta: -5,
         }),
       },
     ],
@@ -4059,12 +4060,13 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'smile_and_keep_walking',
         label: 'Smile, pat your wallet, and keep briskly walking toward the MRT',
-        hint: '-2 Energy, +2 Stress',
+        hint: '-6 Energy, +6 Stress, -3 Happiness',
         resolve: () => ({
           narrative:
-            'You dodge three more massage flyers before finally reaching the escalator.',
-          energyDelta: -2,
-          stressDelta: 2,
+            'You dodge three more massage flyers on aching feet before finally reaching the escalator.',
+          energyDelta: -6,
+          stressDelta: 6,
+          happinessDelta: -3,
         }),
       },
     ],
@@ -4081,12 +4083,13 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'polite_escape_wave',
         label: 'Put on your best deadpan face, say "Rushing!" and power-walk past',
-        hint: '-2 Energy, +2 Reputation',
+        hint: '-6 Energy, +6 Stress, -3 Happiness',
         resolve: () => ({
           narrative:
-            'Your Orchard mall instincts kick in—you break eye contact smoothly without slowing down a single step.',
-          energyDelta: -2,
-          reputationDelta: 2,
+            'You break eye contact and weave briskly through the Orchard crowd—your wallet is safe, though the ambush leaves you tense and drained.',
+          energyDelta: -6,
+          stressDelta: 6,
+          happinessDelta: -3,
         }),
       },
       {
@@ -4140,24 +4143,27 @@ export const GAME_EVENTS: GameEventDef[] = [
       },
       {
         id: 'walk_away_cold_drink',
-        label: 'Pass on the mystery tech and grab a $2 iced sugar-cane juice instead',
-        hint: '-$2 cash, +3 Energy, +2 Happiness',
-        requireCash: 2,
+        label: 'Duck away from the stall and buy a $6 cold drink in the mall AC',
+        hint: '-$6 cash, -2 Energy, +3 Stress',
+        requireCash: 6,
         resolve: () => ({
           narrative:
-            'Ice-cold juice in the humid alley beats gambling on suspicious electronics.',
-          cashDelta: -2,
-          energyDelta: 3,
-          happinessDelta: 2,
+            'You spend $6 to escape the crowded alley and cool down—wallet slightly lighter, sanity mostly intact.',
+          cashDelta: -6,
+          energyDelta: -2,
+          stressDelta: 3,
         }),
       },
       {
         id: 'squeeze_past_crowd',
-        label: 'Keep your hands in your pockets and slip into Bugis Junction AC',
-        hint: '-2 Energy',
+        label: 'Keep your hands in your pockets and push through the packed alley',
+        hint: '-6 Energy, +6 Stress, -3 Happiness',
         resolve: () => ({
-          narrative: 'You weave out of the narrow alley and straight into icy mall air-con.',
-          energyDelta: -2,
+          narrative:
+            'You save every dollar by squeezing past the humid Bugis crowd, emerging sweaty and drained.',
+          energyDelta: -6,
+          stressDelta: 6,
+          happinessDelta: -3,
         }),
       },
     ],
@@ -5499,14 +5505,14 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'heroic_rollback',
         label: 'Stay calm, restore the snapshot in 12 minutes, and write a clean post-mortem',
-        hint: '-12 Energy, +8 Stress, +3 Skills, +4 Reputation',
+        hint: '-12 Energy, +8 Stress, +2 Skills, +2 Reputation',
         resolve: () => ({
           narrative:
             'Your hands are shaking, but the rollback lands cleanly! Your tech lead nods in respect at your incident response.',
           energyDelta: -12,
           stressDelta: 8,
-          skillsDelta: 3,
-          reputationDelta: 4,
+          skillsDelta: 2,
+          reputationDelta: 2,
         }),
       },
       {
@@ -5766,14 +5772,14 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'lean_into_viral',
         label: 'Lean into the joke with a clever follow-up post—turn it into viral PR',
-        hint: '-6 Energy, +4 Skills, +6 Reputation, +8 Happiness',
+        hint: '-6 Energy, +2 Skills, +3 Reputation, +6 Happiness',
         resolve: () => ({
           narrative:
             'Netizens call it "the most refreshingly honest brand in Singapore"! Engagement triples overnight and the client is thrilled.',
           energyDelta: -6,
-          skillsDelta: 4,
-          reputationDelta: 6,
-          happinessDelta: 8,
+          skillsDelta: 2,
+          reputationDelta: 3,
+          happinessDelta: 6,
         }),
       },
       {
@@ -5803,15 +5809,15 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'honour_orders_goodwill',
         label: 'Honour the $45 loss as a "surprise flash promo" and ask for 5-star reviews',
-        hint: '-$45 cash, +8 Reputation, +5 Happiness, +2 Skills',
+        hint: '-$45 cash, +3 Reputation, +4 Happiness, +1 Skills',
         requireCash: 45,
         resolve: () => ({
           narrative:
             'Every single buyer leaves a glowing 5-star review and shares your shop link—turning a typo into loyal repeat customers!',
           cashDelta: -45,
-          reputationDelta: 8,
-          happinessDelta: 5,
-          skillsDelta: 2,
+          reputationDelta: 3,
+          happinessDelta: 4,
+          skillsDelta: 1,
         }),
       },
       {
@@ -6255,28 +6261,28 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'post_on_reddit_sg',
         label: 'Share it humbly on r/singapore and local dev chats anyway',
-        hint: '-6 Energy, +$5 kopi tip, +4 Skills, +5 Reputation, +6 Happiness',
+        hint: '-6 Energy, +$5 kopi tip, +2 Skills, +2 Reputation, +5 Happiness',
         resolve: () => ({
           narrative:
             'A handful of strangers try it and comment "wah this is weirdly accurate lah"—and one kind soul even clicks Buy Me a Coffee for $5!',
           energyDelta: -6,
           cashDelta: 5,
-          skillsDelta: 4,
-          reputationDelta: 5,
-          happinessDelta: 6,
+          skillsDelta: 2,
+          reputationDelta: 2,
+          happinessDelta: 5,
         }),
       },
       {
         id: 'keep_polishing_for_joy',
         label: 'Laugh it off, tweak one more animation, and enjoy the pure craft',
-        hint: '-4 Energy, +5 Skills, -5 Stress, +8 Happiness',
+        hint: '-4 Energy, +2 Skills, -5 Stress, +6 Happiness',
         resolve: () => ({
           narrative:
             'Less than 10 visits today, sure—but your TypeScript is sharper than ever, and building something purely yours feels surprisingly healing.',
           energyDelta: -4,
-          skillsDelta: 5,
+          skillsDelta: 2,
           stressDelta: -5,
-          happinessDelta: 8,
+          happinessDelta: 6,
         }),
       },
       {
@@ -6290,6 +6296,232 @@ export const GAME_EVENTS: GameEventDef[] = [
           cashDelta: -6,
           stressDelta: -4,
           happinessDelta: 4,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_tampines_oth_rain_queue',
+    title: 'Our Tampines Hub Downpour & Bus Queue',
+    category: 'Health',
+    locations: ['tampines'],
+    triggerOnce: true,
+    description:
+      'A sudden East-side thunderstorm unleashes buckets of rain right as you step out of Our Tampines Hub—the bus interchange queue snakes past the escalator and Grab fares surge instantly.',
+    weight: 6,
+    choices: [
+      {
+        id: 'tampines_surge_grab',
+        label: 'Bite the bullet and book a $16 surged Grab straight home',
+        hint: '-$16 cash, -2 Energy, +2 Stress',
+        requireCash: 16,
+        resolve: () => ({
+          narrative:
+            'Sixteen dollars for a short ride stings, but at least you stay dry and skip the 40-minute queue.',
+          cashDelta: -16,
+          energyDelta: -2,
+          stressDelta: 2,
+        }),
+      },
+      {
+        id: 'tampines_ban_mian_wait',
+        label: 'Wait out the squall with a $7 steaming bowl of ban mian',
+        hint: '-$7 cash, +4 Energy, -3 Stress',
+        requireCash: 7,
+        resolve: () => ({
+          narrative:
+            'Hot soup and crispy ikan bilis turn a rain delay into a cozy Tampines breather.',
+          cashDelta: -7,
+          energyDelta: 4,
+          stressDelta: -3,
+        }),
+      },
+      {
+        id: 'tampines_endure_bus_queue',
+        label: 'Save your cash and stand 40 minutes in the humid bus queue',
+        hint: '-8 Energy, +7 Stress, -3 Happiness',
+        resolve: () => ({
+          narrative:
+            'Your wallet stays untouched, though your legs ache by the time you finally squeeze aboard.',
+          energyDelta: -8,
+          stressDelta: 7,
+          happinessDelta: -3,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_jurong_east_imm_outlet_trap',
+    title: 'IMM Factory Outlet "70% Off" Sale Trap',
+    category: 'Financial',
+    locations: ['jurong_east'],
+    triggerOnce: true,
+    description:
+      'Cutting through IMM in Jurong East, you walk straight into a buzzing factory-outlet clearance—crisp work shirts, sneakers, and carry-ons stacked under glowing "UP TO 70% OFF" banners.',
+    weight: 6,
+    choices: [
+      {
+        id: 'imm_wardrobe_upgrade',
+        label: 'Snag a $28 sharp work-wardrobe upgrade at outlet prices',
+        hint: '-$28 cash, -4 Energy, +2 Reputation, +4 Happiness',
+        requireCash: 28,
+        resolve: () => ({
+          narrative:
+            'Hard to beat IMM outlet prices—you walk out looking sharp and feeling noticeably more confident.',
+          cashDelta: -28,
+          energyDelta: -4,
+          reputationDelta: 2,
+          happinessDelta: 4,
+        }),
+      },
+      {
+        id: 'imm_resist_mrt_crowd',
+        label: 'Resist the clearance racks and fight the packed Jurong East MRT crowd',
+        hint: '-7 Energy, +6 Stress, -4 Happiness',
+        resolve: () => ({
+          narrative:
+            'You keep every dollar in your wallet, though squeezing onto the Jurong East interchange platform drains your mood.',
+          energyDelta: -7,
+          stressDelta: 6,
+          happinessDelta: -4,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_hungry_ghost_seventh_month',
+    title: 'Seventh Lunar Month: Joss Paper & Getai Night',
+    category: 'Social',
+    triggerOnce: true,
+    description:
+      'It’s the Seventh Lunar Month (Hungry Ghost Festival) in Singapore—orange flames flicker inside red metal burner bins along the HDB walkways, incense smoke drifts on the warm evening breeze, and a dazzling Getai stage lights up the open field nearby.',
+    weight: 8,
+    choices: [
+      {
+        id: 'watch_getai_performance',
+        label: 'Stop by the colourful Getai stage (avoiding the empty front row!)',
+        hint: '-4 Energy, -6 Stress, +7 Happiness, +1 Reputation',
+        resolve: () => ({
+          narrative:
+            'Sequined singers belt out classic Hokkien ballads while neighbours clap along under the tent—an unforgettable slice of Singapore heartland culture.',
+          energyDelta: -4,
+          stressDelta: -6,
+          happinessDelta: 7,
+          reputationDelta: 1,
+        }),
+      },
+      {
+        id: 'respectful_joss_sticks',
+        label: 'Pick up $4 incense sticks and offer a quiet, respectful nod',
+        hint: '-$4 cash, -3 Stress, +4 Happiness, +2 Reputation',
+        requireCash: 4,
+        resolve: () => ({
+          narrative:
+            'A neighbourhood auntie smiles warmly at your respectful gesture and insists you take a sweet orange for good luck.',
+          cashDelta: -4,
+          stressDelta: -3,
+          happinessDelta: 4,
+          reputationDelta: 2,
+        }),
+      },
+      {
+        id: 'shut_windows_smoke',
+        label: 'Hurry home and shut your windows tight against the drifting ash',
+        hint: '-4 Energy, -2 Health, +4 Stress',
+        resolve: () => ({
+          narrative:
+            'Drifting ash and incense smoke make the corridor hazy and your room stuffy, leaving your throat slightly scratchy.',
+          energyDelta: -4,
+          healthDelta: -2,
+          stressDelta: 4,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_void_deck_funeral',
+    title: 'Quiet Wake at the HDB Void Deck',
+    category: 'Social',
+    requireHousing: ['small_hdb', 'furnished_hdb'],
+    triggerOnce: true,
+    description:
+      'Returning to your HDB block in the evening, you see white canvas curtains, warm paper lanterns, and rows of floral wreaths at the void deck—a longtime neighbourhood elder has passed away, and gentle chanting drifts upward.',
+    weight: 7,
+    choices: [
+      {
+        id: 'pay_respects_baijin',
+        label: 'Bow respectfully and offer a modest $10 white envelope (bai jin)',
+        hint: '-$10 cash, -3 Stress, +3 Happiness, +2 Reputation',
+        requireCash: 10,
+        resolve: () => ({
+          narrative:
+            'The family thanks you warmly and hands you a red thread and melon seeds. Moments like this show how close-knit Singapore’s HDB heartlands truly are.',
+          cashDelta: -10,
+          stressDelta: -3,
+          happinessDelta: 3,
+          reputationDelta: 2,
+        }),
+      },
+      {
+        id: 'quiet_pause_upstairs',
+        label: 'Keep your room quiet out of respect and text your own family',
+        hint: '-2 Energy, -2 Stress, +2 Happiness',
+        resolve: () => ({
+          narrative:
+            'You lower your volume and send a warm message to your loved ones—reminded not to take ordinary days for granted.',
+          energyDelta: -2,
+          stressDelta: -2,
+          happinessDelta: 2,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_neighbour_karaoke_disco',
+    title: 'Neighbour’s 10:30 PM Karaoke Disco Party',
+    category: 'Housing',
+    isNegative: true,
+    requireHousing: ['shared_room', 'small_hdb', 'furnished_hdb'],
+    triggerOnce: true,
+    description:
+      'At 10:30 PM on a weeknight, the neighbour’s kids crank up a home karaoke disco party—booming bass and off-key high notes vibrate through the walls until the whole block feels like it’s trembling!',
+    weight: 8,
+    choices: [
+      {
+        id: 'knock_politely_quiet',
+        label: 'Walk over and politely ask their parents to turn down the subwoofer',
+        hint: '-4 Energy, +4 Stress, +1 Reputation',
+        resolve: () => ({
+          narrative:
+            'The parents look mortified, apologize profusely, and pull the plug on the disco speaker—quiet finally returns.',
+          energyDelta: -4,
+          stressDelta: 4,
+          reputationDelta: 1,
+        }),
+      },
+      {
+        id: 'escape_24h_supper',
+        label: 'Escape to a 24-hour coffeeshop with $8 supper until the party ends',
+        hint: '-$8 cash, -4 Energy, +3 Stress',
+        requireCash: 8,
+        resolve: () => ({
+          narrative:
+            'You spend $8 on late-night kopi and supper just to hear yourself think before heading back to sleep.',
+          cashDelta: -8,
+          energyDelta: -4,
+          stressDelta: 3,
+        }),
+      },
+      {
+        id: 'pillow_over_head',
+        label: 'Clamp a pillow over your ears and endure the trembling ceiling',
+        hint: '-10 Energy, +9 Stress, -5 Happiness',
+        resolve: () => ({
+          narrative:
+            'Every screeching chorus rattles your wardrobe door until past midnight, leaving you exhausted for tomorrow.',
+          energyDelta: -10,
+          stressDelta: 9,
+          happinessDelta: -5,
         }),
       },
     ],
