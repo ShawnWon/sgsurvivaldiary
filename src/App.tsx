@@ -84,7 +84,7 @@ import {
 import { GAME_EVENTS } from './data/events';
 import { LOCATIONS } from './data/locations';
 import { NPCS } from './data/npcs';
-import { getHousingLocalized, getJobLocalized, getLifestyleLocalized, getLocationLocalized, getNpcLocalized } from './i18n/localize';
+import { getHousingLocalized, getLifestyleLocalized, getLocationLocalized, getNpcLocalized } from './i18n/localize';
 import {
   detectSystemLanguage,
   getSavedLanguage,
@@ -940,7 +940,6 @@ export default function App() {
   const lifestyleLoc = getLifestyleLocalized(lang);
   const currentMeal = lifestyleLoc.meal[gameState.lifestyle.meal];
   const currentTransport = lifestyleLoc.transport[gameState.lifestyle.transport];
-  const currentJob = gameState.activeJob ? getJobLocalized(gameState.activeJob.jobId, lang) : null;
   const usedStorage = getUsedStorage(gameState);
   const maxStorage = getMaxStorageCapacity(gameState);
   const dayProgressPct = Math.min(100, Math.round((gameState.day / gameState.maxDays) * 100));
