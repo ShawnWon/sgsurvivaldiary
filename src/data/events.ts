@@ -26,14 +26,13 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'ask_teach',
         label: 'Ask the uncle to teach you proper ordering',
-        hint: '-$4 cash, +4 Reputation, +4 Happiness, +2 Skills',
+        hint: '-$4 cash, +4 Reputation, +4 Happiness',
         resolve: () => ({
           narrative:
             'Uncle laughs and gives you a 90-second crash course in Kopi, Teh, C, O, Kosong, and Peng. You unlock true local survival literacy.',
           cashDelta: -4,
           reputationDelta: 4,
           happinessDelta: 4,
-          skillsDelta: 2,
           energyDelta: 5,
         }),
       },
@@ -471,7 +470,6 @@ export const GAME_EVENTS: GameEventDef[] = [
           timeDelta: -2,
           energyDelta: -14,
           reputationDelta: 4,
-          skillsDelta: 2,
         }),
       },
       {
@@ -653,13 +651,12 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'exchange_linkedin',
         label: 'Catch up warmly and brainstorm her upcoming freelance drop',
-        hint: '+6 Reputation, +3 Skills, +6 Chloe rel',
+        hint: '+6 Reputation, +6 Chloe rel',
         resolve: () => ({
           narrative:
             'By the time the train arrives, you’ve landed a warm contact and a neat $30 micro-referral.',
           cashDelta: 30,
           reputationDelta: 6,
-          skillsDelta: 3,
           npcId: 'chloe',
           npcRelDelta: 6,
         }),
@@ -699,7 +696,6 @@ export const GAME_EVENTS: GameEventDef[] = [
           energyDelta: -24,
           stressDelta: 12,
           reputationDelta: 5,
-          skillsDelta: 2,
           npcId: 'bernard',
           npcRelDelta: 4,
         }),
@@ -751,12 +747,11 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'ask_training',
         label: 'Ask for mentorship & skill training instead',
-        hint: '+5 Skills, +4 Reputation, -3 Stress',
+        hint: '+5 Skills, -3 Stress',
         resolve: () => ({
           narrative:
             'Your manager pairs you with a senior lead for a hands-on workshop. Skills surge!',
           skillsDelta: 5,
-          reputationDelta: 4,
           stressDelta: -3,
         }),
       },
@@ -783,18 +778,16 @@ export const GAME_EVENTS: GameEventDef[] = [
           energyDelta: -18,
           stressDelta: 6,
           skillsDelta: 3,
-          reputationDelta: 3,
         }),
       },
       {
         id: 'refer_friend',
         label: 'Refer Mateo/Kelvin for goodwill',
-        hint: '+$25 referral cut, +7 Kelvin rel, +4 Reputation',
+        hint: '+$25 referral cut, +7 Kelvin rel',
         resolve: () => ({
           narrative:
             'You connect them seamlessly and earn a $25 referral thank-you while keeping your evening free.',
           cashDelta: 25,
-          reputationDelta: 4,
           npcId: 'kelvin',
           npcRelDelta: 7,
         }),
@@ -888,31 +881,33 @@ export const GAME_EVENTS: GameEventDef[] = [
     title: 'Orchard Street Survey Ambush',
     category: 'Funny',
     locations: ['orchard', 'bugis'],
+    triggerOnce: true,
     description:
       'A hyper-enthusiastic promo team corners you outside Ngee Ann City offering a "free skincare sample" that turns into a 20-minute VIP package pitch.',
     weight: 10,
     choices: [
       {
         id: 'use_singapore_no',
-        label: 'Master the polite Singaporean "Cannot, rushing!"',
-        hint: '+3 Reputation, +3 Happiness, zero time wasted',
+        label: 'Master the polite Singaporean "Cannot, rushing!" and power-walk away',
+        hint: '-4 Energy, +4 Stress',
         resolve: () => ({
           narrative:
-            'With a crisp nod and rapid walking speed, you glide past untouched. Peak urban skill.',
-          reputationDelta: 3,
-          happinessDelta: 3,
+            'You weave briskly past the clipboard ambush—your wallet is safe, though dodging aggressive pitches leaves you tense.',
+          energyDelta: -4,
+          stressDelta: 4,
         }),
       },
       {
         id: 'observe_sales',
-        label: 'Listen for 5 mins to study their sales pitch',
-        hint: '-1 Time, +4 Skills, free fashion sample!',
+        label: 'Endure the 5-minute pitch to study their persuasion tactics',
+        hint: '-1 AP, -5 Energy, +5 Stress, +2 Skills',
         resolve: () => ({
           narrative:
-            'You decline the upsell cleanly yet walk away with sharp persuasion notes and a free accessory gift.',
+            'Your patience is tested under bright mall spotlights, but you walk away with two sharp persuasion notes.',
           timeDelta: -1,
-          skillsDelta: 4,
-          freeItem: { itemId: 'fashion_accessories', qty: 1 },
+          energyDelta: -5,
+          stressDelta: 5,
+          skillsDelta: 2,
         }),
       },
     ],
@@ -966,12 +961,11 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'sharp_pitch',
         label: 'Deliver a crisp 20-second pitch',
-        hint: '+6 Reputation, +4 Skills, +5 Bernard rel',
+        hint: '+6 Reputation, +5 Bernard rel',
         resolve: () => ({
           narrative:
             'They hand you a business card and invite you to message next time roles open.',
           reputationDelta: 6,
-          skillsDelta: 4,
           npcId: 'bernard',
           npcRelDelta: 5,
           happinessDelta: 5,
@@ -1127,14 +1121,13 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'solo_hotfix',
         label: 'Ship the hotfix solo overnight for an emergency bonus',
-        hint: '-18 Energy, +12 Stress, +5 Skills, +7 Reputation, +$120 cash',
+        hint: '-18 Energy, +12 Stress, +5 Skills, +$120 cash',
         resolve: () => ({
           narrative:
             'You trace the connection pool leak at 3:40 AM and deploy a clean patch. Management sends a spot bonus.',
           energyDelta: -18,
           stressDelta: 12,
           skillsDelta: 5,
-          reputationDelta: 7,
           cashDelta: 120,
         }),
       },
@@ -1155,12 +1148,11 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'clean_handoff',
         label: 'Stabilize alerts and hand off a tidy runbook',
-        hint: '-8 Energy, +3 Skills, +4 Reputation',
+        hint: '-8 Energy, +4 Reputation',
         resolve: () => ({
           narrative:
             'No heroics needed—your disciplined rollback checklist keeps SLA intact and protects your sleep.',
           energyDelta: -8,
-          skillsDelta: 3,
           reputationDelta: 4,
         }),
       },
@@ -1309,14 +1301,13 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'campus_tutoring',
         label: 'Keep shifts strictly within cap and tutor underclassmen',
-        hint: '+$45 cash, -4 Stress, +4 Skills, +4 Reputation',
+        hint: '+$45 cash, -4 Stress, +4 Skills',
         resolve: () => ({
           narrative:
             'Your hour logs pass cleanly and your junior tutees gladly pay for a clean exam walkthrough.',
           cashDelta: 45,
           stressDelta: -4,
           skillsDelta: 4,
-          reputationDelta: 4,
         }),
       },
       {
@@ -1445,13 +1436,12 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'deliver_deck',
         label: 'Sprint an afternoon deck for an immediate consulting fee',
-        hint: '-14 Energy, +$180 cash, +4 Skills, +6 Reputation, +5 Chloe Affinity',
+        hint: '-14 Energy, +$180 cash, +6 Reputation, +5 Chloe Affinity',
         resolve: () => ({
           narrative:
             'Your clean typography lands the brief on the spot, and Chloe adds you to her go-to freelance roster.',
           energyDelta: -14,
           cashDelta: 180,
-          skillsDelta: 4,
           reputationDelta: 6,
           npcId: 'chloe',
           npcRelDelta: 5,
@@ -1525,14 +1515,13 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'cross_train',
         label: 'Volunteer to master POS and warehouse stock software',
-        hint: '-14 Energy, +6 Stress, +5 Skills, +7 Reputation',
+        hint: '-14 Energy, +6 Stress, +5 Skills',
         resolve: () => ({
           narrative:
             'Covering two extra stations makes you indispensable when the quota spreadsheet is reviewed.',
           energyDelta: -14,
           stressDelta: 6,
           skillsDelta: 5,
-          reputationDelta: 7,
         }),
       },
       {
@@ -1545,7 +1534,6 @@ export const GAME_EVENTS: GameEventDef[] = [
             'Your automated shift tracker catches management’s eye the very next Monday.',
           cashDelta: -38,
           skillsDelta: 6,
-          reputationDelta: 4,
         }),
       },
       {
@@ -1878,12 +1866,11 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'join_organizing',
         label: 'Step up as logistics lead and network with Kelvin',
-        hint: '-12 Energy, +4 Skills, +7 Reputation, +5 Kelvin Affinity',
+        hint: '-12 Energy, +7 Reputation, +5 Kelvin Affinity',
         resolve: () => ({
           narrative:
             'Running the stage timer puts you on first-name terms with two hiring panelists and Kelvin.',
           energyDelta: -12,
-          skillsDelta: 4,
           reputationDelta: 7,
           npcId: 'kelvin',
           npcRelDelta: 5,
@@ -2406,13 +2393,12 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'polish_portfolio',
         label: 'Stay up late polishing your portfolio and send it over',
-        hint: '-12 Energy, +5 Skills, +6 Reputation',
+        hint: '-12 Energy, +5 Skills',
         resolve: () => ({
           narrative:
             'Your clean case-study writeup gets shared straight to two hiring managers.',
           energyDelta: -12,
           skillsDelta: 5,
-          reputationDelta: 6,
         }),
       },
       {
@@ -2622,14 +2608,13 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'take_translation',
         label: 'Burn an evening translating clearly for an honorarium',
-        hint: '-14 Energy, +$95 cash, +4 Skills, +6 Reputation',
+        hint: '-14 Energy, +$95 cash, +4 Skills',
         resolve: () => ({
           narrative:
             'Your precise translation clears the worker’s paperwork, and the clinic pays you $95 gratefully.',
           energyDelta: -14,
           cashDelta: 95,
           skillsDelta: 4,
-          reputationDelta: 6,
         }),
       },
       {
@@ -2988,12 +2973,11 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'prep_clean_handoff',
         label: 'Stay up wrapping clean work handoffs before reporting',
-        hint: '-14 Energy, +4 Skills, +4 Reputation',
+        hint: '-14 Energy, +4 Reputation',
         resolve: () => ({
           narrative:
             'Your manager appreciates the spotless handover checklist.',
           energyDelta: -14,
-          skillsDelta: 4,
           reputationDelta: 4,
         }),
       },
@@ -3927,19 +3911,6 @@ export const GAME_EVENTS: GameEventDef[] = [
     weight: 22,
     choices: [
       {
-        id: 'politely_decline_walk',
-        label: 'Wave off politely and flag a $18 late-night cab straight home',
-        hint: '-$18 cash, -4 Energy, +4 Stress',
-        requireCash: 18,
-        resolve: () => ({
-          narrative:
-            'You pay $18 for a quick cab out of the dim lorong—your reputation stays intact, though your wallet and sleep take a small hit.',
-          cashDelta: -18,
-          energyDelta: -4,
-          stressDelta: 4,
-        }),
-      },
-      {
         id: 'follow_the_wink',
         label: 'Give in to temptation and follow her into the shophouse stairwell',
         hint: '-$120 cash, -10 Energy, -12 Stress, +10 Happiness, -6 Reputation',
@@ -3979,19 +3950,6 @@ export const GAME_EVENTS: GameEventDef[] = [
     weight: 22,
     choices: [
       {
-        id: 'politely_decline_walk',
-        label: 'Wave off politely and flag a $18 late-night cab straight home',
-        hint: '-$18 cash, -4 Energy, +4 Stress',
-        requireCash: 18,
-        resolve: () => ({
-          narrative:
-            'You pay $18 for a quick cab out of the dim lorong—your reputation stays intact, though your wallet and sleep take a small hit.',
-          cashDelta: -18,
-          energyDelta: -4,
-          stressDelta: 4,
-        }),
-      },
-      {
         id: 'follow_the_wink',
         label: 'Give in to temptation and follow him up to the velvet-lit lounge',
         hint: '-$120 cash, -10 Energy, -12 Stress, +10 Happiness, -6 Reputation',
@@ -4022,39 +3980,25 @@ export const GAME_EVENTS: GameEventDef[] = [
   },
   {
     id: 'ev_chinatown_peoples_park_massage',
-    title: "People's Park Foot Massage & Herbal Tea Pitch",
+    title: "People's Park Foot Massage Pitch",
     category: 'Health',
     locations: ['chinatown'],
     description:
-      'Outside People’s Park Complex, an energetic reflexology auntie spots your tired walk and waves a laminated price board: "Aiya, you look so tired! Come 30 minutes foot massage—or at least drink cooling herbal tea!"',
+      'Outside People’s Park Complex, an energetic reflexology auntie spots your tired walk and waves a laminated price board: "Aiya, you look so tired! Come 30 minutes foot massage—your feet really cannot take it anymore!"',
     weight: 6,
     choices: [
       {
         id: 'get_foot_massage',
-        label: 'Treat your aching feet to a $22 People’s Park reflexology session',
-        hint: '-$22 cash, +12 Energy, -10 Stress, +6 Happiness',
-        requireCash: 22,
+        label: 'Treat your aching feet to a $28 People’s Park reflexology session',
+        hint: '-$28 cash, +6 Energy, -5 Stress, +2 Happiness',
+        requireCash: 28,
         resolve: () => ({
           narrative:
-            'The master presses every sore spot on your soles until you nearly yell—then you walk out floating on air.',
-          cashDelta: -22,
-          energyDelta: 12,
-          stressDelta: -10,
-          happinessDelta: 6,
-        }),
-      },
-      {
-        id: 'drink_liang_teh',
-        label: 'Politely decline the massage and grab a $2 bitter cooling herbal tea',
-        hint: '-$2 cash, +4 Energy, +3 Health, -3 Stress',
-        requireCash: 2,
-        resolve: () => ({
-          narrative:
-            'One gulp of pitch-black liang teh clears the heat right out of your chest.',
-          cashDelta: -2,
-          energyDelta: 4,
-          healthDelta: 3,
-          stressDelta: -3,
+            'The master presses every sore spot on your soles until you nearly yell—painful for both feet and wallet, though you walk out a little lighter.',
+          cashDelta: -28,
+          energyDelta: 6,
+          stressDelta: -5,
+          happinessDelta: 2,
         }),
       },
       {
@@ -4140,19 +4084,6 @@ export const GAME_EVENTS: GameEventDef[] = [
             happinessDelta: -4,
           };
         },
-      },
-      {
-        id: 'walk_away_cold_drink',
-        label: 'Duck away from the stall and buy a $6 cold drink in the mall AC',
-        hint: '-$6 cash, -2 Energy, +3 Stress',
-        requireCash: 6,
-        resolve: () => ({
-          narrative:
-            'You spend $6 to escape the crowded alley and cool down—wallet slightly lighter, sanity mostly intact.',
-          cashDelta: -6,
-          energyDelta: -2,
-          stressDelta: 3,
-        }),
       },
       {
         id: 'squeeze_past_crowd',
@@ -4622,12 +4553,11 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'exchange_card_bernard',
         label: "Accept Bernard's business card and pitch your career goals",
-        hint: '+5 Reputation, +3 Skills, +4 Happiness, Unlock Contact: Bernard',
+        hint: '+5 Reputation, +4 Happiness, Unlock Contact: Bernard',
         resolve: () => ({
           narrative:
             'Bernard nods approvingly at your crisp pitch and saves your contact—you now have an insider in Raffles Place!',
           reputationDelta: 5,
-          skillsDelta: 3,
           happinessDelta: 4,
           unlockNpcId: 'bernard',
           npcId: 'bernard',
@@ -5402,7 +5332,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'volunteer_full_morning',
         label: 'Roll up your sleeves and volunteer for the inclusive workshop',
-        hint: '-10 Energy, +12 Happiness, -10 Stress, +8 Reputation, +2 Skills',
+        hint: '-10 Energy, +12 Happiness, -10 Stress, +8 Reputation',
         resolve: () => ({
           narrative:
             'Warm smiles, hand-painted tote bags, and genuine gratitude remind you that Singapore is more than just bills and KPIs—your heart feels completely full.',
@@ -5410,7 +5340,6 @@ export const GAME_EVENTS: GameEventDef[] = [
           happinessDelta: 12,
           stressDelta: -10,
           reputationDelta: 8,
-          skillsDelta: 2,
         }),
       },
       {
@@ -5505,14 +5434,13 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'heroic_rollback',
         label: 'Stay calm, restore the snapshot in 12 minutes, and write a clean post-mortem',
-        hint: '-12 Energy, +8 Stress, +2 Skills, +2 Reputation',
+        hint: '-12 Energy, +8 Stress, +2 Skills',
         resolve: () => ({
           narrative:
             'Your hands are shaking, but the rollback lands cleanly! Your tech lead nods in respect at your incident response.',
           energyDelta: -12,
           stressDelta: 8,
           skillsDelta: 2,
-          reputationDelta: 2,
         }),
       },
       {
@@ -5526,7 +5454,6 @@ export const GAME_EVENTS: GameEventDef[] = [
           cashDelta: -36,
           energyDelta: -6,
           stressDelta: -4,
-          reputationDelta: 3,
         }),
       },
       {
@@ -5570,12 +5497,11 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'comp_dessert_charm',
         label: 'Grab soda water, napkins, and a complimentary dessert with a warm apology',
-        hint: '-6 Energy, +2 Skills, +2 Reputation, +4 Stress',
+        hint: '-6 Energy, +2 Reputation, +4 Stress',
         resolve: () => ({
           narrative:
             'Quick thinking saves the shirt from staining! The customer chuckles and calls it their most memorable lunch.',
           energyDelta: -6,
-          skillsDelta: 2,
           reputationDelta: 2,
           stressDelta: 4,
         }),
@@ -5721,13 +5647,12 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'graceful_follow_up',
         label: 'Send a witty, polite follow-up summarizing the key action items cleanly',
-        hint: '-6 Energy, +4 Stress, +3 Skills, +4 Reputation',
+        hint: '-6 Energy, +4 Stress, +4 Reputation',
         resolve: () => ({
           narrative:
             'Half the office secretly applauds you, and even the director replies "Fair point—thanks for the crisp summary!"',
           energyDelta: -6,
           stressDelta: 4,
-          skillsDelta: 3,
           reputationDelta: 4,
         }),
       },
@@ -5772,12 +5697,11 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'lean_into_viral',
         label: 'Lean into the joke with a clever follow-up post—turn it into viral PR',
-        hint: '-6 Energy, +2 Skills, +3 Reputation, +6 Happiness',
+        hint: '-6 Energy, +3 Reputation, +6 Happiness',
         resolve: () => ({
           narrative:
             'Netizens call it "the most refreshingly honest brand in Singapore"! Engagement triples overnight and the client is thrilled.',
           energyDelta: -6,
-          skillsDelta: 2,
           reputationDelta: 3,
           happinessDelta: 6,
         }),
@@ -5809,7 +5733,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'honour_orders_goodwill',
         label: 'Honour the $45 loss as a "surprise flash promo" and ask for 5-star reviews',
-        hint: '-$45 cash, +3 Reputation, +4 Happiness, +1 Skills',
+        hint: '-$45 cash, +3 Reputation, +4 Happiness',
         requireCash: 45,
         resolve: () => ({
           narrative:
@@ -5817,7 +5741,6 @@ export const GAME_EVENTS: GameEventDef[] = [
           cashDelta: -45,
           reputationDelta: 3,
           happinessDelta: 4,
-          skillsDelta: 1,
         }),
       },
       {
@@ -5846,13 +5769,12 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'debug_espresso_valve',
         label: 'Read the manual, clear the jammed steam valve, and restore office caffeine',
-        hint: '-5 Energy, +3 Skills, +5 Reputation, +5 Happiness',
+        hint: '-5 Energy, +3 Skills, +5 Happiness',
         resolve: () => ({
           narrative:
             'You clear the clog in four minutes flat. Coworkers cheer like you just saved Black Friday traffic.',
           energyDelta: -5,
           skillsDelta: 3,
-          reputationDelta: 5,
           happinessDelta: 5,
         }),
       },
@@ -5866,7 +5788,6 @@ export const GAME_EVENTS: GameEventDef[] = [
             'Returning with a carrier of iced kopi-O kosong and teh-C siew dai makes you the undisputed MVP of the morning standup.',
           cashDelta: -18,
           stressDelta: -3,
-          reputationDelta: 4,
           happinessDelta: 4,
         }),
       },
@@ -5885,13 +5806,12 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'nail_camera_service',
         label: 'Plate it to perfection with a warm smile and share the chef’s secret tip',
-        hint: '-8 Energy, +$25 bonus tip, +3 Skills, +6 Reputation, +5 Happiness',
+        hint: '-8 Energy, +$25 bonus tip, +6 Reputation, +5 Happiness',
         resolve: () => ({
           narrative:
             'The clip hits 80,000 views by evening! Your boss beams and slips you a $25 bonus for putting the shop on the map.',
           energyDelta: -8,
           cashDelta: 25,
-          skillsDelta: 3,
           reputationDelta: 6,
           happinessDelta: 5,
         }),
@@ -5962,14 +5882,13 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'stay_close_megasale',
         label: 'Stay 30 minutes extra, juggle the queue, and close the entire group sale',
-        hint: '+$42 commission, -10 Energy, +4 Skills, +4 Reputation',
+        hint: '+$42 commission, -10 Energy, +4 Skills',
         resolve: () => ({
           narrative:
             'Your feet ache, but you smash the store’s daily target single-handedly and pocket $42 in commission!',
           cashDelta: 42,
           energyDelta: -10,
           skillsDelta: 4,
-          reputationDelta: 4,
         }),
       },
       {
@@ -5999,13 +5918,12 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'lead_express_unload',
         label: 'Organize the pallet flow and knock out the express unload ahead of schedule',
-        hint: '+$35 bonus, -10 Energy, +3 Skills, +4 Reputation',
+        hint: '+$35 bonus, -10 Energy, +4 Reputation',
         resolve: () => ({
           narrative:
             'Zero bottlenecks, spotless barcode scans, and a crisp $35 spot bonus before lunch!',
           cashDelta: 35,
           energyDelta: -10,
-          skillsDelta: 3,
           reputationDelta: 4,
         }),
       },
@@ -6036,13 +5954,12 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'airline_hotline_magic',
         label: 'Work the airline hotline, rebook a seat, and email the boarding pass in 20 minutes',
-        hint: '-8 Energy, +$40 spot bonus, +3 Skills, +6 Reputation',
+        hint: '-8 Energy, +$40 spot bonus, +6 Reputation',
         resolve: () => ({
           narrative:
             'You pull off an impossible same-day seat transfer! The director sends a $40 thank-you voucher and CC’s HR on their praise.',
           energyDelta: -8,
           cashDelta: 40,
-          skillsDelta: 3,
           reputationDelta: 6,
         }),
       },
@@ -6073,14 +5990,13 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'rapid_otter_graphic',
         label: 'Whip up a clever rapid-response graphic and ride the trending wave',
-        hint: '-8 Energy, +$45 bonus, +5 Skills, +5 Reputation, +4 Happiness',
+        hint: '-8 Energy, +$45 bonus, +5 Skills, +4 Happiness',
         resolve: () => ({
           narrative:
             'Your otter meme gets shared by three local news pages! The client awards a $45 spot bonus on the spot.',
           energyDelta: -8,
           cashDelta: 45,
           skillsDelta: 5,
-          reputationDelta: 5,
           happinessDelta: 4,
         }),
       },
@@ -6261,14 +6177,13 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'post_on_reddit_sg',
         label: 'Share it humbly on r/singapore and local dev chats anyway',
-        hint: '-6 Energy, +$5 kopi tip, +2 Skills, +2 Reputation, +5 Happiness',
+        hint: '-6 Energy, +$5 kopi tip, +2 Skills, +5 Happiness',
         resolve: () => ({
           narrative:
             'A handful of strangers try it and comment "wah this is weirdly accurate lah"—and one kind soul even clicks Buy Me a Coffee for $5!',
           energyDelta: -6,
           cashDelta: 5,
           skillsDelta: 2,
-          reputationDelta: 2,
           happinessDelta: 5,
         }),
       },
@@ -6321,19 +6236,6 @@ export const GAME_EVENTS: GameEventDef[] = [
           cashDelta: -16,
           energyDelta: -2,
           stressDelta: 2,
-        }),
-      },
-      {
-        id: 'tampines_ban_mian_wait',
-        label: 'Wait out the squall with a $7 steaming bowl of ban mian',
-        hint: '-$7 cash, +4 Energy, -3 Stress',
-        requireCash: 7,
-        resolve: () => ({
-          narrative:
-            'Hot soup and crispy ikan bilis turn a rain delay into a cozy Tampines breather.',
-          cashDelta: -7,
-          energyDelta: 4,
-          stressDelta: -3,
         }),
       },
       {
@@ -6522,6 +6424,244 @@ export const GAME_EVENTS: GameEventDef[] = [
           energyDelta: -10,
           stressDelta: 9,
           happinessDelta: -5,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_meet_dr_wei_legend',
+    title: 'An Audience with Singapore’s Tech Legend',
+    category: 'Career',
+    triggerOnce: true,
+    description:
+      'At a quiet Marina Bay cafe, an understated engineer in a plain dark tee pauses beside your table—Dr. Wei, the mild-mannered legend whose systems architecture powered two Southeast Asian unicorns. He smiles warmly: "Rare to meet someone in Singapore with this level of craft. Care for an espresso?"',
+    weight: 0,
+    choices: [
+      {
+        id: 'accept_dr_wei_espresso',
+        label: 'Accept eagerly and trade deep-tech insights over espresso',
+        hint: '+8 Happiness, -8 Stress, +4 Reputation, Unlock Contact: Dr. Wei',
+        resolve: () => ({
+          narrative:
+            'An hour flies by like five minutes. Before leaving, Dr. Wei hands you his private card: "Text me directly whenever you’re in Marina Bay."',
+          happinessDelta: 8,
+          stressDelta: -8,
+          reputationDelta: 4,
+          unlockNpcId: 'dr_wei',
+          npcId: 'dr_wei',
+          npcRelationshipDelta: 10,
+        }),
+      },
+      {
+        id: 'humble_handshake_dr_wei',
+        label: 'Shake his hand humbly and exchange contacts for a future coffee',
+        hint: '+5 Happiness, +2 Reputation, Unlock Contact: Dr. Wei',
+        resolve: () => ({
+          narrative:
+            'Dr. Wei appreciates your composure and adds you to his private circle.',
+          happinessDelta: 5,
+          reputationDelta: 2,
+          unlockNpcId: 'dr_wei',
+          npcId: 'dr_wei',
+          npcRelationshipDelta: 6,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_stu_group_project_english',
+    title: 'Group Project Presentation: Lost in Translation',
+    category: 'Career',
+    isNegative: true,
+    triggerOnce: true,
+    allowedCharacters: ['intl_student'],
+    description:
+      'One day before your graded university group presentation, your classmate uploads their slides—packed with literal machine-translated phrases—and during rehearsal nobody in the tutorial group can understand a single sentence they’re saying!',
+    weight: 9,
+    choices: [
+      {
+        id: 'stay_up_rewrite_slides',
+        label: 'Pull a late night rewriting their slides & rehearsing their script together',
+        hint: '-12 Energy, +8 Stress, +2 Skills',
+        resolve: () => ({
+          narrative:
+            'Running on iced kopi until 2 AM, you untangle every slide into clear English—the presentation lands cleanly, though you’re completely wiped out.',
+          energyDelta: -12,
+          stressDelta: 8,
+          skillsDelta: 2,
+        }),
+      },
+      {
+        id: 'step_in_translate_live',
+        label: 'Step in tactfully during Q&A to rephrase their points for the professor',
+        hint: '-6 Energy, +6 Stress, +2 Reputation',
+        resolve: () => ({
+          narrative:
+            'Your calm live paraphrasing rescues the group’s grade, though the awkwardness hangs over the group chat all week.',
+          energyDelta: -6,
+          stressDelta: 6,
+          reputationDelta: 2,
+        }),
+      },
+      {
+        id: 'let_chaos_unfold',
+        label: 'Save your energy and let them present their unedited slides as-is',
+        hint: '+10 Stress, -5 Reputation, -5 Happiness',
+        resolve: () => ({
+          narrative:
+            'Five minutes of stunned silence from the professor and puzzled stares across the lecture hall—your group project grade takes a painful hit.',
+          stressDelta: 10,
+          reputationDelta: -5,
+          happinessDelta: -5,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_christmas_colleague_invite',
+    title: 'Christmas Eve Mass & Supper Invite',
+    category: 'Social',
+    triggerOnce: true,
+    description:
+      'Orchard Road is glowing with fairy lights as your Singaporean Christian colleague smiles warmly: "We’re heading to the candlelight Christmas Eve Mass at the cathedral downtown, then grabbing supper after—would you like to come along?"',
+    weight: 8,
+    choices: [
+      {
+        id: 'attend_mass_and_gift',
+        label: 'Attend Christmas Eve Mass & bring a $12 festive log cake to share',
+        hint: '-$12 cash, -4 Energy, -7 Stress, +9 Happiness, +3 Reputation',
+        requireCash: 12,
+        resolve: () => ({
+          narrative:
+            'Choir harmonies echo under the vaulted ceiling, and sharing log cake at supper afterward makes Singapore feel wonderfully warm.',
+          cashDelta: -12,
+          energyDelta: -4,
+          stressDelta: -7,
+          happinessDelta: 9,
+          reputationDelta: 3,
+        }),
+      },
+      {
+        id: 'attend_candlelight_mass',
+        label: 'Join the peaceful candlelight service and carols together',
+        hint: '-4 Energy, -6 Stress, +7 Happiness, +1 Reputation',
+        resolve: () => ({
+          narrative:
+            'Holding a flickering candle while "Silent Night" fills the cathedral brings a rare, deep stillness to your busy 40 days.',
+          energyDelta: -4,
+          stressDelta: -6,
+          happinessDelta: 7,
+          reputationDelta: 1,
+        }),
+      },
+      {
+        id: 'send_warm_greetings',
+        label: 'Wish them a Merry Christmas warmly and rest at home tonight',
+        hint: '+4 Energy, +2 Happiness',
+        resolve: () => ({
+          narrative:
+            'They send you a festive photo of the glowing cathedral spire while you enjoy a cozy, unhurried evening.',
+          energyDelta: 4,
+          happinessDelta: 2,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_round_island_cycling_invite',
+    title: 'Round-Island Cycling Challenge Invite',
+    category: 'Health',
+    triggerOnce: true,
+    description:
+      'Your fitness-obsessed cyclist colleague grins and taps your shoulder: "We’re doing the full Round-Island Route around Singapore this weekend—East Coast, Changi, Seletar, Woodlands, and back to Marina Bay! Come join us lah!"',
+    weight: 8,
+    choices: [
+      {
+        id: 'join_round_island_ride',
+        label: 'Accept the challenge and ride the Round-Island Route together',
+        hint: 'Outcome depends on your Health (≥90 completes for big rewards; <90 cramps up halfway)',
+        resolve: (state) => {
+          if (state.stats.health >= 90) {
+            return {
+              narrative:
+                'You conquer the full loop around Singapore from sunrise to dusk! Your calves are on fire, yet the triumphant finish photo and cheers from the crew feel unforgettable.',
+              energyDelta: -14,
+              healthDelta: 4,
+              stressDelta: -10,
+              happinessDelta: 12,
+              reputationDelta: 5,
+            };
+          }
+          return {
+            narrative:
+              'Halfway near Seletar, the humid heat and fatigue catch up—your legs cramp badly and you have to quit early and book a Grab back.',
+            cashDelta: -18,
+            energyDelta: -12,
+            healthDelta: -4,
+            stressDelta: 8,
+            happinessDelta: -4,
+          };
+        },
+      },
+      {
+        id: 'refuse_cycling_invite',
+        label: 'Decline the invite and stay in bed instead',
+        hint: '+12 Stress, -8 Happiness, -6 Reputation',
+        resolve: () => ({
+          narrative:
+            'Come Monday, the whole office bonds over their epic sunrise cycling photos—leaving you feeling left out and kicking yourself for backing out.',
+          stressDelta: 12,
+          happinessDelta: -8,
+          reputationDelta: -6,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_singapore_marathon_invite',
+    title: 'Singapore Marathon 4:30 AM Flag-Off Invite',
+    category: 'Health',
+    triggerOnce: true,
+    description:
+      'Your marathon-obsessed colleague waves a spare corporate race bib at your desk: "Our company team has one last slot for Sunday’s Singapore Marathon—4:30 AM flag-off at the F1 Pit Building! Come run with us!"',
+    weight: 8,
+    choices: [
+      {
+        id: 'join_sg_marathon',
+        label: 'Take the bib, wake up at 3:30 AM, and run the Singapore Marathon',
+        hint: 'Outcome depends on your Health (≥90 finishes strong for big rewards; <90 hits the wall halfway)',
+        resolve: (state) => {
+          if (state.stats.health >= 90) {
+            return {
+              narrative:
+                'Crossing the finish line under the cheering stadium arch with a heavy finisher medal around your neck—your whole office erupts in applause!',
+              energyDelta: -16,
+              healthDelta: 4,
+              stressDelta: -10,
+              happinessDelta: 13,
+              reputationDelta: 5,
+            };
+          }
+          return {
+            narrative:
+              'By 7:30 AM along East Coast Parkway, the brutal Singapore humidity hits like a wall—you cramp up and limp to the medical tent.',
+            energyDelta: -14,
+            healthDelta: -5,
+            stressDelta: 9,
+            happinessDelta: -5,
+          };
+        },
+      },
+      {
+        id: 'refuse_sg_marathon',
+        label: 'Pass on the 3:30 AM alarm and sleep through Sunday',
+        hint: '+10 Stress, -7 Happiness, -5 Reputation',
+        resolve: () => ({
+          narrative:
+            'All week the team wears their finisher tees and swaps marathon stories at lunch—leaving you quietly regretting skipping out.',
+          stressDelta: 10,
+          happinessDelta: -7,
+          reputationDelta: -5,
         }),
       },
     ],

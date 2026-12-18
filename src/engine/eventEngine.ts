@@ -21,6 +21,7 @@ const MUTUALLY_EXCLUSIVE_FESTIVAL_EVENT_IDS = new Set([
   'ev_deepavali_colleague_invite',
   'ev_hari_raya_colleague_invite',
   'ev_cny_colleague_invite',
+  'ev_christmas_colleague_invite',
 ]);
 
 export function pickRandomEvent(
@@ -118,10 +119,10 @@ const LOCATION_EVENT_PARTICIPATE_CHOICES: Record<string, Set<string>> = {
   ev_loc_woodlands_jam: new Set(['buy_excess']),
   ev_loc_cbd_pitch: new Set(['sharp_pitch', 'humble_chat']),
   ev_loc_clementi_grad: new Set(['snag_bike', 'help_pack_free']),
-  ev_chinatown_peoples_park_massage: new Set(['get_foot_massage', 'drink_liang_teh']),
+  ev_chinatown_peoples_park_massage: new Set(['get_foot_massage']),
   ev_orchard_skincare_ambush: new Set(['trapped_buy_mini_serum']),
   ev_bugis_street_earbuds_haggle: new Set(['buy_bugis_earbuds']),
-  ev_tampines_oth_rain_queue: new Set(['tampines_ban_mian_wait']),
+  ev_tampines_oth_rain_queue: new Set(['tampines_surge_grab']),
   ev_jurong_east_imm_outlet_trap: new Set(['imm_wardrobe_upgrade']),
 };
 
@@ -570,6 +571,10 @@ export function askNpcFavor(
       break;
     case 'yuxin':
       statDelta = { energy: 12, stress: -12, happiness: 8, skills: 4 };
+      break;
+    case 'dr_wei':
+      cashDelta = 220;
+      statDelta = { reputation: 6, stress: -6 };
       break;
   }
 

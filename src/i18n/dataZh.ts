@@ -789,6 +789,28 @@ export const NPCS_ZH: Record<
     favorTitle: '图书馆学霸笔记与热奶茶',
     favorDescription: '雨欣分享了工整的笔记并请你喝温热奶茶（+12 精力，-12 压力，+8 心情，+4 技能）。',
   },
+  dr_wei: {
+    name: '韦博士',
+    role: '新加坡高科技圈传奇人物',
+    personality: '低调温和、思维极其敏锐——穿着朴素的传奇首席工程师与系统架构师，说话轻声细语却总能一针见血。',
+    background: '曾低调主导打造两家东南亚独角兽的核心架构，如今常在滨海湾与纬壹科技城一带的咖啡馆里与狮城最顶尖的技术人交流。',
+    quotes: {
+      low: [
+        '“真正的高手从不需要在领英上大声宣扬，实力自己会说话。”',
+        '“新加坡看重靠谱，更稀缺真正深入底层的硬核技术。”',
+      ],
+      mid: [
+        '“喝杯单品浓缩聊聊系统架构吧——城里能跟上这个节奏的人不多。”',
+        '“哪天你打算自己创业，我的天使投资圈随时为你留座。”',
+      ],
+      high: [
+        '“你已经拿到了一张别人往往要在新加坡打拼十年才够得着的入场券。”',
+        '“拿去——我投资组合里一家公司给你的私密顾问酬金，实至名归。”',
+      ],
+    },
+    favorTitle: '深科技架构顾问酬金（+220 现金，+6 声望）',
+    favorDescription: '韦博士引荐你参与一场高端技术架构评审（+220 现金，+6 声望，-6 压力）。',
+  },
 };
 
 export const EVENTS_ZH: Record<
@@ -811,7 +833,7 @@ export const EVENTS_ZH: Record<
       },
       ask_teach: {
         label: '虚心请教大叔地道点单口诀',
-        hint: '-4 现金，+4 声望，+4 心情，+2 技能',
+        hint: '-4 现金，+4 声望，+4 心情',
         narrative: '大叔哈哈大笑，花90秒给你上了一堂南洋咖啡术语速成课，你彻底打通了本地生存任督二脉。',
       },
     },
@@ -1067,7 +1089,7 @@ export const EVENTS_ZH: Record<
     choices: {
       exchange_linkedin: {
         label: '热情寒暄并顺手帮她出谋划策外包项目',
-        hint: '+30 现金推荐费，+6 声望，+3 技能，克洛伊好感 +6',
+        hint: '+30 现金推荐费，+6 声望，克洛伊好感 +6',
         narrative: '到站前你们相谈甚欢，还顺手拿到了一笔 30 新元的小介绍费。',
       },
       quick_nod: {
@@ -1104,7 +1126,7 @@ export const EVENTS_ZH: Record<
       },
       ask_training: {
         label: '顺势申请资深前辈培训机会',
-        hint: '+5 技能，+4 声望，-3 压力',
+        hint: '+5 技能，-3 压力',
         narrative: '经理安排了资深骨干带你实战演练，你的专业技能明显上涨！',
       },
     },
@@ -1120,7 +1142,7 @@ export const EVENTS_ZH: Record<
       },
       refer_friend: {
         label: '转介给凯文/同行朋友赚人情',
-        hint: '+25 返佣，凯文好感 +7，+4 声望',
+        hint: '+25 返佣，凯文好感 +7',
         narrative: '顺利撮合对接，白拿 25 新元介绍费还留出了今晚休息时间。',
       },
     },
@@ -1162,14 +1184,14 @@ export const EVENTS_ZH: Record<
     description: '商场外热情洋溢的推销员拦住你送“免费护肤小样”，话锋一转就是二十分钟贵宾套餐推销。',
     choices: {
       use_singapore_no: {
-        label: '使出本地绝学“赶时间先走啦！”',
-        hint: '+3 声望，+3 心情，零耗时脱身',
-        narrative: '眼神坚定、步速如风，潇洒突围，都市生存满分。',
+        label: '使出本地绝学“赶时间先走啦！”，快步突围',
+        hint: '-4 精力，+4 压力',
+        narrative: '你低头快步绕过推销包围圈——钱包保住了，但一路躲避还是让人有些紧绷。',
       },
       observe_sales: {
-        label: '旁听五分钟偷师对方销售话术',
-        hint: '-1 行动力，+4 技能，顺走一份时尚小礼品',
-        narrative: '礼貌拒绝对方套餐后，你不仅记下沟通技巧，还白得一份时尚配饰。',
+        label: '硬着头皮旁听五分钟，偷师对方销售话术',
+        hint: '-1 行动力，-5 精力，+5 压力，+2 技能',
+        narrative: '在强光下忍着推销听完五分钟着实心累，不过确实记下了几招实用沟通技巧。',
       },
     },
   },
@@ -1195,7 +1217,7 @@ export const EVENTS_ZH: Record<
     choices: {
       sharp_pitch: {
         label: '自信完成 20 秒精准自我介绍',
-        hint: '+6 声望，+4 技能，伯纳德好感 +5',
+        hint: '+6 声望，伯纳德好感 +5',
         narrative: '对方递来一张名片，邀你下次有空缺时直接联系他。',
       },
       humble_chat: {
@@ -1264,7 +1286,7 @@ export const EVENTS_ZH: Record<
     choices: {
       solo_hotfix: {
         label: '独自熬夜定位修复，拿一笔紧急加班奖金',
-        hint: '-18 精力，+12 压力，+5 技能，+7 声望，+120 现金',
+        hint: '-18 精力，+12 压力，+5 技能，+120 现金',
         narrative: '凌晨三点四十终于揪出连接池泄漏并上线补丁，管理层爽快发了一笔即时奖金。',
       },
       pair_with_raju: {
@@ -1274,7 +1296,7 @@ export const EVENTS_ZH: Record<
       },
       clean_handoff: {
         label: '先稳住告警并整理清晰的交接手册',
-        hint: '-8 精力，+3 技能，+4 声望',
+        hint: '-8 精力，+4 声望',
         narrative: '不逞个人英雄，严谨的回滚清单守住了可用率，也保住了后半夜睡眠。',
       },
     },
@@ -1338,7 +1360,7 @@ export const EVENTS_ZH: Record<
     choices: {
       campus_tutoring: {
         label: '严格守住工时上限，改为校内辅导学弟妹',
-        hint: '+45 现金，-4 压力，+4 技能，+4 声望',
+        hint: '+45 现金，-4 压力，+4 技能',
         narrative: '工时记录干干净净通过审核，学弟妹还爽快付了你一笔考前辅导费。',
       },
       package_notes: {
@@ -1396,7 +1418,7 @@ export const EVENTS_ZH: Record<
     choices: {
       deliver_deck: {
         label: '一下午赶出精致提案赚取即时顾问费',
-        hint: '-14 精力，+180 现金，+4 技能，+6 声望，克洛伊好感 +5',
+        hint: '-14 精力，+180 现金，+6 声望，克洛伊好感 +5',
         narrative: '利落的版式设计当场拿下单子，克洛伊也把你列进她最信任的自由合作名单。',
       },
       barter_studio_gear: {
@@ -1428,12 +1450,12 @@ export const EVENTS_ZH: Record<
     choices: {
       cross_train: {
         label: '主动学习收银与仓储系统做跨岗替补',
-        hint: '-14 精力，+6 压力，+5 技能，+7 声望',
+        hint: '-14 精力，+6 压力，+5 技能',
         narrative: '能同时顶住两块业务后，你在名额评估表上的位置瞬间稳如泰山。',
       },
       evening_course: {
         label: '买本表格与运营实战手册下班恶补',
-        hint: '-38 现金，+6 技能，+4 声望',
+        hint: '-38 现金，+6 技能',
         narrative: '你做出的自动排班表在周一例会上立刻让管理层眼前一亮。',
       },
       stay_steady: {
@@ -1576,7 +1598,7 @@ export const EVENTS_ZH: Record<
     choices: {
       join_organizing: {
         label: '接下控场执行位，顺便与凯文对接评委嘉宾',
-        hint: '-12 精力，+4 技能，+7 声望，凯文好感 +5',
+        hint: '-12 精力，+7 声望，凯文好感 +5',
         narrative: '干练的现场控时让你和两位行业评委以及凯文都混成了熟脸。',
       },
       grab_freebies: {
@@ -1804,7 +1826,7 @@ export const EVENTS_ZH: Record<
     choices: {
       polish_portfolio: {
         label: '熬夜把作品集和履历改漂亮后立刻发过去',
-        hint: '-12 精力，+5 技能，+6 声望',
+        hint: '-12 精力，+5 技能',
         narrative: '你整理得清清楚楚的项目复盘直接被转发给了两位用人主管。',
       },
       coffee_with_kelvin: {
@@ -1900,7 +1922,7 @@ export const EVENTS_ZH: Record<
     choices: {
       take_translation: {
         label: '熬一晚认真译完并收下 95 新元稿酬',
-        hint: '-14 精力，+95 现金，+4 技能，+6 声望',
+        hint: '-14 精力，+95 现金，+4 技能',
         narrative: '精准的译文顺利帮对方办妥手续，诊所感激地付给你 95 新元酬劳。',
       },
       decline_for_rest: {
@@ -2060,7 +2082,7 @@ export const EVENTS_ZH: Record<
       },
       prep_clean_handoff: {
         label: '报到前熬夜把工作交接清单整理得滴水不漏',
-        hint: '-14 精力，+4 技能，+4 声望',
+        hint: '-14 精力，+4 声望',
         narrative: '主管看着条理清晰的工作交接表直竖大拇指。',
       },
     },
@@ -2455,11 +2477,6 @@ export const EVENTS_ZH: Record<
     description:
       '夜宵后走在昏黄的芽笼巷口，一位踩着高跟鞋的艳丽女子迎着路灯朝你抛来媚眼：“帅哥今晚一个人呀？上楼坐坐放松一下嘛。”',
     choices: {
-      politely_decline_walk: {
-        label: '礼貌摆手拒绝，花 18 新元直接打车离开芽笼回家',
-        hint: '-18 现金，-4 精力，+4 压力',
-        narrative: '你花 18 新元叫车迅速离开昏暗巷口——名声保住了，但钱包和睡眠都受了点小损。',
-      },
       follow_the_wink: {
         label: '一时把持不住，跟着对方走进店屋楼梯间',
         hint: '-120 现金，-10 精力，-12 压力，+10 心情，-6 声望',
@@ -2477,11 +2494,6 @@ export const EVENTS_ZH: Record<
     description:
       '夜宵后走在昏黄的芽笼巷口，一位穿着笔挺衬衫、笑容迷人的年轻公关倚在暖黄路灯下朝你轻眨眼：“小姐姐这周很累吧？楼上 VIP 厢房有好酒好歌，上去放松一下嘛。”',
     choices: {
-      politely_decline_walk: {
-        label: '礼貌摆手拒绝，花 18 新元直接打车离开芽笼回家',
-        hint: '-18 现金，-4 精力，+4 压力',
-        narrative: '你花 18 新元叫车迅速离开昏暗巷口——名声保住了，但钱包和睡眠都受了点小损。',
-      },
       follow_the_wink: {
         label: '一时心动，跟着他走上霓虹闪烁的楼上厢房',
         hint: '-120 现金，-10 精力，-12 压力，+10 心情，-6 声望',
@@ -2495,19 +2507,14 @@ export const EVENTS_ZH: Record<
     },
   },
   ev_chinatown_peoples_park_massage: {
-    title: '珍珠坊脚底按摩与凉茶推销',
+    title: '珍珠坊脚底按摩拉客',
     description:
-      '走过牛车水珍珠坊外廊，一位热情的足浴店大姐一眼看出你步履沉重，举着塑封价目表迎上来：“哎呀你看起来好累喔！进来按三十分钟脚底——或者先喝杯降火凉茶嘛！”',
+      '走过牛车水珍珠坊外廊，一位热情的足浴店大姐一眼看出你步履沉重，举着塑封价目表迎上来：“哎呀你看起来好累喔！进来按三十分钟脚底嘛，双脚都快走不动啦！”',
     choices: {
       get_foot_massage: {
-        label: '花 22 新元进店体验地道珍珠坊脚底穴位按摩',
-        hint: '-22 现金，+12 精力，-10 压力，+6 心情',
-        narrative: '师傅精准按到脚底痛点酸爽得你差点叫出声——按完走出店门却浑身轻飘飘像踩在云上。',
-      },
-      drink_liang_teh: {
-        label: '礼貌婉拒按摩，花 2 新元买杯苦口降火凉茶',
-        hint: '-2 现金，+4 精力，+3 健康，-3 压力',
-        narrative: '一口乌黑浓郁的廿四味凉茶下肚，整个人瞬间清凉降火了不少。',
+        label: '花 28 新元进店体验地道珍珠坊脚底穴位按摩',
+        hint: '-28 现金，+6 精力，-5 压力，+2 心情',
+        narrative: '师傅精准按到脚底痛点酸爽得你差点叫出声——钱包轻了些，但整个人确实松快了一点。',
       },
       smile_and_keep_walking: {
         label: '微笑拍拍钱包，拖着酸痛的双脚快步走向地铁站',
@@ -2542,11 +2549,6 @@ export const EVENTS_ZH: Record<
         label: '花 18 新元赌一把“原厂尾货”无线耳机',
         hint: '-18 现金，五成神价捡漏或五成翻车白花钱',
         narrative: '你付了十八新元拆盒连上蓝牙——白沙浮街小摊的电子盲盒，买定离手！',
-      },
-      walk_away_cold_drink: {
-        label: '赶紧脱身钻进商场，花 6 新元买杯冷饮喘口气',
-        hint: '-6 现金，-2 精力，+3 压力',
-        narrative: '你花了 6 新元躲开拥挤推销喘口气，钱包轻了一点，总算没踩坑。',
       },
       squeeze_past_crowd: {
         label: '捂紧口袋，一分不花硬挤过闷热拥挤的白沙浮人潮',
@@ -2749,7 +2751,7 @@ export const EVENTS_ZH: Record<
     choices: {
       exchange_card_bernard: {
         label: '双手接过伯纳德的名片，简短聊聊职业规划',
-        hint: '+5 声望，+3 技能，+4 心情，解锁联系人：伯纳德',
+        hint: '+5 声望，+4 心情，解锁联系人：伯纳德',
         narrative: '伯纳德赞许地点点头存下你的号码——你在莱佛士坊金融区有了人脉！',
       },
       toast_and_connect_bernard: {
@@ -3087,7 +3089,7 @@ export const EVENTS_ZH: Record<
     choices: {
       volunteer_full_morning: {
         label: '挽起袖子全程投入共融艺术工作坊义工服务',
-        hint: '-10 精力，+12 心情，-10 压力，+8 声望，+2 技能',
+        hint: '-10 精力，+12 心情，-10 压力，+8 声望',
         narrative: '真诚的笑容、手绘帆布袋与温暖的感谢让你意识到新加坡不只有账单与业绩，内心被满满的善意填满。',
       },
       support_craft_bazaar: {
@@ -3131,7 +3133,7 @@ export const EVENTS_ZH: Record<
     choices: {
       heroic_rollback: {
         label: '稳住心态，12 分钟完成快照回滚并写出清晰复盘报告',
-        hint: '-12 精力，+8 压力，+2 技能，+2 声望',
+        hint: '-12 精力，+8 压力，+2 技能',
         narrative: '双手还在发抖，但回滚干脆利落！技术主管对你的应急处理刮目相看。',
       },
       bbt_apology_devops: {
@@ -3158,7 +3160,7 @@ export const EVENTS_ZH: Record<
       },
       comp_dessert_charm: {
         label: '立刻拿苏打水、纸巾帮忙处理，并诚意赠送一份甜品赔礼',
-        hint: '-6 精力，+2 技能，+2 声望，+4 压力',
+        hint: '-6 精力，+2 声望，+4 压力',
         narrative: '反应神速保住了衬衫没留渍！客人反而笑称这是他最难忘的一顿午饭。',
       },
       hide_in_kitchen: {
@@ -3226,7 +3228,7 @@ export const EVENTS_ZH: Record<
     choices: {
       graceful_follow_up: {
         label: '大方补发一封幽默又专业的会议要点摘要巧妙救场',
-        hint: '-6 精力，+4 压力，+3 技能，+4 声望',
+        hint: '-6 精力，+4 压力，+4 声望',
         narrative: '半个办公室在私聊里给你点赞，连总监都回复：“说得有道理，感谢清晰的纪要！”',
       },
       treat_team_kopi: {
@@ -3248,7 +3250,7 @@ export const EVENTS_ZH: Record<
     choices: {
       lean_into_viral: {
         label: '顺水推舟发一条机智自嘲回应，把事故变成爆款公关',
-        hint: '-6 精力，+2 技能，+3 声望，+6 心情',
+        hint: '-6 精力，+3 声望，+6 心情',
         narrative: '网友狂赞“全新加坡最诚实的官方账号”！互动量一夜暴涨三倍，甲方笑开花。',
       },
       silent_delete_apology: {
@@ -3265,7 +3267,7 @@ export const EVENTS_ZH: Record<
     choices: {
       honour_orders_goodwill: {
         label: '咬牙自掏 45 新元按“惊喜闪购”照常发货，顺便求五星好评',
-        hint: '-45 现金，+3 声望，+4 心情，+1 技能',
+        hint: '-45 现金，+3 声望，+4 心情',
         narrative: '18 位买家清一色给出五星好评还帮忙转发店铺链接，乌龙瞬间变成忠实回头客！',
       },
       cancel_with_voucher: {
@@ -3282,7 +3284,7 @@ export const EVENTS_ZH: Record<
     choices: {
       debug_espresso_valve: {
         label: '翻出说明书清理堵塞的蒸汽阀，亲手恢复全员咖啡因供应',
-        hint: '-5 精力，+3 技能，+5 声望，+5 心情',
+        hint: '-5 精力，+3 技能，+5 心情',
         narrative: '四分钟排障成功！同事们欢呼得像你刚扛住了双十一流量洪峰。',
       },
       lead_kopi_peng_run: {
@@ -3299,7 +3301,7 @@ export const EVENTS_ZH: Record<
     choices: {
       nail_camera_service: {
         label: '摆盘做到极致，面带微笑大方介绍招牌菜的独家吃法',
-        hint: '-8 精力，+25 奖金小费，+3 技能，+6 声望，+5 心情',
+        hint: '-8 精力，+25 奖金小费，+6 声望，+5 心情',
         narrative: '视频当晚播放量破八万！老板笑得合不拢嘴，直接发了 25 新元奖金夸你给店里长脸。',
       },
       steady_sop_service: {
@@ -3333,7 +3335,7 @@ export const EVENTS_ZH: Record<
     choices: {
       stay_close_megasale: {
         label: '主动加班半小时，高效控场把整团大单全部拿下',
-        hint: '+42 提成，-10 精力，+4 技能，+4 声望',
+        hint: '+42 提成，-10 精力，+4 技能',
         narrative: '脚底板酸胀，但你一个人帮门店超额完成全天指标，直接入账 42 新元提成！',
       },
       close_on_time: {
@@ -3350,7 +3352,7 @@ export const EVENTS_ZH: Record<
     choices: {
       lead_express_unload: {
         label: '统筹托盘流转节奏，提前啃下加急卸货任务',
-        hint: '+35 奖金，-10 精力，+3 技能，+4 声望',
+        hint: '+35 奖金，-10 精力，+4 声望',
         narrative: '零拥堵、扫码零差错，午饭前稳稳把 35 新元现金奖金揣进口袋！',
       },
       steady_safe_pace: {
@@ -3367,7 +3369,7 @@ export const EVENTS_ZH: Record<
     choices: {
       airline_hotline_magic: {
         label: '火速打通航司专线抢到改签位，二十分钟内发好登机牌',
-        hint: '-8 精力，+40 奖励，+3 技能，+6 声望',
+        hint: '-8 精力，+40 奖励，+6 声望',
         narrative: '你硬生生完成了不可能的当天改签！总监发来 40 新元感谢红包并抄送 HR 表扬。',
       },
       escalate_travel_agency: {
@@ -3384,7 +3386,7 @@ export const EVENTS_ZH: Record<
     choices: {
       rapid_otter_graphic: {
         label: '二十分钟火速做出神梗海报，精准蹭上全岛热搜',
-        hint: '-8 精力，+45 奖金，+5 技能，+5 声望，+4 心情',
+        hint: '-8 精力，+45 奖金，+5 技能，+4 心情',
         narrative: '你的水獭梗图被三家本地新闻号转发！客户当场批了 45 新元创意奖金。',
       },
       focus_longterm_deck: {
@@ -3469,7 +3471,7 @@ export const EVENTS_ZH: Record<
     choices: {
       post_on_reddit_sg: {
         label: '厚着脸皮发去本地论坛和开发者群里自荐一波',
-        hint: '-6 精力，+5 咖啡打赏，+2 技能，+2 声望，+5 心情',
+        hint: '-6 精力，+5 咖啡打赏，+2 技能，+5 心情',
         narrative: '几位陌生玩家试玩后留言“哇这也太真实了吧”，还有一位热心网友顺手给你打赏了 5 新元咖啡钱！',
       },
       keep_polishing_for_joy: {
@@ -3493,11 +3495,6 @@ export const EVENTS_ZH: Record<
         label: '咬牙花 16 新元叫一辆溢价网约车直接回家',
         hint: '-16 现金，-2 精力，+2 压力',
         narrative: '短短一段路花掉 16 新元有点肉痛，但至少干干爽爽免去了四十分钟排队。',
-      },
-      tampines_ban_mian_wait: {
-        label: '躲进食阁花 7 新元吃碗热腾腾板面顺便避雨',
-        hint: '-7 现金，+4 精力，-3 压力',
-        narrative: '热汤配香脆江鱼仔，把一场暴雨延误变成了惬意的淡滨尼小憩。',
       },
       tampines_endure_bus_queue: {
         label: '一分不花，在闷热巴士队列里硬站四十分钟',
@@ -3581,6 +3578,101 @@ export const EVENTS_ZH: Record<
         label: '用枕头死死捂住耳朵，硬扛整晚震动的天花板',
         hint: '-10 精力，+9 压力，-5 心情',
         narrative: '每一句破音副歌都震得衣柜门嗡嗡作响，熬到半夜才勉强睡着。',
+      },
+    },
+  },
+  ev_meet_dr_wei_legend: {
+    title: '与狮城科技圈传奇人物的偶遇',
+    description:
+      '在滨海湾一处安静的咖啡馆，一位穿着素色 T 恤、神情温和的低调工程师在你桌旁停下脚步——正是曾主导两家东南亚独角兽核心架构的传奇人物韦博士。他温和一笑：“在新加坡难得遇见功底如此深厚的同行，介意一起喝杯意式浓缩吗？”',
+    choices: {
+      accept_dr_wei_espresso: {
+        label: '欣然赴约，就着意式浓缩畅聊深科技与架构心得',
+        hint: '+8 心情，-8 压力，+4 声望，解锁联系人：韦博士',
+        narrative: '一小时如白驹过隙。临别前韦博士递给你一张私人名片：“以后来滨海湾，随时直接发消息给我。”',
+      },
+      humble_handshake_dr_wei: {
+        label: '谦逊握手致意，互留联系方式约定改日再叙',
+        hint: '+5 心情，+2 声望，解锁联系人：韦博士',
+        narrative: '韦博士很欣赏你的沉稳气度，顺手把你加入了他的私人技术圈子。',
+      },
+    },
+  },
+  ev_stu_group_project_english: {
+    title: '小组课题展示：听天书般的“中式英语”现场',
+    description:
+      '大学计分小组展示前一天，你的中国队友交上了一堆机翻味十足的 PPT——彩排时一开口，全组同学面面相觑，根本没人听得懂他在讲什么！',
+    choices: {
+      stay_up_rewrite_slides: {
+        label: '熬夜通宵帮他重写英文 PPT 并逐句陪练演讲稿',
+        hint: '-12 精力，+8 压力，+2 技能',
+        narrative: '灌着冰咖啡硬熬到凌晨两点，总算把每页稿子改顺了——展示勉强过关，你却彻底累瘫。',
+      },
+      step_in_translate_live: {
+        label: '答辩环节机智救场，顺手帮教授把队友的意思重新转述一遍',
+        hint: '-6 精力，+6 压力，+2 声望',
+        narrative: '你的临场高情商转述保住了小组分数，但群里的微妙尴尬气氛持续了一整周。',
+      },
+      let_chaos_unfold: {
+        label: '懒得操心，让他直接照着原稿硬上台念完',
+        hint: '+10 压力，-5 声望，-5 心情',
+        narrative: '五分钟里教授全程眉头紧锁、教室鸦雀无声——最后小组作业分数惨遭重创。',
+      },
+    },
+  },
+  ev_christmas_colleague_invite: {
+    title: '本地基督徒同事的平安夜弥撒邀请',
+    description:
+      '乌节路亮起璀璨的圣诞灯饰，你的新加坡本地基督徒同事微笑着发出邀请：“今晚我们要去市区大教堂参加平安夜烛光弥撒，结束后顺便一起吃宵夜——要不要一起来感受一下氛围？”',
+    choices: {
+      attend_mass_and_gift: {
+        label: '参加平安夜弥撒，并买一盒 12 新元圣诞树根蛋糕带去宵夜分享',
+        hint: '-12 现金，-4 精力，-7 压力，+9 心情，+3 声望',
+        narrative: '唱诗班的和声在教堂穹顶回荡，散场后大家一起分食树根蛋糕，让你觉得狮城格外温暖。',
+      },
+      attend_candlelight_mass: {
+        label: '欣然同行，静静感受平安夜烛光礼拜与圣歌',
+        hint: '-4 精力，-6 压力，+7 心情，+1 声望',
+        narrative: '手捧微光蜡烛听着《平安夜》响彻大堂，忙碌的四十天里难得迎来片刻宁静。',
+      },
+      send_warm_greetings: {
+        label: '微笑送上圣诞祝福，今晚留在家好好休息',
+        hint: '+4 精力，+2 心情',
+        narrative: '同事给你发来灯火通明的教堂尖顶照片，你也在家度过了一个惬意放松的夜晚。',
+      },
+    },
+  },
+  ev_round_island_cycling_invite: {
+    title: '骑行达人同事的“环岛骑行”挑战邀请',
+    description:
+      '办公室里痴迷骑行的同事拍拍你的肩膀笑道：“这周末我们去刷新加坡大环岛路线——东海岸、樟宜、实里达、兀兰一路骑回滨海湾！一起来挑战啦！”',
+    choices: {
+      join_round_island_ride: {
+        label: '应战！一起挑战新加坡环岛骑行路线',
+        hint: '取决于健康状态（健康≥90 完赛赢丰厚奖励；＜90 半途抽筋退赛）',
+        narrative: '你跨上单车迎着晨风出发，迎接这场环绕狮城的耐力大考！',
+      },
+      refuse_cycling_invite: {
+        label: '婉拒邀请，周末留在家睡懒觉',
+        hint: '+12 压力，-8 心情，-6 声望',
+        narrative: '周一全办公室都在热聊环岛日出合照与趣事，你彻底插不上话，越想越懊恼。',
+      },
+    },
+  },
+  ev_singapore_marathon_invite: {
+    title: '同事的新加坡马拉松凌晨开跑邀请',
+    description:
+      '热爱跑马的同事拿着一张多出来的公司参赛名额冲你招手：“周日新加坡马拉松企业方阵还差一个人——凌晨四点半在 F1 维修大楼鸣枪起跑，一起来冲完赛奖牌吧！”',
+    choices: {
+      join_sg_marathon: {
+        label: '接下号码布！凌晨三点半起床出征新加坡马拉松',
+        hint: '取决于健康状态（健康≥90 顺利完赛赢丰厚奖励；＜90 湿热撞墙中途退赛）',
+        narrative: '你别好号码布站在夜色中的起跑线前，迎着狮城晨曦迈开脚步！',
+      },
+      refuse_sg_marathon: {
+        label: '拒绝凌晨三点半的闹钟，周日安稳睡到自然醒',
+        hint: '+10 压力，-7 心情，-5 声望',
+        narrative: '接下来一整周同事们都穿着完赛服晒奖牌聊配速，你在一旁听得满心懊恼。',
       },
     },
   },

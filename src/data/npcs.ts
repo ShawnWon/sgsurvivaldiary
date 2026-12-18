@@ -375,6 +375,38 @@ export const NPCS: NpcDef[] = [
       'Yu Xin shares her neat notes and treats you to warm milk tea (+12 Energy, -12 Stress, +8 Happiness, +4 Skills).',
     favorCooldownDays: 4,
   },
+  {
+    id: 'dr_wei',
+    name: 'Dr. Wei',
+    role: 'Legend of Singapore’s High-Tech Circle',
+    homeLocation: 'marina_bay',
+    hiddenUntilUnlocked: true,
+    personality:
+      'Understated, mild-mannered, and razor-sharp—a legendary principal engineer and systems architect who dresses simply, speaks softly, yet sees straight to the heart of every problem.',
+    background:
+      'Quietly architected the core infrastructure behind two Southeast Asian unicorns and now mentors Singapore’s rarest technical minds over coffee around Marina Bay and One-North.',
+    avatarEmoji: '🧠',
+    initialRelationship: 42,
+    quotes: {
+      low: [
+        '"True mastery never needs loud LinkedIn posts. Your craft speaks for itself."',
+        '"Singapore rewards reliability first—and rare technical depth above everything else."',
+      ],
+      mid: [
+        '"Let’s talk systems design over single-origin espresso—few people in town can keep up."',
+        '"Whenever you’re ready to build something of your own, my syndicate door is open."',
+      ],
+      high: [
+        '"You’ve earned a seat at the table that takes most people a decade in Singapore to reach."',
+        '"Here—a private advisory retainer from my portfolio founders. Well deserved."',
+      ],
+    },
+    favorTitle: 'Deep-Tech Advisory Retainer (+$220 Cash, +6 Rep)',
+    favorThreshold: 60,
+    favorDescription:
+      'Dr. Wei connects you with a high-stakes advisory review (+$220 cash, +6 Reputation, -6 Stress).',
+    favorCooldownDays: 6,
+  },
 ];
 
 export const NPCS_BY_ID: Record<string, NpcDef> = Object.fromEntries(NPCS.map((n) => [n.id, n]));

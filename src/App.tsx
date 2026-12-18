@@ -345,6 +345,21 @@ export default function App() {
     const { state: withNpcs, newlyUnlockedIds } = evaluateNpcUnlocks(nextState);
     const { state: withAch, newlyUnlocked } = evaluateAchievements(withNpcs, lang);
     let finalState = withAch;
+    if (
+      finalState.phase === 'playing' &&
+      !finalState.pendingEvent &&
+      finalState.stats.skills >= 99 &&
+      !finalState.npcs.dr_wei?.unlocked &&
+      !finalState.seenEventIds.includes('ev_meet_dr_wei_legend')
+    ) {
+      const drWeiEv = GAME_EVENTS.find((e) => e.id === 'ev_meet_dr_wei_legend');
+      if (drWeiEv) {
+        finalState = {
+          ...finalState,
+          pendingEvent: buildEventModal(finalState, drWeiEv, lang),
+        };
+      }
+    }
     if (finalState.phase === 'playing' && !finalState.pendingEvent) {
       const earlyFail = checkEarlyGameOver(finalState, lang);
       if (earlyFail) {
@@ -651,6 +666,37 @@ export default function App() {
     const logged = appendDiaryLog(res.state, 'money', res.message);
     commitState(logged);
     notify(res.message, 'ok');
+  };
+
+  const handleAttendClass = () => {
+    if (!gameState || gameState.characterId !== 'intl_student') return;
+    if (gameState.attendedClassToday) return;
+    if (gameState.timeRemaining < 3) {
+      playSfx('warning');
+      notify(lang === 'zh' ? '行动力不足（上课打卡需要 3 AP）。' : 'Not enough AP (Class Check-In requires 3 AP).', 'warn');
+      return;
+    }
+    playSfx('click');
+    const nextClasses = (gameState.studentClassesAttended ?? 0) + 1;
+    const updated: GameState = {
+      ...gameState,
+      timeRemaining: gameState.timeRemaining - 3,
+      studentClassesAttended: nextClasses,
+      attendedClassToday: true,
+      stats: {
+        ...gameState.stats,
+        skills: Math.min(100, gameState.stats.skills + 1),
+        energy: Math.max(0, gameState.stats.energy - 5),
+        stress: Math.min(100, gameState.stats.stress + 4),
+      },
+    };
+    const msg =
+      lang === 'zh'
+        ? `🎓 完成今日上课打卡（累计 ${nextClasses} 次）：-3 AP，+1 技能，-5 精力，+4 压力。`
+        : `🎓 Class checked in (${nextClasses} total): -3 AP, +1 Skills, -5 Energy, +4 Stress.`;
+    const logged = appendDiaryLog(updated, 'info', msg);
+    commitState(logged);
+    notify(msg, 'ok');
   };
 
   const handleWorkShift = () => {
@@ -1015,6 +1061,21 @@ export default function App() {
                   className="px-3 py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-bold shadow-sm transition cursor-pointer"
                 >
                   💼 {lang === 'zh' ? '上班打卡' : 'Check In Shift'}
+                </button>
+              ))}
+
+            {gameState.characterId === 'intl_student' &&
+              (gameState.attendedClassToday ? (
+                <span className="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800 border border-indigo-300 font-semibold">
+                  ✓ {lang === 'zh' ? '今日已上课' : 'Class Done'}
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleAttendClass}
+                  className="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-sm transition cursor-pointer"
+                >
+                  🎓 {lang === 'zh' ? '上课打卡 (-3 AP)' : 'Class Check-In (-3 AP)'}
                 </button>
               ))}
 

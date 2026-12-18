@@ -7,6 +7,7 @@ const IMAGE_CACHE = 'sg-survival-images-v1';
 const EVENT_IMAGE_IDS = [
   'ev_bugis_street_earbuds_haggle',
   'ev_chinatown_peoples_park_massage',
+  'ev_christmas_colleague_invite',
   'ev_cny_colleague_invite',
   'ev_deepavali_colleague_invite',
   'ev_donki_deli_clearance',
@@ -18,11 +19,15 @@ const EVENT_IMAGE_IDS = [
   'ev_jiahao_unexpected_friendship',
   'ev_loc_mustafa',
   'ev_marina_bay_casino_loss',
+  'ev_meet_chloe_bugis',
+  'ev_meet_dr_wei_legend',
   'ev_meet_yuxin_nus',
   'ev_orchard_skincare_ambush',
   'ev_rail_corridor_hike',
+  'ev_round_island_cycling_invite',
   'ev_sg_enabling_village_volunteer',
   'ev_shared_condo_pool_bbq',
+  'ev_singapore_marathon_invite',
   'in_cert_voucher',
   'in_deepavali_tiffin',
 ];

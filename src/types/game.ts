@@ -535,6 +535,8 @@ export interface GameState {
   rejectedJobCooldowns: Record<string, number>; // jobId -> day until can reapply
   sideGigsDoneToday: number;
   studentHoursWorkedThisCycle: number; // 5-day rolling/cycle cap for Student Pass compliance
+  studentClassesAttended?: number;
+  attendedClassToday?: boolean;
 
   npcs: Record<string, NpcState>;
   actionsDoneToday: string[];

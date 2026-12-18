@@ -65,7 +65,7 @@ export function restInRoom(
   }
   const housing = getHousingLocalized(state.housingId, lang);
   const energyGain = 22 + Math.floor(housing.nightlyEnergyBonus * 0.5);
-  const stressDrop = 10 + (housing.nightlyStressDelta < 0 ? 4 : 0);
+  const stressDrop = 6 + (housing.nightlyStressDelta < 0 ? 2 : 0);
 
   return {
     state: {
@@ -74,7 +74,6 @@ export function restInRoom(
       stats: applyStatsDelta(state.stats, {
         energy: energyGain,
         stress: -stressDrop,
-        happiness: 4,
       }),
     },
     ok: true,
