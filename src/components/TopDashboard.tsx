@@ -1,9 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { calculateNetWorth } from '../engine/economyEngine';
-import { getCharLocalized, getLocationLocalized } from '../i18n/localize';
+import { getMaxStorageCapacity, getUsedStorage } from '../engine/inventoryEngine';
+import { getCharLocalized, getJobLocalized, getLocationLocalized } from '../i18n/localize';
 import { UI_STRINGS, type Language } from '../i18n/ui';
 import type { GameState } from '../types/game';
 import {
+  Briefcase,
   ChevronDown,
   Clock,
   Heart,
@@ -19,6 +21,8 @@ import {
   Volume2,
   VolumeX,
   HelpCircle,
+  ShoppingBag,
+  Users,
 } from 'lucide-react';
 
 const BUY_ME_A_COFFEE_URL =
@@ -36,6 +40,11 @@ interface TopDashboardProps {
   onToggleSound: () => void;
   onOpenMap: () => void;
   onOpenBank: () => void;
+  onOpenSocial: () => void;
+  onOpenMarket: () => void;
+  onOpenEmployment: () => void;
+  onWorkShift: () => void;
+  onAttendClass?: () => void;
   actionBar?: React.ReactNode;
   guideStep?: 0 | 1 | 2 | 3 | 4 | 5 | null;
   onChangeGuideStep?: (step: 0 | 1 | 2 | 3 | 4 | 5 | null) => void;
@@ -54,6 +63,11 @@ export const TopDashboard: React.FC<TopDashboardProps> = ({
   onToggleSound,
   onOpenMap,
   onOpenBank,
+  onOpenSocial,
+  onOpenMarket,
+  onOpenEmployment,
+  onWorkShift,
+  onAttendClass,
   actionBar,
   guideStep = null,
   onChangeGuideStep,
@@ -84,6 +98,10 @@ export const TopDashboard: React.FC<TopDashboardProps> = ({
   const netWorth = calculateNetWorth(state);
   const loc = getLocationLocalized(state.currentLocation, lang);
   const char = getCharLocalized(state.characterId, lang);
+  const currentJob = state.activeJob ? getJobLocalized(state.activeJob.jobId, lang) : null;
+  const usedStorage = getUsedStorage(state);
+  const maxStorage = getMaxStorageCapacity(state);
+  const unlockedContacts = Object.values(state.npcs).filter((n) => n.unlocked !== false).length;
 
   const healthState =
     state.stats.health >= 70
@@ -346,8 +364,8 @@ export const TopDashboard: React.FC<TopDashboardProps> = ({
         </div>
       )}
 
-      {/* Main Metrics Grid */}
-      <div className="p-3 sm:p-4 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5 items-stretch bg-white">
+      {/* Main Metrics & Quick-Hub Grid (2 rows x 5 cards on desktop) */}
+      <div className="p-3 sm:p-4 grid grid-cols-2 sm:grid-cols-5 gap-2.5 items-stretch bg-white">
         {/* Day & Time */}
         <div
           className={`relative win-panel-inset px-3 py-2 flex flex-col justify-between transition ${
@@ -430,18 +448,7 @@ export const TopDashboard: React.FC<TopDashboardProps> = ({
           </div>
         </button>
 
-        {/* Cash */}
-        <div className="win-panel-inset px-3 py-2 flex flex-col justify-between">
-          <div className="text-[11px] font-medium text-slate-500">{t.cashOnHand}</div>
-          <div className="font-mono-num font-bold text-sm text-emerald-600 mt-0.5">
-            ${state.cash.toLocaleString()}
-          </div>
-          <div className="text-[11px] font-mono-num text-slate-500">
-            {t.bankLabel} ${state.bankSavings.toLocaleString()}
-          </div>
-        </div>
-
-        {/* Debt & Net Worth — clickable shortcut to Bank & Debt */}
+        {/* Cash, Bank & Debt — combined clickable shortcut to Bank & Debt */}
         <button
           type="button"
           onClick={onOpenBank}
@@ -471,23 +478,28 @@ export const TopDashboard: React.FC<TopDashboardProps> = ({
             </span>
           )}
           <div className="text-[11px] font-medium text-slate-500 flex items-center justify-between w-full">
-            <span>{t.debtNetWorth}</span>
+            <span>{lang === 'zh' ? '现金与债务' : 'Cash & Debt'}</span>
             <span className="text-[10px] font-semibold text-rose-600 shrink-0">
               {lang === 'zh' ? '银行 →' : 'Bank →'}
             </span>
           </div>
-          <div className="font-mono-num font-bold text-sm text-rose-600 mt-0.5">
-            -${state.debt.toLocaleString()}
+          <div className="flex items-baseline justify-between gap-1 mt-0.5 w-full">
+            <span className="font-mono-num font-bold text-sm text-emerald-600">
+              ${state.cash.toLocaleString()}
+            </span>
+            <span className="font-mono-num font-bold text-xs text-rose-600">
+              -${state.debt.toLocaleString()}
+            </span>
           </div>
-          <div
-            className={`text-[11px] font-mono-num font-semibold ${
-              netWorth >= 0 ? 'text-emerald-600' : 'text-rose-600'
-            }`}
-          >
-            {t.netLabel}{' '}
-            {netWorth >= 0
-              ? `$${netWorth.toLocaleString()}`
-              : `-$${Math.abs(netWorth).toLocaleString()}`}
+          <div className="text-[11px] font-mono-num flex items-center justify-between w-full gap-1">
+            <span className="text-slate-500 truncate">
+              {t.bankLabel} ${state.bankSavings.toLocaleString()}
+            </span>
+            <span className={`font-semibold shrink-0 ${netWorth >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
+              {netWorth >= 0
+                ? `$${netWorth.toLocaleString()}`
+                : `-$${Math.abs(netWorth).toLocaleString()}`}
+            </span>
           </div>
         </button>
 
@@ -575,6 +587,129 @@ export const TopDashboard: React.FC<TopDashboardProps> = ({
             {t.skillsShort} {state.stats.skills} · {t.repShort} {state.stats.reputation}
           </div>
         </div>
+
+        {/* Work / Side Gig & Duty Check-In Card */}
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={onOpenEmployment}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              onOpenEmployment();
+            }
+          }}
+          title={lang === 'zh' ? '点击前往工作与兼职零工' : 'Click to open Work & Side Gigs'}
+          className="win-panel-inset px-3 py-2 flex flex-col justify-between text-left hover:border-teal-400 hover:bg-teal-50/40 transition cursor-pointer group"
+        >
+          <div className="text-[11px] font-medium text-slate-500 flex items-center justify-between w-full">
+            <span className="flex items-center gap-1">
+              <Briefcase className="w-3.5 h-3.5 text-teal-600" />
+              <span>{lang === 'zh' ? '工作与零工' : 'Work & Gigs'}</span>
+            </span>
+            <span className="text-[10px] font-semibold text-teal-700 shrink-0">
+              {lang === 'zh' ? '职场 →' : 'Jobs →'}
+            </span>
+          </div>
+          <div className="font-bold text-xs text-slate-900 truncate mt-0.5">
+            {currentJob ? (
+              currentJob.title
+            ) : (
+              <span className="text-amber-700">{t.footerNoJob}</span>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-1 mt-1">
+            {state.activeJob && currentJob && (
+              state.activeJob.workedToday ? (
+                <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-300 font-semibold">
+                  ✓ {lang === 'zh' ? '已打卡' : 'Done'}
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onWorkShift();
+                  }}
+                  className="text-[10px] px-2 py-0.5 rounded bg-teal-600 hover:bg-teal-700 text-white font-bold cursor-pointer transition"
+                >
+                  {lang === 'zh' ? '上班打卡' : 'Check In'}
+                </button>
+              )
+            )}
+            {state.characterId === 'intl_student' && onAttendClass && (
+              state.attendedClassToday ? (
+                <span className="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 border border-indigo-300 font-semibold">
+                  ✓ {lang === 'zh' ? '已上课' : 'Class'}
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onAttendClass();
+                  }}
+                  className="text-[10px] px-2 py-0.5 rounded bg-indigo-600 hover:bg-indigo-700 text-white font-bold cursor-pointer transition"
+                >
+                  🎓 {lang === 'zh' ? '上课' : 'Class'}
+                </button>
+              )
+            )}
+            {!state.activeJob && state.characterId !== 'intl_student' && (
+              <span className="text-[10px] text-slate-500">
+                {lang === 'zh' ? '求职 / 接零工' : 'Apply / Side Gigs'}
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* Market Buy/Sell Card */}
+        <button
+          type="button"
+          onClick={onOpenMarket}
+          title={lang === 'zh' ? '点击前往市集买卖商品' : 'Click to open Market Buy & Sell'}
+          className="win-panel-inset px-3 py-2 flex flex-col justify-between text-left hover:border-amber-400 hover:bg-amber-50/40 focus:outline-none focus:ring-2 focus:ring-amber-500/30 transition cursor-pointer group"
+        >
+          <div className="text-[11px] font-medium text-slate-500 flex items-center justify-between w-full">
+            <span className="flex items-center gap-1">
+              <ShoppingBag className="w-3.5 h-3.5 text-amber-600" />
+              <span>{lang === 'zh' ? '市集买卖' : 'Market'}</span>
+            </span>
+            <span className="text-[10px] font-semibold text-amber-700 shrink-0">
+              {lang === 'zh' ? '交易 →' : 'Trade →'}
+            </span>
+          </div>
+          <div className="font-bold text-sm text-slate-900 group-hover:text-amber-800 mt-0.5">
+            {lang === 'zh' ? '低买高卖' : 'Buy & Sell'}
+          </div>
+          <div className="text-[11px] font-mono-num text-slate-500">
+            {lang === 'zh' ? '背包' : 'Bag'} {usedStorage}/{maxStorage}
+          </div>
+        </button>
+
+        {/* Social Contacts Card */}
+        <button
+          type="button"
+          onClick={onOpenSocial}
+          title={lang === 'zh' ? '点击前往社交与人脉' : 'Click to open Social & Contacts'}
+          className="win-panel-inset px-3 py-2 flex flex-col justify-between text-left hover:border-sky-400 hover:bg-sky-50/40 focus:outline-none focus:ring-2 focus:ring-sky-500/30 transition cursor-pointer group"
+        >
+          <div className="text-[11px] font-medium text-slate-500 flex items-center justify-between w-full">
+            <span className="flex items-center gap-1">
+              <Users className="w-3.5 h-3.5 text-sky-600" />
+              <span>{lang === 'zh' ? '社交人脉' : 'Social'}</span>
+            </span>
+            <span className="text-[10px] font-semibold text-sky-700 shrink-0">
+              {lang === 'zh' ? '叙旧 →' : 'Meet →'}
+            </span>
+          </div>
+          <div className="font-bold text-sm text-slate-900 group-hover:text-sky-800 mt-0.5">
+            {lang === 'zh' ? `${unlockedContacts} 位联系人` : `${unlockedContacts} Contacts`}
+          </div>
+          <div className="text-[11px] text-slate-500 truncate w-full">
+            {lang === 'zh' ? '喝咖啡 · 请帮忙' : 'Coffee · Favors'}
+          </div>
+        </button>
 
         {/* End Day CTA */}
         <button

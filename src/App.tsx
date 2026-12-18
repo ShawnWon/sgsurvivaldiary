@@ -84,7 +84,7 @@ import {
 import { GAME_EVENTS } from './data/events';
 import { LOCATIONS } from './data/locations';
 import { NPCS } from './data/npcs';
-import { getHousingLocalized, getJobLocalized, getLocationLocalized, getNpcLocalized } from './i18n/localize';
+import { getHousingLocalized, getJobLocalized, getLifestyleLocalized, getLocationLocalized, getNpcLocalized } from './i18n/localize';
 import {
   detectSystemLanguage,
   getSavedLanguage,
@@ -348,7 +348,10 @@ export default function App() {
     if (
       finalState.phase === 'playing' &&
       !finalState.pendingEvent &&
-      finalState.stats.skills >= 99 &&
+      finalState.stats.skills > 95 &&
+      finalState.stats.reputation > 95 &&
+      (finalState.activeJob?.jobId === 'job_software_dev' ||
+        finalState.activeJob?.jobId === 'job_it_support') &&
       !finalState.npcs.dr_wei?.unlocked &&
       !finalState.seenEventIds.includes('ev_meet_dr_wei_legend')
     ) {
@@ -934,6 +937,9 @@ export default function App() {
 
   const nightlyExpenses = getDailyExpensesBreakdown(gameState);
   const currentHousing = getHousingLocalized(gameState.housingId, lang);
+  const lifestyleLoc = getLifestyleLocalized(lang);
+  const currentMeal = lifestyleLoc.meal[gameState.lifestyle.meal];
+  const currentTransport = lifestyleLoc.transport[gameState.lifestyle.transport];
   const currentJob = gameState.activeJob ? getJobLocalized(gameState.activeJob.jobId, lang) : null;
   const usedStorage = getUsedStorage(gameState);
   const maxStorage = getMaxStorageCapacity(gameState);
@@ -962,6 +968,20 @@ export default function App() {
             playSfx('click');
             setActiveTab('bank');
           }}
+          onOpenSocial={() => {
+            playSfx('click');
+            setActiveTab('social');
+          }}
+          onOpenMarket={() => {
+            playSfx('click');
+            setActiveTab('market');
+          }}
+          onOpenEmployment={() => {
+            playSfx('click');
+            setActiveTab('employment');
+          }}
+          onWorkShift={handleWorkShift}
+          onAttendClass={handleAttendClass}
           guideStep={mainGuideStep}
           onChangeGuideStep={setMainGuideStep}
           onDevJumpDay40={
@@ -1028,56 +1048,43 @@ export default function App() {
         {/* Compact Status Strip Directly Below Header */}
         <section className="win-panel px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 text-xs">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="win-panel-inset px-2.5 py-1 font-semibold text-slate-900">
+            <button
+              type="button"
+              onClick={() => {
+                playSfx('click');
+                setActiveTab('housing');
+              }}
+              className="win-panel-inset px-2.5 py-1 font-semibold text-slate-900 hover:border-rose-400 transition cursor-pointer"
+            >
               🏠 {currentHousing.name}{' '}
               <span className="font-mono-num text-[11px] text-slate-500">
                 ({usedStorage}/{maxStorage})
               </span>
-            </span>
+            </button>
 
             <button
               type="button"
               onClick={() => {
                 playSfx('click');
-                setActiveTab('employment');
+                setActiveTab('housing');
               }}
-              className={`win-panel-inset px-2.5 py-1 font-semibold hover:border-teal-400 transition cursor-pointer ${
-                currentJob ? 'text-teal-700' : 'text-amber-700'
-              }`}
+              title={lang === 'zh' ? '点击调整每日餐饮' : 'Click to change daily meal tier'}
+              className="win-panel-inset px-2.5 py-1 font-semibold text-slate-800 hover:border-amber-400 transition cursor-pointer"
             >
-              💼 {currentJob ? currentJob.title : t.footerNoJob}
+              🍜 {currentMeal.label}
             </button>
 
-            {gameState.activeJob &&
-              currentJob &&
-              (gameState.activeJob.workedToday ? (
-                <span className="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-300 font-semibold">
-                  ✓ {lang === 'zh' ? '今日已打卡' : 'Checked In'}
-                </span>
-              ) : (
-                <button
-                  type="button"
-                  onClick={handleWorkShift}
-                  className="px-3 py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-bold shadow-sm transition cursor-pointer"
-                >
-                  💼 {lang === 'zh' ? '上班打卡' : 'Check In Shift'}
-                </button>
-              ))}
-
-            {gameState.characterId === 'intl_student' &&
-              (gameState.attendedClassToday ? (
-                <span className="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800 border border-indigo-300 font-semibold">
-                  ✓ {lang === 'zh' ? '今日已上课' : 'Class Done'}
-                </span>
-              ) : (
-                <button
-                  type="button"
-                  onClick={handleAttendClass}
-                  className="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-sm transition cursor-pointer"
-                >
-                  🎓 {lang === 'zh' ? '上课打卡 (-3 AP)' : 'Class Check-In (-3 AP)'}
-                </button>
-              ))}
+            <button
+              type="button"
+              onClick={() => {
+                playSfx('click');
+                setActiveTab('housing');
+              }}
+              title={lang === 'zh' ? '点击调整日常通勤方式' : 'Click to change daily commute mode'}
+              className="win-panel-inset px-2.5 py-1 font-semibold text-slate-800 hover:border-sky-400 transition cursor-pointer"
+            >
+              {gameState.lifestyle.transport === 'grab_taxi' ? '🚕' : '🚇'} {currentTransport.label}
+            </button>
 
             <span className="win-panel-inset px-2.5 py-1 font-mono-num font-bold text-rose-600">
               -${nightlyExpenses.total}

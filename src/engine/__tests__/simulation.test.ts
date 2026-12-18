@@ -1272,12 +1272,12 @@ describe('Singapore Survival Diaries Engines', () => {
       expect(res.state.activeJob?.consecutiveShifts).toBe(day);
     }
 
-    // Day 6 shift with skills >= 65 -> consecutive 6 triggers ev_jiahao_unexpected_friendship
+    // Day 6 shift with skills > 80 -> consecutive 6 triggers ev_jiahao_unexpected_friendship
     state = {
       ...res.state,
       day: 6,
       timeRemaining: 12,
-      stats: { ...res.state.stats, energy: 100, skills: 70 },
+      stats: { ...res.state.stats, energy: 100, skills: 85 },
       activeJob: { ...res.state.activeJob!, workedToday: false },
     };
     res = workJobShift(state, 'en', rng);

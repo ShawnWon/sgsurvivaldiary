@@ -592,7 +592,7 @@ export function workJobShift(
   if (
     state.activeJob.jobId === 'job_software_dev' &&
     nextConsecutiveShifts >= 6 &&
-    nextState.stats.skills >= 65 &&
+    nextState.stats.skills > 80 &&
     state.npcs.jiahao &&
     !state.npcs.jiahao.unlocked &&
     !nextState.pendingEvent
