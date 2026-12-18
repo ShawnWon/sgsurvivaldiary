@@ -3542,23 +3542,6 @@ export const EVENTS_ZH: Record<
       },
     },
   },
-  ev_void_deck_funeral: {
-    title: '组屋底层的庄重丧礼',
-    description:
-      '傍晚回到组屋楼下，底层已拉起素白布幔、挂起灯笼并摆满花圈——同栋一位老街坊安详离世，轻柔的诵经声随晚风缓缓飘起。',
-    choices: {
-      pay_respects_baijin: {
-        label: '下楼鞠躬致意，随上一份 10 新元帛金表达邻里心意',
-        hint: '-10 现金，-3 压力，+3 心情，+2 声望',
-        narrative: '家属感激地点头致谢，递给你一条红线和一包瓜子。这一刻你真切感受到新加坡邻里间质朴的人情味。',
-      },
-      quiet_pause_upstairs: {
-        label: '在房里调低音量保持安静，顺手给远方家人发条问候',
-        hint: '-2 精力，-2 压力，+2 心情',
-        narrative: '你安静地给亲人发了条消息，心里默默提醒自己珍惜每一个平凡的日子。',
-      },
-    },
-  },
   ev_neighbour_karaoke_disco: {
     title: '邻居熊孩子的深夜卡拉 OK 蹦迪派对',
     description:

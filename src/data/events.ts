@@ -6341,44 +6341,6 @@ export const GAME_EVENTS: GameEventDef[] = [
     ],
   },
   {
-    id: 'ev_void_deck_funeral',
-    title: 'Quiet Wake at the HDB Void Deck',
-    category: 'Social',
-    requireHousing: ['small_hdb', 'furnished_hdb'],
-    triggerOnce: true,
-    description:
-      'Returning to your HDB block in the evening, you see white canvas curtains, warm paper lanterns, and rows of floral wreaths at the void deck—a longtime neighbourhood elder has passed away, and gentle chanting drifts upward.',
-    weight: 7,
-    choices: [
-      {
-        id: 'pay_respects_baijin',
-        label: 'Bow respectfully and offer a modest $10 white envelope (bai jin)',
-        hint: '-$10 cash, -3 Stress, +3 Happiness, +2 Reputation',
-        requireCash: 10,
-        resolve: () => ({
-          narrative:
-            'The family thanks you warmly and hands you a red thread and melon seeds. Moments like this show how close-knit Singapore’s HDB heartlands truly are.',
-          cashDelta: -10,
-          stressDelta: -3,
-          happinessDelta: 3,
-          reputationDelta: 2,
-        }),
-      },
-      {
-        id: 'quiet_pause_upstairs',
-        label: 'Keep your room quiet out of respect and text your own family',
-        hint: '-2 Energy, -2 Stress, +2 Happiness',
-        resolve: () => ({
-          narrative:
-            'You lower your volume and send a warm message to your loved ones—reminded not to take ordinary days for granted.',
-          energyDelta: -2,
-          stressDelta: -2,
-          happinessDelta: 2,
-        }),
-      },
-    ],
-  },
-  {
     id: 'ev_neighbour_karaoke_disco',
     title: 'Neighbour’s 10:30 PM Karaoke Disco Party',
     category: 'Housing',
