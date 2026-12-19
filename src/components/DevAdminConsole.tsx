@@ -334,10 +334,21 @@ export function DevAdminConsole({
             type="text"
             placeholder="Filter events by id or title..."
             value={eventFilter}
-            onChange={(e) => setEventFilter(e.target.value)}
+            onChange={(e) => {
+              const val = e.target.value;
+              setEventFilter(val);
+              const q = val.toLowerCase().trim();
+              const firstMatch = GAME_EVENTS.find(
+                (ev) =>
+                  !q ||
+                  ev.id.toLowerCase().includes(q) ||
+                  ev.title.toLowerCase().includes(q)
+              );
+              if (firstMatch) setSelectedEventId(firstMatch.id);
+            }}
             className="w-full mb-1.5 bg-slate-900 text-slate-100 rounded px-2 py-1 border border-slate-700 focus:outline-none focus:border-amber-400"
           />
-          <div className="flex gap-1.5">
+          <div className="flex gap-1.5 mb-1.5">
             <select
               value={selectedEventId}
               onChange={(e) => setSelectedEventId(e.target.value)}
@@ -355,6 +366,32 @@ export function DevAdminConsole({
               className="px-2.5 py-1 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold cursor-pointer shrink-0"
             >
               Fire
+            </button>
+          </div>
+          <div className="flex gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                if (filteredEvents.length === 0) return;
+                const pick = filteredEvents[Math.floor(Math.random() * filteredEvents.length)];
+                setSelectedEventId(pick.id);
+                triggerEvent(pick.id);
+              }}
+              className="flex-1 px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 cursor-pointer"
+            >
+              Random ({filteredEvents.length})
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                onUpdateState((prev) => ({
+                  ...prev,
+                  seenEventIds: [],
+                }))
+              }
+              className="flex-1 px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-rose-300 border border-slate-700 cursor-pointer"
+            >
+              Clear Seen ({gameState.seenEventIds.length})
             </button>
           </div>
         </div>
