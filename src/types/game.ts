@@ -308,6 +308,7 @@ export interface NpcState {
 
 export interface EventOutcome {
   narrative: string;
+  narrativeZh?: string;
   cashDelta?: number;
   bankDelta?: number;
   debtDelta?: number;
@@ -340,8 +341,9 @@ export interface EventChoice {
   id: string;
   label: string;
   hint: string;
-  /** Optional minimum cash or stat check */
+  /** Optional minimum cash, storage, or stat check */
   requireCash?: number;
+  requireStorage?: number;
   requireStat?: { key: keyof PlayerStats; min: number };
   resolve: (ctx: {
     day: number;

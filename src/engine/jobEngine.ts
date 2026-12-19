@@ -5,7 +5,7 @@ import { LOCATIONS } from '../data/locations';
 import { getCharLocalized, getJobLocalized, getSideGigLocalized } from '../i18n/localize';
 import type { Language } from '../i18n/ui';
 import type { EndingResult, GameState, InterviewModalState, JobDef } from '../types/game';
-import { applyStatsDelta, getEffectiveReputation } from './characterEngine';
+import { applyStatsDelta, getEffectiveReputation, getStatCaps } from './characterEngine';
 import { calculateNetWorth, type RngFn } from './economyEngine';
 import { buildEventModal } from './eventEngine';
 
@@ -212,7 +212,7 @@ export function startJobInterview(
     state: {
       ...state,
       timeRemaining: state.timeRemaining - 2,
-      stats: applyStatsDelta(state.stats, { energy: -10, stress: 5 }),
+      stats: applyStatsDelta(state.stats, { energy: -10, stress: 5 }, getStatCaps(state)),
       pendingInterview: modal,
     },
     ok: true,
@@ -269,7 +269,7 @@ export function resolveInterviewAnswer(
       ...state.rejectedJobCooldowns,
       [job.id]: state.day + 2,
     },
-    stats: applyStatsDelta(state.stats, { happiness: -6, stress: 6 }),
+    stats: applyStatsDelta(state.stats, { happiness: -6, stress: 6 }, getStatCaps(state)),
     pendingInterview: {
       ...modal,
       stage: 'result',
@@ -312,7 +312,7 @@ export function finalizeInterviewOffer(
     } else if (rng() < 0.25) {
       return {
         ...state,
-        stats: applyStatsDelta(state.stats, { happiness: -8, stress: 8 }),
+        stats: applyStatsDelta(state.stats, { happiness: -8, stress: 8 }, getStatCaps(state)),
         pendingInterview: {
           ...modal,
           stage: 'result',
@@ -351,7 +351,7 @@ export function finalizeInterviewOffer(
       missedShiftsStreak: 0,
       missedShiftsTotal: 0,
     },
-    stats: applyStatsDelta(state.stats, { happiness: 10, reputation: 4, stress: -6 }),
+    stats: applyStatsDelta(state.stats, { happiness: 10, reputation: 4, stress: -6 }, getStatCaps(state)),
     pendingInterview: {
       ...modal,
       stage: 'result',
@@ -571,13 +571,17 @@ export function workJobShift(
       performanceScore: Math.min(100, state.activeJob.performanceScore + 4),
       pendingDelayedPay: state.activeJob.pendingDelayedPay + pendingAdded,
     },
-    stats: applyStatsDelta(state.stats, {
-      energy: -job.energyCost,
-      stress: job.stressGain,
-      skills: job.skillGainPerShift,
-      reputation: job.repGainPerShift,
-      happiness: promoMsg ? 12 : -2,
-    }),
+    stats: applyStatsDelta(
+      state.stats,
+      {
+        energy: -job.energyCost,
+        stress: job.stressGain,
+        skills: job.skillGainPerShift,
+        reputation: job.repGainPerShift,
+        happiness: promoMsg ? 12 : -2,
+      },
+      getStatCaps(state)
+    ),
     todayLedger: {
       ...state.todayLedger,
       incomeWork: state.todayLedger.incomeWork + cashPaidNow,
@@ -631,7 +635,7 @@ export function quitCurrentJob(state: GameState): GameState {
   return {
     ...state,
     activeJob: null,
-    stats: applyStatsDelta(state.stats, { stress: -8 }),
+    stats: applyStatsDelta(state.stats, { stress: -8 }, getStatCaps(state)),
   };
 }
 
@@ -697,12 +701,16 @@ export function performSideGig(
       cash: state.cash + pay,
       timeRemaining: state.timeRemaining - gig.timeCost,
       sideGigsDoneToday: state.sideGigsDoneToday + 1,
-      stats: applyStatsDelta(state.stats, {
-        energy: -gig.energyCost,
-        stress: gig.stressGain,
-        skills: gig.skillGain,
-        reputation: gig.repGain,
-      }),
+      stats: applyStatsDelta(
+        state.stats,
+        {
+          energy: -gig.energyCost,
+          stress: gig.stressGain,
+          skills: gig.skillGain,
+          reputation: gig.repGain,
+        },
+        getStatCaps(state)
+      ),
       todayLedger: {
         ...state.todayLedger,
         incomeWork: state.todayLedger.incomeWork + pay,

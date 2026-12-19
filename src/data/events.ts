@@ -225,6 +225,7 @@ export const GAME_EVENTS: GameEventDef[] = [
             return {
               narrative:
                 'You counter at $78 firm, attach crisp photos, and another buyer snaps it up within an hour!',
+              narrativeZh: '你果断还价 $78 一口价并补上高清实拍图，不到一小时就被另一位爽快买家秒拍带走！',
               cashDelta: 75,
               skillsDelta: 2,
               happinessDelta: 5,
@@ -233,6 +234,7 @@ export const GAME_EVENTS: GameEventDef[] = [
           return {
             narrative:
               'You go back and forth for 20 messages before they ghost you. At least you learned negotiation patience.',
+            narrativeZh: '你和对方来回拉扯了二十条消息，结果对方直接已读不回。好歹练出了几分砍价耐心。',
             stressDelta: 4,
             skillsDelta: 2,
           };
@@ -731,6 +733,7 @@ export const GAME_EVENTS: GameEventDef[] = [
             return {
               narrative:
                 'Your manager checks your metrics and nods: "Fair point—we’ll bump your daily rate by 10% starting today!"',
+              narrativeZh: '主管看完你的业绩数据点点头：“有理有据——从今天起给你涨薪 10%！”',
               raiseSalaryPct: 10,
               happinessDelta: 10,
               reputationDelta: 4,
@@ -739,6 +742,7 @@ export const GAME_EVENTS: GameEventDef[] = [
           return {
             narrative:
               'Manager smiles awkwardly: "Let’s hit a few more milestones first, okay?" Still, they appreciate the initiative.',
+            narrativeZh: '主管略显尴尬地笑笑：“我们先再冲几个里程碑好吗？”不过对方依然认可你的进取心。',
             reputationDelta: 1,
             stressDelta: 4,
           };
@@ -3852,6 +3856,7 @@ export const GAME_EVENTS: GameEventDef[] = [
             const win = Math.round(cash * 0.1);
             return {
               narrative: `🎲 Lucky streak! You cash out $${win} ahead (+10% cash in hand) before the dealer heats up.`,
+              narrativeZh: `🎲 手气不错！见好就收，净赢 $${win}（手头现金 +10%）全身而退。`,
               cashDelta: win,
               stressDelta: -4,
               happinessDelta: 6,
@@ -3861,6 +3866,7 @@ export const GAME_EVENTS: GameEventDef[] = [
             const loss = Math.round(cash * 0.1);
             return {
               narrative: `🎲 Cold table: You step back $${loss} lighter (-10% cash in hand). Could have been worse.`,
+              narrativeZh: `🎲 牌桌偏冷：小输 $${loss}（手头现金 -10%）后及时抽身，幸好没上头。`,
               cashDelta: -loss,
               stressDelta: 5,
               happinessDelta: -4,
@@ -3870,6 +3876,7 @@ export const GAME_EVENTS: GameEventDef[] = [
             const loss = Math.round(cash * 0.5);
             return {
               narrative: `🎲 Brutal tilt! Chasing your losses at roulette costs you $${loss}—half your cash in hand vanishes.`,
+              narrativeZh: `🎲 彻底上头！在轮盘桌一路追损，瞬间亏掉 $${loss}——手头一半现金打了水漂。`,
               cashDelta: -loss,
               stressDelta: 12,
               happinessDelta: -9,
@@ -3880,6 +3887,10 @@ export const GAME_EVENTS: GameEventDef[] = [
               cash > 0
                 ? `🎰 JACKPOT! Against 1% odds you hit a massive run and double your wallet (+$${cash} cash)!`
                 : '🎰 You hit a lucky streak on free promo chips, though with $0 cash on hand there was nothing to double.',
+            narrativeZh:
+              cash > 0
+                ? `🎰 超级大奖！撞上 1% 的逆天手气，手头现金直接翻倍（+$${cash}）！`
+                : '🎰 免费体验筹码连赢几把，可惜手头现金是 $0，没能翻倍变现。',
             cashDelta: cash,
             stressDelta: -12,
             happinessDelta: 18,
@@ -4071,6 +4082,7 @@ export const GAME_EVENTS: GameEventDef[] = [
             return {
               narrative:
                 'Surprisingly crisp bass and zero static—you actually scored a Bugis Street miracle for $18!',
+              narrativeZh: '低音居然意外地浑厚清晰、毫无杂音——$18 在武吉士街捡到宝了！',
               cashDelta: -18,
               happinessDelta: 8,
               stressDelta: -4,
@@ -4079,6 +4091,7 @@ export const GAME_EVENTS: GameEventDef[] = [
           return {
             narrative:
               'The left earbud dies two MRT stops later while the right one announces "Bloo-toos connected" at max volume.',
+            narrativeZh: '地铁才坐两站左耳就彻底没声了，右耳还以最大音量循环播报“蓝牙已连接”……',
             cashDelta: -18,
             stressDelta: 6,
             happinessDelta: -4,
@@ -4206,12 +4219,14 @@ export const GAME_EVENTS: GameEventDef[] = [
           if (dailyPay >= 220) {
             return {
               narrative: `Your $${dailyPay}/day pay clears MOM’s new $220/day EP threshold! Your Employment Pass status remains completely intact.`,
+              narrativeZh: `你目前 $${dailyPay}/天 的薪资顺利达到人力部 $220/天 的新 EP 门槛，就业准证资格稳稳保住！`,
               happinessDelta: 6,
               reputationDelta: 4,
             };
           }
           return {
             narrative: `At $${dailyPay}/day, your current pay falls short of MOM’s new $220/day EP floor. Your pass falls back to S Pass and EP-only roles are locked until you qualify again.`,
+            narrativeZh: `你目前 $${dailyPay}/天 的薪资未达到人力部 $220/天 的新 EP 门槛，准证被降级为 S 准证，EP 专属岗位暂时锁定。`,
             demoteToSp: true,
             stressDelta: 12,
             happinessDelta: -10,
@@ -6407,6 +6422,8 @@ export const GAME_EVENTS: GameEventDef[] = [
             return {
               narrative:
                 'Dr. Wei’s eyes light up with quiet respect. One remark turns into a deep 40-minute architecture chat—his sharp feedback expands your technical ceiling (+20 Skill Cap & +2 Skills) and he connects you to a quick $220 advisory review.',
+              narrativeZh:
+                '韦博士眼中闪过由衷的赏识！一句交流化作四十分钟深度架构对谈——他一针见血的指点打破了你的技术天花板（+20 技能上限，+2 技能），还顺手引荐了一笔 $220 的架构顾问费。',
               cashDelta: 220,
               skillsCapDelta: 20,
               skillsDelta: 2,
@@ -6417,6 +6434,8 @@ export const GAME_EVENTS: GameEventDef[] = [
           return {
             narrative:
               'You try to strike up a deep systems conversation, but stumble on a subtle scalability question. Dr. Wei listens politely with a mild smile—"Keep sharpening the fundamentals"—and excuses himself.',
+            narrativeZh:
+              '你试图聊起底层系统架构，却在一个微妙的扩展性问题上卡了壳。韦博士温和一笑：“基础还可以再打牢些”，随即礼貌告辞。',
             energyDelta: -6,
             stressDelta: 8,
             happinessDelta: -4,
@@ -6554,6 +6573,8 @@ export const GAME_EVENTS: GameEventDef[] = [
             return {
               narrative:
                 'You conquer the full loop around Singapore from sunrise to dusk! Your calves are on fire, yet the triumphant finish photo and cheers from the crew feel unforgettable.',
+              narrativeZh:
+                '你从日出骑到黄昏，硬生生拿下了新加坡全岛环骑！双腿酸胀发烫，但终点合照和队友的欢呼让你毕生难忘。',
               energyDelta: -14,
               healthDelta: 4,
               stressDelta: -10,
@@ -6564,6 +6585,8 @@ export const GAME_EVENTS: GameEventDef[] = [
           return {
             narrative:
               'Halfway near Seletar, the humid heat and fatigue catch up—your legs cramp badly and you have to quit early and book a Grab back.',
+            narrativeZh:
+              '骑到实里达半程时，闷热高温与疲惫瞬间袭来——双腿严重抽筋，你只好提前退赛叫 Grab 回家。',
             cashDelta: -18,
             energyDelta: -12,
             healthDelta: -4,
@@ -6604,6 +6627,8 @@ export const GAME_EVENTS: GameEventDef[] = [
             return {
               narrative:
                 'Crossing the finish line under the cheering stadium arch with a heavy finisher medal around your neck—your whole office erupts in applause!',
+              narrativeZh:
+                '伴随全场欢呼冲过体育场终点拱门、挂上沉甸甸的完赛奖牌——整个公司群瞬间为你刷屏点赞！',
               energyDelta: -16,
               healthDelta: 4,
               stressDelta: -10,
@@ -6614,6 +6639,8 @@ export const GAME_EVENTS: GameEventDef[] = [
           return {
             narrative:
               'By 7:30 AM along East Coast Parkway, the brutal Singapore humidity hits like a wall—you cramp up and limp to the medical tent.',
+            narrativeZh:
+              '清晨七点半跑到东海岸公园大道时，新加坡的湿热高墙迎面砸来——你腿部抽筋，只能一瘸一拐走进医疗帐篷退赛。',
             energyDelta: -14,
             healthDelta: -5,
             stressDelta: 9,
@@ -6652,6 +6679,8 @@ export const GAME_EVENTS: GameEventDef[] = [
             return {
               narrative:
                 'Minister Tan smiles warmly—she’s already heard glowing words about your reliability across the neighbourhood! Her public endorsement elevates your standing (+20 Reputation Cap & +2 Reputation) and includes a $150 community speaker honorarium.',
+              narrativeZh:
+                '陈部长亲切一笑——她早就听邻里街坊夸赞过你的靠谱与热心！她的公开肯定大幅提升了你的社会声望上限（+20 声望上限，+2 声望），还附带 $150 社区分享酬金。',
               cashDelta: 150,
               reputationCapDelta: 20,
               reputationDelta: 2,
@@ -6662,6 +6691,8 @@ export const GAME_EVENTS: GameEventDef[] = [
           return {
             narrative:
               'You try to pitch an ambitious idea, but her aides glance at their watches as you lose your thread. Minister Tan nods politely and moves on to the next resident.',
+            narrativeZh:
+              '你想提出一个宏大构想，却说着说着乱了思路，一旁的助理频频看表。陈部长礼貌点头致意后便转向下一位居民。',
             energyDelta: -6,
             stressDelta: 8,
             happinessDelta: -4,

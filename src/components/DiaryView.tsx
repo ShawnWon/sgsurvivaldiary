@@ -16,15 +16,18 @@ export const DiaryView: React.FC<DiaryViewProps> = ({ lang, state }) => {
   const social = calculateSocialNetworkScore(state);
   const effRep = getEffectiveReputation(state);
 
+  const skillsCap = state.skillsCap ?? 100;
+  const repCap = state.reputationCap ?? 100;
+
   const attrs = [
     { label: t.attrLabels.wealth, val: `$${netWorth.toLocaleString()}`, pct: Math.min(100, Math.max(5, (netWorth + 2000) / 80)) },
-    { label: t.attrLabels.health, val: `${state.stats.health}/100`, pct: state.stats.health },
-    { label: t.attrLabels.energy, val: `${state.stats.energy}/100`, pct: state.stats.energy },
-    { label: t.attrLabels.stress, val: `${state.stats.stress}/100`, pct: state.stats.stress },
-    { label: t.attrLabels.reputation, val: `${effRep}/100`, pct: effRep },
-    { label: t.attrLabels.skills, val: `${state.stats.skills}/100`, pct: state.stats.skills },
-    { label: t.attrLabels.social, val: `${social}/100`, pct: social },
-    { label: t.attrLabels.happiness, val: `${state.stats.happiness}/100`, pct: state.stats.happiness },
+    { label: t.attrLabels.health, val: `${state.stats.health}/100`, pct: Math.min(100, state.stats.health) },
+    { label: t.attrLabels.energy, val: `${state.stats.energy}/100`, pct: Math.min(100, state.stats.energy) },
+    { label: t.attrLabels.stress, val: `${state.stats.stress}/100`, pct: Math.min(100, state.stats.stress) },
+    { label: t.attrLabels.reputation, val: `${effRep}/${repCap}`, pct: Math.min(100, Math.round((effRep / repCap) * 100)) },
+    { label: t.attrLabels.skills, val: `${state.stats.skills}/${skillsCap}`, pct: Math.min(100, Math.round((state.stats.skills / skillsCap) * 100)) },
+    { label: t.attrLabels.social, val: `${social}/100`, pct: Math.min(100, social) },
+    { label: t.attrLabels.happiness, val: `${state.stats.happiness}/100`, pct: Math.min(100, state.stats.happiness) },
   ];
 
   return (

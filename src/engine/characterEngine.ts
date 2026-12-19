@@ -48,9 +48,22 @@ export function calculateSocialNetworkScore(state: GameState): number {
   return clampStat(avg * 0.75 + warmConnections * 4);
 }
 
+export function getStatCaps(state: Pick<GameState, 'skillsCap' | 'reputationCap'>): {
+  skills: number;
+  reputation: number;
+} {
+  return {
+    skills: state.skillsCap ?? 100,
+    reputation: state.reputationCap ?? 100,
+  };
+}
+
 export function getEffectiveReputation(state: GameState): number {
   const housingRep = HOUSING_TIERS[state.housingId].reputationBonus;
-  return clampStat(state.stats.reputation + Math.floor(housingRep * 0.5));
+  return clampStat(
+    state.stats.reputation + Math.floor(housingRep * 0.5),
+    state.reputationCap ?? 100
+  );
 }
 
 export function restInRoom(
@@ -72,10 +85,14 @@ export function restInRoom(
     state: {
       ...state,
       timeRemaining: state.timeRemaining - 2,
-      stats: applyStatsDelta(state.stats, {
-        energy: energyGain,
-        stress: -stressDrop,
-      }),
+      stats: applyStatsDelta(
+        state.stats,
+        {
+          energy: energyGain,
+          stress: -stressDrop,
+        },
+        getStatCaps(state)
+      ),
     },
     ok: true,
     message:

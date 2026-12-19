@@ -22,12 +22,12 @@ import type {
   NpcState,
   TransportTier,
 } from '../types/game';
-import { applyStatsDelta } from './characterEngine';
+import { applyStatsDelta, getStatCaps } from './characterEngine';
 import { calculateNetWorth } from './economyEngine';
 import { generateDailyMarkets, getDailyExpensesBreakdown, type RngFn } from './economyEngine';
 import { checkEarlyGameOver, evaluateDay40Ending } from './endingEngine';
 import { buildEventModal, pickRandomEvent } from './eventEngine';
-import { computeBulkTradingRaidChance } from './inventoryEngine';
+import { computeBulkTradingRaidChance, getUsedStorage } from './inventoryEngine';
 import { pickDailyStreetEncounter, pickWanderingUncleLocation } from './locationEngine';
 
 export function createEmptyLedger(day: number): DailyLedger {
@@ -228,6 +228,25 @@ export function upgradeHousing(
   const movingUp = targetIdx > currentIdx;
   const depositNeeded = movingUp ? targetTier.depositCost : 0;
 
+  if (!movingUp) {
+    const usedStorage = getUsedStorage(state);
+    const gearBonus = state.ownedGearIds.reduce((sum, gid) => {
+      const g = ROOM_GEAR.find((x) => x.id === gid);
+      return sum + (g?.storageBonus ?? 0);
+    }, 0);
+    const nextCapacity = targetTier.storageCapacity + gearBonus;
+    if (usedStorage > nextCapacity) {
+      return {
+        state,
+        ok: false,
+        message:
+          lang === 'zh'
+            ? `储物空间不足：当前背包占用了 ${usedStorage} 格，搬入「${targetTier.name}」后上限仅 ${nextCapacity} 格，请先卖出部分商品。`
+            : `Not enough storage: you're using ${usedStorage} slots, but ${targetTier.name} only holds ${nextCapacity}. Sell some inventory first.`,
+      };
+    }
+  }
+
   if (state.cash < depositNeeded) {
     return {
       state,
@@ -245,10 +264,14 @@ export function upgradeHousing(
       cash: state.cash - depositNeeded,
       housingId: targetHousingId,
       homeLocation: state.currentLocation,
-      stats: applyStatsDelta(state.stats, {
-        happiness: movingUp ? 10 : -5,
-        stress: movingUp ? -8 : 3,
-      }),
+      stats: applyStatsDelta(
+        state.stats,
+        {
+          happiness: movingUp ? 10 : -5,
+          stress: movingUp ? -8 : 3,
+        },
+        getStatCaps(state)
+      ),
       todayLedger: {
         ...state.todayLedger,
         expenseOther: state.todayLedger.expenseOther + depositNeeded,
@@ -460,13 +483,17 @@ export function advanceToNextDay(
     (state.stats.stress >= 85 ? -6 : 1) +
     (arrears > 0 ? -4 : 0);
 
-  const nextStats = applyStatsDelta(state.stats, {
-    energy: energyRecovery,
-    stress: stressChange + (firedToday ? 15 : 0),
-    happiness: happinessChange - (firedToday ? 12 : 0),
-    health: healthChange,
-    reputation: firedToday ? -6 : 0,
-  });
+  const nextStats = applyStatsDelta(
+    state.stats,
+    {
+      energy: energyRecovery,
+      stress: stressChange + (firedToday ? 15 : 0),
+      happiness: happinessChange - (firedToday ? 12 : 0),
+      health: healthChange,
+      reputation: firedToday ? -6 : 0,
+    },
+    getStatCaps(state)
+  );
 
   const completedSummary: DailyLedger = {
     ...state.todayLedger,
@@ -551,6 +578,7 @@ export function advanceToNextDay(
       const netWorth = calculateNetWorth(provisionalState);
       return {
         ...provisionalState,
+        day: nextDay,
         phase: 'ended',
         ending: {
           id: 'financial_disaster',
@@ -583,11 +611,15 @@ export function advanceToNextDay(
         ? `🎓 期中出勤审查顺利通过（已上课 ${attended} 次）！心情 +5，压力 -5，声望 +2。`
         : `🎓 Passed mid-term ICA attendance audit (${attended} classes attended)! +5 Happiness, -5 Stress, +2 Reputation.`
     );
-    provisionalState.stats = applyStatsDelta(provisionalState.stats, {
-      happiness: 5,
-      stress: -5,
-      reputation: 2,
-    });
+    provisionalState.stats = applyStatsDelta(
+      provisionalState.stats,
+      {
+        happiness: 5,
+        stress: -5,
+        reputation: 2,
+      },
+      getStatCaps(provisionalState)
+    );
   }
 
   const nextMarkets = generateDailyMarkets(state.marketsByLocation, nextDay, rng);

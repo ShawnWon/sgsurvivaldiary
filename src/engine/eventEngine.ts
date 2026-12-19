@@ -13,7 +13,7 @@ import {
 } from '../i18n/localize';
 import type { Language } from '../i18n/ui';
 import type { ActiveEventModal, GameEventDef, GameState } from '../types/game';
-import { applyStatsDelta, getEffectiveReputation } from './characterEngine';
+import { applyStatsDelta, getEffectiveReputation, getStatCaps } from './characterEngine';
 import type { RngFn } from './economyEngine';
 import { getMaxStorageCapacity, getUsedStorage } from './inventoryEngine';
 
@@ -161,6 +161,15 @@ export function buildEventModal(
       if (c.requireCash !== undefined && state.cash < c.requireCash) {
         disabled = true;
         disabledReason = lang === 'zh' ? `需要 $${c.requireCash} 现金` : `Need $${c.requireCash} cash`;
+      } else if (
+        c.requireStorage !== undefined &&
+        getMaxStorageCapacity(state) - getUsedStorage(state) < c.requireStorage
+      ) {
+        disabled = true;
+        disabledReason =
+          lang === 'zh'
+            ? `需要 ${c.requireStorage} 格背包空间`
+            : `Need ${c.requireStorage} free bag slots`;
       } else if (c.requireStat && state.stats[c.requireStat.key] < c.requireStat.min) {
         disabled = true;
         disabledReason =
@@ -209,15 +218,16 @@ export function resolveEventChoice(
 
   const outcome = {
     ...rawOutcome,
-    narrative: getEventChoiceNarrative(ev.id, choiceId, rawOutcome.narrative, lang),
+    narrative:
+      lang === 'zh' && rawOutcome.narrativeZh
+        ? rawOutcome.narrativeZh
+        : getEventChoiceNarrative(ev.id, choiceId, rawOutcome.narrative, lang),
   };
 
-  const nextCash = Math.max(0, state.cash + (outcome.cashDelta ?? 0));
-  const nextBank = Math.max(0, state.bankSavings + (outcome.bankDelta ?? 0));
-  const nextDebt = Math.max(0, state.debt + (outcome.debtDelta ?? 0));
-  const nextTime = Math.max(0, Math.min(state.maxTimePerDay, state.timeRemaining + (outcome.timeDelta ?? 0)));
-
   const nextInventory = { ...state.inventory };
+  let effectiveCashDelta = outcome.cashDelta ?? 0;
+  let finalNarrative = outcome.narrative;
+
   if (outcome.freeItem) {
     const def = MARKET_ITEMS_BY_ID[outcome.freeItem.itemId];
     if (def) {
@@ -233,8 +243,35 @@ export function resolveEventChoice(
           avgBuyPrice: cur ? cur.avgBuyPrice : Math.round(def.basePrice * 0.4),
         };
       }
+      if (addQty < outcome.freeItem.qty) {
+        if (addQty === 0 && effectiveCashDelta < 0) {
+          effectiveCashDelta = 0;
+          finalNarrative +=
+            lang === 'zh'
+              ? '（背包空间不足，无法装下物品，已退回现金。）'
+              : ' (Bag full — could not fit the item, cash refunded.)';
+        } else if (addQty === 0) {
+          finalNarrative +=
+            lang === 'zh'
+              ? '（可惜背包已满，未能收下该物品。）'
+              : ' (Bag was full, so you couldn’t carry the item.)';
+        } else {
+          if (effectiveCashDelta < 0) {
+            effectiveCashDelta = Math.round((effectiveCashDelta * addQty) / outcome.freeItem.qty);
+          }
+          finalNarrative +=
+            lang === 'zh'
+              ? `（背包仅剩空间装下 ${addQty}/${outcome.freeItem.qty} 件。）`
+              : ` (Only enough bag space for ${addQty}/${outcome.freeItem.qty}.)`;
+        }
+      }
     }
   }
+
+  const nextCash = Math.max(0, state.cash + effectiveCashDelta);
+  const nextBank = Math.max(0, state.bankSavings + (outcome.bankDelta ?? 0));
+  const nextDebt = Math.max(0, state.debt + (outcome.debtDelta ?? 0));
+  const nextTime = Math.max(0, Math.min(state.maxTimePerDay, state.timeRemaining + (outcome.timeDelta ?? 0)));
 
   const nextNpcs = { ...state.npcs };
   if (outcome.npcId) {
@@ -297,8 +334,8 @@ export function resolveEventChoice(
     }
   }
 
-  const cashGain = (outcome.cashDelta ?? 0) > 0 ? outcome.cashDelta ?? 0 : 0;
-  const cashSpent = (outcome.cashDelta ?? 0) < 0 ? Math.abs(outcome.cashDelta ?? 0) : 0;
+  const cashGain = effectiveCashDelta > 0 ? effectiveCashDelta : 0;
+  const cashSpent = effectiveCashDelta < 0 ? Math.abs(effectiveCashDelta) : 0;
 
   let nextMarkets = state.marketsByLocation;
   if (outcome.marketShock) {
@@ -328,6 +365,30 @@ export function resolveEventChoice(
 
   const nextSkillsCap = (state.skillsCap ?? 100) + (outcome.skillsCapDelta ?? 0);
   const nextReputationCap = (state.reputationCap ?? 100) + (outcome.reputationCapDelta ?? 0);
+  const nextStats = applyStatsDelta(
+    state.stats,
+    {
+      health: outcome.healthDelta ?? 0,
+      energy: outcome.energyDelta ?? 0,
+      stress: outcome.stressDelta ?? 0,
+      reputation: outcome.reputationCapDelta ? 0 : outcome.reputationDelta ?? 0,
+      skills: outcome.skillsCapDelta ? 0 : outcome.skillsDelta ?? 0,
+      happiness: outcome.happinessDelta ?? 0,
+    },
+    {
+      skills: nextSkillsCap,
+      reputation: nextReputationCap,
+    }
+  );
+  if (outcome.skillsCapDelta && outcome.skillsDelta) {
+    nextStats.skills = Math.min(nextSkillsCap, Math.max(0, nextStats.skills + outcome.skillsDelta));
+  }
+  if (outcome.reputationCapDelta && outcome.reputationDelta) {
+    nextStats.reputation = Math.min(
+      nextReputationCap,
+      Math.max(0, nextStats.reputation + outcome.reputationDelta)
+    );
+  }
 
   return {
     ...state,
@@ -352,21 +413,7 @@ export function resolveEventChoice(
     travelBlockedDays: Math.max(state.travelBlockedDays ?? 0, outcome.travelBlockDays ?? 0),
     tradeBlockedDays: Math.max(state.tradeBlockedDays ?? 0, outcome.tradeBlockDays ?? 0),
     seenEventIds: state.seenEventIds.includes(ev.id) ? state.seenEventIds : [...state.seenEventIds, ev.id],
-    stats: applyStatsDelta(
-      state.stats,
-      {
-        health: outcome.healthDelta ?? 0,
-        energy: outcome.energyDelta ?? 0,
-        stress: outcome.stressDelta ?? 0,
-        reputation: outcome.reputationDelta ?? 0,
-        skills: outcome.skillsDelta ?? 0,
-        happiness: outcome.happinessDelta ?? 0,
-      },
-      {
-        skills: nextSkillsCap,
-        reputation: nextReputationCap,
-      }
-    ),
+    stats: nextStats,
     todayLedger: {
       ...state.todayLedger,
       incomeOther: state.todayLedger.incomeOther + cashGain,
@@ -386,7 +433,11 @@ export function resolveEventChoice(
     },
     pendingEvent: {
       ...modal,
-      resolvedOutcome: outcome,
+      resolvedOutcome: {
+        ...outcome,
+        cashDelta: effectiveCashDelta,
+        narrative: finalNarrative,
+      },
     },
   };
 }
@@ -485,11 +536,15 @@ export function meetNpc(
           lastMetDay: state.day,
         },
       },
-      stats: applyStatsDelta(state.stats, {
-        happiness: treatCoffee ? 5 : 2,
-        stress: -4,
-        reputation: treatCoffee ? 2 : 1,
-      }),
+      stats: applyStatsDelta(
+        state.stats,
+        {
+          happiness: treatCoffee ? 5 : 2,
+          stress: -4,
+          reputation: treatCoffee ? 2 : 1,
+        },
+        getStatCaps(state)
+      ),
       todayLedger: {
         ...state.todayLedger,
         expenseOther: state.todayLedger.expenseOther + cost,

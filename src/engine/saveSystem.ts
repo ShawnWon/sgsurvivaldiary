@@ -1,3 +1,4 @@
+import { NPCS_BY_ID } from '../data/npcs';
 import type { GameState, LeaderboardEntry } from '../types/game';
 
 const SAVE_KEY = 'sg_survival_diaries_save_v1';
@@ -60,6 +61,9 @@ export function loadGameFromStorage(): GameState | null {
     if (!parsed || typeof parsed.day !== 'number' || !parsed.characterId) {
       return null;
     }
+    const validParsedNpcs = Object.fromEntries(
+      Object.entries(parsed.npcs ?? {}).filter(([id]) => Boolean(NPCS_BY_ID[id]))
+    );
     return {
       ...parsed,
       firedCount: parsed.firedCount ?? 0,
@@ -99,7 +103,7 @@ export function loadGameFromStorage(): GameState | null {
           lastFavorDay: 0,
           unlocked: parsed.seenEventIds?.includes('ev_meet_yuxin_nus') ?? false,
         },
-        ...parsed.npcs,
+        ...validParsedNpcs,
       },
       lifetimeStats: {
         ...parsed.lifetimeStats,

@@ -3,7 +3,7 @@ import { LOCATION_LIST } from '../data/locations';
 import { getLifestyleLocalized, getLocationLocalized } from '../i18n/localize';
 import type { Language } from '../i18n/ui';
 import type { GameState, LocationId } from '../types/game';
-import { applyStatsDelta, calculateSocialNetworkScore } from './characterEngine';
+import { applyStatsDelta, calculateSocialNetworkScore, getStatCaps } from './characterEngine';
 import type { RngFn } from './economyEngine';
 import { buildEventModal, pickTravelLocationEvent } from './eventEngine';
 
@@ -156,10 +156,14 @@ export function helpMysteryUncle(
     actionsDoneToday: [...state.actionsDoneToday, MYSTERY_UNCLE_ACTION_ID],
     mysteryUncleHelpedCount: nextCount,
     wanderingNpcLocation: nextCount >= 6 ? undefined : state.wanderingNpcLocation,
-    stats: applyStatsDelta(state.stats, {
-      energy: -4,
-      happiness: happinessGain,
-    }),
+    stats: applyStatsDelta(
+      state.stats,
+      {
+        energy: -4,
+        happiness: happinessGain,
+      },
+      getStatCaps(state)
+    ),
     todayLedger: {
       ...state.todayLedger,
       incomeOther: state.todayLedger.incomeOther + rewardCash,
@@ -266,12 +270,16 @@ export function resolveStreetEncounterChoice(
           seenEventIds: state.seenEventIds.includes('street_lhl_granddaughter')
             ? state.seenEventIds
             : [...state.seenEventIds, 'street_lhl_granddaughter'],
-          stats: applyStatsDelta(state.stats, {
-            energy: -2,
-            happiness: 10,
-            reputation: 8,
-            stress: -6,
-          }),
+          stats: applyStatsDelta(
+            state.stats,
+            {
+              energy: -2,
+              happiness: 10,
+              reputation: 8,
+              stress: -6,
+            },
+            getStatCaps(state)
+          ),
         },
         ok: true,
         message:
@@ -289,11 +297,15 @@ export function resolveStreetEncounterChoice(
         seenEventIds: state.seenEventIds.includes('street_lhl_granddaughter')
           ? state.seenEventIds
           : [...state.seenEventIds, 'street_lhl_granddaughter'],
-        stats: applyStatsDelta(state.stats, {
-          happiness: 4,
-          reputation: 3,
-          stress: -3,
-        }),
+        stats: applyStatsDelta(
+          state.stats,
+          {
+            happiness: 4,
+            reputation: 3,
+            stress: -3,
+          },
+          getStatCaps(state)
+        ),
       },
       ok: true,
       message:
@@ -324,12 +336,16 @@ export function resolveStreetEncounterChoice(
           seenEventIds: state.seenEventIds.includes('street_lady_gaga_hawker')
             ? state.seenEventIds
             : [...state.seenEventIds, 'street_lady_gaga_hawker'],
-          stats: applyStatsDelta(state.stats, {
-            energy: -2,
-            happiness: 12,
-            reputation: 10,
-            stress: -8,
-          }),
+          stats: applyStatsDelta(
+            state.stats,
+            {
+              energy: -2,
+              happiness: 12,
+              reputation: 10,
+              stress: -8,
+            },
+            getStatCaps(state)
+          ),
           todayLedger: {
             ...state.todayLedger,
             expenseFood: state.todayLedger.expenseFood + 5,
@@ -351,11 +367,15 @@ export function resolveStreetEncounterChoice(
         seenEventIds: state.seenEventIds.includes('street_lady_gaga_hawker')
           ? state.seenEventIds
           : [...state.seenEventIds, 'street_lady_gaga_hawker'],
-        stats: applyStatsDelta(state.stats, {
-          happiness: 5,
-          reputation: 4,
-          stress: -4,
-        }),
+        stats: applyStatsDelta(
+          state.stats,
+          {
+            happiness: 5,
+            reputation: 4,
+            stress: -4,
+          },
+          getStatCaps(state)
+        ),
       },
       ok: true,
       message:
@@ -378,11 +398,15 @@ export function resolveStreetEncounterChoice(
         ...state,
         timeRemaining: state.timeRemaining - 1,
         actionsDoneToday: [...state.actionsDoneToday, STREET_ENCOUNTER_ACTION_ID],
-        stats: applyStatsDelta(state.stats, {
-          energy: -1,
-          happiness: 7,
-          stress: -6,
-        }),
+        stats: applyStatsDelta(
+          state.stats,
+          {
+            energy: -1,
+            happiness: 7,
+            stress: -6,
+          },
+          getStatCaps(state)
+        ),
       },
       ok: true,
       message:
@@ -406,12 +430,16 @@ export function resolveStreetEncounterChoice(
       ...state,
       timeRemaining: state.timeRemaining - 1,
       actionsDoneToday: [...state.actionsDoneToday, STREET_ENCOUNTER_ACTION_ID],
-      stats: applyStatsDelta(state.stats, {
-        energy: -3,
-        happiness: 5,
-        stress: -6,
-        skills: 2,
-      }),
+      stats: applyStatsDelta(
+        state.stats,
+        {
+          energy: -3,
+          happiness: 5,
+          stress: -6,
+          skills: 2,
+        },
+        getStatCaps(state)
+      ),
     },
     ok: true,
     message:
@@ -471,10 +499,14 @@ export function travelToLocation(
     currentLocation: targetLocation,
     timeRemaining: state.timeRemaining - transport.tripTime,
     cash: state.cash - transport.tripCost,
-    stats: applyStatsDelta(state.stats, {
-      stress: transport.stressDelta,
-      energy: -2,
-    }),
+    stats: applyStatsDelta(
+      state.stats,
+      {
+        stress: transport.stressDelta,
+        energy: -2,
+      },
+      getStatCaps(state)
+    ),
     todayLedger: {
       ...state.todayLedger,
       expenseTransport: state.todayLedger.expenseTransport + transport.tripCost,
@@ -684,14 +716,18 @@ export function performLocationAction(
     cash: state.cash - effectiveCost + cashEarned,
     timeRemaining: state.timeRemaining - action.timeCost,
     actionsDoneToday: [...state.actionsDoneToday, action.id],
-    stats: applyStatsDelta(state.stats, {
-      energy: action.energyDelta,
-      health: action.healthDelta ?? 0,
-      stress: action.stressDelta ?? 0,
-      happiness: (action.happinessDelta ?? 0) + extraHappiness,
-      skills: (action.skillsDelta ?? 0) + extraSkills,
-      reputation: action.reputationDelta ?? 0,
-    }),
+    stats: applyStatsDelta(
+      state.stats,
+      {
+        energy: action.energyDelta,
+        health: action.healthDelta ?? 0,
+        stress: action.stressDelta ?? 0,
+        happiness: (action.happinessDelta ?? 0) + extraHappiness,
+        skills: (action.skillsDelta ?? 0) + extraSkills,
+        reputation: action.reputationDelta ?? 0,
+      },
+      getStatCaps(state)
+    ),
     todayLedger: {
       ...state.todayLedger,
       incomeOther: state.todayLedger.incomeOther + cashEarned,

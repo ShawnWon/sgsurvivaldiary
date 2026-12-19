@@ -6,6 +6,7 @@ const IMAGE_CACHE = 'sg-survival-images-v10';
 
 const EVENT_IMAGE_IDS = [
   'ev_bugis_street_earbuds_haggle',
+  'ev_bunk_toilet_siege',
   'ev_chinatown_peoples_park_massage',
   'ev_christmas_colleague_invite',
   'ev_cny_colleague_invite',
@@ -16,6 +17,7 @@ const EVENT_IMAGE_IDS = [
   'ev_geylang_street_lamp_female',
   'ev_hari_raya_colleague_invite',
   'ev_indonesia_haze_smog',
+  'ev_istana_open_house',
   'ev_jiahao_unexpected_friendship',
   'ev_job_it_indie_sg_game',
   'ev_loc_mustafa',
@@ -24,6 +26,8 @@ const EVENT_IMAGE_IDS = [
   'ev_meet_dr_wei_legend',
   'ev_meet_minister_tan',
   'ev_meet_yuxin_nus',
+  'ev_mystery_uncle_encounter',
+  'ev_mystery_uncle_millionaire',
   'ev_neighbour_karaoke_disco',
   'ev_orchard_skincare_ambush',
   'ev_rail_corridor_hike',
@@ -31,8 +35,12 @@ const EVENT_IMAGE_IDS = [
   'ev_sg_enabling_village_volunteer',
   'ev_shared_condo_pool_bbq',
   'ev_singapore_marathon_invite',
+  'ev_toto_snowball',
   'in_cert_voucher',
   'in_deepavali_tiffin',
+  'street_lady_gaga_hawker',
+  'street_lhl_granddaughter',
+  'street_otter_crossing',
 ];
 
 function buildPrioritizedImageUrls(): string[] {

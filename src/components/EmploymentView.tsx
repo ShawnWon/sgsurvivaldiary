@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { DIFFICULTIES } from '../data/characters';
 import { SIDE_GIGS } from '../data/jobs';
 import { LOCATIONS } from '../data/locations';
+import { getEffectiveReputation } from '../engine/characterEngine';
 import { checkJobEligibility, getAvailableJobsForPlayer } from '../engine/jobEngine';
 import {
   getCharLocalized,
@@ -33,6 +34,7 @@ export const EmploymentView: React.FC<EmploymentViewProps> = ({
   const [subTab, setSubTab] = useState<'hiring' | 'side_gigs'>('hiring');
   const t = UI_STRINGS[lang];
   const char = getCharLocalized(state.characterId, lang);
+  const effectiveRep = getEffectiveReputation(state);
   const diff = DIFFICULTIES[state.difficulty];
   const rawLoc = LOCATIONS[state.currentLocation];
   const currentLoc = getLocationLocalized(state.currentLocation, lang);
@@ -226,7 +228,7 @@ export const EmploymentView: React.FC<EmploymentViewProps> = ({
                 const gig = getSideGigLocalized(rawGig.id, lang)!;
                 const inLoc = gig.locations === 'any' || gig.locations.includes(state.currentLocation);
                 const meetsSkills = state.stats.skills >= gig.minSkills;
-                const meetsRep = state.stats.reputation >= gig.minReputation;
+                const meetsRep = effectiveRep >= gig.minReputation;
                 const disabled =
                   !inLoc ||
                   !meetsSkills ||
