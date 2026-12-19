@@ -6401,14 +6401,14 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'approach_dr_wei',
         label: 'Walk over, say hi, and share a sharp technical insight',
-        hint: 'Outcome depends on your technical mastery (Skills > 95 earns +10 Skill Cap, +2 Skills & +$220)',
+        hint: 'Outcome depends on your technical mastery (Skills > 95 earns +20 Skill Cap, +2 Skills & +$220)',
         resolve: (state) => {
           if (state.stats.skills > 95) {
             return {
               narrative:
-                'Dr. Wei’s eyes light up with quiet respect. One remark turns into a deep 40-minute architecture chat—his sharp feedback expands your technical ceiling (+10 Skill Cap & +2 Skills) and he connects you to a quick $220 advisory review.',
+                'Dr. Wei’s eyes light up with quiet respect. One remark turns into a deep 40-minute architecture chat—his sharp feedback expands your technical ceiling (+20 Skill Cap & +2 Skills) and he connects you to a quick $220 advisory review.',
               cashDelta: 220,
-              skillsCapDelta: 10,
+              skillsCapDelta: 20,
               skillsDelta: 2,
               happinessDelta: 10,
               stressDelta: -8,
@@ -6646,14 +6646,14 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'approach_minister_tan',
         label: 'Step forward, introduce yourself, and share a thoughtful community idea',
-        hint: 'Outcome depends on your standing (Reputation > 95 earns +10 Reputation Cap, +2 Reputation & +$150)',
+        hint: 'Outcome depends on your standing (Reputation > 95 earns +20 Reputation Cap, +2 Reputation & +$150)',
         resolve: (state) => {
           if (state.stats.reputation > 95) {
             return {
               narrative:
-                'Minister Tan smiles warmly—she’s already heard glowing words about your reliability across the neighbourhood! Her public endorsement elevates your standing (+10 Reputation Cap & +2 Reputation) and includes a $150 community speaker honorarium.',
+                'Minister Tan smiles warmly—she’s already heard glowing words about your reliability across the neighbourhood! Her public endorsement elevates your standing (+20 Reputation Cap & +2 Reputation) and includes a $150 community speaker honorarium.',
               cashDelta: 150,
-              reputationCapDelta: 10,
+              reputationCapDelta: 20,
               reputationDelta: 2,
               happinessDelta: 10,
               stressDelta: -8,

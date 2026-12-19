@@ -3549,7 +3549,7 @@ export const EVENTS_ZH: Record<
     choices: {
       approach_dr_wei: {
         label: '走上前礼貌打招呼，顺便抛出一个硬核技术见解',
-        hint: '取决于技术功底（技能＞95 将获得 +10 技能上限、+2 技能与 +$220；否则略显尴尬）',
+        hint: '取决于技术功底（技能＞95 将获得 +20 技能上限、+2 技能与 +$220；否则略显尴尬）',
         narrative: '你深吸一口气走向角落，向这位狮城科技圈传奇人物递上了问候。',
       },
       admire_from_afar: {
@@ -3644,7 +3644,7 @@ export const EVENTS_ZH: Record<
     choices: {
       approach_minister_tan: {
         label: '走上前礼貌自我介绍，并分享一个务实的社区建议',
-        hint: '取决于个人声望（声望＞95 将获得 +10 声望上限、+2 声望与 +$150；否则略显局促）',
+        hint: '取决于个人声望（声望＞95 将获得 +20 声望上限、+2 声望与 +$150；否则略显局促）',
         narrative: '你整理了一下衣领，大方走向陈部长递上问候。',
       },
       observe_townhall_quietly: {
