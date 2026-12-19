@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { AchievementsView } from './components/AchievementsView';
 import { BankView } from './components/BankView';
 import { Day40FinaleSequence } from './components/Day40FinaleSequence';
+import { DevAdminConsole } from './components/DevAdminConsole';
 import { DiaryView } from './components/DiaryView';
 import { EmploymentView } from './components/EmploymentView';
 import { EndingScreen } from './components/EndingScreen';
@@ -1823,6 +1824,15 @@ export default function App() {
             );
           })()}
         </div>
+      )}
+      {import.meta.env.DEV && (
+        <DevAdminConsole
+          gameState={gameState}
+          lang={lang}
+          onUpdateState={(updater) =>
+            setGameState((prev) => (prev ? updater(prev) : prev))
+          }
+        />
       )}
     </div>
   );

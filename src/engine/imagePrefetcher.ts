@@ -2,7 +2,7 @@ import { CHARACTER_LIST } from '../data/characters';
 import { LOCATION_LIST } from '../data/locations';
 import { NPCS } from '../data/npcs';
 
-const IMAGE_CACHE = 'sg-survival-images-v1';
+const IMAGE_CACHE = 'sg-survival-images-v2';
 
 const EVENT_IMAGE_IDS = [
   'ev_bugis_street_earbuds_haggle',

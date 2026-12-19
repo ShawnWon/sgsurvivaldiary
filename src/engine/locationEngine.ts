@@ -763,7 +763,7 @@ export function performLocationAction(
     }
   } else if (
     action.id === 'tm_hub' &&
-    calculateSocialNetworkScore(nextState) > 90 &&
+    calculateSocialNetworkScore(nextState) > 80 &&
     (nextState.reputationCap ?? 100) <= 100 &&
     !nextState.pendingEvent &&
     Math.random() < 0.5
