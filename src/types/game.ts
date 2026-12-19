@@ -316,6 +316,8 @@ export interface EventOutcome {
   stressDelta?: number;
   reputationDelta?: number;
   skillsDelta?: number;
+  skillsCapDelta?: number;
+  reputationCapDelta?: number;
   happinessDelta?: number;
   timeDelta?: number;
   npcId?: string;
@@ -346,6 +348,8 @@ export interface EventChoice {
     cash: number;
     dailyPay: number;
     stats: PlayerStats;
+  skillsCap?: number;
+  reputationCap?: number;
     difficulty: DifficultyId;
   }) => EventOutcome;
 }
@@ -514,6 +518,8 @@ export interface GameState {
   } | null;
 
   stats: PlayerStats;
+  skillsCap?: number;
+  reputationCap?: number;
   lifestyle: {
     meal: MealTier;
     transport: TransportTier;

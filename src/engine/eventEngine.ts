@@ -326,11 +326,16 @@ export function resolveEventChoice(
     nextMarkets = updatedMarkets;
   }
 
+  const nextSkillsCap = (state.skillsCap ?? 100) + (outcome.skillsCapDelta ?? 0);
+  const nextReputationCap = (state.reputationCap ?? 100) + (outcome.reputationCapDelta ?? 0);
+
   return {
     ...state,
     cash: nextCash,
     bankSavings: nextBank,
     debt: nextDebt,
+    skillsCap: nextSkillsCap,
+    reputationCap: nextReputationCap,
     timeRemaining: nextTime,
     inventory: nextInventory,
     marketsByLocation: nextMarkets,
@@ -347,14 +352,21 @@ export function resolveEventChoice(
     travelBlockedDays: Math.max(state.travelBlockedDays ?? 0, outcome.travelBlockDays ?? 0),
     tradeBlockedDays: Math.max(state.tradeBlockedDays ?? 0, outcome.tradeBlockDays ?? 0),
     seenEventIds: state.seenEventIds.includes(ev.id) ? state.seenEventIds : [...state.seenEventIds, ev.id],
-    stats: applyStatsDelta(state.stats, {
-      health: outcome.healthDelta ?? 0,
-      energy: outcome.energyDelta ?? 0,
-      stress: outcome.stressDelta ?? 0,
-      reputation: outcome.reputationDelta ?? 0,
-      skills: outcome.skillsDelta ?? 0,
-      happiness: outcome.happinessDelta ?? 0,
-    }),
+    stats: applyStatsDelta(
+      state.stats,
+      {
+        health: outcome.healthDelta ?? 0,
+        energy: outcome.energyDelta ?? 0,
+        stress: outcome.stressDelta ?? 0,
+        reputation: outcome.reputationDelta ?? 0,
+        skills: outcome.skillsDelta ?? 0,
+        happiness: outcome.happinessDelta ?? 0,
+      },
+      {
+        skills: nextSkillsCap,
+        reputation: nextReputationCap,
+      }
+    ),
     todayLedger: {
       ...state.todayLedger,
       incomeOther: state.todayLedger.incomeOther + cashGain,
@@ -572,11 +584,12 @@ export function askNpcFavor(
     case 'yuxin':
       statDelta = { energy: 12, stress: -12, happiness: 8, skills: 4 };
       break;
-    case 'dr_wei':
-      cashDelta = 220;
-      statDelta = { reputation: 6, stress: -6 };
-      break;
   }
+
+  const nextStats = applyStatsDelta(state.stats, statDelta, {
+    skills: state.skillsCap ?? 100,
+    reputation: state.reputationCap ?? 100,
+  });
 
   return {
     state: {
@@ -589,7 +602,7 @@ export function askNpcFavor(
           lastFavorDay: state.day,
         },
       },
-      stats: applyStatsDelta(state.stats, statDelta),
+      stats: nextStats,
       todayLedger: {
         ...state.todayLedger,
         incomeOther: state.todayLedger.incomeOther + cashDelta,

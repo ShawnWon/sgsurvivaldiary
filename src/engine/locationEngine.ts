@@ -3,7 +3,7 @@ import { LOCATION_LIST } from '../data/locations';
 import { getLifestyleLocalized, getLocationLocalized } from '../i18n/localize';
 import type { Language } from '../i18n/ui';
 import type { GameState, LocationId } from '../types/game';
-import { applyStatsDelta } from './characterEngine';
+import { applyStatsDelta, calculateSocialNetworkScore } from './characterEngine';
 import type { RngFn } from './economyEngine';
 import { buildEventModal, pickTravelLocationEvent } from './eventEngine';
 
@@ -743,6 +743,36 @@ export function performLocationAction(
       nextState = {
         ...nextState,
         pendingEvent: buildEventModal(nextState, yuxinEv, lang),
+      };
+    }
+  } else if (
+    action.id === 'mb_summit' &&
+    (nextState.activeJob?.jobId === 'job_software_dev' ||
+      nextState.activeJob?.jobId === 'job_it_support') &&
+    (nextState.activeJob?.daysWorked ?? 0) > 10 &&
+    (nextState.skillsCap ?? 100) <= 100 &&
+    !nextState.pendingEvent &&
+    Math.random() < 0.5
+  ) {
+    const drWeiEv = GAME_EVENTS.find((e) => e.id === 'ev_meet_dr_wei_legend');
+    if (drWeiEv) {
+      nextState = {
+        ...nextState,
+        pendingEvent: buildEventModal(nextState, drWeiEv, lang),
+      };
+    }
+  } else if (
+    action.id === 'tm_hub' &&
+    calculateSocialNetworkScore(nextState) > 90 &&
+    (nextState.reputationCap ?? 100) <= 100 &&
+    !nextState.pendingEvent &&
+    Math.random() < 0.5
+  ) {
+    const ministerEv = GAME_EVENTS.find((e) => e.id === 'ev_meet_minister_tan');
+    if (ministerEv) {
+      nextState = {
+        ...nextState,
+        pendingEvent: buildEventModal(nextState, ministerEv, lang),
       };
     }
   }

@@ -197,7 +197,7 @@ export const HOUSING_TIERS: Record<HousingTierId, HousingTier> = {
     reputationBonus: 10,
     depositCost: 550,
     description: 'Security guardhouse, swimming pool, gym access, and expat neighbours who network by the BBQ pit.',
-    perks: ['Pool & Gym ($72/day)', '26 storage slots', '+10 Reputation ceiling & +7 Happiness/night'],
+    perks: ['Pool & Gym ($72/day)', '26 storage slots', '+5 effective Reputation & +7 Happiness/night'],
   },
   private_studio: {
     id: 'private_studio',
@@ -210,7 +210,7 @@ export const HOUSING_TIERS: Record<HousingTierId, HousingTier> = {
     reputationBonus: 16,
     depositCost: 900,
     description: 'Full independence in Singapore: your own kitchen, silence at midnight, and space to scale a real venture.',
-    perks: ['Total privacy ($105/day)', '34 storage slots', 'Maximum comfort & prestige'],
+    perks: ['Total privacy ($105/day)', '34 storage slots', '+8 effective Reputation & +11 Happiness/night'],
   },
 };
 

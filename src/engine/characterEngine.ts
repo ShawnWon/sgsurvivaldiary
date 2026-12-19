@@ -3,31 +3,32 @@ import type { Language } from '../i18n/ui';
 import { HOUSING_TIERS } from '../data/items';
 import type { GameState, PlayerStats } from '../types/game';
 
-export function clampStat(val: number): number {
-  return Math.max(0, Math.min(100, Math.round(val)));
+export function clampStat(val: number, max = 100): number {
+  return Math.max(0, Math.min(max, Math.round(val)));
 }
 
-function applyProgressionDelta(current: number, delta: number): number {
-  if (delta <= 0) return clampStat(current + delta);
+function applyProgressionDelta(current: number, delta: number, max = 100): number {
+  if (delta <= 0) return clampStat(current + delta, max);
   let effective = delta;
   if (current >= 80) {
     effective = delta >= 4 ? Math.floor(delta * 0.25) : delta >= 2 ? 1 : 0;
   } else if (current >= 60) {
     effective = Math.max(1, Math.floor(delta * 0.5));
   }
-  return clampStat(current + effective);
+  return clampStat(current + effective, max);
 }
 
 export function applyStatsDelta(
   stats: PlayerStats,
-  deltas: Partial<PlayerStats>
+  deltas: Partial<PlayerStats>,
+  caps?: { skills?: number; reputation?: number }
 ): PlayerStats {
   return {
     health: clampStat(stats.health + (deltas.health ?? 0)),
     energy: clampStat(stats.energy + (deltas.energy ?? 0)),
     stress: clampStat(stats.stress + (deltas.stress ?? 0)),
-    reputation: applyProgressionDelta(stats.reputation, deltas.reputation ?? 0),
-    skills: applyProgressionDelta(stats.skills, deltas.skills ?? 0),
+    reputation: applyProgressionDelta(stats.reputation, deltas.reputation ?? 0, caps?.reputation ?? 100),
+    skills: applyProgressionDelta(stats.skills, deltas.skills ?? 0, caps?.skills ?? 100),
     happiness: clampStat(stats.happiness + (deltas.happiness ?? 0)),
   };
 }

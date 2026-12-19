@@ -21,6 +21,7 @@ const EVENT_IMAGE_IDS = [
   'ev_marina_bay_casino_loss',
   'ev_meet_chloe_bugis',
   'ev_meet_dr_wei_legend',
+  'ev_meet_minister_tan',
   'ev_meet_yuxin_nus',
   'ev_orchard_skincare_ambush',
   'ev_rail_corridor_hike',

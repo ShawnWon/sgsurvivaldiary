@@ -345,24 +345,6 @@ export default function App() {
     const { state: withNpcs, newlyUnlockedIds } = evaluateNpcUnlocks(nextState);
     const { state: withAch, newlyUnlocked } = evaluateAchievements(withNpcs, lang);
     let finalState = withAch;
-    if (
-      finalState.phase === 'playing' &&
-      !finalState.pendingEvent &&
-      finalState.stats.skills > 95 &&
-      finalState.stats.reputation > 95 &&
-      (finalState.activeJob?.jobId === 'job_software_dev' ||
-        finalState.activeJob?.jobId === 'job_it_support') &&
-      !finalState.npcs.dr_wei?.unlocked &&
-      !finalState.seenEventIds.includes('ev_meet_dr_wei_legend')
-    ) {
-      const drWeiEv = GAME_EVENTS.find((e) => e.id === 'ev_meet_dr_wei_legend');
-      if (drWeiEv) {
-        finalState = {
-          ...finalState,
-          pendingEvent: buildEventModal(finalState, drWeiEv, lang),
-        };
-      }
-    }
     if (finalState.phase === 'playing' && !finalState.pendingEvent) {
       const earlyFail = checkEarlyGameOver(finalState, lang);
       if (earlyFail) {

@@ -6392,40 +6392,47 @@ export const GAME_EVENTS: GameEventDef[] = [
   },
   {
     id: 'ev_meet_dr_wei_legend',
-    title: 'An Audience with Singapore’s Tech Legend',
+    title: 'A Quiet Legend at Tech Pitch Night',
     category: 'Career',
-    triggerOnce: true,
     description:
-      'At a quiet Marina Bay cafe, an understated engineer in a plain dark tee pauses beside your table—Dr. Wei, the mild-mannered legend whose systems architecture powered two Southeast Asian unicorns. He smiles warmly: "Rare to meet someone in Singapore with this level of craft. Care for an espresso?"',
+      'During a break at Marina Bay Tech Pitch Night, you notice an understated engineer in a plain dark tee sitting quietly alone in the corner—Dr. Wei, the mild-mannered legend whose systems architecture powered two Southeast Asian unicorns. Nobody else in the room seems to have recognized him.',
     weight: 0,
     choices: [
       {
-        id: 'accept_dr_wei_espresso',
-        label: 'Accept eagerly and trade deep-tech insights over espresso',
-        hint: '+8 Happiness, -8 Stress, +4 Reputation, Unlock Contact: Dr. Wei',
-        resolve: () => ({
-          narrative:
-            'An hour flies by like five minutes. Before leaving, Dr. Wei hands you his private card: "Text me directly whenever you’re in Marina Bay."',
-          happinessDelta: 8,
-          stressDelta: -8,
-          reputationDelta: 4,
-          unlockNpcId: 'dr_wei',
-          npcId: 'dr_wei',
-          npcRelationshipDelta: 10,
-        }),
+        id: 'approach_dr_wei',
+        label: 'Walk over, say hi, and share a sharp technical insight',
+        hint: 'Outcome depends on your technical mastery (Skills > 95 earns +10 Skill Cap, +2 Skills & +$220)',
+        resolve: (state) => {
+          if (state.stats.skills > 95) {
+            return {
+              narrative:
+                'Dr. Wei’s eyes light up with quiet respect. One remark turns into a deep 40-minute architecture chat—his sharp feedback expands your technical ceiling (+10 Skill Cap & +2 Skills) and he connects you to a quick $220 advisory review.',
+              cashDelta: 220,
+              skillsCapDelta: 10,
+              skillsDelta: 2,
+              happinessDelta: 10,
+              stressDelta: -8,
+            };
+          }
+          return {
+            narrative:
+              'You try to strike up a deep systems conversation, but stumble on a subtle scalability question. Dr. Wei listens politely with a mild smile—"Keep sharpening the fundamentals"—and excuses himself.',
+            energyDelta: -6,
+            stressDelta: 8,
+            happinessDelta: -4,
+            reputationDelta: -2,
+          };
+        },
       },
       {
-        id: 'humble_handshake_dr_wei',
-        label: 'Shake his hand humbly and exchange contacts for a future coffee',
-        hint: '+5 Happiness, +2 Reputation, Unlock Contact: Dr. Wei',
+        id: 'admire_from_afar',
+        label: 'Respect his quiet space and admire the legend from afar',
+        hint: '-2 Stress, +2 Happiness',
         resolve: () => ({
           narrative:
-            'Dr. Wei appreciates your composure and adds you to his private circle.',
-          happinessDelta: 5,
-          reputationDelta: 2,
-          unlockNpcId: 'dr_wei',
-          npcId: 'dr_wei',
-          npcRelationshipDelta: 6,
+            'You give him his peace and return to the pitch hall feeling quietly inspired by how grounded true masters are.',
+          stressDelta: -2,
+          happinessDelta: 2,
         }),
       },
     ],
@@ -6624,6 +6631,53 @@ export const GAME_EVENTS: GameEventDef[] = [
           stressDelta: 10,
           happinessDelta: -7,
           reputationDelta: -5,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_meet_minister_tan',
+    title: 'Grassroots Dialogue with Minister Tan',
+    category: 'Social',
+    description:
+      'At a lively heartland community dialogue, you spot Minister Tan—a respected Singapore Member of Parliament in a crisp white shirt—chatting warmly with residents after the main townhall wraps up.',
+    weight: 0,
+    choices: [
+      {
+        id: 'approach_minister_tan',
+        label: 'Step forward, introduce yourself, and share a thoughtful community idea',
+        hint: 'Outcome depends on your standing (Reputation > 95 earns +10 Reputation Cap, +2 Reputation & +$150)',
+        resolve: (state) => {
+          if (state.stats.reputation > 95) {
+            return {
+              narrative:
+                'Minister Tan smiles warmly—she’s already heard glowing words about your reliability across the neighbourhood! Her public endorsement elevates your standing (+10 Reputation Cap & +2 Reputation) and includes a $150 community speaker honorarium.',
+              cashDelta: 150,
+              reputationCapDelta: 10,
+              reputationDelta: 2,
+              happinessDelta: 10,
+              stressDelta: -8,
+            };
+          }
+          return {
+            narrative:
+              'You try to pitch an ambitious idea, but her aides glance at their watches as you lose your thread. Minister Tan nods politely and moves on to the next resident.',
+            energyDelta: -6,
+            stressDelta: 8,
+            happinessDelta: -4,
+            reputationDelta: -2,
+          };
+        },
+      },
+      {
+        id: 'observe_townhall_quietly',
+        label: 'Listen quietly from the crowd and let other residents have their turn',
+        hint: '-2 Stress, +2 Happiness',
+        resolve: () => ({
+          narrative:
+            'Watching everyday Singaporeans voice their concerns directly to a minister gives you a deeper appreciation for the city.',
+          stressDelta: -2,
+          happinessDelta: 2,
         }),
       },
     ],

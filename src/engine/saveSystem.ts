@@ -99,13 +99,6 @@ export function loadGameFromStorage(): GameState | null {
           lastFavorDay: 0,
           unlocked: parsed.seenEventIds?.includes('ev_meet_yuxin_nus') ?? false,
         },
-        dr_wei: {
-          relationship: 42,
-          metCount: 0,
-          lastMetDay: 0,
-          lastFavorDay: 0,
-          unlocked: parsed.seenEventIds?.includes('ev_meet_dr_wei_legend') ?? false,
-        },
         ...parsed.npcs,
       },
       lifetimeStats: {
