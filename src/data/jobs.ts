@@ -19,7 +19,7 @@ export const JOBS: JobDef[] = [
     promotionTargetId: 'job_restaurant_supervisor',
     promotionDaysRequired: 6,
     skillGainPerShift: 1,
-    repGainPerShift: 1,
+    repGainPerShift: 0,
   },
   {
     id: 'job_restaurant_supervisor',
@@ -36,8 +36,8 @@ export const JOBS: JobDef[] = [
     stability: 'Full-Time',
     isPartTimeFriendly: false,
     allowedCharacters: ['malaysian', 'filipino_service', 'intl_student', 'local_grad', 'myanmar_exile'],
-    skillGainPerShift: 2,
-    repGainPerShift: 2,
+    skillGainPerShift: 1,
+    repGainPerShift: 1,
   },
   {
     id: 'job_retail_assistant',
@@ -57,7 +57,7 @@ export const JOBS: JobDef[] = [
     promotionTargetId: 'job_retail_lead',
     promotionDaysRequired: 7,
     skillGainPerShift: 1,
-    repGainPerShift: 2,
+    repGainPerShift: 1,
   },
   {
     id: 'job_retail_lead',
@@ -74,8 +74,8 @@ export const JOBS: JobDef[] = [
     stability: 'Full-Time',
     isPartTimeFriendly: false,
     allowedCharacters: ['malaysian', 'filipino_service', 'intl_student', 'local_grad', 'myanmar_exile'],
-    skillGainPerShift: 2,
-    repGainPerShift: 2,
+    skillGainPerShift: 1,
+    repGainPerShift: 1,
   },
   {
     id: 'job_warehouse_worker',
@@ -93,7 +93,7 @@ export const JOBS: JobDef[] = [
     isPartTimeFriendly: false,
     allowedCharacters: ['malaysian', 'filipino_service', 'intl_student', 'local_grad', 'myanmar_exile'],
     skillGainPerShift: 1,
-    repGainPerShift: 1,
+    repGainPerShift: 0,
   },
   {
     id: 'job_delivery_worker',
@@ -119,7 +119,7 @@ export const JOBS: JobDef[] = [
       'myanmar_exile',
     ],
     skillGainPerShift: 1,
-    repGainPerShift: 1,
+    repGainPerShift: 0,
   },
   {
     id: 'job_admin_assistant',
@@ -136,8 +136,8 @@ export const JOBS: JobDef[] = [
     stability: 'Full-Time',
     isPartTimeFriendly: false,
     allowedCharacters: ['malaysian', 'indian_it', 'filipino_service', 'intl_student', 'european_expat', 'local_grad', 'myanmar_exile'],
-    skillGainPerShift: 2,
-    repGainPerShift: 2,
+    skillGainPerShift: 1,
+    repGainPerShift: 1,
   },
   {
     id: 'job_customer_service',
@@ -154,8 +154,8 @@ export const JOBS: JobDef[] = [
     stability: 'Full-Time',
     isPartTimeFriendly: false,
     allowedCharacters: ['malaysian', 'indian_it', 'filipino_service', 'intl_student', 'local_grad', 'myanmar_exile'],
-    skillGainPerShift: 2,
-    repGainPerShift: 2,
+    skillGainPerShift: 1,
+    repGainPerShift: 1,
   },
   {
     id: 'job_it_support',
@@ -174,8 +174,8 @@ export const JOBS: JobDef[] = [
     allowedCharacters: ['malaysian', 'indian_it', 'intl_student', 'european_expat', 'local_grad', 'myanmar_exile'],
     promotionTargetId: 'job_software_dev',
     promotionDaysRequired: 7,
-    skillGainPerShift: 3,
-    repGainPerShift: 2,
+    skillGainPerShift: 2,
+    repGainPerShift: 1,
   },
   {
     id: 'job_software_dev',
@@ -192,8 +192,8 @@ export const JOBS: JobDef[] = [
     stability: 'Full-Time',
     isPartTimeFriendly: false,
     allowedCharacters: ['indian_it', 'intl_student', 'european_expat', 'local_grad'],
-    skillGainPerShift: 3,
-    repGainPerShift: 2,
+    skillGainPerShift: 2,
+    repGainPerShift: 1,
   },
   {
     id: 'job_marketing_exec',
@@ -210,8 +210,8 @@ export const JOBS: JobDef[] = [
     stability: 'Full-Time',
     isPartTimeFriendly: false,
     allowedCharacters: ['malaysian', 'indian_it', 'filipino_service', 'intl_student', 'european_expat', 'local_grad', 'myanmar_exile'],
-    skillGainPerShift: 2,
-    repGainPerShift: 3,
+    skillGainPerShift: 1,
+    repGainPerShift: 2,
   },
   {
     id: 'job_freelance_designer',
@@ -228,8 +228,8 @@ export const JOBS: JobDef[] = [
     stability: 'Self-Employed',
     isPartTimeFriendly: true,
     allowedCharacters: ['intl_student', 'european_expat', 'local_grad'],
-    skillGainPerShift: 3,
-    repGainPerShift: 2,
+    skillGainPerShift: 2,
+    repGainPerShift: 1,
   },
   {
     id: 'job_online_business',
@@ -246,8 +246,8 @@ export const JOBS: JobDef[] = [
     stability: 'Self-Employed',
     isPartTimeFriendly: true,
     allowedCharacters: ['intl_student', 'european_expat', 'local_grad'],
-    skillGainPerShift: 2,
-    repGainPerShift: 2,
+    skillGainPerShift: 1,
+    repGainPerShift: 1,
   },
 ];
 
@@ -266,8 +266,8 @@ export const SIDE_GIGS: SideGigDef[] = [
     minSkills: 15,
     minReputation: 15,
     locations: ['jurong_east', 'tampines', 'geylang', 'woodlands', 'clementi'],
-    skillGain: 1,
-    repGain: 2,
+    skillGain: 0,
+    repGain: 1,
     legalNote: 'Casual community favour / permitted side task.',
   },
   {
@@ -282,8 +282,8 @@ export const SIDE_GIGS: SideGigDef[] = [
     minSkills: 42,
     minReputation: 30,
     locations: ['clementi', 'bugis', 'paya_lebar'],
-    skillGain: 2,
-    repGain: 2,
+    skillGain: 1,
+    repGain: 0,
     legalNote: 'Student & academic peer support compliant.',
   },
   {
@@ -298,8 +298,8 @@ export const SIDE_GIGS: SideGigDef[] = [
     minSkills: 30,
     minReputation: 40,
     locations: ['marina_bay', 'raffles_place', 'orchard'],
-    skillGain: 1,
-    repGain: 3,
+    skillGain: 0,
+    repGain: 1,
     legalNote: 'Approved short-term event support.',
   },
   {
@@ -314,8 +314,8 @@ export const SIDE_GIGS: SideGigDef[] = [
     minSkills: 35,
     minReputation: 28,
     locations: 'any',
-    skillGain: 2,
-    repGain: 1,
+    skillGain: 1,
+    repGain: 0,
     legalNote: 'Personal resale & micro-commission.',
   },
 ];

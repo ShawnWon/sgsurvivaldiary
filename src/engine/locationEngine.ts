@@ -275,7 +275,7 @@ export function resolveStreetEncounterChoice(
             {
               energy: -2,
               happiness: 10,
-              reputation: 8,
+              reputation: 5,
               stress: -6,
             },
             getStatCaps(state)
@@ -301,7 +301,7 @@ export function resolveStreetEncounterChoice(
           state.stats,
           {
             happiness: 4,
-            reputation: 3,
+            reputation: 2,
             stress: -3,
           },
           getStatCaps(state)
@@ -341,7 +341,7 @@ export function resolveStreetEncounterChoice(
             {
               energy: -2,
               happiness: 12,
-              reputation: 10,
+              reputation: 5,
               stress: -8,
             },
             getStatCaps(state)
@@ -371,7 +371,7 @@ export function resolveStreetEncounterChoice(
           state.stats,
           {
             happiness: 5,
-            reputation: 4,
+            reputation: 2,
             stress: -4,
           },
           getStatCaps(state)
@@ -436,7 +436,7 @@ export function resolveStreetEncounterChoice(
           energy: -3,
           happiness: 5,
           stress: -6,
-          skills: 2,
+          skills: 1,
         },
         getStatCaps(state)
       ),
@@ -809,6 +809,19 @@ export function performLocationAction(
       nextState = {
         ...nextState,
         pendingEvent: buildEventModal(nextState, ministerEv, lang),
+      };
+    }
+  } else if (
+    action.id === 'rp_mom_centre' &&
+    !nextState.seenEventIds.includes('ev_rp_skillsfuture_rebate') &&
+    !nextState.pendingEvent &&
+    Math.random() < 0.33
+  ) {
+    const rebateEv = GAME_EVENTS.find((e) => e.id === 'ev_rp_skillsfuture_rebate');
+    if (rebateEv) {
+      nextState = {
+        ...nextState,
+        pendingEvent: buildEventModal(nextState, rebateEv, lang),
       };
     }
   }

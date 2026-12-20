@@ -2,7 +2,7 @@ import { CHARACTER_LIST } from '../data/characters';
 import { LOCATION_LIST } from '../data/locations';
 import { NPCS } from '../data/npcs';
 
-const IMAGE_CACHE = 'sg-survival-images-v10';
+const IMAGE_CACHE = 'sg-survival-images-v19';
 
 const EVENT_IMAGE_IDS = [
   'ev_bugis_street_earbuds_haggle',
@@ -19,6 +19,7 @@ const EVENT_IMAGE_IDS = [
   'ev_indonesia_haze_smog',
   'ev_istana_open_house',
   'ev_jiahao_unexpected_friendship',
+  'ev_job_it_coffee_machine_down',
   'ev_job_it_indie_sg_game',
   'ev_loc_mustafa',
   'ev_marina_bay_casino_loss',
@@ -26,17 +27,22 @@ const EVENT_IMAGE_IDS = [
   'ev_meet_dr_wei_legend',
   'ev_meet_minister_tan',
   'ev_meet_yuxin_nus',
+  'ev_mom_ep_salary_hike',
   'ev_mystery_uncle_encounter',
   'ev_mystery_uncle_millionaire',
   'ev_neighbour_karaoke_disco',
   'ev_orchard_skincare_ambush',
   'ev_rail_corridor_hike',
   'ev_round_island_cycling_invite',
+  'ev_rp_skillsfuture_rebate',
   'ev_sg_enabling_village_volunteer',
+  'ev_sg_sree_narayana_mission',
   'ev_shared_condo_pool_bbq',
   'ev_singapore_marathon_invite',
+  'ev_spass_to_ep_upgrade',
   'ev_toto_snowball',
   'in_cert_voucher',
+  'in_cricket_turf',
   'in_deepavali_tiffin',
   'street_lady_gaga_hawker',
   'street_lhl_granddaughter',

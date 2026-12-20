@@ -46,11 +46,13 @@ export function DevAdminConsole({
 
   const socialScore = calculateSocialNetworkScore(gameState);
 
-  const filteredEvents = GAME_EVENTS.filter((e) => {
-    if (!eventFilter.trim()) return true;
-    const q = eventFilter.toLowerCase();
-    return e.id.toLowerCase().includes(q) || e.title.toLowerCase().includes(q);
-  });
+  const filteredEvents = [...GAME_EVENTS]
+    .sort((a, b) => a.id.localeCompare(b.id))
+    .filter((e) => {
+      if (!eventFilter.trim()) return true;
+      const q = eventFilter.toLowerCase();
+      return e.id.toLowerCase().includes(q) || e.title.toLowerCase().includes(q);
+    });
 
   const triggerEvent = (eventId: string) => {
     const ev = GAME_EVENTS.find((e) => e.id === eventId);
@@ -338,12 +340,14 @@ export function DevAdminConsole({
               const val = e.target.value;
               setEventFilter(val);
               const q = val.toLowerCase().trim();
-              const firstMatch = GAME_EVENTS.find(
-                (ev) =>
-                  !q ||
-                  ev.id.toLowerCase().includes(q) ||
-                  ev.title.toLowerCase().includes(q)
-              );
+              const firstMatch = [...GAME_EVENTS]
+                .sort((a, b) => a.id.localeCompare(b.id))
+                .find(
+                  (ev) =>
+                    !q ||
+                    ev.id.toLowerCase().includes(q) ||
+                    ev.title.toLowerCase().includes(q)
+                );
               if (firstMatch) setSelectedEventId(firstMatch.id);
             }}
             className="w-full mb-1.5 bg-slate-900 text-slate-100 rounded px-2 py-1 border border-slate-700 focus:outline-none focus:border-amber-400"

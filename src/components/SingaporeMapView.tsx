@@ -16,8 +16,10 @@ import {
 import { UI_STRINGS, type Language } from '../i18n/ui';
 import type { GameState, LocationId } from '../types/game';
 import {
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
   Compass,
   MapPin,
   Maximize2,
@@ -88,7 +90,26 @@ export const SingaporeMapView: React.FC<SingaporeMapViewProps> = ({
   onJumpToSocial,
   onJumpToMarket,
 }) => {
+  const [mapFolded, setMapFolded] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('sg_map_folded_v1') === '1';
+    } catch {
+      return false;
+    }
+  });
   const [expandedMap, setExpandedMap] = useState(false);
+
+  const toggleMapFolded = () => {
+    setMapFolded((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('sg_map_folded_v1', next ? '1' : '0');
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
   const [subTab, setSubTab] = useState<'activities' | 'market' | 'contacts'>('activities');
   const [showEncounterModal, setShowEncounterModal] = useState(false);
   const [encounterImgHidden, setEncounterImgHidden] = useState(false);
@@ -142,28 +163,56 @@ export const SingaporeMapView: React.FC<SingaporeMapViewProps> = ({
               {t.modeLabel} {transport.label} (${transport.tripCost}
               {t.tripUnit}, {transport.tripTime} {apUnit})
             </div>
+            {!mapFolded && (
+              <button
+                type="button"
+                onClick={() => setExpandedMap((v) => !v)}
+                className="bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-lg px-2 py-1 text-xs font-semibold flex items-center gap-1 transition cursor-pointer"
+                title={expandedMap ? 'Compact map' : 'Expand map'}
+              >
+                {expandedMap ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+                <span className="hidden sm:inline">
+                  {expandedMap
+                    ? lang === 'zh'
+                      ? '缩小地图'
+                      : 'Compact'
+                    : lang === 'zh'
+                    ? '放大地图'
+                    : 'Expand'}
+                </span>
+              </button>
+            )}
             <button
               type="button"
-              onClick={() => setExpandedMap((v) => !v)}
+              onClick={toggleMapFolded}
               className="bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-lg px-2 py-1 text-xs font-semibold flex items-center gap-1 transition cursor-pointer"
-              title={expandedMap ? 'Compact map' : 'Expand map'}
-            >
-              {expandedMap ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
-              <span className="hidden sm:inline">
-                {expandedMap
+              title={
+                mapFolded
                   ? lang === 'zh'
-                    ? '缩小地图'
-                    : 'Compact'
+                    ? '展开地图'
+                    : 'Show map'
                   : lang === 'zh'
-                  ? '放大地图'
-                  : 'Expand'}
+                  ? '收起地图'
+                  : 'Fold map'
+              }
+            >
+              {mapFolded ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronUp className="w-3.5 h-3.5" />}
+              <span>
+                {mapFolded
+                  ? lang === 'zh'
+                    ? '展开地图'
+                    : 'Show Map'
+                  : lang === 'zh'
+                  ? '收起地图'
+                  : 'Fold Map'}
               </span>
             </button>
           </div>
         </div>
 
         <div className="p-3 bg-slate-50">
-          <div className="w-full">
+          {!mapFolded && (
+            <div className="w-full">
             <svg
               viewBox="0 0 1000 540"
               className={`w-full mx-auto block rounded-xl border border-slate-200 bg-gradient-to-b from-sky-100 to-cyan-50 select-none shadow-inner transition-all ${
@@ -264,9 +313,10 @@ export const SingaporeMapView: React.FC<SingaporeMapViewProps> = ({
                 );
               })}
             </svg>
-          </div>
+            </div>
+          )}
 
-          <div className="mt-3 flex items-center gap-2">
+          <div className={`${mapFolded ? '' : 'mt-3'} flex items-center gap-2`}>
             <button
               type="button"
               aria-label="Scroll stations left"

@@ -341,9 +341,11 @@ export interface EventChoice {
   id: string;
   label: string;
   hint: string;
-  /** Optional minimum cash, storage, or stat check */
+  /** Optional minimum cash, storage, AP, energy, or stat check */
   requireCash?: number;
   requireStorage?: number;
+  requireTime?: number;
+  requireEnergy?: number;
   requireStat?: { key: keyof PlayerStats; min: number };
   resolve: (ctx: {
     day: number;

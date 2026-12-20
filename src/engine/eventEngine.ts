@@ -170,6 +170,14 @@ export function buildEventModal(
           lang === 'zh'
             ? `需要 ${c.requireStorage} 格背包空间`
             : `Need ${c.requireStorage} free bag slots`;
+      } else if (c.requireTime !== undefined && state.timeRemaining < c.requireTime) {
+        disabled = true;
+        disabledReason =
+          lang === 'zh' ? `需要 ${c.requireTime} 点行动力` : `Need ${c.requireTime} AP`;
+      } else if (c.requireEnergy !== undefined && state.stats.energy < c.requireEnergy) {
+        disabled = true;
+        disabledReason =
+          lang === 'zh' ? `需要 ${c.requireEnergy} 点精力` : `Need ${c.requireEnergy} Energy`;
       } else if (c.requireStat && state.stats[c.requireStat.key] < c.requireStat.min) {
         disabled = true;
         disabledReason =

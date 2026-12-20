@@ -9,12 +9,7 @@ export function clampStat(val: number, max = 100): number {
 
 function applyProgressionDelta(current: number, delta: number, max = 100): number {
   if (delta <= 0) return clampStat(current + delta, max);
-  let effective = delta;
-  if (current >= 80) {
-    effective = delta >= 4 ? Math.floor(delta * 0.25) : delta >= 2 ? 1 : 0;
-  } else if (current >= 60) {
-    effective = Math.max(1, Math.floor(delta * 0.5));
-  }
+  const effective = current >= 75 ? Math.max(1, Math.floor(delta * 0.5)) : delta;
   return clampStat(current + effective, max);
 }
 

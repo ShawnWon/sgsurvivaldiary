@@ -773,12 +773,12 @@ describe('Singapore Survival Diaries Engines', () => {
 
     // Firing penalty reduces interview pass chance on subsequent applications
     const cleanInterview = startJobInterview(
-      { ...state, firedCount: 0, timeRemaining: 6, stats: { ...state.stats, energy: 80 } },
+      { ...state, firedCount: 0, timeRemaining: 6, stats: { ...state.stats, energy: 80, reputation: 60 } },
       'job_retail_assistant',
       rng
     ).state;
     const firedTwiceInterview = startJobInterview(
-      { ...state, firedCount: 2, timeRemaining: 6, stats: { ...state.stats, energy: 80 } },
+      { ...state, firedCount: 2, timeRemaining: 6, stats: { ...state.stats, energy: 80, reputation: 60 } },
       'job_retail_assistant',
       rng
     ).state;
@@ -1627,7 +1627,7 @@ describe('Singapore Survival Diaries Engines', () => {
     expect(greeted.ok).toBe(true);
     expect(greeted.state.timeRemaining).toBe(4);
     expect(greeted.state.stats.happiness).toBe(60);
-    expect(greeted.state.stats.reputation).toBe(28);
+    expect(greeted.state.stats.reputation).toBe(25);
     expect(greeted.state.stats.stress).toBe(24);
     expect(greeted.state.seenEventIds).toContain('street_lhl_granddaughter');
 
@@ -1653,7 +1653,7 @@ describe('Singapore Survival Diaries Engines', () => {
     expect(treatedGaga.ok).toBe(true);
     expect(treatedGaga.state.cash).toBe(95);
     expect(treatedGaga.state.stats.happiness).toBe(62);
-    expect(treatedGaga.state.stats.reputation).toBe(30);
+    expect(treatedGaga.state.stats.reputation).toBe(25);
     expect(treatedGaga.state.seenEventIds).toContain('street_lady_gaga_hawker');
   });
 

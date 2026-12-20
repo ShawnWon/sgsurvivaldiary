@@ -490,7 +490,7 @@ export function advanceToNextDay(
       stress: stressChange + (firedToday ? 15 : 0),
       happiness: happinessChange - (firedToday ? 12 : 0),
       health: healthChange,
-      reputation: firedToday ? -6 : 0,
+      reputation: firedToday ? -20 : 0,
     },
     getStatCaps(state)
   );
