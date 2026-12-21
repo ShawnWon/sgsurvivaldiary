@@ -6807,11 +6807,66 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'pass_send_regards',
         label: 'Send your warm regards and catch up on rest at home',
-        hint: '+4 Energy, +2 Happiness',
+        hint: '+6 Stress, -6 Happiness',
         resolve: () => ({
           narrative:
-            'Your colleague shares a cheerful group photo from the courtyard later that day while you recharge at home.',
-                            }),
+            'Your colleague shares a cheerful group photo from the courtyard later that day while you stay home.',
+          stressDelta: 6,
+          happinessDelta: -6,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_sg_nice_indian_roomie',
+    title: 'Aircon & Wi-Fi Lifesaver: Your Handy Housemate Kamal',
+    category: 'Housing',
+    triggerOnce: true,
+    requireHousing: ['jb_commute_flat', 'shared_room', 'small_hdb', 'furnished_hdb', 'shared_condo'],
+    description:
+      'You drag yourself home dreading a sweltering room and dead Wi-Fi, only to walk into cool air and full signal bars! Your handy Indian housemate Kamal grins from the living room with a screwdriver in hand and slides a chilled bottle of 100PLUS across the table: "Washed the aircon filters and reset the router—all sorted lah, go rest!"',
+    weight: 8,
+    choices: [
+      {
+        id: 'feast_and_chat',
+        label: 'Sit down with the cold 100PLUS and chat while learning Kamal’s quick-fix tips',
+        hint: '-1 AP, +10 Energy, -10 Stress, +10 Happiness, +2 Skills',
+        requireTime: 1,
+        resolve: () => ({
+          narrative:
+            'Kamal shows you how to clean an HDB aircon filter and troubleshoot fiber routers in five minutes—you laugh over cold drinks feeling genuinely lucky to share a roof with him.',
+          timeDelta: -1,
+          energyDelta: 10,
+          stressDelta: -10,
+          happinessDelta: 10,
+          skillsDelta: 2,
+        }),
+      },
+      {
+        id: 'buy_desserts_share',
+        label: 'Run downstairs to buy $10 of iced kopi & snacks to thank Kamal properly',
+        hint: '-$10 cash, +10 Energy, -8 Stress, +10 Happiness, +3 Reputation',
+        requireCash: 10,
+        resolve: () => ({
+          narrative:
+            'Kamal beams as you return with cold drinks and curry puffs—in Singapore’s pricey rental market, a thoughtful flatmate is worth pure gold.',
+          cashDelta: -10,
+          energyDelta: 10,
+          stressDelta: -8,
+          happinessDelta: 10,
+          reputationDelta: 3,
+        }),
+      },
+      {
+        id: 'too_tired_skip',
+        label: 'Mumble a quick thanks to Kamal and collapse straight into bed',
+        hint: '+6 Stress, -6 Happiness',
+        resolve: () => ({
+          narrative:
+            'You’re too drained to even chat for five minutes—the cool air feels great, though you feel a pang of guilt for barely thanking Kamal.',
+          stressDelta: 6,
+          happinessDelta: -6,
+        }),
       },
     ],
   },

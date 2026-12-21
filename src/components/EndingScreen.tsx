@@ -299,15 +299,15 @@ export const EndingScreen: React.FC<EndingScreenProps> = ({
             </p>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 font-mono-num text-xs">
-            <div className="win-panel-inset p-3.5 flex items-center gap-2.5">
-              <PersonaAvatar characterId={state.characterId} alt={char.title} size="md" />
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 font-mono-num text-xs">
+            <div className="win-panel-inset p-3.5 sm:col-span-2 flex items-center gap-4">
+              <PersonaAvatar characterId={state.characterId} alt={char.title} size="xl" />
               <div className="min-w-0">
                 <div className="text-slate-500">{t.characterLabel}</div>
-                <div className="font-bold text-sm font-sans mt-0.5 text-slate-900 truncate">
+                <div className="font-extrabold text-base sm:text-lg font-sans mt-0.5 text-slate-900 truncate">
                   {state.playerName}
                 </div>
-                <div className="text-[11px] text-slate-500 font-sans truncate">{char.title}</div>
+                <div className="text-xs text-slate-600 font-sans truncate">{char.title}</div>
               </div>
             </div>
             <div className="win-panel-inset p-3.5">

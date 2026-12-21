@@ -92,9 +92,9 @@ export const SingaporeMapView: React.FC<SingaporeMapViewProps> = ({
 }) => {
   const [mapFolded, setMapFolded] = useState<boolean>(() => {
     try {
-      return localStorage.getItem('sg_map_folded_v1') === '1';
+      return localStorage.getItem('sg_map_folded_v1') !== '0';
     } catch {
-      return false;
+      return true;
     }
   });
   const [expandedMap, setExpandedMap] = useState(false);

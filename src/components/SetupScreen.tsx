@@ -564,9 +564,9 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
             </div>
 
             <div className="p-5 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0">
-                  <PersonaAvatar characterId={activePreset.id} alt={activePreset.title} size="lg" />
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-center gap-4 min-w-0">
+                  <PersonaAvatar characterId={activePreset.id} alt={activePreset.title} size="xl" />
                   <div className="flex flex-col gap-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span

@@ -3693,6 +3693,28 @@ export const EVENTS_ZH: Record<
       },
     },
   },
+  ev_sg_nice_indian_roomie: {
+    title: '空调与网络救星：热心靠谱的印度室友 Kamal',
+    description:
+      '疲惫回家前你本以为要面对闷热房间和断网折磨，推门却迎来阵阵凉风与满格 Wi-Fi！你那位动手能力超强的印度室友 Kamal 拿着螺丝刀在客厅一笑，推过来一瓶冰镇 100PLUS：“刚顺手洗了空调滤网、重置了路由器——搞定啦，快去歇会儿！”',
+    choices: {
+      feast_and_chat: {
+        label: '坐下来喝着冰饮聊聊天，顺便向 Kamal 学两招家电排障小技巧',
+        hint: '-1 行动力，+10 精力，-10 压力，+10 心情，+2 技能',
+        narrative: 'Kamal 五分钟就教会你清洗组屋空调滤网和排查光纤路由器——喝着冰饮相视而笑，觉得在新加坡遇上这样的好室友实在太幸运了。',
+      },
+      buy_desserts_share: {
+        label: '马上下楼买 $10 冰咖啡和咖喱角回来好好答谢 Kamal',
+        hint: '-$10 现金，+10 精力，-8 压力，+10 心情，+3 声望',
+        narrative: '看到你拎着冰饮和热腾腾的咖喱角回来，Kamal 笑得合不拢嘴——在寸土寸金的新加坡租房圈，靠谱室友简直无价。',
+      },
+      too_tired_skip: {
+        label: '含糊向 Kamal 道了声谢便直接倒头大睡',
+        hint: '+6 压力，-6 心情',
+        narrative: '你累得连聊五分钟的力气都没有——空调很凉快，但心里还是有点过意不去没好好谢谢 Kamal。',
+      },
+    },
+  },
 };
 
 export const NEWS_ZH: string[] = [

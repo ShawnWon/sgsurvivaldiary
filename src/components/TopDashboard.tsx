@@ -4,6 +4,7 @@ import { getMaxStorageCapacity, getUsedStorage } from '../engine/inventoryEngine
 import { getCharLocalized, getJobLocalized, getLocationLocalized } from '../i18n/localize';
 import { UI_STRINGS, type Language } from '../i18n/ui';
 import type { GameState } from '../types/game';
+import { PersonaAvatar } from './PersonaAvatar';
 import {
   Briefcase,
   ChevronDown,
@@ -134,7 +135,12 @@ export const TopDashboard: React.FC<TopDashboardProps> = ({
       >
         <div className="win-titlebar px-4 py-2.5 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="text-lg shrink-0">🇸🇬</span>
+            <PersonaAvatar
+              characterId={state.characterId}
+              alt={char.title}
+              size="sm"
+              className="w-8 h-8 sm:w-9 sm:h-9 shrink-0"
+            />
             <span className="font-bold text-sm sm:text-base tracking-tight truncate">{t.appTitle}</span>
             <span
               className="hidden sm:inline-flex items-center gap-1.5 text-xs bg-white/15 backdrop-blur-sm px-2.5 py-0.5 rounded-full text-slate-100 shrink-0"

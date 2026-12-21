@@ -2,7 +2,7 @@ import { CHARACTER_LIST } from '../data/characters';
 import { LOCATION_LIST } from '../data/locations';
 import { NPCS } from '../data/npcs';
 
-const IMAGE_CACHE = 'sg-survival-images-v19';
+const IMAGE_CACHE = 'sg-survival-images-v22';
 
 const EVENT_IMAGE_IDS = [
   'ev_bugis_street_earbuds_haggle',
@@ -36,6 +36,7 @@ const EVENT_IMAGE_IDS = [
   'ev_round_island_cycling_invite',
   'ev_rp_skillsfuture_rebate',
   'ev_sg_enabling_village_volunteer',
+  'ev_sg_nice_indian_roomie',
   'ev_sg_sree_narayana_mission',
   'ev_shared_condo_pool_bbq',
   'ev_singapore_marathon_invite',
