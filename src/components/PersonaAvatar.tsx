@@ -20,11 +20,11 @@ interface PersonaAvatarProps {
 }
 
 const SIZE_CLASSES: Record<'sm' | 'md' | 'lg' | 'xl' | '2xl', string> = {
-  sm: 'w-10 h-10 rounded-full text-base',
-  md: 'w-12 h-12 rounded-xl text-xl',
-  lg: 'w-16 h-16 rounded-2xl text-2xl',
-  xl: 'w-24 h-24 sm:w-28 sm:h-28 rounded-2xl text-4xl shadow-md',
-  '2xl': 'w-28 h-28 sm:w-32 sm:h-32 rounded-3xl text-5xl shadow-lg',
+  sm: 'w-11 h-11 rounded-full text-base',
+  md: 'w-14 h-14 rounded-xl text-xl',
+  lg: 'w-20 h-20 rounded-2xl text-2xl',
+  xl: 'w-28 h-28 sm:w-32 sm:h-32 rounded-2xl text-4xl shadow-md',
+  '2xl': 'w-32 h-32 sm:w-36 sm:h-36 rounded-3xl text-5xl shadow-lg',
 };
 
 export const PersonaAvatar: React.FC<PersonaAvatarProps> = ({
@@ -54,12 +54,16 @@ export const PersonaAvatar: React.FC<PersonaAvatarProps> = ({
   }
 
   return (
-    <img
-      src={`/personas/${characterId}.jpg`}
-      alt={alt}
-      onError={() => setFailed(true)}
-      className={`${sizeClass} shrink-0 object-cover object-top shadow-sm border-2 border-white bg-slate-200 ${className}`}
+    <div
+      className={`${sizeClass} shrink-0 overflow-hidden shadow-sm border-2 border-white bg-slate-200 ${className}`}
       style={{ boxShadow: `0 0 0 2px ${badgeColor}33` }}
-    />
+    >
+      <img
+        src={`/personas/${characterId}.jpg`}
+        alt={alt}
+        onError={() => setFailed(true)}
+        className="w-full h-full object-cover object-top scale-[1.22] origin-top"
+      />
+    </div>
   );
 };

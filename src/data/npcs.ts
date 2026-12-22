@@ -280,7 +280,7 @@ export const NPCS: NpcDef[] = [
   },
   {
     id: 'jiahao',
-    name: 'Jiahao',
+    name: 'Jun Wei',
     role: 'Shy Software Engineer',
     homeLocation: 'marina_bay',
     hiddenUntilUnlocked: true,
@@ -307,7 +307,7 @@ export const NPCS: NpcDef[] = [
     favorTitle: 'Pair-Debug & Snack Care Pack',
     favorThreshold: 55,
     favorDescription:
-      'Jiahao quietly pairs with you to squash a nasty bug and shares Milo (+10 Energy, -10 Stress, +4 Skills, +4 Reputation).',
+      'Jun Wei quietly pairs with you to squash a nasty bug and shares Milo (+10 Energy, -10 Stress, +4 Skills, +4 Reputation).',
     favorCooldownDays: 5,
   },
   {

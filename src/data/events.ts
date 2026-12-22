@@ -1660,7 +1660,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'cram_and_sit',
         label: 'Pay the co-pay, cram practice labs, and sit the exam',
-        hint: '-$60 cash, -16 Energy, +6 Stress, +8 Skills, +8 Reputation',
+        hint: '-$60 cash, -16 Energy, +6 Stress, +4 Skills, +4 Reputation',
         requireCash: 60,
         requireEnergy: 16,
         resolve: () => ({
@@ -1676,7 +1676,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'study_group_raju',
         label: 'Run free whiteboard mock drills with Raju instead',
-        hint: '-10 Energy, +5 Skills, +5 Raju Affinity',
+        hint: '-10 Energy, +3 Skills, +5 Raju Affinity',
         requireEnergy: 10,
         resolve: () => ({
           narrative:
@@ -4130,16 +4130,16 @@ export const GAME_EVENTS: GameEventDef[] = [
     title: 'Unexpected Friendship Around the Corner',
     category: 'Social',
     description:
-      'As the office empties out after a productive evening shift, you spot Jiahao—a chubby Chinese developer from the corner cubicle — holding two cups of iced Milo: "Uh… your PR was super clean. Want one?"',
+      'As the office empties out after a productive evening shift, you spot Jun Wei—a chubby Chinese developer from the corner cubicle — holding two cups of iced Milo: "Uh… your PR was super clean. Want one?"',
     weight: 0,
     choices: [
       {
         id: 'share_milo_and_debug',
         label: 'Accept the iced Milo warmly and nerd out over keyboards & code',
-        hint: '+6 Energy, -8 Stress, +8 Happiness, +2 Skills, Unlock Contact: Jiahao',
+        hint: '+6 Energy, -8 Stress, +8 Happiness, +2 Skills, Unlock Contact: Jun Wei',
         resolve: () => ({
           narrative:
-            'Jiahao lights up immediately. An hour later you’ve traded debugging tricks, laughed over sprint horror stories, and gained a genuine friend in Singapore.',
+            'Jun Wei lights up immediately. An hour later you’ve traded debugging tricks, laughed over sprint horror stories, and gained a genuine friend in Singapore.',
           unlockNpcId: 'jiahao',
           npcId: 'jiahao',
           npcRelDelta: 10,
@@ -4152,10 +4152,10 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'swap_wechat_and_tarts',
         label: 'Swap contacts, laugh together, and split his mom’s pineapple tarts',
-        hint: '+4 Energy, -6 Stress, +10 Happiness, +3 Reputation, Unlock Contact: Jiahao',
+        hint: '+4 Energy, -6 Stress, +10 Happiness, +3 Reputation, Unlock Contact: Jun Wei',
         resolve: () => ({
           narrative:
-            'Behind the quiet corner cubicle was the warmest teammate in the office. Jiahao is now in your Contacts whenever you visit Clementi!',
+            'Behind the quiet corner cubicle was the warmest teammate in the office. Jun Wei is now in your Contacts whenever you visit Clementi!',
           unlockNpcId: 'jiahao',
           npcId: 'jiahao',
           npcRelDelta: 12,
@@ -6864,6 +6864,59 @@ export const GAME_EVENTS: GameEventDef[] = [
         resolve: () => ({
           narrative:
             'You’re too drained to even chat for five minutes—the cool air feels great, though you feel a pang of guilt for barely thanking Kamal.',
+          stressDelta: 6,
+          happinessDelta: -6,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_stu_nus_iss_capstone',
+    title: 'NUS-ISS Capstone Showcase at Heng Mui Keng',
+    category: 'Career',
+    triggerOnce: true,
+    allowedCharacters: ['intl_student'],
+    description:
+      'It’s demo day at NUS-ISS on Heng Mui Keng Terrace! Visiting Singapore tech leads and hiring managers are filing into the auditorium for your capstone showcase—when your live demo container suddenly starts throwing memory errors.',
+    weight: 9,
+    choices: [
+      {
+        id: 'patch_live_demo',
+        label: 'Lock in at the ISS lab, patch the bug, and nail the live demo',
+        hint: '-2 AP, -12 Energy, +6 Stress, +4 Skills',
+        requireTime: 2,
+        requireEnergy: 12,
+        resolve: () => ({
+          narrative:
+            'With ten minutes to spare, your hotfix holds! The live demo runs flawlessly and an NUS-ISS lecturer nods in quiet approval.',
+          timeDelta: -2,
+          energyDelta: -12,
+          stressDelta: 6,
+          skillsDelta: 4,
+        }),
+      },
+      {
+        id: 'pitch_architecture_mentors',
+        label: 'Pivot smoothly to an architecture walkthrough and chat with visiting industry mentors',
+        hint: '-1 AP, -6 Energy, +3 Reputation, +4 Happiness',
+        requireTime: 1,
+        requireEnergy: 6,
+        resolve: () => ({
+          narrative:
+            'Your calm crisis handling impresses the visiting engineering managers—two of them hand you their LinkedIn QR codes after the session!',
+          timeDelta: -1,
+          energyDelta: -6,
+          reputationDelta: 3,
+          happinessDelta: 4,
+        }),
+      },
+      {
+        id: 'stay_quiet_backrow',
+        label: 'Stay quiet in the back row and let your teammates handle the Q&A',
+        hint: '+6 Stress, -6 Happiness',
+        resolve: () => ({
+          narrative:
+            'You watch the showcase wrap up from the back row, kicking yourself on the Kent Ridge shuttle bus for missing a golden networking chance.',
           stressDelta: 6,
           happinessDelta: -6,
         }),

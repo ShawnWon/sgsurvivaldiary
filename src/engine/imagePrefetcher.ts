@@ -2,7 +2,7 @@ import { CHARACTER_LIST } from '../data/characters';
 import { LOCATION_LIST } from '../data/locations';
 import { NPCS } from '../data/npcs';
 
-const IMAGE_CACHE = 'sg-survival-images-v22';
+const IMAGE_CACHE = 'sg-survival-images-v34';
 
 const EVENT_IMAGE_IDS = [
   'ev_bugis_street_earbuds_haggle',
@@ -21,6 +21,7 @@ const EVENT_IMAGE_IDS = [
   'ev_jiahao_unexpected_friendship',
   'ev_job_it_coffee_machine_down',
   'ev_job_it_indie_sg_game',
+  'ev_jurong_east_imm_outlet_trap',
   'ev_loc_mustafa',
   'ev_marina_bay_casino_loss',
   'ev_meet_chloe_bugis',
@@ -41,10 +42,12 @@ const EVENT_IMAGE_IDS = [
   'ev_shared_condo_pool_bbq',
   'ev_singapore_marathon_invite',
   'ev_spass_to_ep_upgrade',
+  'ev_stu_nus_iss_capstone',
   'ev_toto_snowball',
   'in_cert_voucher',
   'in_cricket_turf',
   'in_deepavali_tiffin',
+  'in_oncall_outage',
   'street_lady_gaga_hawker',
   'street_lhl_granddaughter',
   'street_otter_crossing',

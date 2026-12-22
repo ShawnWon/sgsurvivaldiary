@@ -287,11 +287,13 @@ export const Day40FinaleSequence: React.FC<Day40FinaleSequenceProps> = ({
           </div>
         ) : current.avatarImg ? (
           <div className="flex justify-center">
-            <img
-              src={current.avatarImg}
-              alt={current.headline}
-              className="w-32 h-32 sm:w-36 sm:h-36 rounded-full object-cover object-top border-4 border-white shadow-xl ring-2 ring-teal-500/35"
-            />
+            <div className="w-32 h-32 sm:w-36 sm:h-36 rounded-full overflow-hidden border-4 border-white shadow-xl ring-2 ring-teal-500/35">
+              <img
+                src={current.avatarImg}
+                alt={current.headline}
+                className="w-full h-full object-cover object-top scale-[1.2] origin-top"
+              />
+            </div>
           </div>
         ) : (
           <div className="text-5xl sm:text-6xl">{current.icon}</div>
