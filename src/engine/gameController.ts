@@ -22,7 +22,7 @@ import type {
   NpcState,
   TransportTier,
 } from '../types/game';
-import { applyStatsDelta, getStatCaps } from './characterEngine';
+import { applyStatsDelta, getEffectiveReputation, getStatCaps } from './characterEngine';
 import { calculateNetWorth } from './economyEngine';
 import { generateDailyMarkets, getDailyExpensesBreakdown, type RngFn } from './economyEngine';
 import { checkEarlyGameOver, evaluateDay40Ending } from './endingEngine';
@@ -676,8 +676,17 @@ export function advanceToNextDay(
     if (locEv && rng() < 0.35) {
       nightEvents.push(buildEventModal(nextState, locEv, lang));
     }
-    // 2) Independent draw for general/non-location event (74% chance)
-    if (rng() < 0.74) {
+    // 2) Independent draw for general/non-location event (74% chance, or 100% if S Pass -> EP upgrade is guaranteed at Skills & Rep >= 95)
+    const guaranteedEpUpgrade =
+      !nextState.seenEventIds.includes('ev_spass_to_ep_upgrade') &&
+      (nextState.characterId === 'malaysian' ||
+        nextState.characterId === 'filipino_service' ||
+        nextState.characterId === 'myanmar_exile') &&
+      Boolean(nextState.activeJob) &&
+      nextState.day >= 12 &&
+      nextState.stats.skills >= 95 &&
+      getEffectiveReputation(nextState) >= 95;
+    if (guaranteedEpUpgrade || rng() < 0.74) {
       const genEv = pickRandomEvent(nextState, rng, { excludeLocationEvents: true });
       if (genEv) {
         nightEvents.push(buildEventModal(nextState, genEv, lang));

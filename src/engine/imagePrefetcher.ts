@@ -2,7 +2,7 @@ import { CHARACTER_LIST } from '../data/characters';
 import { LOCATION_LIST } from '../data/locations';
 import { NPCS } from '../data/npcs';
 
-const IMAGE_CACHE = 'sg-survival-images-v34';
+const IMAGE_CACHE = 'sg-survival-images-v36';
 
 const EVENT_IMAGE_IDS = [
   'ev_bugis_street_earbuds_haggle',
@@ -48,6 +48,9 @@ const EVENT_IMAGE_IDS = [
   'in_cricket_turf',
   'in_deepavali_tiffin',
   'in_oncall_outage',
+  'mm_midnight_songwriting_spark',
+  'mm_nostalgic_guitar_night',
+  'mm_peninsula_mohinga',
   'street_lady_gaga_hawker',
   'street_lhl_granddaughter',
   'street_otter_crossing',

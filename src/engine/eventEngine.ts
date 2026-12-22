@@ -78,6 +78,12 @@ export function pickRandomEvent(
 
   if (candidates.length === 0) return null;
 
+  const effectiveRep = getEffectiveReputation(state);
+  const epUpgradeEv = candidates.find((ev) => ev.id === 'ev_spass_to_ep_upgrade');
+  if (epUpgradeEv && state.stats.skills >= 95 && effectiveRep >= 95) {
+    return epUpgradeEv;
+  }
+
   const diff = DIFFICULTIES[state.difficulty];
   const activeJobDef = state.activeJob ? JOBS_BY_ID[state.activeJob.jobId] : null;
   const currentDailyPay =
@@ -89,6 +95,13 @@ export function pickRandomEvent(
     const isLocationEvent = Boolean(ev.locations && ev.locations.length > 0);
     let base = ev.isNegative ? ev.weight * diff.negativeEventWeightMultiplier : ev.weight;
     if (ev.id === 'ev_mom_ep_salary_hike' && currentDailyPay < 220) {
+      base *= 4;
+    }
+    if (
+      ev.id === 'ev_spass_to_ep_upgrade' &&
+      state.stats.skills >= 85 &&
+      effectiveRep >= 85
+    ) {
       base *= 4;
     }
     if (isLocationEvent && !options?.locationOnly) {

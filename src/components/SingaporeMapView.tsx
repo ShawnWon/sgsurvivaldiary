@@ -498,7 +498,11 @@ export const SingaporeMapView: React.FC<SingaporeMapViewProps> = ({
                   act.specialEffect === 'causeway_visit' && state.characterId === 'malaysian'
                     ? Math.round(act.costCash * 0.5)
                     : act.costCash;
-                const cantAfford = state.cash < cost || state.timeRemaining < act.timeCost;
+                const energyNeeded = act.energyDelta < 0 ? Math.abs(act.energyDelta) : 0;
+                const cantAfford =
+                  state.cash < cost ||
+                  state.timeRemaining < act.timeCost ||
+                  state.stats.energy < energyNeeded;
 
                 return (
                   <button

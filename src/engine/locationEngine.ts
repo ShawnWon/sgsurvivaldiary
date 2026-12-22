@@ -694,6 +694,18 @@ export function performLocationAction(
     };
   }
 
+  if (action.energyDelta < 0 && state.stats.energy < Math.abs(action.energyDelta)) {
+    const needed = Math.abs(action.energyDelta);
+    return {
+      state,
+      ok: false,
+      message:
+        lang === 'zh'
+          ? `精力不足（需要 ${needed} 点精力），请先休息或吃点东西。`
+          : `Not enough energy (need ${needed} Energy). Rest or eat first.`,
+    };
+  }
+
   let cashEarned = 0;
   let extraMsg = '';
   if (action.id === 'je_warehouse_temp') {

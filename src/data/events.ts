@@ -6432,8 +6432,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'approach_dr_wei',
         label: 'Walk over, say hi, and share a sharp technical insight',
-        hint: 'Outcome depends on your technical mastery (Skills > 95 earns +20 Skill Cap, +6 Skills & +$220)',
-        requireEnergy: 6,
+        hint: 'Outcome depends on your technical mastery — impress him for a rare breakthrough, or risk an awkward brush-off',
         resolve: (state) => {
           if (state.stats.skills > 95) {
             return {
@@ -6467,7 +6466,9 @@ export const GAME_EVENTS: GameEventDef[] = [
         resolve: () => ({
           narrative:
             'You give him his peace and return to the pitch hall feeling quietly inspired by how grounded true masters are.',
-                            }),
+          stressDelta: -2,
+          happinessDelta: 2,
+        }),
       },
     ],
   },
@@ -6690,8 +6691,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'approach_minister_tan',
         label: 'Step forward, introduce yourself, and share a thoughtful community idea',
-        hint: 'Outcome depends on your standing (Reputation > 95 earns +20 Reputation Cap, +6 Reputation & +$150)',
-        requireEnergy: 6,
+        hint: 'Outcome depends on your standing — earn her trust for a rare civic honour, or risk an awkward moment',
         resolve: (state) => {
           if (state.stats.reputation > 95) {
             return {
@@ -6725,7 +6725,9 @@ export const GAME_EVENTS: GameEventDef[] = [
         resolve: () => ({
           narrative:
             'Watching everyday Singaporeans voice their concerns directly to a minister gives you a deeper appreciation for the city.',
-                            }),
+          stressDelta: -2,
+          happinessDelta: 2,
+        }),
       },
     ],
   },
@@ -6917,6 +6919,100 @@ export const GAME_EVENTS: GameEventDef[] = [
         resolve: () => ({
           narrative:
             'You watch the showcase wrap up from the back row, kicking yourself on the Kent Ridge shuttle bus for missing a golden networking chance.',
+          stressDelta: 6,
+          happinessDelta: -6,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'mm_nostalgic_guitar_night',
+    title: 'Twilight Guitar Ballad for Home',
+    category: 'Social',
+    triggerOnce: true,
+    allowedCharacters: ['myanmar_exile'],
+    description:
+      'After a long week of keeping a low profile in Singapore, you bring your worn acoustic guitar out to a quiet park bench near Peninsula Plaza at twilight. As you softly strum an old Burmese ballad from Yangon, a small circle of homesick countrymen quietly gathers around, humming along with glistening eyes.',
+    weight: 10,
+    choices: [
+      {
+        id: 'sing_full_set',
+        label: 'Sing three more nostalgic ballads together under the twilight sky',
+        hint: '-1 AP, -6 Energy, -12 Stress, +14 Happiness, +4 Reputation',
+        requireTime: 1,
+        requireEnergy: 6,
+        resolve: () => ({
+          narrative:
+            'Voices rise softly in harmony beneath the tropical rain trees—for one evening, the distance from Yangon feels a little less heavy.',
+          timeDelta: -1,
+          energyDelta: -6,
+          stressDelta: -12,
+          happinessDelta: 14,
+          reputationDelta: 4,
+        }),
+      },
+      {
+        id: 'record_acoustic_clip',
+        label: 'Record a heartfelt acoustic clip for fans abroad & accept $35 in warm coffee tips',
+        hint: '-1 AP, -8 Energy, +$35 cash, -8 Stress, +10 Happiness',
+        requireTime: 1,
+        requireEnergy: 8,
+        resolve: () => ({
+          narrative:
+            'Your raw acoustic video gathers hundreds of tearful comments overnight, and listeners press $35 into your guitar case with quiet gratitude.',
+          timeDelta: -1,
+          energyDelta: -8,
+          cashDelta: 35,
+          stressDelta: -8,
+          happinessDelta: 10,
+        }),
+      },
+      {
+        id: 'pack_guitar_quietly',
+        label: 'Pack your guitar away before the memories hit too hard',
+        hint: '+6 Stress, -6 Happiness',
+        resolve: () => ({
+          narrative:
+            'You slip the guitar back into its gig bag and walk home in silence as the city lights blur through the humid night.',
+          stressDelta: 6,
+          happinessDelta: -6,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'mm_midnight_songwriting_spark',
+    title: 'Midnight Monsoon Songwriting Spark',
+    category: 'Health',
+    triggerOnce: true,
+    allowedCharacters: ['myanmar_exile'],
+    description:
+      'Rain drums steadily against your HDB window at midnight when a haunting new melody about starting over in a foreign city suddenly strikes you—your fingers itch to grab your guitar and record a raw voice-memo demo before it fades.',
+    weight: 9,
+    choices: [
+      {
+        id: 'record_midnight_demo',
+        label: 'Stay up, strum quietly, and finish recording the voice-memo demo',
+        hint: '-1 AP, -10 Energy, -8 Stress, +12 Happiness, +3 Skills',
+        requireTime: 1,
+        requireEnergy: 10,
+        resolve: () => ({
+          narrative:
+            'Listening back to your whispered vocal and acoustic chords over the rain gives you goosebumps—the artist inside you is still fiercely alive.',
+          timeDelta: -1,
+          energyDelta: -10,
+          stressDelta: -8,
+          happinessDelta: 12,
+          skillsDelta: 3,
+        }),
+      },
+      {
+        id: 'put_guitar_down_sleep',
+        label: 'Put the guitar down and force yourself to sleep for tomorrow’s grind',
+        hint: '+6 Stress, -6 Happiness',
+        resolve: () => ({
+          narrative:
+            'By morning the melody has vanished like mist, leaving a quiet ache as you head back to your day job.',
           stressDelta: 6,
           happinessDelta: -6,
         }),
