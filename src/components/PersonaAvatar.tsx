@@ -62,7 +62,7 @@ export const PersonaAvatar: React.FC<PersonaAvatarProps> = ({
         src={`/personas/${characterId}.jpg`}
         alt={alt}
         onError={() => setFailed(true)}
-        className="w-full h-full object-cover object-top scale-[1.22] origin-top"
+        className="w-full h-full object-cover object-center"
       />
     </div>
   );

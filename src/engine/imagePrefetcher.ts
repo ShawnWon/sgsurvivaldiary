@@ -2,9 +2,12 @@ import { CHARACTER_LIST } from '../data/characters';
 import { LOCATION_LIST } from '../data/locations';
 import { NPCS } from '../data/npcs';
 
-const IMAGE_CACHE = 'sg-survival-images-v36';
+const IMAGE_CACHE = 'sg-survival-images-v42';
 
 const EVENT_IMAGE_IDS = [
+  'eu_first_durian_dare',
+  'eu_tiong_bahru_sourdough',
+  'eu_visiting_friends_chope',
   'ev_bugis_street_earbuds_haggle',
   'ev_bunk_toilet_siege',
   'ev_chinatown_peoples_park_massage',
@@ -19,8 +22,13 @@ const EVENT_IMAGE_IDS = [
   'ev_indonesia_haze_smog',
   'ev_istana_open_house',
   'ev_jiahao_unexpected_friendship',
+  'ev_job_it_arctic_aircon',
   'ev_job_it_coffee_machine_down',
   'ev_job_it_indie_sg_game',
+  'ev_job_it_legacy_do_not_touch',
+  'ev_job_it_prod_drop',
+  'ev_job_it_stealth_ai_recruiter',
+  'ev_job_it_works_on_my_machine',
   'ev_jurong_east_imm_outlet_trap',
   'ev_loc_mustafa',
   'ev_marina_bay_casino_loss',
@@ -48,12 +56,23 @@ const EVENT_IMAGE_IDS = [
   'in_cricket_turf',
   'in_deepavali_tiffin',
   'in_oncall_outage',
+  'lg_bto_ballot_sms_day',
+  'lg_hotel_wedding_angbao',
+  'lg_ippt_gold_window',
+  'lg_sunday_family_interrogation',
   'mm_midnight_songwriting_spark',
   'mm_nostalgic_guitar_night',
   'mm_peninsula_mohinga',
+  'my_bkt_lunch_debate',
+  'my_coach_ticket_surge',
+  'my_jb_loklok_payday',
+  'ph_ecp_sunday_picnic',
+  'ph_lucky_plaza_balikbayan',
+  'ph_manila_family_video_call',
   'street_lady_gaga_hawker',
   'street_lhl_granddaughter',
   'street_otter_crossing',
+  'stu_utown_supper_run',
 ];
 
 function buildPrioritizedImageUrls(): string[] {

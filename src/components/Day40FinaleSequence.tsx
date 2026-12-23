@@ -291,7 +291,7 @@ export const Day40FinaleSequence: React.FC<Day40FinaleSequenceProps> = ({
               <img
                 src={current.avatarImg}
                 alt={current.headline}
-                className="w-full h-full object-cover object-top scale-[1.2] origin-top"
+                className="w-full h-full object-cover object-center"
               />
             </div>
           </div>

@@ -7019,4 +7019,750 @@ export const GAME_EVENTS: GameEventDef[] = [
       },
     ],
   },
+  {
+    id: 'ev_job_it_arctic_aircon',
+    title: 'The 16°C Arctic Office Aircon',
+    category: 'Health',
+    isNegative: true,
+    triggerOnce: true,
+    requireJobCategories: ['it_support', 'software_developer'],
+    description:
+      'Facilities refuses to raise the CBD office thermostat above 16°C—half the engineering team is typing in Uniqlo down jackets with numb fingers while outside it’s 34°C.',
+    weight: 8,
+    choices: [
+      {
+        id: 'buy_office_hoodie',
+        label: 'Duck out at lunch to buy a $35 fleece hoodie & keep shipping',
+        hint: '-$35 cash, -4 Stress, +2 Skills',
+        requireCash: 35,
+        resolve: () => ({
+          narrative:
+            'Toasty warm in your new office fleece, you breeze through your pull requests while teammates eye your hoodie with envy.',
+          cashDelta: -35,
+          stressDelta: -4,
+          skillsDelta: 2,
+        }),
+      },
+      {
+        id: 'tough_out_cold_office',
+        label: 'Tough it out in a thin shirt with hot kopi until 6 PM',
+        hint: '-6 Health, -4 Energy, +6 Stress',
+        resolve: () => ({
+          narrative:
+            'By evening your fingers are stiff and your throat is scratchy—Singapore’s fiercest winter really is inside a CBD office.',
+          healthDelta: -6,
+          energyDelta: -4,
+          stressDelta: 6,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_job_it_legacy_do_not_touch',
+    title: 'Legacy Code: "// DO NOT TOUCH"',
+    category: 'Career',
+    isNegative: true,
+    triggerOnce: true,
+    requireJobCategories: ['it_support', 'software_developer'],
+    description:
+      'You’re assigned a P1 bug inside a 4,000-line undocumented file written by an engineer who resigned in 2019—the top comment literally reads: "// DO NOT TOUCH — NOBODY KNOWS WHY THIS WORKS."',
+    weight: 8,
+    choices: [
+      {
+        id: 'refactor_legacy_cleanly',
+        label: 'Roll up your sleeves, trace every edge case, and refactor it cleanly',
+        hint: '-2 AP, -12 Energy, +6 Stress, +4 Skills',
+        requireTime: 2,
+        requireEnergy: 12,
+        resolve: () => ({
+          narrative:
+            'Six hours of archaeological debugging later, tests are green and the ancient monster is finally tamed—your engineering instincts level up!',
+          timeDelta: -2,
+          energyDelta: -12,
+          stressDelta: 6,
+          skillsDelta: 4,
+        }),
+      },
+      {
+        id: 'duct_tape_patch',
+        label: 'Add a tiny duct-tape workaround and pray it survives the week',
+        hint: '+8 Stress, -3 Reputation',
+        resolve: () => ({
+          narrative:
+            'The hotfix holds for now, though your tech lead sighs loudly during code review when they spot your hacky workaround.',
+          stressDelta: 8,
+          reputationDelta: -3,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_job_it_endless_quick_sync',
+    title: 'The "Quick 15-Minute Sync" That Lasts 3 Hours',
+    category: 'Career',
+    isNegative: true,
+    triggerOnce: true,
+    requireJobCategories: ['it_support', 'software_developer'],
+    description:
+      'Your PM books a "quick 15-minute alignment" at 4:30 PM that spirals into an endless three-hour debate over button shades and story points while your actual sprint tickets pile up.',
+    weight: 8,
+    choices: [
+      {
+        id: 'stay_late_clear_tickets',
+        label: 'Stay late after the meeting to clear your sprint tickets anyway',
+        hint: '-2 AP, -10 Energy, +6 Stress, +3 Reputation',
+        requireTime: 2,
+        requireEnergy: 10,
+        resolve: () => ({
+          narrative:
+            'You walk out of the darkened office exhausted at 9:30 PM, though your manager notices your rock-solid delivery.',
+          timeDelta: -2,
+          energyDelta: -10,
+          stressDelta: 6,
+          reputationDelta: 3,
+        }),
+      },
+      {
+        id: 'push_back_meeting',
+        label: 'Politely cut the meeting short and move the debate to an async doc',
+        hint: '-1 AP, +5 Stress, +2 Skills',
+        resolve: () => ({
+          narrative:
+            'A few awkward glances in the meeting room, yet you rescue the rest of your evening and sharpen your stakeholder-management chops.',
+          timeDelta: -1,
+          stressDelta: 5,
+          skillsDelta: 2,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_job_it_stealth_ai_recruiter',
+    title: '"Stealth AI Unicorn" Recruiter InMail',
+    category: 'Career',
+    triggerOnce: true,
+    requireJobCategories: ['it_support', 'software_developer'],
+    description:
+      'A hyped CBD recruiter messages you about an "urgent Founding Engineer role at a stealth AI startup in One-North"—and asks if you can complete a weekend system-design take-home challenge.',
+    weight: 8,
+    choices: [
+      {
+        id: 'do_system_design_test',
+        label: 'Spend your evening doing the system-design challenge for sharp interview practice',
+        hint: '-2 AP, -10 Energy, +3 Skills, +4 Happiness',
+        requireTime: 2,
+        requireEnergy: 10,
+        resolve: () => ({
+          narrative:
+            'Even after you turn down their 6-day-week equity-heavy offer, the architecture deep dive sharpens your design skills nicely!',
+          timeDelta: -2,
+          energyDelta: -10,
+          skillsDelta: 3,
+          happinessDelta: 4,
+        }),
+      },
+      {
+        id: 'ignore_recruiter_inmail',
+        label: 'Archive the buzzword-heavy InMail and skip the unpaid take-home test',
+        hint: '+6 Stress, -6 Happiness',
+        resolve: () => ({
+          narrative:
+            'You close LinkedIn to protect your weekend, though a tiny part of you wonders what the market salary range would have been.',
+          stressDelta: 6,
+          happinessDelta: -6,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_job_it_works_on_my_machine',
+    title: 'Client Demo: "It Works on My Machine!"',
+    category: 'Career',
+    triggerOnce: true,
+    requireJobCategories: ['it_support', 'software_developer'],
+    description:
+      'Five minutes before a high-stakes Marina Bay client demo, the staging app crashes repeatedly on your PM’s laptop—while running completely smoothly on yours!',
+    weight: 8,
+    choices: [
+      {
+        id: 'hotswap_your_laptop',
+        label: 'Hot-swap your own laptop onto the projector and run the live demo yourself',
+        hint: '-8 Energy, +6 Stress, +4 Reputation, +6 Happiness',
+        requireEnergy: 8,
+        resolve: () => ({
+          narrative:
+            'Your palms sweat for twenty straight minutes, yet every single feature lands without a glitch—the client applauds and your PM owes you big time!',
+          energyDelta: -8,
+          stressDelta: 6,
+          reputationDelta: 4,
+          happinessDelta: 6,
+        }),
+      },
+      {
+        id: 'fallback_static_slides',
+        label: 'Play it safe and let the PM walk through static backup slides instead',
+        hint: '+8 Stress, -4 Happiness',
+        resolve: () => ({
+          narrative:
+            'The client nods politely through the static screenshots, leaving the whole team feeling deflated after weeks of late-night coding.',
+          stressDelta: 8,
+          happinessDelta: -4,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'eu_first_durian_dare',
+    title: 'The First Mao Shan Wang Durian Dare',
+    category: 'Funny',
+    triggerOnce: true,
+    allowedCharacters: ['european_expat'],
+    description:
+      'After work, your local colleagues drag you to a plastic-stool durian stall and hand you a creamy golden Mao Shan Wang seed: "Try lah! Once you cross this line, you’re officially half-Singaporean!"',
+    weight: 9,
+    choices: [
+      {
+        id: 'brave_durian_bite',
+        label: 'Hold your breath and take a brave big bite',
+        hint: '-4 Energy, -6 Stress, +10 Happiness, +3 Reputation',
+        requireEnergy: 4,
+        resolve: () => ({
+          narrative:
+            'First second: pure shock. Third second: rich, custardy magic! Your colleagues erupt in cheers and crown you an honorary local.',
+          energyDelta: -4,
+          stressDelta: -6,
+          happinessDelta: 10,
+          reputationDelta: 3,
+        }),
+      },
+      {
+        id: 'retreat_from_durian',
+        label: 'Politely back away holding your nose',
+        hint: '+6 Stress, -6 Happiness',
+        resolve: () => ({
+          narrative:
+            'You retreat three tables away while your teammates tease you all week about flunking Singapore’s ultimate taste test.',
+          stressDelta: 6,
+          happinessDelta: -6,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'eu_tiong_bahru_sourdough',
+    title: 'Tiong Bahru $18 Sourdough & Oat-Milk Flat White Craving',
+    category: 'Financial',
+    triggerOnce: true,
+    allowedCharacters: ['european_expat'],
+    description:
+      'Homesick for slow European café mornings, you wander into a sunlit Tiong Bahru bakery where a single butter croissant and oat-milk flat white cost $18—more than four hawker meals!',
+    weight: 9,
+    choices: [
+      {
+        id: 'splurge_european_brunch',
+        label: 'Splurge $18 on the flaky croissant and oat flat white',
+        hint: '-$18 cash, +6 Energy, -10 Stress, +12 Happiness',
+        requireCash: 18,
+        resolve: () => ({
+          narrative:
+            'One bite of warm, flaky pastry under the Art Deco shophouses feels like a mini teleport home—expensive, yet worth every cent today.',
+          cashDelta: -18,
+          energyDelta: 6,
+          stressDelta: -10,
+          happinessDelta: 12,
+        }),
+      },
+      {
+        id: 'settle_kaya_toast',
+        label: 'Walk out and grab $3 kaya toast at the kopitiam instead',
+        hint: '-$3 cash, +4 Stress, -3 Happiness',
+        requireCash: 3,
+        resolve: () => ({
+          narrative:
+            'Smart budgeting, though the smell of fresh butter croissants lingers in your memory all morning.',
+          cashDelta: -3,
+          stressDelta: 4,
+          happinessDelta: -3,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'eu_visiting_friends_chope',
+    title: 'Explaining Tissue-Packet "Chope" Culture to Visiting Friends',
+    category: 'Social',
+    triggerOnce: true,
+    allowedCharacters: ['european_expat'],
+    description:
+      'Your friends visiting from Europe sit straight down at a Maxwell hawker table with two tissue packets on it—just as a local auntie marches over holding two steaming bowls of fishball noodles!',
+    weight: 9,
+    choices: [
+      {
+        id: 'treat_auntie_lime_juice',
+        label: 'Apologize warmly, move aside, and treat the auntie to $6 iced lime juices',
+        hint: '-$6 cash, -4 Stress, +8 Happiness, +3 Reputation',
+        requireCash: 6,
+        resolve: () => ({
+          narrative:
+            'The auntie laughs and turns into an instant food tour guide, recommending the best chicken rice stall to your amazed European friends!',
+          cashDelta: -6,
+          stressDelta: -4,
+          happinessDelta: 8,
+          reputationDelta: 3,
+        }),
+      },
+      {
+        id: 'scramble_another_table',
+        label: 'Awkwardly apologize and scramble for another table in the lunch rush',
+        hint: '-6 Energy, +6 Stress, -4 Happiness',
+        resolve: () => ({
+          narrative:
+            'You spend twenty sweaty minutes circling the packed hawker centre while giving your friends a crash course on Singapore’s sacred tissue-packet law.',
+          energyDelta: -6,
+          stressDelta: 6,
+          happinessDelta: -4,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'my_jb_loklok_payday',
+    title: 'Payday Exchange-Rate High & JB Lok-Lok Invite',
+    category: 'Social',
+    triggerOnce: true,
+    allowedCharacters: ['malaysian'],
+    description:
+      'Payday hits and the SGD-to-MYR exchange rate looks extra juicy on your banking app! Your Johor Bahru buddies text asking if you’re crossing the Causeway tonight for late-night Austin Heights lok-lok and a foot massage.',
+    weight: 9,
+    choices: [
+      {
+        id: 'cross_jb_loklok',
+        label: 'Cross the Causeway for $22 worth of JB lok-lok & foot massage',
+        hint: '-$22 cash, -1 AP, -10 Stress, +12 Happiness',
+        requireCash: 22,
+        requireTime: 1,
+        resolve: () => ({
+          narrative:
+            'Crispy skewered lok-lok, iced teh peng, and a 60-minute reflexology session for a fraction of Singapore prices—pure bliss!',
+          cashDelta: -22,
+          timeDelta: -1,
+          stressDelta: -10,
+          happinessDelta: 12,
+        }),
+      },
+      {
+        id: 'stay_sg_save_cash',
+        label: 'Skip the Causeway queue and stay in your Singapore room tonight',
+        hint: '+6 Stress, -6 Happiness',
+        resolve: () => ({
+          narrative:
+            'Your buddies spam the group chat with sizzling lok-lok photos while you stare at your instant noodles in quiet FOMO.',
+          stressDelta: 6,
+          happinessDelta: -6,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ph_lucky_plaza_balikbayan',
+    title: 'Lucky Plaza Sunday Balikbayan Box Packing',
+    category: 'Social',
+    triggerOnce: true,
+    allowedCharacters: ['filipino_service'],
+    description:
+      'Sunday afternoon at Lucky Plaza buzzes with laughter as your kababayan friends help you pack and tape up a giant balikbayan box filled with Milo tins, chocolates, and sneakers to ship home to the Philippines.',
+    weight: 9,
+    choices: [
+      {
+        id: 'ship_balikbayan_box',
+        label: 'Pay $45 shipping to send the packed balikbayan box home today',
+        hint: '-$45 cash, -1 AP, -10 Stress, +14 Happiness, +3 Reputation',
+        requireCash: 45,
+        requireTime: 1,
+        resolve: () => ({
+          narrative:
+            'Watching the cargo counter seal your box—knowing your family’s faces when they open it next month—makes every tiring shift in Singapore worth it.',
+          cashDelta: -45,
+          timeDelta: -1,
+          stressDelta: -10,
+          happinessDelta: 14,
+          reputationDelta: 3,
+        }),
+      },
+      {
+        id: 'delay_box_save_cash',
+        label: 'Hold off on shipping this month to protect your cash buffer',
+        hint: '+6 Stress, -6 Happiness',
+        resolve: () => ({
+          narrative:
+            'You leave Lucky Plaza with your wallet intact, though a quiet wave of homesickness follows you back to the MRT.',
+          stressDelta: 6,
+          happinessDelta: -6,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'stu_utown_supper_run',
+    title: '2:00 AM UTown Supper Run Before Finals',
+    category: 'Social',
+    triggerOnce: true,
+    allowedCharacters: ['intl_student'],
+    description:
+      'You’re half-asleep cramming in a UTown study pod with exhausted coursemates when someone suddenly yells: "Brain fried already—who’s up for a 2 AM prata & teh tarik supper run?!"',
+    weight: 9,
+    choices: [
+      {
+        id: 'join_2am_supper',
+        label: 'Join the 2 AM prata & teh tarik supper run ($12)',
+        hint: '-$12 cash, -1 AP, +8 Energy, -10 Stress, +12 Happiness',
+        requireCash: 12,
+        requireTime: 1,
+        resolve: () => ({
+          narrative:
+            'Crispy cheese prata and laughing over impossible exam questions under the 2 AM fluorescent lights—these are the university memories you’ll never forget.',
+          cashDelta: -12,
+          timeDelta: -1,
+          energyDelta: 8,
+          stressDelta: -10,
+          happinessDelta: 12,
+        }),
+      },
+      {
+        id: 'stay_pod_grind',
+        label: 'Stay behind in the quiet study pod and keep grinding past papers',
+        hint: '-10 Energy, +6 Stress, +3 Skills',
+        requireEnergy: 10,
+        resolve: () => ({
+          narrative:
+            'You finish two full past-year papers alone in the icy aircon—exhausted, yet sharper than ever for finals.',
+          energyDelta: -10,
+          stressDelta: 6,
+          skillsDelta: 3,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'lg_ippt_gold_window',
+    title: 'IPPT Window Closing: Chasing the Gold Award',
+    category: 'Health',
+    triggerOnce: true,
+    allowedCharacters: ['local_grad'],
+    description:
+      'Your annual IPPT window closes this week! Standing on the floodlit stadium running track in your admin tee, it’s time to test your 2.4km run, push-ups, and sit-ups for the cash incentive.',
+    weight: 9,
+    choices: [
+      {
+        id: 'push_for_ippt_gold',
+        label: 'Go all-out for IPPT Gold (Health ≥ 80 wins $300 Gold; otherwise $100 Pass)',
+        hint: '-1 AP, -12 Energy; Health ≥ 80 earns +$300, +12 Happiness, -8 Stress, +3 Rep',
+        requireTime: 1,
+        requireEnergy: 12,
+        resolve: (state) => {
+          if (state.stats.health >= 80) {
+            return {
+              narrative:
+                'Sub-9:30 on the 2.4km and max reps on every station! You nail IPPT Gold and pocket a sweet $300 incentive!',
+              narrativeZh:
+                '2.4 公里跑进 9 分半、俯卧撑仰卧起坐全部拉满！你稳稳拿下体能金奖，喜提 $300 现金奖励！',
+              timeDelta: -1,
+              energyDelta: -12,
+              cashDelta: 300,
+              stressDelta: -8,
+              happinessDelta: 12,
+              reputationDelta: 3,
+            };
+          }
+          return {
+            narrative:
+              'Your lungs burn on the final lap—just short of Gold, yet you still clear a solid Pass and collect $100!',
+            narrativeZh:
+              '最后一圈跑得肺快炸了——离金奖差了一口气，不过还是稳稳达标拿到了 $100 津贴！',
+            timeDelta: -1,
+            energyDelta: -12,
+            cashDelta: 100,
+            stressDelta: 4,
+          };
+        },
+      },
+      {
+        id: 'cruise_minimum_pass',
+        label: 'Pace yourself for a safe bare-minimum pass and head home early',
+        hint: '-6 Energy, +4 Stress, -3 Happiness',
+        resolve: () => ({
+          narrative:
+            'Requirement cleared for the year, though you watch the Gold qualifiers celebrate with a tiny pang of envy.',
+          energyDelta: -6,
+          stressDelta: 4,
+          happinessDelta: -3,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'my_bkt_lunch_debate',
+    title: 'The Great Bak Kut Teh Debate at Office Lunch',
+    category: 'Funny',
+    triggerOnce: true,
+    allowedCharacters: ['malaysian'],
+    description:
+      'During team lunch, your Singaporean colleagues swear peppery white Bak Kut Teh is the one true version—and every head at the table turns to you the moment you casually mention herbal Klang Bak Kut Teh!',
+    weight: 9,
+    choices: [
+      {
+        id: 'defend_klang_bkt',
+        label: 'Passionately defend Klang herbal Bak Kut Teh with good humour',
+        hint: '-4 Energy, -6 Stress, +10 Happiness, +3 Reputation',
+        requireEnergy: 4,
+        resolve: () => ({
+          narrative:
+            'Your playful foodie defence turns into a hilarious cross-Causeway food debate—by dessert, half the team is begging you to organize a JB food trip!',
+          energyDelta: -4,
+          stressDelta: -6,
+          happinessDelta: 10,
+          reputationDelta: 3,
+        }),
+      },
+      {
+        id: 'smile_diplomatically',
+        label: 'Smile diplomatically and quietly finish your soup',
+        hint: '+4 Stress, -3 Happiness',
+        resolve: () => ({
+          narrative:
+            'You keep the peace at the lunch table, though your Malaysian foodie pride silently sheds a single tear.',
+          stressDelta: 4,
+          happinessDelta: -3,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'my_coach_ticket_surge',
+    title: 'Long-Weekend Express Coach Ticket Price Surge',
+    category: 'Financial',
+    isNegative: true,
+    triggerOnce: true,
+    allowedCharacters: ['malaysian'],
+    description:
+      'Long-weekend express bus tickets back to KL, Ipoh, and Penang just tripled overnight—and your family group chat is lighting up asking if you’re coming home!',
+    weight: 9,
+    choices: [
+      {
+        id: 'book_surge_coach',
+        label: 'Bite the bullet and book the $65 express coach ticket anyway',
+        hint: '-$65 cash, -10 Stress, +14 Happiness',
+        requireCash: 65,
+        resolve: () => ({
+          narrative:
+            'Your wallet winces at the surge fare, yet the thought of home-cooked dinner and seeing your family makes it worth every dollar.',
+          cashDelta: -65,
+          stressDelta: -10,
+          happinessDelta: 14,
+        }),
+      },
+      {
+        id: 'stay_sg_video_call',
+        label: 'Stay in Singapore over the long weekend and video-call home instead',
+        hint: '+8 Stress, -8 Happiness',
+        resolve: () => ({
+          narrative:
+            'You save $65, though spending a quiet long weekend alone in your room while everyone else heads home hits harder than expected.',
+          stressDelta: 8,
+          happinessDelta: -8,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'lg_hotel_wedding_angbao',
+    title: 'Hotel Wedding Banquet "Ang Bao" Season',
+    category: 'Financial',
+    triggerOnce: true,
+    allowedCharacters: ['local_grad'],
+    description:
+      'A close university friend invites you to their Saturday hotel wedding banquet near Marina Bay—and the unspoken Singapore market rate for the red packet is steep!',
+    weight: 9,
+    choices: [
+      {
+        id: 'attend_hotel_wedding',
+        label: 'Dress up, attend the banquet, and give a $150 ang bao',
+        hint: '-$150 cash, -1 AP, +10 Happiness, +4 Reputation',
+        requireCash: 150,
+        requireTime: 1,
+        resolve: () => ({
+          narrative:
+            'Eight-course Chinese banquet, loud "Yum Seng!" toasts, and catching up with the whole uni clique—your wallet hurts, yet the memories are priceless.',
+          cashDelta: -150,
+          timeDelta: -1,
+          happinessDelta: 10,
+          reputationDelta: 4,
+        }),
+      },
+      {
+        id: 'send_paynow_blessing',
+        label: 'Send warm wishes and a $50 digital gift while sitting it out',
+        hint: '-$50 cash, +4 Stress, -3 Happiness',
+        requireCash: 50,
+        resolve: () => ({
+          narrative:
+            'Your friend understands you’re budgeting hard on your first job, though seeing the group banquet photos gives you a little FOMO.',
+          cashDelta: -50,
+          stressDelta: 4,
+          happinessDelta: -3,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'lg_sunday_family_interrogation',
+    title: 'Sunday Family Dinner: Relatives’ "When BTO?" Interrogation',
+    category: 'Funny',
+    triggerOnce: true,
+    allowedCharacters: ['local_grad'],
+    description:
+      'You head back to your parents’ HDB for Sunday dinner and your relatives immediately fire the classic Singaporean triple-combo: "Starting pay how much? Got partner already? When applying for BTO?"',
+    weight: 9,
+    choices: [
+      {
+        id: 'deflect_with_charm',
+        label: 'Deflect smoothly with jokes and keep refilling everyone’s tea',
+        hint: '-6 Energy, -6 Stress, +10 Happiness, +3 Reputation',
+        requireEnergy: 6,
+        resolve: () => ({
+          narrative:
+            'You turn the interrogation into laughter and compliment your auntie’s braised pork—leaving with two full containers of leftovers and total family approval!',
+          energyDelta: -6,
+          stressDelta: -6,
+          happinessDelta: 10,
+          reputationDelta: 3,
+        }),
+      },
+      {
+        id: 'hide_wash_dishes',
+        label: 'Volunteer to wash all the dishes in the kitchen to escape the questions',
+        hint: '-4 Energy, +6 Stress, -4 Happiness',
+        resolve: () => ({
+          narrative:
+            'You scrub twenty plates in silence while your auntie’s voice still echoes through the kitchen doorway asking about your cousin’s promotion.',
+          energyDelta: -4,
+          stressDelta: 6,
+          happinessDelta: -4,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'lg_bto_ballot_sms_day',
+    title: 'HDB BTO Ballot Result SMS Day',
+    category: 'Housing',
+    triggerOnce: true,
+    allowedCharacters: ['local_grad'],
+    description:
+      'Your phone suddenly buzzes with the official HDB BTO ballot result SMS—your heart pounds as you stare at the notification before tapping to reveal your queue number!',
+    weight: 9,
+    choices: [
+      {
+        id: 'open_bto_sms',
+        label: 'Take a deep breath and open the BTO ballot result SMS',
+        hint: '50% Good queue number (+14 Happiness, -10 Stress) or 50% Beyond flat supply (+8 Stress, -6 Happiness)',
+        resolve: () => {
+          if (Math.random() < 0.5) {
+            return {
+              narrative:
+                'QUEUE NUMBER WITHIN FLAT SUPPLY! You jump out of your chair—after months of crossing your fingers, you actually scored a solid BTO ballot!',
+              narrativeZh:
+                '排号在房源配额内！你激动得直接从椅子上跳了起来——盼了这么久，终于抽中了一手好签！',
+              happinessDelta: 14,
+              stressDelta: -10,
+            };
+          }
+          return {
+            narrative:
+              '"Your queue number exceeds the flat supply." Classic Singapore BTO heartbreak—time to sigh and try again at the next launch.',
+            narrativeZh:
+              '“您的排号超出本轮房源供应。”经典的新加坡预购组屋心碎瞬间——叹口气，只能等下一轮再战了。',
+            stressDelta: 8,
+            happinessDelta: -6,
+          };
+        },
+      },
+    ],
+  },
+  {
+    id: 'ph_ecp_sunday_picnic',
+    title: 'East Coast Park Sunday Picnic & Guitar Sing-Along',
+    category: 'Social',
+    triggerOnce: true,
+    allowedCharacters: ['filipino_service'],
+    description:
+      'Your kababayan circle invites you to a breezy Sunday afternoon picnic on the shady grass at East Coast Park—homemade adobo, crispy lumpia, iced calamansi, and acoustic OPM sing-alongs by the sea!',
+    weight: 9,
+    choices: [
+      {
+        id: 'join_ecp_picnic',
+        label: 'Bring $12 of cold drinks and spend the afternoon singing & laughing',
+        hint: '-$12 cash, -2 AP, -12 Stress, +14 Happiness, +3 Reputation',
+        requireCash: 12,
+        requireTime: 2,
+        resolve: () => ({
+          narrative:
+            'Sea breeze, warm adobo, and acoustic harmonies under the casuarina trees—for a whole afternoon, Singapore feels just like Sunday back home.',
+          cashDelta: -12,
+          timeDelta: -2,
+          stressDelta: -12,
+          happinessDelta: 14,
+          reputationDelta: 3,
+        }),
+      },
+      {
+        id: 'skip_ecp_picnic',
+        label: 'Skip the picnic and stay in your room to save time & cash',
+        hint: '+6 Stress, -6 Happiness',
+        resolve: () => ({
+          narrative:
+            'Watching your friends’ sunny seaside sing-along videos on social media makes your quiet room feel extra small tonight.',
+          stressDelta: 6,
+          happinessDelta: -6,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ph_manila_family_video_call',
+    title: 'Surprise Family Video Call from Manila',
+    category: 'Social',
+    triggerOnce: true,
+    allowedCharacters: ['filipino_service'],
+    description:
+      'Right after a long, exhausting shift, your phone rings—your whole family back in the Philippines is crowded around a tiny cake on screen, waving and cheering over spotty Wi-Fi!',
+    weight: 9,
+    choices: [
+      {
+        id: 'stay_on_family_call',
+        label: 'Stay on the video call for an hour laughing & catching up with everyone',
+        hint: '-1 AP, +6 Energy, -12 Stress, +16 Happiness',
+        requireTime: 1,
+        resolve: () => ({
+          narrative:
+            'Seeing your mom’s proud smile and hearing your nieces giggle through the speaker recharges your soul more than any nap ever could.',
+          timeDelta: -1,
+          energyDelta: 6,
+          stressDelta: -12,
+          happinessDelta: 16,
+        }),
+      },
+      {
+        id: 'wave_briefly_call_later',
+        label: 'Wave briefly and promise to call back properly on Sunday',
+        hint: '+6 Stress, -6 Happiness',
+        resolve: () => ({
+          narrative:
+            'You hang up after two minutes to finish your chores, feeling a heavy pang of homesickness in the quiet room.',
+          stressDelta: 6,
+          happinessDelta: -6,
+        }),
+      },
+    ],
+  },
 ];
