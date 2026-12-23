@@ -234,17 +234,20 @@ export function resolveInterviewAnswer(
   const chosen = modal.options.find((o) => o.id === optionId) ?? modal.options[0];
   const effectiveRep = getEffectiveReputation(state);
 
+  const diff = DIFFICULTIES[state.difficulty];
   const skillEdge = Math.max(0, (state.stats.skills - job.minSkills) * 0.008);
   const repEdge = Math.max(0, (effectiveRep - job.minReputation) * 0.006);
   const fatiguePenalty = state.stats.energy < 25 ? 0.12 : 0;
   const firedPenalty = (state.firedCount ?? 0) * 0.12;
   const passChance = Math.min(
     0.95,
-    Math.max(0.15, 0.6 + skillEdge + repEdge + chosen.bonusChance - fatiguePenalty - firedPenalty)
+    Math.max(
+      0.1,
+      0.6 + skillEdge + repEdge + chosen.bonusChance + diff.interviewPassModifier - fatiguePenalty - firedPenalty
+    )
   );
 
   const passed = rng() < passChance;
-  const diff = DIFFICULTIES[state.difficulty];
   const baseOffer = Math.round(job.dailyPay * diff.salaryMultiplier);
 
   if (passed) {

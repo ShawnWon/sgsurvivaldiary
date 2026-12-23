@@ -4014,23 +4014,6 @@ export const EVENTS_ZH: Record<
       },
     },
   },
-  lg_hotel_wedding_angbao: {
-    title: '酒店婚宴季：令人肉痛的红包行情',
-    description:
-      '大学死党邀请你参加周六滨海湾酒店的盛大婚宴——新加坡酒店婚宴不成文的红包行情可不便宜！',
-    choices: {
-      attend_hotel_wedding: {
-        label: '盛装出席婚宴，包上 $150 诚意大红包',
-        hint: '-$150 现金，-1 行动力，+10 心情，+4 声望',
-        narrative: '八道大菜、震耳欲聋的“饮胜！”祝酒声，和老同学聚得热火朝天——钱包虽痛，情谊无价。',
-      },
-      send_paynow_blessing: {
-        label: '送上诚挚祝福与 $50 电子礼金，礼貌婉拒出席',
-        hint: '-$50 现金，+4 压力，-3 心情',
-        narrative: '朋友体谅你刚工作预算紧，但刷到群里大合照时心里还是有点小遗憾。',
-      },
-    },
-  },
   lg_sunday_family_interrogation: {
     title: '周日家庭聚餐：亲戚的“薪水多少？几时买房？”三连问',
     description:

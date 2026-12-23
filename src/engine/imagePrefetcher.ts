@@ -57,7 +57,6 @@ const EVENT_IMAGE_IDS = [
   'in_deepavali_tiffin',
   'in_oncall_outage',
   'lg_bto_ballot_sms_day',
-  'lg_hotel_wedding_angbao',
   'lg_ippt_gold_window',
   'lg_sunday_family_interrogation',
   'mm_midnight_songwriting_spark',

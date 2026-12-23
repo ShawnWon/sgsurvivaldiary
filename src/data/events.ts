@@ -7575,46 +7575,6 @@ export const GAME_EVENTS: GameEventDef[] = [
     ],
   },
   {
-    id: 'lg_hotel_wedding_angbao',
-    title: 'Hotel Wedding Banquet "Ang Bao" Season',
-    category: 'Financial',
-    triggerOnce: true,
-    allowedCharacters: ['local_grad'],
-    description:
-      'A close university friend invites you to their Saturday hotel wedding banquet near Marina Bay—and the unspoken Singapore market rate for the red packet is steep!',
-    weight: 9,
-    choices: [
-      {
-        id: 'attend_hotel_wedding',
-        label: 'Dress up, attend the banquet, and give a $150 ang bao',
-        hint: '-$150 cash, -1 AP, +10 Happiness, +4 Reputation',
-        requireCash: 150,
-        requireTime: 1,
-        resolve: () => ({
-          narrative:
-            'Eight-course Chinese banquet, loud "Yum Seng!" toasts, and catching up with the whole uni clique—your wallet hurts, yet the memories are priceless.',
-          cashDelta: -150,
-          timeDelta: -1,
-          happinessDelta: 10,
-          reputationDelta: 4,
-        }),
-      },
-      {
-        id: 'send_paynow_blessing',
-        label: 'Send warm wishes and a $50 digital gift while sitting it out',
-        hint: '-$50 cash, +4 Stress, -3 Happiness',
-        requireCash: 50,
-        resolve: () => ({
-          narrative:
-            'Your friend understands you’re budgeting hard on your first job, though seeing the group banquet photos gives you a little FOMO.',
-          cashDelta: -50,
-          stressDelta: 4,
-          happinessDelta: -3,
-        }),
-      },
-    ],
-  },
-  {
     id: 'lg_sunday_family_interrogation',
     title: 'Sunday Family Dinner: Relatives’ "When BTO?" Interrogation',
     category: 'Funny',

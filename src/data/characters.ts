@@ -12,6 +12,7 @@ export const DIFFICULTIES: Record<DifficultyId, DifficultyConfig> = {
     salaryMultiplier: 1.15,
     eventSeverityMultiplier: 0.8,
     negativeEventWeightMultiplier: 0.45,
+    interviewPassModifier: 0.08,
   },
   normal: {
     id: 'normal',
@@ -24,6 +25,7 @@ export const DIFFICULTIES: Record<DifficultyId, DifficultyConfig> = {
     salaryMultiplier: 1.0,
     eventSeverityMultiplier: 1.0,
     negativeEventWeightMultiplier: 1.0,
+    interviewPassModifier: 0,
   },
   hard: {
     id: 'hard',
@@ -35,7 +37,8 @@ export const DIFFICULTIES: Record<DifficultyId, DifficultyConfig> = {
     dailyDebtInterestRate: 0.022,
     salaryMultiplier: 0.92,
     eventSeverityMultiplier: 1.25,
-    negativeEventWeightMultiplier: 1.65,
+    negativeEventWeightMultiplier: 1.85,
+    interviewPassModifier: -0.16,
   },
 };
 

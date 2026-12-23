@@ -98,6 +98,7 @@ export interface DifficultyConfig {
   salaryMultiplier: number;
   eventSeverityMultiplier: number;
   negativeEventWeightMultiplier: number;
+  interviewPassModifier: number;
 }
 
 export interface LocationAction {
