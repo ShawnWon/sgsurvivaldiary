@@ -4256,4 +4256,68 @@ export const ACHIEVEMENTS_ZH: Record<string, { title: string; description: strin
     title: '六点五十五分冲进投注站',
     description: '在截止下注前五分钟顶着人潮排进八百万多多积宝长龙。',
   },
+  full_duty_hero: {
+    title: '全勤战神',
+    description: '四十天新加坡旅程每天都完成正式上班打卡，一天不落！',
+  },
+  zero_duty_hero: {
+    title: '零打卡自由人',
+    description: '从未打过一次正式上班卡，却靠交易、零工与策略成功活过四十天并赢得胜利。',
+  },
+  best_student_ever: {
+    title: '全勤学霸之王',
+    description: '持学生准证在四十天里每天都坚持上课打卡，堪称院长嘉许榜传奇！',
+  },
+  worst_student_survivor: {
+    title: '踩线过关学渣',
+    description: '持学生准证刚好卡着最低十次上课打卡底线惊险过关并赢下四十天旅程。',
+  },
+  lone_wolf_survivor: {
+    title: '狮城独行侠',
+    description: '全程从未与任何联系人见面叙旧，纯靠一己之力完成四十天并迎来胜利结局。',
+  },
+  beyond_the_ceiling: {
+    title: '突破极限传奇',
+    description: '在四十天结束时，技能或声望成功突破 100 分人类天花板！',
+  },
+  dr_wei_endorsed: {
+    title: '韦博士钦点技术传奇',
+    description: '在滨海湾科技路演夜以硬核实力赢得狮城科技传奇韦博士的赏识，打破技能上限。',
+  },
+  minister_tan_endorsed: {
+    title: '陈部长社区荣誉嘉奖',
+    description: '在淡滨尼天地邻里对话会赢得陈部长的公开肯定与背书，打破声望上限。',
+  },
+  zen_master_lion_city: {
+    title: '狮城禅修大师',
+    description: '完成四十天新加坡旅程，且参与次数最多的活动是牛车水佛牙寺静心祈福。',
+  },
+  marina_barrage_marathoner: {
+    title: '滨海堤坝夜跑之王',
+    description: '完成四十天新加坡旅程，且参与次数最多的活动是滨海堤坝傍晚慢跑。',
+  },
+  east_side_best_side: {
+    title: '东部最佳常客',
+    description: '完成四十天新加坡旅程，且参与次数最多的活动是淡滨尼天地慢跑游泳。',
+  },
+  free_aircon_scholar: {
+    title: '免费冷气学霸',
+    description: '完成四十天新加坡旅程，且参与次数最多的活动是校园图书馆自习或国家图书馆进修。',
+  },
+  mom_favourite_visitor: {
+    title: '人力部柜台老熟人',
+    description: '完成四十天新加坡旅程，且参与次数最多的活动是职业与准证咨询中心。',
+  },
+  marina_bay_high_roller: {
+    title: '滨海湾豪赌之王',
+    description: '完成四十天新加坡旅程，且参与次数最多的活动是滨海湾赌场。来狮城打拼事业，结果长在了赌桌旁。',
+  },
+  geylang_night_owl: {
+    title: '芽笼暗巷老司机',
+    description: '完成四十天新加坡旅程，且参与次数最多的活动是芽笼深夜街灯奇遇。你对芽笼每条巷子的熟悉程度远超办公室。',
+  },
+  peoples_park_reflexology_vip: {
+    title: '珍珠坊足疗至尊卡',
+    description: '完成四十天新加坡旅程，且参与次数最多的活动是牛车水珍珠坊足底按摩。安娣看你进门直接指着老位子。',
+  },
 };

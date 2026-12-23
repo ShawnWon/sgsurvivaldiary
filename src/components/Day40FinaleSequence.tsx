@@ -1,9 +1,12 @@
 import React, { useMemo, useState } from 'react';
+import { ACHIEVEMENTS_BY_ID, FINAL_ACHIEVEMENT_IDS } from '../data/achievements';
 import { LOCATION_LIST } from '../data/locations';
+import { getAchievementLocalized } from '../engine/achievementEngine';
+import { playSfx } from '../engine/soundEngine';
 import { calculateNetWorth } from '../engine/economyEngine';
 import { getEventLocalized, getLocationLocalized, getNpcLocalized } from '../i18n/localize';
 import type { Language } from '../i18n/ui';
-import type { GameState, LocationId } from '../types/game';
+import type { AchievementDef, GameState, LocationId } from '../types/game';
 
 interface Day40FinaleSequenceProps {
   lang: Language;
@@ -19,6 +22,7 @@ interface FinaleSlide {
   bannerImg?: string;
   headline: string;
   detail: string;
+  achievementTier?: AchievementDef['tier'];
 }
 
 export const Day40FinaleSequence: React.FC<Day40FinaleSequenceProps> = ({
@@ -193,6 +197,33 @@ export const Day40FinaleSequence: React.FC<Day40FinaleSequenceProps> = ({
           ? `累计完成 ${state.lifetimeStats.gigsCompleted} 次零工与 ${state.lifetimeStats.tripsTaken} 次跨区出行。`
           : `Completed ${state.lifetimeStats.gigsCompleted} side gigs and ${state.lifetimeStats.tripsTaken} district trips.`,
       },
+      ...state.unlockedAchievements
+        .filter((id) => FINAL_ACHIEVEMENT_IDS.has(id))
+        .map((id) => ACHIEVEMENTS_BY_ID[id])
+        .filter((ach): ach is AchievementDef => Boolean(ach))
+        .map((ach): FinaleSlide => {
+          const loc = getAchievementLocalized(ach, lang);
+          const tierLabel =
+            ach.tier === 'legendary'
+              ? lang === 'zh'
+                ? '传奇终章成就解锁'
+                : 'LEGENDARY FINAL ACHIEVEMENT'
+              : ach.tier === 'epic'
+              ? lang === 'zh'
+                ? '史诗终章成就解锁'
+                : 'EPIC FINAL ACHIEVEMENT'
+              : lang === 'zh'
+              ? '稀有终章成就解锁'
+              : 'RARE FINAL ACHIEVEMENT';
+          return {
+            id: `ach_${ach.id}`,
+            eyebrow: `🏆 ${tierLabel}`,
+            icon: ach.icon,
+            headline: loc.title,
+            detail: loc.description,
+            achievementTier: ach.tier,
+          };
+        }),
     ];
   }, [lang, state]);
 
@@ -210,10 +241,14 @@ export const Day40FinaleSequence: React.FC<Day40FinaleSequenceProps> = ({
   const handleAdvance = () => {
     if (isLeaving || isExitingFinale) return;
     if (slideIndex + 1 < slides.length) {
+      const nextSlide = slides[slideIndex + 1];
       setIsLeaving(true);
       window.setTimeout(() => {
         setSlideIndex((prev) => prev + 1);
         setIsLeaving(false);
+        if (nextSlide?.achievementTier) {
+          playSfx('achievement');
+        }
       }, 280);
     } else {
       finishFinale();
@@ -263,7 +298,15 @@ export const Day40FinaleSequence: React.FC<Day40FinaleSequenceProps> = ({
       {/* Animated Toast Slide */}
       <div
         key={current.id}
-        className={`relative overflow-hidden bg-gradient-to-b from-amber-50/65 via-stone-50/95 to-teal-50/75 backdrop-blur-md border border-stone-200/90 rounded-3xl shadow-[0_20px_60px_-15px_rgba(15,23,42,0.16)] max-w-xl w-full text-center space-y-4 px-7 py-8 sm:px-10 sm:py-10 ${
+        className={`relative overflow-hidden backdrop-blur-md rounded-3xl shadow-[0_20px_60px_-15px_rgba(15,23,42,0.16)] max-w-xl w-full text-center space-y-4 px-7 py-8 sm:px-10 sm:py-10 ${
+          current.achievementTier === 'legendary'
+            ? 'bg-gradient-to-b from-amber-100/90 via-yellow-50/95 to-amber-50/90 border-2 border-amber-400/90'
+            : current.achievementTier === 'epic'
+            ? 'bg-gradient-to-b from-fuchsia-50/85 via-white/95 to-amber-50/85 border-2 border-purple-300/90'
+            : current.achievementTier
+            ? 'bg-gradient-to-b from-sky-50/85 via-white/95 to-teal-50/85 border-2 border-sky-300/90'
+            : 'bg-gradient-to-b from-amber-50/65 via-stone-50/95 to-teal-50/75 border border-stone-200/90'
+        } ${
           isExitingFinale
             ? 'animate-finale-toast-out-slow'
             : isLeaving
@@ -272,7 +315,15 @@ export const Day40FinaleSequence: React.FC<Day40FinaleSequenceProps> = ({
         }`}
       >
         {/* Signature Singapore sunset-to-bay top accent bar */}
-        <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-rose-500 via-amber-400 to-teal-500" />
+        <div
+          className={`absolute top-0 inset-x-0 h-1.5 ${
+            current.achievementTier === 'legendary'
+              ? 'bg-gradient-to-r from-amber-400 via-yellow-300 to-orange-500'
+              : current.achievementTier === 'epic'
+              ? 'bg-gradient-to-r from-purple-500 via-fuchsia-400 to-amber-400'
+              : 'bg-gradient-to-r from-rose-500 via-amber-400 to-teal-500'
+          }`}
+        />
 
         {current.bannerImg ? (
           <div className="w-full overflow-hidden rounded-2xl border border-slate-200 shadow-md">
@@ -295,11 +346,35 @@ export const Day40FinaleSequence: React.FC<Day40FinaleSequenceProps> = ({
               />
             </div>
           </div>
+        ) : current.achievementTier ? (
+          <div className="flex justify-center">
+            <div
+              className={`w-24 h-24 sm:w-28 sm:h-28 rounded-full flex items-center justify-center text-5xl sm:text-6xl shadow-lg border-4 border-white ${
+                current.achievementTier === 'legendary'
+                  ? 'bg-gradient-to-br from-amber-200 to-yellow-100 ring-4 ring-amber-400/50'
+                  : current.achievementTier === 'epic'
+                  ? 'bg-gradient-to-br from-purple-200 to-fuchsia-100 ring-4 ring-purple-400/40'
+                  : 'bg-gradient-to-br from-sky-200 to-teal-100 ring-4 ring-sky-400/40'
+              }`}
+            >
+              {current.icon}
+            </div>
+          </div>
         ) : (
           <div className="text-5xl sm:text-6xl">{current.icon}</div>
         )}
         <div>
-          <span className="inline-flex items-center px-3 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200/80 text-[11px] font-bold uppercase tracking-[0.18em]">
+          <span
+            className={`inline-flex items-center px-3 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-[0.18em] border ${
+              current.achievementTier === 'legendary'
+                ? 'bg-amber-100 text-amber-800 border-amber-300'
+                : current.achievementTier === 'epic'
+                ? 'bg-purple-100 text-purple-800 border-purple-300'
+                : current.achievementTier
+                ? 'bg-sky-100 text-sky-800 border-sky-300'
+                : 'bg-teal-50 text-teal-700 border-teal-200/80'
+            }`}
+          >
             {current.eyebrow}
           </span>
         </div>
