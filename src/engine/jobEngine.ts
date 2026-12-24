@@ -1,4 +1,4 @@
-import { DIFFICULTIES } from '../data/characters';
+import { CHARACTERS, DIFFICULTIES } from '../data/characters';
 import { GAME_EVENTS } from '../data/events';
 import { JOBS } from '../data/jobs';
 import { LOCATIONS } from '../data/locations';
@@ -91,8 +91,8 @@ export function checkJobEligibility(
       : '⚠️ Non-citizens risk MOM enforcement & eviction if caught!'
     : isIllegalStudentFullTime
     ? lang === 'zh'
-      ? '⚠️ 学生准证违规做全职风险：被稽查抓获将吊销学生证并遣返离境！'
-      : '⚠️ Student Pass prohibits full-time work — risk of ICA/MOM enforcement & eviction!'
+      ? '⚠️ 学生准证违规做全职风险：首次被查将警告、丢工作并扣 50 声望，二次被查将吊销学生证并遣返！'
+      : '⚠️ Student Pass prohibits full-time work — 1st catch: warning, lose job & -50 Rep; 2nd catch: eviction!'
     : undefined;
 
   return {
@@ -510,6 +510,26 @@ export function workJobShift(
   const isIllegalStudentFullTime = state.characterId === 'intl_student' && !job.isPartTimeFriendly;
 
   if ((isIllegalRider || isIllegalStudentFullTime) && rng() < 0.08) {
+    if (isIllegalStudentFullTime && !isIllegalRider && (state.studentFullTimeWarnings ?? 0) === 0) {
+      const nextStats = applyStatsDelta(
+        state.stats,
+        { reputation: -50, stress: 36, happiness: -24 },
+        getStatCaps(state)
+      );
+      return {
+        state: {
+          ...state,
+          activeJob: null,
+          studentFullTimeWarnings: 1,
+          stats: nextStats,
+        },
+        ok: true,
+        message:
+          lang === 'zh'
+            ? '⚠️ 移民局/人力部合规警告（初犯）！学生准证违规做全职被查获：你失去了这份工作且声望 -50、压力 +36、心情 -24。若再犯将被直接吊销学生证并遣返！'
+            : '⚠️ ICA/MOM Compliance Warning (1st Offense)! Caught working full-time on a Student Pass — you lost your job, -50 Reputation, +36 Stress, and -24 Happiness. A second offense means immediate eviction!',
+      };
+    }
     const kind = isIllegalRider ? 'illegal_delivery' : 'illegal_student_fulltime';
     return {
       state: {
@@ -523,13 +543,17 @@ export function workJobShift(
           ? '突发稽查！你因非公民违规从事外送被抓获，准证被吊销并被遣返离境。'
           : 'Enforcement spot-check! Caught doing illegal delivery shifts — pass revoked & evicted.'
         : lang === 'zh'
-        ? '突发稽查！学生准证违规从事全职工作被抓获，准证被吊销并被遣返离境。'
-        : 'Enforcement spot-check! Caught working illegal full-time on Student Pass — evicted.',
+        ? '突发稽查（再犯）！学生准证再次违规从事全职工作被抓获，准证被吊销并被遣返离境。'
+        : 'Enforcement spot-check (2nd Offense)! Caught working illegal full-time on Student Pass again — evicted.',
     };
   }
 
   const diff = DIFFICULTIES[state.difficulty];
-  const basePay = job.dailyPay * diff.salaryMultiplier * (1 + state.activeJob.salaryBonusPct / 100);
+  const personaSalaryBonus = CHARACTERS[state.characterId]?.traits?.salaryBonusPct ?? 0;
+  const basePay =
+    job.dailyPay *
+    diff.salaryMultiplier *
+    (1 + state.activeJob.salaryBonusPct / 100 + personaSalaryBonus);
   const selfEmployedFatigue = state.stats.energy < 35 && job.stability === 'Self-Employed' ? 0.85 : 1.0;
   const burnoutFactor = state.stats.stress >= 85 ? 0.8 : 1.0;
   const shiftPay = Math.round(basePay * selfEmployedFatigue * burnoutFactor);

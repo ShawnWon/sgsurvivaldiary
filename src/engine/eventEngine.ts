@@ -1,5 +1,5 @@
 import { LOCATION_LIST } from '../data/locations';
-import { DIFFICULTIES } from '../data/characters';
+import { CHARACTERS, DIFFICULTIES } from '../data/characters';
 import { GAME_EVENTS } from '../data/events';
 import { JOBS_BY_ID } from '../data/jobs';
 import { MARKET_ITEMS_BY_ID } from '../data/items';
@@ -22,6 +22,29 @@ const MUTUALLY_EXCLUSIVE_FESTIVAL_EVENT_IDS = new Set([
   'ev_hari_raya_colleague_invite',
   'ev_cny_colleague_invite',
   'ev_christmas_colleague_invite',
+]);
+
+// Signature persona-exclusive events with custom illustrations — paced ~once every 10 days (Days 8, 18, 28, 36)
+const ILLUSTRATED_PERSONA_EVENT_IDS = new Set([
+  'my_jb_loklok_payday',
+  'my_bkt_lunch_debate',
+  'my_coach_ticket_surge',
+  'in_deepavali_tiffin',
+  'in_cricket_turf',
+  'ph_lucky_plaza_balikbayan',
+  'ph_ecp_sunday_picnic',
+  'ph_manila_family_video_call',
+  'ev_stu_nus_iss_capstone',
+  'stu_utown_supper_run',
+  'eu_first_durian_dare',
+  'eu_tiong_bahru_sourdough',
+  'eu_visiting_friends_chope',
+  'lg_ippt_gold_window',
+  'lg_sunday_family_interrogation',
+  'lg_bto_ballot_sms_day',
+  'mm_peninsula_mohinga',
+  'mm_nostalgic_guitar_night',
+  'mm_midnight_songwriting_spark',
 ]);
 
 export function pickRandomEvent(
@@ -91,7 +114,43 @@ export function pickRandomEvent(
       ? Math.round(activeJobDef.dailyPay * (1 + state.activeJob.salaryBonusPct / 100))
       : 0;
 
-  const weighted = candidates.map((ev) => {
+  // Enforce illustrated persona-exclusive events spaced ~once every 10 days (Days 8, 18, 28, catch-up Day 36)
+  const isIllustratedPersonaEvent = (ev: GameEventDef) =>
+    ILLUSTRATED_PERSONA_EVENT_IDS.has(ev.id) &&
+    Boolean(
+      ev.allowedCharacters &&
+        ev.allowedCharacters.length === 1 &&
+        ev.allowedCharacters[0] === state.characterId
+    );
+  const illustratedPersonaCandidates = !options?.locationOnly
+    ? candidates.filter(isIllustratedPersonaEvent)
+    : [];
+  const seenIllustratedCount = state.seenEventIds.filter((id) =>
+    ILLUSTRATED_PERSONA_EVENT_IDS.has(id)
+  ).length;
+  const targetIllustratedCount =
+    state.day >= 36 ? 99 : state.day >= 28 ? 3 : state.day >= 18 ? 2 : state.day >= 8 ? 1 : 0;
+
+  let pool = candidates;
+  if (illustratedPersonaCandidates.length > 0) {
+    if (seenIllustratedCount < targetIllustratedCount) {
+      // Behind schedule for this 10-day window: enforce an illustrated persona event (keep critical pass events eligible)
+      pool = candidates.filter(
+        (ev) =>
+          isIllustratedPersonaEvent(ev) ||
+          ev.id === 'ev_spass_to_ep_upgrade' ||
+          ev.id === 'ev_mom_ep_salary_hike'
+      );
+    } else if (state.day >= 8 && seenIllustratedCount >= targetIllustratedCount) {
+      // Already triggered this 10-day window's illustrated persona event: hold remaining ones until next window
+      const nonIllustrated = candidates.filter((ev) => !isIllustratedPersonaEvent(ev));
+      if (nonIllustrated.length > 0) {
+        pool = nonIllustrated;
+      }
+    }
+  }
+
+  const weighted = pool.map((ev) => {
     const isLocationEvent = Boolean(ev.locations && ev.locations.length > 0);
     let base = ev.isNegative ? ev.weight * diff.negativeEventWeightMultiplier : ev.weight;
     if (ev.id === 'ev_mom_ep_salary_hike' && currentDailyPay < 220) {
@@ -511,8 +570,8 @@ export function meetNpc(
   }
 
   const baseGain = treatCoffee ? 9 : 4;
-  const perkMult = state.characterId === 'filipino_service' ? 1.3 : 1.0;
-  const relGain = Math.round(baseGain * perkMult);
+  const perkMult = CHARACTERS[state.characterId]?.traits?.npcBondMultiplier ?? 1.0;
+  const relGain = Math.max(1, Math.round(baseGain * perkMult));
   const newRel = Math.min(100, npcState.relationship + relGain);
 
   const tierQuotes =

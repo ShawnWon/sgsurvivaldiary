@@ -77,10 +77,19 @@ describe('Singapore Survival Diaries Engines', () => {
     student = { ...student, pendingInterview: null };
 
     expect(workJobShift(student, 'en', () => 0.5).state.phase).toBe('playing');
-    const caught = workJobShift(student, 'en', () => 0.02);
-    expect(caught.state.phase).toBe('ended');
-    expect(caught.state.ending?.isEarlyGameOver).toBe(true);
-    expect(caught.state.ending?.isVictory).toBe(false);
+    // 1st catch: warning, lose job, -25 reputation, still playing
+    const firstCatch = workJobShift(student, 'en', () => 0.02);
+    expect(firstCatch.state.phase).toBe('playing');
+    expect(firstCatch.state.activeJob).toBeNull();
+    expect(firstCatch.state.studentFullTimeWarnings).toBe(1);
+    expect(firstCatch.state.stats.reputation).toBe(student.stats.reputation - 50);
+
+    // 2nd catch: immediate pass revocation & eviction
+    const rehired = { ...firstCatch.state, activeJob: student.activeJob };
+    const secondCatch = workJobShift(rehired, 'en', () => 0.02);
+    expect(secondCatch.state.phase).toBe('ended');
+    expect(secondCatch.state.ending?.isEarlyGameOver).toBe(true);
+    expect(secondCatch.state.ending?.isVictory).toBe(false);
   });
 
   it('supports buying low in one district, traveling, and selling in another', () => {

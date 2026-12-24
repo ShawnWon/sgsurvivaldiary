@@ -550,8 +550,8 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
       {/* Popup 1: Character Detail Card Modal */}
       {modalStage === 'detail' && (
         <div className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-3">
-          <div className="w-full max-w-2xl max-h-[92vh] overflow-y-auto win-panel shadow-2xl">
-            <div className="win-titlebar px-5 py-3 flex items-center justify-between sticky top-0 z-10">
+          <div className="w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden win-panel shadow-2xl">
+            <div className="win-titlebar px-5 py-3 flex items-center justify-between shrink-0 z-10">
               <div className="font-bold text-sm sm:text-base truncate">{activePreset.title}</div>
               <button
                 type="button"
@@ -563,7 +563,7 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
               </button>
             </div>
 
-            <div className="p-5 space-y-4">
+            <div className="flex-1 overflow-y-auto p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-center gap-4 min-w-0">
                   <PersonaAvatar characterId={activePreset.id} alt={activePreset.title} size="xl" />
@@ -619,25 +619,25 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
                 <ShieldCheck className="w-4 h-4 text-sky-600 shrink-0 mt-0.5" />
                 <span>{activePreset.passRulesNote}</span>
               </div>
+            </div>
 
-              <div className="flex flex-col-reverse sm:flex-row gap-2.5 pt-3 border-t border-slate-100">
-                <button
-                  type="button"
-                  onClick={() => setModalStage('none')}
-                  className="win-btn px-4 py-2.5 text-sm font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
-                >
-                  <ArrowLeft className="w-4 h-4" />
-                  {t.backBtn}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setModalStage('difficulty')}
-                  className="win-btn-primary flex-1 px-4 py-2.5 text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <Check className="w-4 h-4" />
-                  {t.selectThisStory}
-                </button>
-              </div>
+            <div className="shrink-0 px-5 py-3.5 bg-white/95 backdrop-blur-sm border-t border-slate-200 flex flex-col-reverse sm:flex-row gap-2.5">
+              <button
+                type="button"
+                onClick={() => setModalStage('none')}
+                className="win-btn px-4 py-2.5 text-sm font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                {t.backBtn}
+              </button>
+              <button
+                type="button"
+                onClick={() => setModalStage('difficulty')}
+                className="win-btn-primary flex-1 px-4 py-2.5 text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <Check className="w-4 h-4" />
+                {t.selectThisStory}
+              </button>
             </div>
           </div>
         </div>

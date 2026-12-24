@@ -462,13 +462,20 @@ export function advanceToNextDay(
   const mealInfo = MEAL_OPTIONS[state.lifestyle.meal];
   const mobileInfo = MOBILE_OPTIONS[state.lifestyle.mobile];
 
+  const personaTraits = CHARACTERS[state.characterId]?.traits;
   const stressPenalty = state.stats.stress >= 75 ? -10 : 0;
-  const energyRecovery = 44 + housing.nightlyEnergyBonus + gearEnergy + stressPenalty;
+  const energyRecovery =
+    44 +
+    housing.nightlyEnergyBonus +
+    gearEnergy +
+    stressPenalty +
+    (personaTraits?.dailyEnergyBonus ?? 0);
   const stressChange =
     housing.nightlyStressDelta -
     gearStressRed +
     (arrears > 0 ? 14 : 0) +
-    (remittanceMissed ? 8 : 0) -
+    (remittanceMissed ? 8 : 0) +
+    (personaTraits?.dailyStressDelta ?? 0) -
     4;
   const happinessChange =
     housing.nightlyHappinessDelta +
@@ -488,7 +495,7 @@ export function advanceToNextDay(
     {
       energy: energyRecovery,
       stress: stressChange + (firedToday ? 15 : 0),
-      happiness: happinessChange - (firedToday ? 12 : 0),
+      happiness: happinessChange + (personaTraits?.dailyHappinessDelta ?? 0) - (firedToday ? 12 : 0),
       health: healthChange,
       reputation: firedToday ? -20 : 0,
     },

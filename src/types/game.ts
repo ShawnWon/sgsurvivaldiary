@@ -65,6 +65,16 @@ export interface PlayerStats {
   happiness: number; // 0-100
 }
 
+export interface PersonaTraits {
+  dailyEnergyBonus?: number;
+  dailyStressDelta?: number;
+  dailyHappinessDelta?: number;
+  marketBuyDiscountPct?: number; // positive = cheaper buys, negative = pricier buys
+  marketSellBonusPct?: number; // positive = higher sell prices
+  npcBondMultiplier?: number; // e.g. 0.8 = 20% slower, 1.25 = 25% faster
+  salaryBonusPct?: number; // e.g. 0.08 = +8% shift pay
+}
+
 export interface CharacterPreset {
   id: CharacterId;
   title: string;
@@ -85,6 +95,8 @@ export interface CharacterPreset {
   eligibleJobCategories: JobCategory[];
   /** Character-specific bonus e.g. cheaper Woodlands causeway visit or hospitality boost */
   perkId: string;
+  /** Daily & gameplay mechanical advantages and weaknesses */
+  traits?: PersonaTraits;
 }
 
 export interface DifficultyConfig {
@@ -548,6 +560,7 @@ export interface GameState {
   studentHoursWorkedThisCycle: number; // 5-day rolling/cycle cap for Student Pass compliance
   studentClassesAttended?: number;
   attendedClassToday?: boolean;
+  studentFullTimeWarnings?: number;
 
   npcs: Record<string, NpcState>;
   actionsDoneToday: string[];

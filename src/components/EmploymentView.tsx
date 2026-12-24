@@ -97,8 +97,8 @@ export const EmploymentView: React.FC<EmploymentViewProps> = ({
               <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0" />
               <span>
                 {lang === 'zh'
-                  ? '⚠️ 学生准证违规做全职警告：每次打卡都有一定概率被执法稽查抓获并吊销准证遣返！'
-                  : '⚠️ Student Pass warning: working full-time carries a chance of enforcement spot-check & immediate eviction!'}
+                  ? '⚠️ 学生准证违规做全职警告：每次打卡都有概率被稽查——初犯警告、丢工作并扣 50 声望，再犯将吊销学生证遣返！'
+                  : '⚠️ Student Pass warning: full-time shifts risk spot-checks — 1st catch: warning, lose job & -50 Rep; 2nd catch: eviction!'}
               </span>
             </div>
           )}

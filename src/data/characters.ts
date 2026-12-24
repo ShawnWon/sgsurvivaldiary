@@ -87,6 +87,10 @@ export const CHARACTERS: Record<CharacterId, CharacterPreset> = {
       'marketing_exec',
     ],
     perkId: 'causeway_home',
+    traits: {
+      marketBuyDiscountPct: 0.08,
+      dailyStressDelta: 3,
+    },
   },
 
   indian_it: {
@@ -130,6 +134,10 @@ export const CHARACTERS: Record<CharacterId, CharacterPreset> = {
       'customer_service',
     ],
     perkId: 'tech_headstart',
+    traits: {
+      salaryBonusPct: 0.08,
+      npcBondMultiplier: 0.8,
+    },
   },
 
   filipino_service: {
@@ -174,6 +182,11 @@ export const CHARACTERS: Record<CharacterId, CharacterPreset> = {
       'marketing_exec',
     ],
     perkId: 'community_warmth',
+    traits: {
+      dailyEnergyBonus: 8,
+      npcBondMultiplier: 1.3,
+      dailyHappinessDelta: -2,
+    },
   },
 
   intl_student: {
@@ -217,6 +230,10 @@ export const CHARACTERS: Record<CharacterId, CharacterPreset> = {
       'online_business',
     ],
     perkId: 'campus_learner',
+    traits: {
+      dailyEnergyBonus: 6,
+      npcBondMultiplier: 0.8,
+    },
   },
 
   european_expat: {
@@ -261,6 +278,10 @@ export const CHARACTERS: Record<CharacterId, CharacterPreset> = {
       'online_business',
     ],
     perkId: 'venture_capital',
+    traits: {
+      marketSellBonusPct: 0.1,
+      dailyStressDelta: 4,
+    },
   },
 
   local_grad: {
@@ -310,6 +331,10 @@ export const CHARACTERS: Record<CharacterId, CharacterPreset> = {
       'online_business',
     ],
     perkId: 'heartland_roots',
+    traits: {
+      npcBondMultiplier: 1.25,
+      dailyStressDelta: 3,
+    },
   },
 
   myanmar_exile: {
@@ -355,6 +380,10 @@ export const CHARACTERS: Record<CharacterId, CharacterPreset> = {
       'it_support',
     ],
     perkId: 'resilient_restart',
+    traits: {
+      dailyHappinessDelta: 4,
+      marketBuyDiscountPct: -0.08,
+    },
   },
 };
 
