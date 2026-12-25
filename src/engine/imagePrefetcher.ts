@@ -2,7 +2,7 @@ import { CHARACTER_LIST } from '../data/characters';
 import { LOCATION_LIST } from '../data/locations';
 import { NPCS } from '../data/npcs';
 
-const IMAGE_CACHE = 'sg-survival-images-v47';
+const IMAGE_CACHE = 'sg-survival-images-v48';
 
 const EVENT_IMAGE_IDS = [
   'eu_first_durian_dare',
@@ -26,6 +26,7 @@ const EVENT_IMAGE_IDS = [
   'ev_job_it_coffee_machine_down',
   'ev_job_it_indie_sg_game',
   'ev_job_it_legacy_do_not_touch',
+  'ev_job_it_priya_war_room_biryani',
   'ev_job_it_prod_drop',
   'ev_job_it_stealth_ai_recruiter',
   'ev_job_it_works_on_my_machine',
@@ -50,12 +51,14 @@ const EVENT_IMAGE_IDS = [
   'ev_shared_condo_pool_bbq',
   'ev_singapore_marathon_invite',
   'ev_spass_to_ep_upgrade',
+  'ev_stu_group_project_english',
   'ev_stu_nus_iss_capstone',
   'ev_toto_snowball',
   'in_cert_voucher',
   'in_cricket_turf',
   'in_deepavali_tiffin',
   'in_oncall_outage',
+  'in_supervisor_filter_coffee',
   'lg_bto_ballot_sms_day',
   'lg_ippt_gold_window',
   'lg_sunday_family_interrogation',
@@ -71,6 +74,9 @@ const EVENT_IMAGE_IDS = [
   'street_lady_gaga_hawker',
   'street_lhl_granddaughter',
   'street_otter_crossing',
+  'stu_library_seat_wars',
+  'stu_midterm_attendance_audit',
+  'stu_midterm_exam',
   'stu_utown_supper_run',
 ];
 

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { DIFFICULTIES } from '../data/characters';
+import { CHARACTERS, DIFFICULTIES } from '../data/characters';
 import { SIDE_GIGS } from '../data/jobs';
 import { LOCATIONS } from '../data/locations';
 import { getEffectiveReputation } from '../engine/characterEngine';
@@ -42,11 +42,12 @@ export const EmploymentView: React.FC<EmploymentViewProps> = ({
   const jobs = getAvailableJobsForPlayer(state);
   const apUnit = lang === 'zh' ? '行动力' : 'AP';
 
+  const personaSalaryBonus = CHARACTERS[state.characterId]?.traits?.salaryBonusPct ?? 0;
   const expectedShiftPay = activeJobDef
     ? Math.round(
         activeJobDef.dailyPay *
           diff.salaryMultiplier *
-          (1 + (state.activeJob?.salaryBonusPct ?? 0) / 100)
+          (1 + (state.activeJob?.salaryBonusPct ?? 0) / 100 + personaSalaryBonus)
       )
     : 0;
 
@@ -284,7 +285,7 @@ export const EmploymentView: React.FC<EmploymentViewProps> = ({
                 const isCurrent = state.activeJob?.jobId === job.id;
                 const elig = checkJobEligibility(state, job, lang);
                 const isLocal = rawLoc.availableJobCategories.includes(job.category);
-                const pay = Math.round(job.dailyPay * diff.salaryMultiplier);
+                const pay = Math.round(job.dailyPay * diff.salaryMultiplier * (1 + personaSalaryBonus));
 
                 return (
                   <div

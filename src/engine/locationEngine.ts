@@ -284,8 +284,8 @@ export function resolveStreetEncounterChoice(
         ok: true,
         message:
           lang === 'zh'
-            ? '李显龙亲切地微笑停步，夸你精神不错还和蔼地叮嘱：“在新加坡打拼加油！”（+10 心情，+8 声望，-6 压力）'
-            : 'Lee Hsien Loong smiles warmly, chats for a moment, and encourages you: "Jia you, keep giving your best in Singapore!" (+10 Happiness, +8 Reputation, -6 Stress)',
+            ? '李显龙亲切地微笑停步，夸你精神不错还和蔼地叮嘱：“在新加坡打拼加油！”（+10 心情，+5 声望，-6 压力）'
+            : 'Lee Hsien Loong smiles warmly, chats for a moment, and encourages you: "Jia you, keep giving your best in Singapore!" (+10 Happiness, +5 Reputation, -6 Stress)',
       };
     }
 
@@ -310,8 +310,8 @@ export function resolveStreetEncounterChoice(
       ok: true,
       message:
         lang === 'zh'
-          ? '你礼貌地点头致意，不去打扰他和孙女难得的周末散步时光，他也微笑回礼。（+4 心情，+3 声望，-3 压力）'
-          : 'You offer a polite smile and give him space to enjoy quiet time with his granddaughter; he nods back warmly. (+4 Happiness, +3 Reputation, -3 Stress)',
+          ? '你礼貌地点头致意，不去打扰他和孙女难得的周末散步时光，他也微笑回礼。（+4 心情，+2 声望，-3 压力）'
+          : 'You offer a polite smile and give him space to enjoy quiet time with his granddaughter; he nods back warmly. (+4 Happiness, +2 Reputation, -3 Stress)',
     };
   }
 
@@ -354,8 +354,8 @@ export function resolveStreetEncounterChoice(
         ok: true,
         message:
           lang === 'zh'
-            ? 'Lady Gaga 戴着墨镜接过那盘 $5 海南鸡饭，连夸辣椒酱一绝，还笑着和你自拍留念！（-$5，+12 心情，+10 声望，-8 压力）'
-            : 'Lady Gaga laughs behind oversized sunglasses, loves the $5 chicken rice chili sauce, and snaps a quick selfie with you! (-$5, +12 Happiness, +10 Reputation, -8 Stress)',
+            ? 'Lady Gaga 戴着墨镜接过那盘 $5 海南鸡饭，连夸辣椒酱一绝，还笑着和你自拍留念！（-$5，+12 心情，+5 声望，-8 压力）'
+            : 'Lady Gaga laughs behind oversized sunglasses, loves the $5 chicken rice chili sauce, and snaps a quick selfie with you! (-$5, +12 Happiness, +5 Reputation, -8 Stress)',
       };
     }
 
@@ -380,8 +380,8 @@ export function resolveStreetEncounterChoice(
       ok: true,
       message:
         lang === 'zh'
-          ? '你酷酷地朝她微笑挥手，让她安心享受这顿地道小贩美食，她也摘下墨镜朝你比了个赞。（+5 心情，+4 声望，-4 压力）'
-          : 'You give a cool wave and let her enjoy her hawker meal in peace; she flashes a quick thumbs-up back. (+5 Happiness, +4 Reputation, -4 Stress)',
+          ? '你酷酷地朝她微笑挥手，让她安心享受这顿地道小贩美食，她也摘下墨镜朝你比了个赞。（+5 心情，+2 声望，-4 压力）'
+          : 'You give a cool wave and let her enjoy her hawker meal in peace; she flashes a quick thumbs-up back. (+5 Happiness, +2 Reputation, -4 Stress)',
     };
   }
 
@@ -444,8 +444,8 @@ export function resolveStreetEncounterChoice(
     ok: true,
     message:
       lang === 'zh'
-        ? '你在组屋楼下陪阿叔们杀了一盘象棋，听了几句人生江湖话，整个人神清气爽。（+5 心情，-6 压力，+2 技能）'
-        : 'You sit in for a lively void-deck Chinese chess match with the uncles and pick up sharp life tips. (+5 Happiness, -6 Stress, +2 Skills)',
+        ? '你在组屋楼下陪阿叔们杀了一盘象棋，听了几句人生江湖话，整个人神清气爽。（+5 心情，-6 压力，+1 技能）'
+        : 'You sit in for a lively void-deck Chinese chess match with the uncles and pick up sharp life tips. (+5 Happiness, -6 Stress, +1 Skill)',
   };
 }
 

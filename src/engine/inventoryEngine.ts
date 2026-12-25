@@ -1,8 +1,8 @@
-import { CHARACTERS } from '../data/characters';
 import { HOUSING_TIERS, MARKET_ITEMS_BY_ID, ROOM_GEAR } from '../data/items';
 import { getGearLocalized, getItemLocalized } from '../i18n/localize';
 import type { Language } from '../i18n/ui';
 import type { GameState } from '../types/game';
+import { getEffectiveBuyPrice, getEffectiveSellPrice } from './economyEngine';
 
 export function getMaxStorageCapacity(state: GameState): number {
   const base = HOUSING_TIERS[state.housingId].storageCapacity;
@@ -84,8 +84,7 @@ export function buyMarketItem(
     };
   }
 
-  const buyDiscount = CHARACTERS[state.characterId]?.traits?.marketBuyDiscountPct ?? 0;
-  const effectiveBuyPrice = Math.max(1, Math.round(listing.buyPrice * (1 - buyDiscount)));
+  const effectiveBuyPrice = getEffectiveBuyPrice(state.characterId, listing.buyPrice);
   const totalCost = effectiveBuyPrice * qty;
   if (totalCost > state.cash) {
     return {
@@ -230,8 +229,7 @@ export function sellMarketItem(
     };
   }
 
-  const sellBonus = CHARACTERS[state.characterId]?.traits?.marketSellBonusPct ?? 0;
-  const effectiveSellPrice = Math.max(1, Math.round(listing.sellPrice * (1 + sellBonus)));
+  const effectiveSellPrice = getEffectiveSellPrice(state.characterId, listing.sellPrice);
   const revenue = effectiveSellPrice * qty;
   const costBasis = Math.round(owned.avgBuyPrice * qty);
   const profit = revenue - costBasis;

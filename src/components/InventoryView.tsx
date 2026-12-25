@@ -1,6 +1,6 @@
 import React from 'react';
 import { ROOM_GEAR } from '../data/items';
-import { calculateInventoryValue } from '../engine/economyEngine';
+import { calculateInventoryValue, getEffectiveSellPrice } from '../engine/economyEngine';
 import { getMaxStorageCapacity, getUsedStorage } from '../engine/inventoryEngine';
 import { getGearLocalized, getItemLocalized, getLocationLocalized } from '../i18n/localize';
 import { UI_STRINGS, type Language } from '../i18n/ui';
@@ -68,7 +68,8 @@ export const InventoryView: React.FC<InventoryViewProps> = ({ lang, state, onJum
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {entries.map((entry) => {
                 const def = getItemLocalized(entry.itemId, lang)!;
-                const sellHere = localMarket[entry.itemId]?.sellPrice ?? def.basePrice;
+                const rawSellHere = localMarket[entry.itemId]?.sellPrice ?? def.basePrice;
+                const sellHere = getEffectiveSellPrice(state.characterId, rawSellHere);
                 const diffPerUnit = sellHere - Math.round(entry.avgBuyPrice);
                 const totalHere = sellHere * entry.quantity;
 

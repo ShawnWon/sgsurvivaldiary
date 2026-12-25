@@ -111,9 +111,14 @@ export function pickRandomEvent(
 
   const diff = DIFFICULTIES[state.difficulty];
   const activeJobDef = state.activeJob ? JOBS_BY_ID[state.activeJob.jobId] : null;
+  const personaSalaryBonus = CHARACTERS[state.characterId]?.traits?.salaryBonusPct ?? 0;
   const currentDailyPay =
     activeJobDef && state.activeJob
-      ? Math.round(activeJobDef.dailyPay * (1 + state.activeJob.salaryBonusPct / 100))
+      ? Math.round(
+          activeJobDef.dailyPay *
+            diff.salaryMultiplier *
+            (1 + state.activeJob.salaryBonusPct / 100 + personaSalaryBonus)
+        )
       : 0;
 
   // Enforce illustrated persona-exclusive events spaced ~once every 10 days (Days 8, 18, 28, catch-up Day 36)
@@ -143,8 +148,8 @@ export function pickRandomEvent(
           ev.id === 'ev_spass_to_ep_upgrade' ||
           ev.id === 'ev_mom_ep_salary_hike'
       );
-    } else if (state.day >= 8 && seenIllustratedCount >= targetIllustratedCount) {
-      // Already triggered this 10-day window's illustrated persona event: hold remaining ones until next window
+    } else if (seenIllustratedCount >= targetIllustratedCount) {
+      // Already met this 10-day window's quota (or before Day 8): hold illustrated persona events until next window
       const nonIllustrated = candidates.filter((ev) => !isIllustratedPersonaEvent(ev));
       if (nonIllustrated.length > 0) {
         pool = nonIllustrated;
@@ -330,18 +335,26 @@ export function resolveEventChoice(
   lang: Language = 'en'
 ): GameState {
   const modal = state.pendingEvent;
-  if (!modal) return state;
+  if (!modal || modal.resolvedOutcome) return state;
 
   const ev = GAME_EVENTS.find((e) => e.id === modal.eventId);
   if (!ev) return { ...state, pendingEvent: null };
 
   const choice = ev.choices.find((c) => c.id === choiceId);
   if (!choice) return state;
+  const modalChoice = modal.choices.find((c) => c.id === choiceId);
+  if (modalChoice?.disabled) return state;
 
+  const diff = DIFFICULTIES[state.difficulty];
   const activeJobDef = state.activeJob ? JOBS_BY_ID[state.activeJob.jobId] : undefined;
+  const personaSalaryBonus = CHARACTERS[state.characterId]?.traits?.salaryBonusPct ?? 0;
   const currentDailyPay =
     state.activeJob && activeJobDef
-      ? Math.round(activeJobDef.dailyPay * (1 + state.activeJob.salaryBonusPct / 100))
+      ? Math.round(
+          activeJobDef.dailyPay *
+            diff.salaryMultiplier *
+            (1 + state.activeJob.salaryBonusPct / 100 + personaSalaryBonus)
+        )
       : 0;
 
   const rawOutcome = choice.resolve({
@@ -425,10 +438,10 @@ export function resolveEventChoice(
           }
         : undefined);
     if (curNpc) {
+      const bondMult = CHARACTERS[state.characterId]?.traits?.npcBondMultiplier ?? 1.0;
+      const rawRelDelta = outcome.npcRelDelta ?? 0;
       const relBoost =
-        state.characterId === 'filipino_service' && (outcome.npcRelDelta ?? 0) > 0
-          ? Math.round((outcome.npcRelDelta ?? 0) * 1.3)
-          : outcome.npcRelDelta ?? 0;
+        rawRelDelta > 0 ? Math.max(1, Math.round(rawRelDelta * bondMult)) : rawRelDelta;
       nextNpcs[outcome.npcId] = {
         ...curNpc,
         relationship: Math.max(-20, Math.min(100, curNpc.relationship + relBoost)),
@@ -540,6 +553,7 @@ export function resolveEventChoice(
         : [...state.seenEventIds, ev.id],
       ending: {
         id: 'financial_disaster',
+        earlyReason: 'student_attendance_revoked',
         title:
           lang === 'zh'
             ? '期中出勤率不达标：学生准证被吊销'
@@ -608,6 +622,7 @@ export function resolveEventChoice(
     },
     pendingEvent: {
       ...modal,
+      resolvedChoiceId: choiceId,
       resolvedOutcome: {
         ...outcome,
         cashDelta: effectiveCashDelta,

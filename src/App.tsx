@@ -19,7 +19,7 @@ import { SidebarNav } from './components/SidebarNav';
 import { SingaporeMapView } from './components/SingaporeMapView';
 import { SocialView } from './components/SocialView';
 import { TopDashboard } from './components/TopDashboard';
-import { restInRoom } from './engine/characterEngine';
+import { applyStatsDelta, getStatCaps, restInRoom } from './engine/characterEngine';
 import {
   calculateNetWorth,
   depositToBank,
@@ -85,7 +85,13 @@ import {
 import { GAME_EVENTS } from './data/events';
 import { LOCATIONS } from './data/locations';
 import { NPCS } from './data/npcs';
-import { getHousingLocalized, getLifestyleLocalized, getLocationLocalized, getNpcLocalized } from './i18n/localize';
+import {
+  getEventChoiceNarrative,
+  getHousingLocalized,
+  getLifestyleLocalized,
+  getLocationLocalized,
+  getNpcLocalized,
+} from './i18n/localize';
 import {
   detectSystemLanguage,
   getSavedLanguage,
@@ -216,8 +222,30 @@ export default function App() {
       if (updated.pendingEvent) {
         const ev = GAME_EVENTS.find((e) => e.id === updated.pendingEvent?.eventId);
         if (ev) {
+          const prevResolved = updated.pendingEvent.resolvedOutcome;
+          const prevChoiceId = updated.pendingEvent.resolvedChoiceId;
           const rebuilt = buildEventModal(updated, ev, nextLang);
-          updated = { ...updated, pendingEvent: rebuilt };
+          if (prevResolved) {
+            const relocalizedNarrative =
+              nextLang === 'zh' && prevResolved.narrativeZh
+                ? prevResolved.narrativeZh
+                : prevChoiceId
+                ? getEventChoiceNarrative(ev.id, prevChoiceId, prevResolved.narrative, nextLang)
+                : prevResolved.narrative;
+            updated = {
+              ...updated,
+              pendingEvent: {
+                ...rebuilt,
+                resolvedChoiceId: prevChoiceId,
+                resolvedOutcome: {
+                  ...prevResolved,
+                  narrative: relocalizedNarrative,
+                },
+              },
+            };
+          } else {
+            updated = { ...updated, pendingEvent: rebuilt };
+          }
         }
       }
       if ((updated.queuedEvents?.length ?? 0) > 0) {
@@ -264,9 +292,7 @@ export default function App() {
     const urls: string[] = [];
     if (loc) {
       for (const act of loc.actions) {
-        urls.push(
-          act.id === 'mb_promenade' ? '/marina-barrage-jog.jpg' : `/activities/${act.id}.jpg`
-        );
+        urls.push(`/activities/${act.id}.jpg`);
       }
     }
     for (const npc of NPCS) {
@@ -662,6 +688,11 @@ export default function App() {
       notify(lang === 'zh' ? '行动力不足（上课打卡需要 3 AP）。' : 'Not enough AP (Class Check-In requires 3 AP).', 'warn');
       return;
     }
+    if (gameState.stats.energy < 5) {
+      playSfx('warning');
+      notify(lang === 'zh' ? '精力不足（上课打卡需要至少 5 点精力）。' : 'Not enough Energy (Class Check-In requires at least 5 Energy).', 'warn');
+      return;
+    }
     playSfx('click');
     const nextClasses = (gameState.studentClassesAttended ?? 0) + 1;
     const updated: GameState = {
@@ -669,12 +700,15 @@ export default function App() {
       timeRemaining: gameState.timeRemaining - 3,
       studentClassesAttended: nextClasses,
       attendedClassToday: true,
-      stats: {
-        ...gameState.stats,
-        skills: Math.min(100, gameState.stats.skills + 1),
-        energy: Math.max(0, gameState.stats.energy - 5),
-        stress: Math.min(100, gameState.stats.stress + 4),
-      },
+      stats: applyStatsDelta(
+        gameState.stats,
+        {
+          skills: 1,
+          energy: -5,
+          stress: 4,
+        },
+        getStatCaps(gameState)
+      ),
     };
     const msg =
       lang === 'zh'

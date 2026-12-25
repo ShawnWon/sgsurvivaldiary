@@ -619,6 +619,24 @@ export function advanceToNextDay(
     todayLedger: createEmptyLedger(nextDay),
   };
 
+  const nightEvents = [];
+  // 0) Enforced Day 20 Mid-Term Attendance Audit + Mid-Term Exam for Student Pass holders
+  // Always queued even if a bulk trading raid triggers on Day 20
+  if (nextState.characterId === 'intl_student' && nextDay === 20) {
+    if (!nextState.seenEventIds.includes('stu_midterm_attendance_audit')) {
+      const auditEv = GAME_EVENTS.find((ev) => ev.id === 'stu_midterm_attendance_audit');
+      if (auditEv) {
+        nightEvents.push(buildEventModal(nextState, auditEv, lang));
+      }
+    }
+    if (!nextState.seenEventIds.includes('stu_midterm_exam')) {
+      const midtermEv = GAME_EVENTS.find((ev) => ev.id === 'stu_midterm_exam');
+      if (midtermEv) {
+        nightEvents.push(buildEventModal(nextState, midtermEv, lang));
+      }
+    }
+  }
+
   const raidChance = computeBulkTradingRaidChance(nextState);
   const raidEvent =
     raidChance > 0 && rng() < raidChance
@@ -628,29 +646,14 @@ export function advanceToNextDay(
   if (raidEvent) {
     const totalTradeAmount =
       nextState.lifetimeStats.totalTradingSpent + nextState.lifetimeStats.totalEarnedTrading;
+    nightEvents.push(buildEventModal(nextState, raidEvent, lang));
     nextState = {
       ...nextState,
       lastBulkRaidTradeVolume: totalTradeAmount,
-      pendingEvent: buildEventModal(nextState, raidEvent, lang),
-      queuedEvents: [],
+      pendingEvent: nightEvents[0],
+      queuedEvents: nightEvents.slice(1),
     };
   } else {
-    const nightEvents = [];
-    // 0) Enforced Day 20 Mid-Term Attendance Audit + Mid-Term Exam for Student Pass holders
-    if (nextState.characterId === 'intl_student' && nextDay === 20) {
-      if (!nextState.seenEventIds.includes('stu_midterm_attendance_audit')) {
-        const auditEv = GAME_EVENTS.find((ev) => ev.id === 'stu_midterm_attendance_audit');
-        if (auditEv) {
-          nightEvents.push(buildEventModal(nextState, auditEv, lang));
-        }
-      }
-      if (!nextState.seenEventIds.includes('stu_midterm_exam')) {
-        const midtermEv = GAME_EVENTS.find((ev) => ev.id === 'stu_midterm_exam');
-        if (midtermEv) {
-          nightEvents.push(buildEventModal(nextState, midtermEv, lang));
-        }
-      }
-    }
     // 1) Independent draw for location-specific event (35% chance if eligible)
     const locEv = pickRandomEvent(nextState, rng, { locationOnly: true });
     if (locEv && rng() < 0.35) {

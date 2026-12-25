@@ -6,7 +6,15 @@ import { ACHIEVEMENTS } from '../../data/achievements';
 import { GAME_EVENTS } from '../../data/events';
 import { JOBS_BY_ID } from '../../data/jobs';
 import { evaluateAchievements } from '../achievementEngine';
-import { calculateNetWorth, depositToBank, getDailyExpensesBreakdown, repayDebt, withdrawFromBank } from '../economyEngine';
+import {
+  calculateNetWorth,
+  depositToBank,
+  getDailyExpensesBreakdown,
+  getEffectiveBuyPrice,
+  getEffectiveSellPrice,
+  repayDebt,
+  withdrawFromBank,
+} from '../economyEngine';
 import { evaluateDay40Ending } from '../endingEngine';
 import { askNpcFavor, buildEventModal, evaluateNpcUnlocks, meetNpc, pickRandomEvent, resolveEventChoice } from '../eventEngine';
 import { advanceToNextDay, createNewGame, upgradeHousing } from '../gameController';
@@ -362,9 +370,19 @@ describe('Singapore Survival Diaries Engines', () => {
       );
       expect(ownEvents.length).toBeGreaterThanOrEqual(5);
 
+      const baseState = createNewGame(char.id, 'normal', undefined, createSeededRng(17));
       const state = {
-        ...createNewGame(char.id, 'normal', undefined, createSeededRng(17)),
+        ...baseState,
         cash: 1000,
+        stats: {
+          ...baseState.stats,
+          health: 90,
+          energy: 90,
+          stress: 10,
+          happiness: 90,
+          skills: 90,
+          reputation: 90,
+        },
       };
 
       const rng = createSeededRng(500);
@@ -1320,7 +1338,8 @@ describe('Singapore Survival Diaries Engines', () => {
 
     const unlocked = resolveEventChoice(res.state, 'share_milo_and_debug', 'en');
     expect(unlocked.npcs.jiahao?.unlocked).toBe(true);
-    expect(unlocked.npcs.jiahao?.relationship).toBe(45);
+    // local_grad has npcBondMultiplier: 1.25 -> +10 * 1.25 = +13 (35 + 13 = 48)
+    expect(unlocked.npcs.jiahao?.relationship).toBe(48);
   });
 
   it('triggers S Pass / Work Permit to EP upgrade once when skills and reputation reach threshold', () => {
@@ -1901,5 +1920,63 @@ describe('Singapore Survival Diaries Engines', () => {
     const endZh = buildIllegalWorkEnding(euState, 'illegal_delivery', 'zh');
     expect(endEn.earlyReason).toBe('illegal_delivery');
     expect(endZh.title).not.toBe(endEn.title);
+  });
+
+  it('prevents double-resolving events, enforces Day 20 student audit even during raid, and syncs effective prices', () => {
+    const rng = createSeededRng(777);
+    // 1. Effective market buy/sell price matches inventoryEngine
+    const mm = createNewGame('myanmar_exile', 'normal', 'Aung', rng);
+    const listing = mm.marketsByLocation[mm.currentLocation]['imported_snacks'];
+    const effBuy = getEffectiveBuyPrice('myanmar_exile', listing.buyPrice);
+    expect(effBuy).toBeGreaterThan(listing.buyPrice);
+    const bought = buyMarketItem({ ...mm, cash: effBuy }, 'imported_snacks', 1, 'en');
+    expect(bought.ok).toBe(true);
+    expect(bought.state.cash).toBe(0);
+
+    const eu = createNewGame('european_expat', 'normal', 'Lukas', rng);
+    const euListing = eu.marketsByLocation[eu.currentLocation]['imported_snacks'];
+    const effSell = getEffectiveSellPrice('european_expat', euListing.sellPrice);
+    expect(effSell).toBeGreaterThan(euListing.sellPrice);
+
+    // 2. Event modal cannot be resolved twice or with a disabled choice
+    const ev = GAME_EVENTS.find((e) => e.id === 'stu_midterm_exam')!;
+    const lowSkillStudent = createNewGame('intl_student', 'normal', 'Lin Xuan', rng);
+    const modal = buildEventModal(lowSkillStudent, ev, 'en');
+    expect(modal.choices[0].disabled).toBe(true);
+    const blockedRes = resolveEventChoice({ ...lowSkillStudent, pendingEvent: modal }, modal.choices[0].id, 'en');
+    expect(blockedRes.pendingEvent?.resolvedOutcome).toBeUndefined();
+
+    const firstRes = resolveEventChoice({ ...lowSkillStudent, pendingEvent: modal }, modal.choices[1].id, 'en');
+    expect(firstRes.pendingEvent?.resolvedOutcome).toBeDefined();
+    expect(firstRes.pendingEvent?.resolvedChoiceId).toBe(modal.choices[1].id);
+    const secondRes = resolveEventChoice(firstRes, modal.choices[1].id, 'en');
+    expect(secondRes).toBe(firstRes);
+
+    // 3. Day 20 Student Pass audit & exam still queue even when bulk trading raid triggers
+    const day19Student = {
+      ...lowSkillStudent,
+      day: 19,
+      cash: 5000,
+      studentClassesAttended: 10,
+      lifetimeStats: {
+        ...lowSkillStudent.lifetimeStats,
+        totalTradingSpent: 20000,
+        totalEarnedTrading: 20000,
+      },
+    };
+    const day20 = advanceToNextDay(day19Student, () => 0.01, 'en');
+    const queuedIds = [
+      day20.pendingEvent?.eventId,
+      ...(day20.queuedEvents ?? []).map((e) => e.eventId),
+    ];
+    expect(queuedIds).toContain('stu_midterm_attendance_audit');
+    expect(queuedIds).toContain('stu_midterm_exam');
+    expect(queuedIds).toContain('ev_bulk_trading_raid');
+
+    // 4. Student attendance revocation ending supports clean bilingual re-localization
+    const stuEndEn = buildIllegalWorkEnding(day19Student, 'student_attendance_revoked', 'en');
+    const stuEndZh = buildIllegalWorkEnding(day19Student, 'student_attendance_revoked', 'zh');
+    expect(stuEndEn.earlyReason).toBe('student_attendance_revoked');
+    expect(stuEndZh.title).not.toBe(stuEndEn.title);
   });
 });

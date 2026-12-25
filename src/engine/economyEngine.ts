@@ -1,4 +1,4 @@
-import { DIFFICULTIES } from '../data/characters';
+import { CHARACTERS, DIFFICULTIES } from '../data/characters';
 import {
   HOUSING_TIERS,
   MARKET_ITEMS,
@@ -92,13 +92,24 @@ export function generateDailyMarkets(
   return result;
 }
 
+export function getEffectiveBuyPrice(characterId: GameState['characterId'], baseBuyPrice: number): number {
+  const buyDiscount = CHARACTERS[characterId]?.traits?.marketBuyDiscountPct ?? 0;
+  return Math.max(1, Math.round(baseBuyPrice * (1 - buyDiscount)));
+}
+
+export function getEffectiveSellPrice(characterId: GameState['characterId'], baseSellPrice: number): number {
+  const sellBonus = CHARACTERS[characterId]?.traits?.marketSellBonusPct ?? 0;
+  return Math.max(1, Math.round(baseSellPrice * (1 + sellBonus)));
+}
+
 export function calculateInventoryValue(state: GameState): number {
   let total = 0;
   const localMarket = state.marketsByLocation[state.currentLocation];
   for (const entry of Object.values(state.inventory)) {
     if (entry.quantity <= 0) continue;
-    const sellPrice =
+    const rawSellPrice =
       localMarket?.[entry.itemId]?.sellPrice ?? MARKET_ITEMS_BY_ID[entry.itemId]?.basePrice ?? 0;
+    const sellPrice = rawSellPrice > 0 ? getEffectiveSellPrice(state.characterId, rawSellPrice) : 0;
     total += entry.quantity * sellPrice;
   }
   return total;

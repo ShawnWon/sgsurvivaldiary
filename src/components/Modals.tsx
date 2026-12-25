@@ -133,13 +133,24 @@ export const EventModal: React.FC<EventModalProps> = ({
                   )}
                   {outcome.skillsDelta && (
                     <span>
-                      +{outcome.skillsDelta} {t.skillsShort}
+                      {outcome.skillsDelta > 0 ? `+${outcome.skillsDelta}` : outcome.skillsDelta}{' '}
+                      {t.skillsShort}
+                    </span>
+                  )}
+                  {outcome.skillsCapDelta && (
+                    <span className="text-amber-700 font-bold">
+                      +{outcome.skillsCapDelta} {lang === 'zh' ? '技能上限' : 'Skills Cap'}
                     </span>
                   )}
                   {outcome.reputationDelta && (
                     <span>
                       {outcome.reputationDelta > 0 ? `+${outcome.reputationDelta}` : outcome.reputationDelta}{' '}
                       {t.repShort}
+                    </span>
+                  )}
+                  {outcome.reputationCapDelta && (
+                    <span className="text-amber-700 font-bold">
+                      +{outcome.reputationCapDelta} {lang === 'zh' ? '声望上限' : 'Rep Cap'}
                     </span>
                   )}
                 </div>

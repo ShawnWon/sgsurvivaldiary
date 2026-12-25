@@ -418,6 +418,7 @@ export interface ActiveEventModal {
     disabled: boolean;
     disabledReason?: string;
   }[];
+  resolvedChoiceId?: string;
   resolvedOutcome?: EventOutcome;
 }
 
@@ -490,7 +491,7 @@ export interface EndingResult {
   badge: string;
   isVictory: boolean;
   isEarlyGameOver: boolean;
-  earlyReason?: 'illegal_delivery' | 'illegal_student_fulltime';
+  earlyReason?: 'illegal_delivery' | 'illegal_student_fulltime' | 'student_attendance_revoked';
   summary: string;
   epilogue: string;
   finalNetWorth: number;

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { MARKET_ITEMS } from '../data/items';
 import { LOCATION_LIST } from '../data/locations';
+import { getEffectiveBuyPrice, getEffectiveSellPrice } from '../engine/economyEngine';
 import { getMaxStorageCapacity, getUsedStorage } from '../engine/inventoryEngine';
 import { getItemLocalized, getLocationLocalized } from '../i18n/localize';
 import { UI_STRINGS, type Language } from '../i18n/ui';
@@ -71,7 +72,9 @@ export const MarketView: React.FC<MarketViewProps> = ({ lang, state, onBuy, onSe
                 const owned = state.inventory[item.id];
                 const ownedQty = owned?.quantity ?? 0;
 
-                const maxAfford = Math.floor(state.cash / listing.buyPrice);
+                const effectiveBuy = getEffectiveBuyPrice(state.characterId, listing.buyPrice);
+                const effectiveSell = getEffectiveSellPrice(state.characterId, listing.sellPrice);
+                const maxAfford = Math.floor(state.cash / effectiveBuy);
                 const maxFit =
                   item.storageUnit === 0
                     ? listing.stock
@@ -79,7 +82,7 @@ export const MarketView: React.FC<MarketViewProps> = ({ lang, state, onBuy, onSe
                 const maxBuyable = Math.max(0, Math.min(listing.stock, maxAfford, maxFit));
                 const canSpendAp = tradedHereToday || state.timeRemaining >= 1;
 
-                const profitPerUnit = owned ? listing.sellPrice - Math.round(owned.avgBuyPrice) : 0;
+                const profitPerUnit = owned ? effectiveSell - Math.round(owned.avgBuyPrice) : 0;
 
                 return (
                   <div
@@ -126,7 +129,7 @@ export const MarketView: React.FC<MarketViewProps> = ({ lang, state, onBuy, onSe
                       <div className="bg-slate-50 border border-slate-200/80 rounded-xl py-1.5 px-1">
                         <div className="text-[10px] text-slate-500">{t.buyCol}</div>
                         <div className="font-bold text-xs sm:text-sm text-slate-900">
-                          ${listing.buyPrice}
+                          ${effectiveBuy}
                         </div>
                         <div
                           className={`text-[10px] font-semibold ${
@@ -144,7 +147,7 @@ export const MarketView: React.FC<MarketViewProps> = ({ lang, state, onBuy, onSe
                       <div className="bg-slate-50 border border-slate-200/80 rounded-xl py-1.5 px-1">
                         <div className="text-[10px] text-slate-500">{t.sellCol}</div>
                         <div className="font-bold text-xs sm:text-sm text-teal-700">
-                          ${listing.sellPrice}
+                          ${effectiveSell}
                         </div>
                         <div
                           className={`text-[10px] font-semibold ${
@@ -258,12 +261,14 @@ export const MarketView: React.FC<MarketViewProps> = ({ lang, state, onBuy, onSe
                   for (const l of LOCATION_LIST) {
                     const m = state.marketsByLocation[l.id]?.[item.id];
                     if (!m) continue;
-                    if (m.buyPrice < bestBuyPrice && m.stock > 0) {
-                      bestBuyPrice = m.buyPrice;
+                    const effBuy = getEffectiveBuyPrice(state.characterId, m.buyPrice);
+                    const effSell = getEffectiveSellPrice(state.characterId, m.sellPrice);
+                    if (effBuy < bestBuyPrice && m.stock > 0) {
+                      bestBuyPrice = effBuy;
                       bestBuyLoc = getLocationLocalized(l.id, lang);
                     }
-                    if (m.sellPrice > bestSellPrice) {
-                      bestSellPrice = m.sellPrice;
+                    if (effSell > bestSellPrice) {
+                      bestSellPrice = effSell;
                       bestSellLoc = getLocationLocalized(l.id, lang);
                     }
                   }

@@ -248,7 +248,8 @@ export function resolveInterviewAnswer(
   );
 
   const passed = rng() < passChance;
-  const baseOffer = Math.round(job.dailyPay * diff.salaryMultiplier);
+  const personaSalaryBonus = CHARACTERS[state.characterId]?.traits?.salaryBonusPct ?? 0;
+  const baseOffer = Math.round(job.dailyPay * diff.salaryMultiplier * (1 + personaSalaryBonus));
 
   if (passed) {
     return {
@@ -365,11 +366,39 @@ export function finalizeInterviewOffer(
 
 export function buildIllegalWorkEnding(
   state: GameState,
-  kind: 'illegal_delivery' | 'illegal_student_fulltime',
+  kind: 'illegal_delivery' | 'illegal_student_fulltime' | 'student_attendance_revoked',
   lang: Language = 'en'
 ): EndingResult {
   const netWorth = calculateNetWorth(state);
   const score = Math.max(0, state.day * 15);
+  if (kind === 'student_attendance_revoked') {
+    const attended = state.studentClassesAttended ?? 0;
+    return {
+      id: 'financial_disaster',
+      earlyReason: kind,
+      title:
+        lang === 'zh'
+          ? '期中出勤率不达标：学生准证被吊销'
+          : 'Mid-Term Audit Failed: Student Pass Revoked',
+      subtitle:
+        lang === 'zh'
+          ? `前 19 天仅上课打卡 ${attended} 次，未达 ICA 与校方最低出勤要求`
+          : `Only ${attended} class check-ins by mid-term — below ICA attendance requirements`,
+      badge: lang === 'zh' ? '🎓 准证吊销' : '🎓 Pass Revoked',
+      isVictory: false,
+      isEarlyGameOver: true,
+      finalNetWorth: netWorth,
+      score,
+      summary:
+        lang === 'zh'
+          ? `期中教学审查发现你仅完成了 ${attended} 次上课打卡（最低需 10 次）。校方按规定上报 ICA，你的学生准证被正式取消，不得不提前结束新加坡旅程。`
+          : `During the mid-term attendance audit, the university recorded only ${attended} class check-ins (minimum 10 required). Following ICA compliance rules, your Student Pass was revoked.`,
+      epilogue:
+        lang === 'zh'
+          ? '在樟宜机场办理登机时你暗下决心：拿学生准证留在新加坡，打工赚生活费固然重要，但千万不能忘了按时上课打卡。'
+          : 'At Changi departure hall, you realize a hard truth of Student Pass life in Singapore: hustling pays the bills, but showing up for class keeps you in the country.',
+    };
+  }
   if (kind === 'illegal_delivery') {
     return lang === 'zh'
       ? {
