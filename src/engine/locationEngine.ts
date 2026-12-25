@@ -656,7 +656,7 @@ export function performLocationAction(
     return { state, ok: false, message: lang === 'zh' ? '此地点暂无该活动。' : 'Action not found here.' };
   }
 
-  if (action.oncePerDay && state.actionsDoneToday.includes(action.id)) {
+  if (state.actionsDoneToday.includes(action.id)) {
     return {
       state,
       ok: false,

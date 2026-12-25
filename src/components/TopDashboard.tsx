@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { getEffectiveReputation } from '../engine/characterEngine';
 import { calculateNetWorth } from '../engine/economyEngine';
 import { getMaxStorageCapacity, getUsedStorage } from '../engine/inventoryEngine';
 import { getCharLocalized, getJobLocalized, getLocationLocalized } from '../i18n/localize';
@@ -103,6 +104,7 @@ export const TopDashboard: React.FC<TopDashboardProps> = ({
   const usedStorage = getUsedStorage(state);
   const maxStorage = getMaxStorageCapacity(state);
   const unlockedContacts = Object.values(state.npcs).filter((n) => n.unlocked !== false).length;
+  const effectiveRep = getEffectiveReputation(state);
 
   const healthState =
     state.stats.health >= 70
@@ -590,7 +592,7 @@ export const TopDashboard: React.FC<TopDashboardProps> = ({
             </span>
           </div>
           <div className="text-[11px] font-mono-num text-slate-500 mt-0.5">
-            {t.skillsShort} {state.stats.skills} · {t.repShort} {state.stats.reputation}
+            {t.skillsShort} {state.stats.skills} · {t.repShort} {effectiveRep}
           </div>
         </div>
 

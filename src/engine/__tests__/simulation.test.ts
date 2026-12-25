@@ -1634,7 +1634,7 @@ describe('Singapore Survival Diaries Engines', () => {
       expect(state.mysteryUncleHelpedCount).toBe(step);
       expect(res.rewardCash).toBe(0);
       expect(state.cash).toBe(cashBefore);
-      expect(state.stats.happiness).toBe(happinessBefore + 2);
+      expect(state.stats.happiness).toBe(happinessBefore + 1);
 
       // Cannot help twice on the same day
       const duplicateSameDay = helpMysteryUncle({ ...state, timeRemaining: 3 }, 'en');
@@ -1679,7 +1679,7 @@ describe('Singapore Survival Diaries Engines', () => {
     const greeted = resolveStreetEncounterChoice(lhlState, 'greet_wefie', 'en');
     expect(greeted.ok).toBe(true);
     expect(greeted.state.timeRemaining).toBe(4);
-    expect(greeted.state.stats.happiness).toBe(60);
+    expect(greeted.state.stats.happiness).toBe(55);
     expect(greeted.state.stats.reputation).toBe(25);
     expect(greeted.state.stats.stress).toBe(24);
     expect(greeted.state.seenEventIds).toContain('street_lhl_granddaughter');
@@ -1705,7 +1705,7 @@ describe('Singapore Survival Diaries Engines', () => {
     const treatedGaga = resolveStreetEncounterChoice(gagaState, 'treat_chicken_rice', 'en');
     expect(treatedGaga.ok).toBe(true);
     expect(treatedGaga.state.cash).toBe(95);
-    expect(treatedGaga.state.stats.happiness).toBe(62);
+    expect(treatedGaga.state.stats.happiness).toBe(56);
     expect(treatedGaga.state.stats.reputation).toBe(25);
     expect(treatedGaga.state.seenEventIds).toContain('street_lady_gaga_hawker');
   });

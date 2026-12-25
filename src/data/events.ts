@@ -27,7 +27,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'ask_teach',
         label: 'Ask the uncle to teach you proper ordering',
-        hint: '-$4 cash, +4 Reputation, +4 Happiness',
+        hint: '-$4 cash, +3 Reputation, +4 Happiness',
         resolve: () => ({
           narrative:
             'Uncle laughs and gives you a 90-second crash course in Kopi, Teh, C, O, Kosong, and Peng. You unlock true local survival literacy.',
@@ -129,7 +129,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'negotiate_clean',
         label: 'Offer to scrub the corridor yourself instead',
-        hint: '-12 Energy, +4 Reputation, Uncle Tan +5 Relationship',
+        hint: '-12 Energy, +3 Reputation, Uncle Tan +5 Relationship',
         resolve: () => ({
           narrative:
             'Twenty minutes with a mop and Dettol later, Uncle Tan mutters "okay lah, good tenant" and drops the fee.',
@@ -181,7 +181,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'help_move',
         label: 'Help haul the boxes (for chicken rice & goodwill)',
-        hint: '-22 Energy, -2 Time, +8 Reputation, +6 Social/Mateo rel, +6 Happiness',
+        hint: '-22 Energy, -2 Time, +4 Reputation, +6 Social/Mateo rel, +6 Happiness',
         requireTime: 1,
         requireEnergy: 22,
         resolve: () => ({
@@ -506,7 +506,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'join_supper',
         label: 'Go for supper and split the bill ($14)',
-        hint: '-$14 cash, +12 Happiness, -12 Stress, +5 Reputation, +6 Mei Ling rel',
+        hint: '-$14 cash, +12 Happiness, -12 Stress, +3 Reputation, +6 Mei Ling rel',
         requireCash: 14,
         resolve: () => ({
           narrative:
@@ -565,7 +565,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'send_extra_120',
         label: 'Send an extra $120 home right away',
-        hint: '-$120 cash, +14 Happiness, +4 Reputation, -6 Stress',
+        hint: '-$120 cash, +14 Happiness, +3 Reputation, -6 Stress',
         requireCash: 120,
         resolve: () => ({
           narrative:
@@ -661,7 +661,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'exchange_linkedin',
         label: 'Catch up warmly and brainstorm her upcoming freelance drop',
-        hint: '+6 Reputation, +6 Chloe rel',
+        hint: '+3 Reputation, +6 Chloe rel',
         requireReputation: 30,
         resolve: () => ({
           narrative:
@@ -699,7 +699,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'accept_ot',
         label: 'Take the overtime shift (+$95)',
-        hint: '+$95 cash, -24 Energy, +12 Stress, +5 Reputation, +4 Bernard rel',
+        hint: '+$95 cash, -24 Energy, +12 Stress, +3 Reputation, +4 Bernard rel',
         requireEnergy: 24,
         resolve: () => ({
           narrative:
@@ -759,7 +759,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'ask_training',
         label: 'Ask for mentorship & skill training instead',
-        hint: '+5 Skills, -3 Stress',
+        hint: '+3 Skills, -3 Stress',
         resolve: () => ({
           narrative:
             'Your manager pairs you with a senior lead for a hands-on workshop. Skills surge!',
@@ -976,7 +976,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'sharp_pitch',
         label: 'Deliver a crisp 20-second pitch',
-        hint: '+6 Reputation, +5 Bernard rel',
+        hint: '+3 Reputation, +5 Bernard rel',
         requireSkills: 40,
         resolve: () => ({
           narrative:
@@ -1052,7 +1052,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'walk_causeway',
         label: 'Power-walk across the link and sprint for the MRT',
-        hint: '-15 Energy, +5 Stress, +4 Reputation',
+        hint: '-15 Energy, +5 Stress, +3 Reputation',
         requireEnergy: 15,
         resolve: () => ({
           narrative:
@@ -1137,7 +1137,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'solo_hotfix',
         label: 'Ship the hotfix solo overnight for an emergency bonus',
-        hint: '-18 Energy, +12 Stress, +5 Skills, +$120 cash',
+        hint: '-18 Energy, +12 Stress, +3 Skills, +$120 cash',
         requireEnergy: 18,
         resolve: () => ({
           narrative:
@@ -1165,7 +1165,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'clean_handoff',
         label: 'Stabilize alerts and hand off a tidy runbook',
-        hint: '-8 Energy, +4 Reputation',
+        hint: '-8 Energy, +3 Reputation',
         resolve: () => ({
           narrative:
             'No heroics needed—your disciplined rollback checklist keeps SLA intact and protects your sleep.',
@@ -1187,7 +1187,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'share_tiffin',
         label: 'Host a flatmate potluck around the tiffin',
-        hint: '-$15 cash for drinks, -10 Stress, +10 Happiness, +5 Reputation, +8 Energy',
+        hint: '-$15 cash for drinks, -10 Stress, +10 Happiness, +3 Reputation, +8 Energy',
         requireCash: 15,
         resolve: () => ({
           narrative:
@@ -1227,7 +1227,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'send_home',
         label: 'Remit $120 while the rate is at its peak',
-        hint: '-$120 cash, -12 Stress, +14 Happiness, +6 Reputation',
+        hint: '-$120 cash, -12 Stress, +14 Happiness, +3 Reputation',
         requireCash: 120,
         resolve: () => ({
           narrative:
@@ -1318,7 +1318,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'campus_tutoring',
         label: 'Keep shifts strictly within cap and tutor underclassmen',
-        hint: '+$45 cash, -4 Stress, +4 Skills',
+        hint: '+$45 cash, -4 Stress, +3 Skills',
         requireSkills: 35,
         resolve: () => ({
           narrative:
@@ -1345,7 +1345,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'grind_labs',
         label: 'Pause side shifts and focus wholly on graded lab prep',
-        hint: '-12 Energy, +6 Skills, +5 Stress',
+        hint: '-12 Energy, +3 Skills, +5 Stress',
         resolve: () => ({
           narrative:
             'Intense library hours boost your technical mastery sharply, though your shoulders feel the tension.',
@@ -1456,7 +1456,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'deliver_deck',
         label: 'Sprint an afternoon deck for an immediate consulting fee',
-        hint: '-14 Energy, +$180 cash, +6 Reputation, +5 Chloe Affinity',
+        hint: '-14 Energy, +$180 cash, +3 Reputation, +5 Chloe Affinity',
         requireEnergy: 14,
         requireSkills: 45,
         resolve: () => ({
@@ -1497,7 +1497,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'translate_orders',
         label: 'Translate their requests into crisp kopi-o kosong peng',
-        hint: '-6 Energy, +6 Reputation, +8 Happiness, +5 Uncle Tan Affinity',
+        hint: '-6 Energy, +3 Reputation, +8 Happiness, +5 Uncle Tan Affinity',
         requireEnergy: 6,
         resolve: () => ({
           narrative:
@@ -1537,7 +1537,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'cross_train',
         label: 'Volunteer to master POS and warehouse stock software',
-        hint: '-14 Energy, +6 Stress, +5 Skills',
+        hint: '-14 Energy, +6 Stress, +3 Skills',
         requireEnergy: 14,
         resolve: () => ({
           narrative:
@@ -1550,7 +1550,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'evening_course',
         label: 'Buy a certified spreadsheet & ops handbook for night study',
-        hint: '-$38 cash, +6 Skills, +4 Reputation',
+        hint: '-$38 cash, +3 Skills, +4 Reputation',
         requireCash: 38,
         resolve: () => ({
           narrative:
@@ -1582,7 +1582,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'deliver_favor',
         label: 'Pick up the parcel and collect the errand bonus',
-        hint: '-10 Energy, +$25 cash, +1 Imported Snacks, +5 Reputation',
+        hint: '-10 Energy, +$25 cash, +1 Imported Snacks, +3 Reputation',
         requireEnergy: 10,
         resolve: () => ({
           narrative:
@@ -1758,7 +1758,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'lead_floor',
         label: 'Take charge of express check-ins and earn overtime incentive',
-        hint: '-16 Energy, +8 Stress, +$85 cash, +8 Reputation',
+        hint: '-16 Energy, +8 Stress, +$85 cash, +4 Reputation',
         requireEnergy: 16,
         resolve: () => ({
           narrative:
@@ -1772,7 +1772,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'team_huddle',
         label: 'Split baggage tags and queue triage cleanly with Mateo’s crew',
-        hint: '-10 Energy, +5 Reputation, +6 Happiness, +4 Mateo Affinity',
+        hint: '-10 Energy, +3 Reputation, +6 Happiness, +4 Mateo Affinity',
         resolve: () => ({
           narrative:
             'Working in sync turns potential chaos into a smooth twenty-minute turnaround.',
@@ -1887,7 +1887,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'join_organizing',
         label: 'Step up as logistics lead and network with Kelvin',
-        hint: '-12 Energy, +7 Reputation, +5 Kelvin Affinity',
+        hint: '-12 Energy, +4 Reputation, +5 Kelvin Affinity',
         requireEnergy: 12,
         resolve: () => ({
           narrative:
@@ -1969,7 +1969,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'repellent_net',
         label: 'Buy lemongrass patches and clear potted saucers thoroughly',
-        hint: '-$14 cash, +6 Health, +4 Reputation',
+        hint: '-$14 cash, +6 Health, +3 Reputation',
         requireCash: 14,
         resolve: () => ({
           narrative:
@@ -1982,7 +1982,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'library_shelter',
         label: 'Camp in the air-conditioned central library until fogging clears',
-        hint: '-6 Energy, +4 Skills, +2 Health',
+        hint: '-6 Energy, +3 Skills, +2 Health',
         resolve: () => ({
           narrative:
             'You dodge every whiff of fogging smoke and finish an entire problem set in comfort.',
@@ -2006,7 +2006,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'attend_open_bar',
         label: 'Join for craft sodas and pitch three creative leads',
-        hint: '-$40 cash, -8 Energy, +8 Reputation, +6 Chloe Affinity',
+        hint: '-$40 cash, -8 Energy, +4 Reputation, +6 Chloe Affinity',
         requireCash: 40,
         requireEnergy: 8,
         resolve: () => ({
@@ -2022,7 +2022,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'coffee_followup',
         label: 'Skip the pricey bar tab and book morning coffee chats instead',
-        hint: '-4 Energy, +4 Reputation, +4 Chloe Affinity',
+        hint: '-4 Energy, +3 Reputation, +4 Chloe Affinity',
         requireEnergy: 4,
         resolve: () => ({
           narrative:
@@ -2094,7 +2094,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'order_kopi_c_kosong',
         label: 'Call out "Kopi-C kosong peng, dabao!" without blinking',
-        hint: '-$2 cash, -6 Stress, +8 Happiness, +5 Reputation',
+        hint: '-$2 cash, -6 Stress, +8 Happiness, +3 Reputation',
         requireCash: 2,
         resolve: () => ({
           narrative:
@@ -2317,7 +2317,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'treat_parents_zichar',
         label: 'Insist on treating your parents to $28 zi char nearby',
-        hint: '-$28 cash, -8 Stress, +12 Happiness, +5 Reputation',
+        hint: '-$28 cash, -8 Stress, +12 Happiness, +3 Reputation',
         requireCash: 28,
         resolve: () => ({
           narrative:
@@ -2354,7 +2354,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'split_supper_tab',
         label: 'Chip in $24 for sambal stingray and stay connected',
-        hint: '-$24 cash, +6 Reputation, +5 Happiness',
+        hint: '-$24 cash, +3 Reputation, +5 Happiness',
         requireCash: 24,
         resolve: () => ({
           narrative:
@@ -2378,7 +2378,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'meal_prep_sunday',
         label: 'Learn budget meal-prep and batch-iron your own shirts',
-        hint: '-10 Energy, +4 Skills, -4 Stress',
+        hint: '-10 Energy, +3 Skills, -4 Stress',
         requireEnergy: 10,
         resolve: () => ({
           narrative:
@@ -2414,7 +2414,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'polish_portfolio',
         label: 'Stay up late polishing your portfolio and send it over',
-        hint: '-12 Energy, +5 Skills',
+        hint: '-12 Energy, +3 Skills',
         requireEnergy: 12,
         resolve: () => ({
           narrative:
@@ -2426,7 +2426,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'coffee_with_kelvin',
         label: 'Meet Kelvin for $12 kopi and mock interview prep',
-        hint: '-$12 cash, -6 Stress, +4 Skills, +6 Kelvin Affinity',
+        hint: '-$12 cash, -6 Stress, +3 Skills, +6 Kelvin Affinity',
         resolve: () => ({
           narrative:
             'Kelvin points out two blind spots in your resume and boosts your confidence.',
@@ -2451,7 +2451,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'chill_chore_chart',
         label: 'Buy $10 cleaning wipes and suggest a chill kitchen rota',
-        hint: '-$10 cash, -6 Stress, +5 Reputation',
+        hint: '-$10 cash, -6 Stress, +3 Reputation',
         requireCash: 10,
         resolve: () => ({
           narrative:
@@ -2487,7 +2487,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'share_mohinga',
         label: 'Split a $10 bowl of mohinga and swap local job leads',
-        hint: '-$10 cash, -12 Stress, +12 Happiness, +5 Reputation',
+        hint: '-$10 cash, -12 Stress, +12 Happiness, +3 Reputation',
         requireCash: 10,
         resolve: () => ({
           narrative:
@@ -2501,7 +2501,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'help_translate_form',
         label: 'Help a newly arrived family fill out clinic paperwork',
-        hint: '-8 Energy, +6 Reputation, +8 Happiness',
+        hint: '-8 Energy, +3 Reputation, +8 Happiness',
         resolve: () => ({
           narrative:
             'They thank you with tears in their eyes; helping someone else reminds you of your own strength.',
@@ -2595,7 +2595,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'host_corridor_tea',
         label: 'Toss a plate of lahpet thoke for your roommates',
-        hint: '-6 Energy, -8 Stress, +10 Happiness, +5 Reputation',
+        hint: '-6 Energy, -8 Stress, +10 Happiness, +3 Reputation',
         requireEnergy: 6,
         resolve: () => ({
           narrative:
@@ -2630,7 +2630,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'take_translation',
         label: 'Burn an evening translating clearly for an honorarium',
-        hint: '-14 Energy, +$95 cash, +4 Skills',
+        hint: '-14 Energy, +$95 cash, +3 Skills',
         requireEnergy: 14,
         resolve: () => ({
           narrative:
@@ -2959,7 +2959,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'commit_extra_hustle',
         label: 'Commit to extra weekend coverage to secure your spot',
-        hint: '-12 Energy, +8 Stress, +4 Reputation',
+        hint: '-12 Energy, +8 Stress, +3 Reputation',
         resolve: () => ({
           narrative:
             'Your pass paperwork clears smoothly, though the extra commitment adds pressure.',
@@ -2984,7 +2984,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'serve_and_network',
         label: 'Report smoothly and reconnect with old squadmates',
-        hint: '-10 Energy, +6 Reputation, +4 Happiness',
+        hint: '-10 Energy, +3 Reputation, +4 Happiness',
         requireEnergy: 10,
         resolve: () => ({
           narrative:
@@ -2997,7 +2997,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'prep_clean_handoff',
         label: 'Stay up wrapping clean work handoffs before reporting',
-        hint: '-14 Energy, +4 Reputation',
+        hint: '-14 Energy, +3 Reputation',
         resolve: () => ({
           narrative:
             'Your manager appreciates the spotless handover checklist.',
@@ -3133,7 +3133,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'share_with_flatmate',
         label: 'Bring the giant box home and split it with your roommate',
-        hint: '+6 Energy, -6 Stress, +10 Happiness, +5 Reputation',
+        hint: '+6 Energy, -6 Stress, +10 Happiness, +3 Reputation',
         resolve: () => ({
           narrative:
             'Splitting the unexpected feast turns a tired evening into instant flatmate camaraderie.',
@@ -3157,7 +3157,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'share_table_ask',
         label: 'Wait politely and ask the returning office worker to share',
-        hint: '-4 Stress, +6 Happiness, +4 Reputation',
+        hint: '-4 Stress, +6 Happiness, +3 Reputation',
         resolve: () => ({
           narrative:
             '"Sure, sit lah!" Friendly small talk over lunch makes the hawker crowd feel warmer.',
@@ -3169,7 +3169,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'respect_sacred_chope',
         label: 'Respect the sacred chope law and stand-eat by the pillar',
-        hint: '-4 Energy, +5 Reputation, +3 Happiness',
+        hint: '-4 Energy, +3 Reputation, +3 Happiness',
         requireEnergy: 4,
         resolve: () => ({
           narrative:
@@ -3301,7 +3301,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'polite_nudge',
         label: 'Politely ask them to continue in the living room',
-        hint: '-4 Energy, +4 Reputation, -2 Stress',
+        hint: '-4 Energy, +3 Reputation, -2 Stress',
         resolve: () => ({
           narrative:
             'They apologize and step out promptly—setting gentle boundaries works.',
@@ -3336,7 +3336,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'join_bunk_supper',
         label: 'Pitch in $3 and swap survival stories until midnight',
-        hint: '-$3 cash, +6 Energy, -10 Stress, +10 Happiness, +4 Reputation',
+        hint: '-$3 cash, +6 Energy, -10 Stress, +10 Happiness, +3 Reputation',
         requireCash: 3,
         resolve: () => ({
           narrative:
@@ -3553,7 +3553,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'join_condo_bbq',
         label: 'Bring $18 of satay and drinks to join the poolside BBQ',
-        hint: '-$18 cash, -6 Stress, +10 Happiness, +5 Reputation',
+        hint: '-$18 cash, -6 Stress, +10 Happiness, +3 Reputation',
         requireCash: 18,
         resolve: () => ({
           narrative:
@@ -3635,7 +3635,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'ask_colleague_translate',
         label: 'Quietly ask a friendly colleague to decode "sotong" and "chope"',
-        hint: '-2 Energy, +5 Happiness, +4 Reputation',
+        hint: '-2 Energy, +5 Happiness, +3 Reputation',
         resolve: () => ({
           narrative:
             'Turns out "sotong" means squid (clueless) and "chope" means reserve. You laugh together and nail the 3 PM prep.',
@@ -3731,7 +3731,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'reply_with_lah',
         label: 'Reply "Okay, thanks ah, later update me!" like a seasoned local',
-        hint: '-3 Stress, +5 Happiness, +4 Reputation',
+        hint: '-3 Stress, +5 Happiness, +3 Reputation',
         resolve: () => ({
           narrative:
             'Mirroring the "lah" and "ah" works like magic—the parcel actually shows up at 4:30 PM sharp.',
@@ -3819,7 +3819,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'negotiate_reference_letter',
         label: 'Ask HR for a strong referral letter and $100 notice pay',
-        hint: '+$100 cash, +10 Stress, -6 Happiness, +4 Reputation, Lose current job',
+        hint: '+$100 cash, +10 Stress, -6 Happiness, +3 Reputation, Lose current job',
         resolve: () => ({
           narrative:
             'HR agrees to a written recommendation plus $100 notice pay—small comfort, but helpful for your next interview.',
@@ -4386,7 +4386,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'chip_in_bbq_feast',
         label: 'Chip in $18 for satay, sambal stingray & cold drinks and grill till late',
-        hint: '-$18 cash, +12 Happiness, -12 Stress, +6 Energy, +4 Reputation',
+        hint: '-$18 cash, +12 Happiness, -12 Stress, +6 Energy, +3 Reputation',
         requireCash: 18,
         resolve: () => ({
           narrative:
@@ -4401,7 +4401,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'volunteer_fire_starter',
         label: 'Skip chipping in cash—volunteer to fan the charcoal & grill for everyone',
-        hint: '-6 Energy, +8 Happiness, -6 Stress, +6 Reputation',
+        hint: '-6 Energy, +8 Happiness, -6 Stress, +3 Reputation',
         requireEnergy: 6,
         resolve: () => ({
           narrative:
@@ -4590,7 +4590,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'exchange_card_bernard',
         label: "Accept Bernard's business card and pitch your career goals",
-        hint: '+5 Reputation, +4 Happiness, Unlock Contact: Bernard',
+        hint: '+3 Reputation, +4 Happiness, Unlock Contact: Bernard',
         resolve: () => ({
           narrative:
             'Bernard nods approvingly at your crisp pitch and saves your contact—you now have an insider in Raffles Place!',
@@ -4833,7 +4833,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'bring_sweets_and_feast',
         label: 'Bring a $12 box of festive mithai sweets and join the celebration',
-        hint: '-$12 cash, +14 Energy, +12 Happiness, -10 Stress, +6 Reputation',
+        hint: '-$12 cash, +14 Energy, +12 Happiness, -10 Stress, +3 Reputation',
         requireCash: 12,
         resolve: () => ({
           narrative:
@@ -4884,7 +4884,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'bring_kuih_and_feast',
         label: 'Bring a $12 tin of festive cookies and join the Hari Raya feast',
-        hint: '-$12 cash, +14 Energy, +12 Happiness, -10 Stress, +6 Reputation',
+        hint: '-$12 cash, +14 Energy, +12 Happiness, -10 Stress, +3 Reputation',
         requireCash: 12,
         resolve: () => ({
           narrative:
@@ -4935,7 +4935,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'bring_oranges_and_lohei',
         label: 'Bring a $12 pair of mandarin oranges & bak kwa and toss Lo Hei',
-        hint: '-$12 cash, +14 Energy, +12 Happiness, -10 Stress, +6 Reputation',
+        hint: '-$12 cash, +14 Energy, +12 Happiness, -10 Stress, +3 Reputation',
         requireCash: 12,
         resolve: () => ({
           narrative:
@@ -5366,7 +5366,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'volunteer_full_morning',
         label: 'Buddy up with the iChamp and co-guide the Open Day tour',
-        hint: '-10 Energy, +12 Happiness, -10 Stress, +8 Reputation',
+        hint: '-10 Energy, +12 Happiness, -10 Stress, +4 Reputation',
         requireEnergy: 10,
         resolve: () => ({
           narrative:
@@ -5380,7 +5380,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'support_craft_bazaar',
         label: 'Join the iChamp’s tour & buy $15 of handmade crafts at the Open Day bazaar',
-        hint: '-$15 cash, +8 Happiness, -6 Stress, +5 Reputation',
+        hint: '-$15 cash, +8 Happiness, -6 Stress, +3 Reputation',
         requireCash: 15,
         resolve: () => ({
           narrative:
@@ -5517,7 +5517,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'pay_dry_cleaning',
         label: 'Apologize sincerely and offer $35 cash for express dry-cleaning',
-        hint: '-$35 cash, -4 Stress, +5 Reputation',
+        hint: '-$35 cash, -4 Stress, +3 Reputation',
         requireCash: 35,
         resolve: () => ({
           narrative:
@@ -5567,7 +5567,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'climb_stairs_hero',
         label: 'Sprint up the stairwell so the food arrives piping hot',
-        hint: '-14 Energy, +3 Health, +$12 tip, +4 Reputation',
+        hint: '-14 Energy, +3 Health, +$12 tip, +3 Reputation',
         resolve: () => ({
           narrative:
             'Your calves are on fire, but the amazed customer hands you a crisp $12 tip and a cold bottle of isotonic drink!',
@@ -5605,7 +5605,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'laugh_and_upsell',
         label: 'Stay calm, restack the display fast, and smooth things over',
-        hint: '-1 AP, -10 Energy, +5 Stress, +1 Skills',
+        hint: '-1 AP, -10 Energy, +5 Stress, +1 Skill',
         resolve: () => ({
           narrative:
             'You sweat through restacking fifty tins while keeping a customer-service smile—exhausting, though you keep the store running.',
@@ -5681,7 +5681,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'graceful_follow_up',
         label: 'Send a witty, polite follow-up summarizing the key action items cleanly',
-        hint: '-6 Energy, +4 Stress, +4 Reputation',
+        hint: '-6 Energy, +4 Stress, +3 Reputation',
         resolve: () => ({
           narrative:
             'Half the office secretly applauds you, and even the director replies "Fair point—thanks for the crisp summary!"',
@@ -5841,7 +5841,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'nail_camera_service',
         label: 'Plate it to perfection with a warm smile and share the chef’s secret tip',
-        hint: '-8 Energy, +$25 bonus tip, +6 Reputation, +5 Happiness',
+        hint: '-8 Energy, +$25 bonus tip, +3 Reputation, +5 Happiness',
         requireEnergy: 8,
         maxStress: 75,
         resolve: () => ({
@@ -5920,7 +5920,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'stay_close_megasale',
         label: 'Stay 30 minutes extra, juggle the queue, and close the entire group sale',
-        hint: '+$42 commission, -10 Energy, +4 Skills',
+        hint: '+$42 commission, -10 Energy, +3 Skills',
         requireEnergy: 10,
         resolve: () => ({
           narrative:
@@ -5957,7 +5957,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'lead_express_unload',
         label: 'Organize the pallet flow and knock out the express unload ahead of schedule',
-        hint: '+$35 bonus, -10 Energy, +4 Reputation',
+        hint: '+$35 bonus, -10 Energy, +3 Reputation',
         requireEnergy: 10,
         resolve: () => ({
           narrative:
@@ -5995,7 +5995,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'airline_hotline_magic',
         label: 'Work the airline hotline, rebook a seat, and email the boarding pass in 20 minutes',
-        hint: '-8 Energy, +$40 spot bonus, +6 Reputation',
+        hint: '-8 Energy, +$40 spot bonus, +3 Reputation',
         requireEnergy: 8,
         maxStress: 75,
         resolve: () => ({
@@ -6033,7 +6033,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'rapid_otter_graphic',
         label: 'Whip up a clever rapid-response graphic and ride the trending wave',
-        hint: '-8 Energy, +$45 bonus, +5 Skills, +4 Happiness',
+        hint: '-8 Energy, +$45 bonus, +3 Skills, +4 Happiness',
         requireEnergy: 8,
         resolve: () => ({
           narrative:
@@ -6069,7 +6069,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'all_afternoon_packing_sprint',
         label: 'Put on a playlist and power through packing all 42 orders today',
-        hint: '+$85 profit, -12 Energy, +5 Reputation, +5 Happiness',
+        hint: '+$85 profit, -12 Energy, +3 Reputation, +5 Happiness',
         requireEnergy: 12,
         resolve: () => ({
           narrative:
@@ -6794,7 +6794,7 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'volunteer_full_morning',
         label: 'Spend the morning serving meals & chatting with the seniors',
-        hint: '-2 AP, -8 Energy, -10 Stress, +12 Happiness, +4 Reputation',
+        hint: '-2 AP, -8 Energy, -10 Stress, +12 Happiness, +3 Reputation',
         requireTime: 2,
         requireEnergy: 8,
         resolve: () => ({

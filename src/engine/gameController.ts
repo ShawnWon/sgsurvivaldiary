@@ -463,30 +463,55 @@ export function advanceToNextDay(
 
   const personaTraits = CHARACTERS[state.characterId]?.traits;
   const stressPenalty = state.stats.stress >= 75 ? -10 : 0;
+  const highHappinessEnergyBonus = state.stats.happiness >= 80 ? 5 : 0;
+  const happinessStressDelta =
+    state.stats.happiness < 25 ? 6 : state.stats.happiness >= 80 ? -4 : 0;
+  const stressHappinessPenalty = state.stats.stress >= 75 ? -6 : 0;
+
   const energyRecovery =
     44 +
     housing.nightlyEnergyBonus +
     gearEnergy +
     stressPenalty +
+    highHappinessEnergyBonus +
     (personaTraits?.dailyEnergyBonus ?? 0);
   const stressChange =
     housing.nightlyStressDelta -
     gearStressRed +
     (arrears > 0 ? 14 : 0) +
     (remittanceMissed ? 8 : 0) +
+    happinessStressDelta +
     (personaTraits?.dailyStressDelta ?? 0) -
     4;
   const happinessChange =
     housing.nightlyHappinessDelta +
     gearHappiness +
     mealInfo.happinessDelta +
-    mobileInfo.happinessDelta -
+    mobileInfo.happinessDelta +
+    stressHappinessPenalty -
     (arrears > 0 ? 12 : 0) -
     (remittanceMissed ? 8 : 0);
 
+  const stressHealthDelta =
+    state.stats.stress >= 90 ? -14 : state.stats.stress >= 75 ? -8 : 1;
+  if (state.stats.stress >= 75) {
+    notes.push(
+      lang === 'zh'
+        ? `高压预警（压力 ${state.stats.stress}）：长期过劳导致昨晚健康 ${stressHealthDelta}、心情 -6、精力恢复 -10。`
+        : `High-stress toll (Stress ${state.stats.stress}): Burnout drained ${Math.abs(stressHealthDelta)} Health, -6 Happiness, and cut Energy recovery by 10.`
+    );
+  }
+  if (state.stats.happiness < 25) {
+    notes.push(
+      lang === 'zh'
+        ? `情绪低谷（心情 ${state.stats.happiness}）：心情低落导致昨晚压力 +6。`
+        : `Low morale (Happiness ${state.stats.happiness}): Feeling down added +6 Stress overnight.`
+    );
+  }
+
   const healthChange =
     mealInfo.healthDelta +
-    (state.stats.stress >= 85 ? -6 : 1) +
+    stressHealthDelta +
     (arrears > 0 ? -4 : 0);
 
   const nextStats = applyStatsDelta(

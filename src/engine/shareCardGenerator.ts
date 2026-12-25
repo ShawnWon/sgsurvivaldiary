@@ -68,8 +68,9 @@ function drawWrappedText(
   lineHeight: number,
   maxLines = 2
 ): number {
-  const words = text.includes(' ') ? text.split(' ') : Array.from(text);
-  const sep = text.includes(' ') ? ' ' : '';
+  const hasCjk = /[\u4e00-\u9fff]/.test(text);
+  const words = !hasCjk && text.includes(' ') ? text.split(' ') : Array.from(text);
+  const sep = !hasCjk && text.includes(' ') ? ' ' : '';
   let line = '';
   let lineCount = 0;
 
@@ -171,7 +172,9 @@ export async function generateSummaryCardBlob(data: ShareCardData): Promise<Blob
   ctx.fillStyle = '#ffffff';
   ctx.font = `700 28px ${fontSans}`;
   ctx.fillText(
-    data.lang === 'zh' ? '新加坡浮生记 · 40天生存战绩' : 'Singapore Survival Diaries · Day 40 Summary',
+    data.lang === 'zh'
+      ? `新加坡浮生记 · 第 ${data.day} 天生存战绩`
+      : `Singapore Survival Diaries · Day ${data.day} Summary`,
     cardX + 40,
     cardY + 58
   );
@@ -325,7 +328,7 @@ export async function generateSummaryCardBlob(data: ShareCardData): Promise<Blob
   ctx.fillStyle = '#e11d48';
   ctx.font = `800 22px ${fontSans}`;
   ctx.fillText(
-    data.lang === 'zh' ? '✨ 狮城四十天高光足迹' : '✨ LION CITY JOURNEY HIGHLIGHTS',
+    data.lang === 'zh' ? '✨ 狮城生存高光足迹' : '✨ LION CITY JOURNEY HIGHLIGHTS',
     cardX + 76,
     hlY + 52
   );

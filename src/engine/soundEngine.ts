@@ -199,8 +199,24 @@ function playRebanaTap(
   osc.stop(now + 0.26);
 }
 
+let visibilityBound = false;
+
+function bindVisibilityPause(): void {
+  if (visibilityBound || typeof document === 'undefined') return;
+  visibilityBound = true;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      if (audioCtx && audioCtx.state === 'running') {
+        void audioCtx.suspend().catch(() => {});
+      }
+    } else if (!muted && audioCtx && audioCtx.state === 'suspended') {
+      void audioCtx.resume().catch(() => {});
+    }
+  });
+}
+
 function scheduleBgmTick(): void {
-  if (muted) return;
+  if (muted || (typeof document !== 'undefined' && document.hidden)) return;
   const ctx = getAudioContext();
   if (!ctx || !bgmGain || ctx.state !== 'running') return;
 
@@ -238,6 +254,7 @@ function scheduleBgmTick(): void {
 
 export function startBgm(): void {
   if (typeof window === 'undefined' || muted) return;
+  bindVisibilityPause();
   getAudioContext();
   if (bgmTimer !== null) return;
   scheduleBgmTick();

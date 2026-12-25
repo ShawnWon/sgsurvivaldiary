@@ -18,13 +18,16 @@ export function applyStatsDelta(
   deltas: Partial<PlayerStats>,
   caps?: { skills?: number; reputation?: number }
 ): PlayerStats {
+  const rawHappyDelta = deltas.happiness ?? 0;
+  const effectiveHappyDelta =
+    rawHappyDelta > 0 ? Math.max(1, Math.floor(rawHappyDelta * 0.5)) : rawHappyDelta;
   return {
     health: clampStat(stats.health + (deltas.health ?? 0)),
     energy: clampStat(stats.energy + (deltas.energy ?? 0)),
     stress: clampStat(stats.stress + (deltas.stress ?? 0)),
     reputation: applyProgressionDelta(stats.reputation, deltas.reputation ?? 0, caps?.reputation ?? 100),
     skills: applyProgressionDelta(stats.skills, deltas.skills ?? 0, caps?.skills ?? 100),
-    happiness: clampStat(stats.happiness + (deltas.happiness ?? 0)),
+    happiness: clampStat(stats.happiness + effectiveHappyDelta),
   };
 }
 

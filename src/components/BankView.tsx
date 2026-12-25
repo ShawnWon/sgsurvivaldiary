@@ -156,8 +156,10 @@ export const BankView: React.FC<BankViewProps> = ({
                   </button>
                   <button
                     type="button"
-                    disabled={state.cash < state.debt}
-                    onClick={() => onRepayDebt(state.debt, 'cash')}
+                    disabled={state.cash < state.debt && state.bankSavings < state.debt}
+                    onClick={() =>
+                      onRepayDebt(state.debt, state.cash >= state.debt ? 'cash' : 'bank')
+                    }
                     className="win-btn px-3 py-2 text-xs font-semibold cursor-pointer"
                   >
                     {t.clearAll}

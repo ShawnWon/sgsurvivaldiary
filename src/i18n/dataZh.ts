@@ -811,7 +811,7 @@ export const EVENTS_ZH: Record<
       },
       ask_teach: {
         label: '虚心请教大叔地道点单口诀',
-        hint: '-4 现金，+4 声望，+4 心情',
+        hint: '-4 现金，+3 声望，+4 心情',
         narrative: '大叔哈哈大笑，花90秒给你上了一堂南洋咖啡术语速成课，你彻底打通了本地生存任督二脉。',
       },
     },
@@ -855,7 +855,7 @@ export const EVENTS_ZH: Record<
     choices: {
       negotiate_clean: {
         label: '主动提出自己拿拖把彻底打扫一遍',
-        hint: '-12 精力，+4 声望，陈伯好感 +5',
+        hint: '-12 精力，+3 声望，陈伯好感 +5',
         narrative: '二十分钟消毒水猛拖之后，陈伯嘟囔一句“算了啦，你这个租客还算懂事”，取消了收费。',
       },
       pay_fee: {
@@ -876,7 +876,7 @@ export const EVENTS_ZH: Record<
     choices: {
       help_move: {
         label: '撸起袖子帮忙扛箱子（鸡饭+人情）',
-        hint: '-22 精力，-1 行动力，+25 红包车费，+8 声望，马特奥好感 +7',
+        hint: '-22 精力，-1 行动力，+25 红包车费，+4 声望，马特奥好感 +7',
         narrative: '胳膊酸得像面条，但那盘加辣烧鸡饭真香——对方还硬塞给你 25 新元搭车费。',
       },
       decline_politely: {
@@ -1009,7 +1009,7 @@ export const EVENTS_ZH: Record<
     choices: {
       join_supper: {
         label: '一起去吃煎饼平摊账单 ($14)',
-        hint: '-14 现金，+12 心情，-12 压力，+5 声望，美玲好感 +6',
+        hint: '-14 现金，+12 心情，-12 压力，+3 声望，美玲好感 +6',
         narrative: '晚上11点啃着酥脆煎饼吐槽奇葩房东，你忽然觉得这座城市也有了温度。',
       },
       just_drink: {
@@ -1030,7 +1030,7 @@ export const EVENTS_ZH: Record<
     choices: {
       send_extra_120: {
         label: '立刻多汇 120 新元回家应急',
-        hint: '-120 现金，+14 心情，+4 声望，-6 压力',
+        hint: '-120 现金，+14 心情，+3 声望，-6 压力',
         narrative: '看着屏幕那头家人瞬间松了一口气的表情，觉得加班再累都值了。',
       },
       send_50: {
@@ -1067,7 +1067,7 @@ export const EVENTS_ZH: Record<
     choices: {
       exchange_linkedin: {
         label: '热情寒暄并顺手帮她出谋划策外包项目',
-        hint: '+30 现金推荐费，+6 声望，克洛伊好感 +6',
+        hint: '+30 现金推荐费，+3 声望，克洛伊好感 +6',
         narrative: '到站前你们相谈甚欢，还顺手拿到了一笔 30 新元的小介绍费。',
       },
       quick_nod: {
@@ -1083,7 +1083,7 @@ export const EVENTS_ZH: Record<
     choices: {
       accept_ot: {
         label: '接下加班任务（+95 新元）',
-        hint: '+95 现金，-24 精力，+12 压力，+5 声望，伯纳德好感 +4',
+        hint: '+95 现金，-24 精力，+12 压力，+3 声望，伯纳德好感 +4',
         narrative: '熬到晚上九点半眼睛发酸，但 95 新元立刻落袋，主管也记住了你的担当。',
       },
       decline_ot: {
@@ -1104,7 +1104,7 @@ export const EVENTS_ZH: Record<
       },
       ask_training: {
         label: '顺势申请资深前辈培训机会',
-        hint: '+5 技能，-3 压力',
+        hint: '+3 技能，-3 压力',
         narrative: '经理安排了资深骨干带你实战演练，你的专业技能明显上涨！',
       },
     },
@@ -1195,7 +1195,7 @@ export const EVENTS_ZH: Record<
     choices: {
       sharp_pitch: {
         label: '自信完成 20 秒精准自我介绍',
-        hint: '+6 声望，伯纳德好感 +5',
+        hint: '+3 声望，伯纳德好感 +5',
         narrative: '对方递来一张名片，邀你下次有空缺时直接联系他。',
       },
       humble_chat: {
@@ -1227,7 +1227,7 @@ export const EVENTS_ZH: Record<
     choices: {
       walk_causeway: {
         label: '直接下车暴走过堤转乘地铁',
-        hint: '-15 精力，+5 压力，+4 声望',
+        hint: '-15 精力，+5 压力，+3 声望',
         narrative: '顶着湿热晨风徒步通关再冲上红线地铁，你居然准时赶上了早会，主管默默点了点头。',
       },
       grab_carpool: {
@@ -1264,7 +1264,7 @@ export const EVENTS_ZH: Record<
     choices: {
       solo_hotfix: {
         label: '独自熬夜定位修复，拿一笔紧急加班奖金',
-        hint: '-18 精力，+12 压力，+5 技能，+120 现金',
+        hint: '-18 精力，+12 压力，+3 技能，+120 现金',
         narrative: '凌晨三点四十终于揪出连接池泄漏并上线补丁，管理层爽快发了一笔即时奖金。',
       },
       pair_with_raju: {
@@ -1274,7 +1274,7 @@ export const EVENTS_ZH: Record<
       },
       clean_handoff: {
         label: '先稳住告警并整理清晰的交接手册',
-        hint: '-8 精力，+4 声望',
+        hint: '-8 精力，+3 声望',
         narrative: '不逞个人英雄，严谨的回滚清单守住了可用率，也保住了后半夜睡眠。',
       },
     },
@@ -1285,7 +1285,7 @@ export const EVENTS_ZH: Record<
     choices: {
       share_tiffin: {
         label: '买点冰饮邀室友邻居一起开饭',
-        hint: '-15 现金，-10 压力，+10 心情，+5 声望，+8 精力',
+        hint: '-15 现金，-10 压力，+10 心情，+3 声望，+8 精力',
         narrative: '楼下带几罐冰茶回来，整条走廊的邻居围坐一起大快朵颐，气氛格外融洽。',
       },
       savor_alone: {
@@ -1301,7 +1301,7 @@ export const EVENTS_ZH: Record<
     choices: {
       send_home: {
         label: '趁高汇率立即寄回 120 新元家用',
-        hint: '-120 现金，-12 压力，+14 心情，+6 声望',
+        hint: '-120 现金，-12 压力，+14 心情，+3 声望',
         narrative: '家人收到款项后很快发来道谢消息，心头一块大石终于落地。',
       },
       pool_balikbayan: {
@@ -1338,7 +1338,7 @@ export const EVENTS_ZH: Record<
     choices: {
       campus_tutoring: {
         label: '严格守住工时上限，改为校内辅导学弟妹',
-        hint: '+45 现金，-4 压力，+4 技能',
+        hint: '+45 现金，-4 压力，+3 技能',
         narrative: '工时记录干干净净通过审核，学弟妹还爽快付了你一笔考前辅导费。',
       },
       package_notes: {
@@ -1348,7 +1348,7 @@ export const EVENTS_ZH: Record<
       },
       grind_labs: {
         label: '暂停校外兼职，全力闭关冲刺实验课',
-        hint: '-12 精力，+6 技能，+5 压力',
+        hint: '-12 精力，+3 技能，+5 压力',
         narrative: '泡在实验室狂啃专业课让技术功底猛涨，只是肩膀略微发紧。',
       },
     },
@@ -1396,7 +1396,7 @@ export const EVENTS_ZH: Record<
     choices: {
       deliver_deck: {
         label: '一下午赶出精致提案赚取即时顾问费',
-        hint: '-14 精力，+180 现金，+6 声望，克洛伊好感 +5',
+        hint: '-14 精力，+180 现金，+3 声望，克洛伊好感 +5',
         narrative: '利落的版式设计当场拿下单子，克洛伊也把你列进她最信任的自由合作名单。',
       },
       barter_studio_gear: {
@@ -1412,7 +1412,7 @@ export const EVENTS_ZH: Record<
     choices: {
       translate_orders: {
         label: '顺手帮忙翻译成地道少糖加冰黑咖啡口诀',
-        hint: '-6 精力，+6 声望，+8 心情，陈阿叔好感 +5',
+        hint: '-6 精力，+3 声望，+8 心情，陈阿叔好感 +5',
         narrative: '茶水阿叔笑着夸你点单利落，还多往你的小碟里塞了一块咖椰吐司。',
       },
       treat_teh_chat: {
@@ -1428,12 +1428,12 @@ export const EVENTS_ZH: Record<
     choices: {
       cross_train: {
         label: '主动学习收银与仓储系统做跨岗替补',
-        hint: '-14 精力，+6 压力，+5 技能',
+        hint: '-14 精力，+6 压力，+3 技能',
         narrative: '能同时顶住两块业务后，你在名额评估表上的位置瞬间稳如泰山。',
       },
       evening_course: {
         label: '买本表格与运营实战手册下班恶补',
-        hint: '-38 现金，+6 技能',
+        hint: '-38 现金，+3 技能',
         narrative: '你做出的自动排班表在周一例会上立刻让管理层眼前一亮。',
       },
       stay_steady: {
@@ -1449,7 +1449,7 @@ export const EVENTS_ZH: Record<
     choices: {
       deliver_favor: {
         label: '顺手带回礼盒并收下答谢补贴',
-        hint: '-10 精力，+25 现金，获得 1 份进口热门零食，+5 声望',
+        hint: '-10 精力，+25 现金，获得 1 份进口热门零食，+3 声望',
         narrative: '同事报销了车马辛苦费，还非让你把多买的一袋密封零食留着自己解馋。',
       },
       polite_raincheck: {
@@ -1523,12 +1523,12 @@ export const EVENTS_ZH: Record<
     choices: {
       lead_floor: {
         label: '顶上前台主导快速分流办理并拿加班激励',
-        hint: '-16 精力，+8 压力，+85 现金，+8 声望',
+        hint: '-16 精力，+8 压力，+85 现金，+4 声望',
         narrative: '好几位客人专门记下你的名字点赞，值班经理顺手批了一笔服务奖金。',
       },
       team_huddle: {
         label: '和马特奥搭档分工贴行李牌、顺畅疏导排队',
-        hint: '-10 精力，+5 声望，+6 心情，马特奥好感 +4',
+        hint: '-10 精力，+3 声望，+6 心情，马特奥好感 +4',
         narrative: '默契配合把差点炸锅的大堂在二十分钟内理得井井有条。',
       },
     },
@@ -1576,7 +1576,7 @@ export const EVENTS_ZH: Record<
     choices: {
       join_organizing: {
         label: '接下控场执行位，顺便与凯文对接评委嘉宾',
-        hint: '-12 精力，+7 声望，凯文好感 +5',
+        hint: '-12 精力，+4 声望，凯文好感 +5',
         narrative: '干练的现场控时让你和两位行业评委以及凯文都混成了熟脸。',
       },
       grab_freebies: {
@@ -1613,12 +1613,12 @@ export const EVENTS_ZH: Record<
     choices: {
       repellent_net: {
         label: '自费买香茅贴并彻底清理阳台积水托盘',
-        hint: '-14 现金，+6 健康，+4 声望',
+        hint: '-14 现金，+6 健康，+3 声望',
         narrative: '巡检员看着你门口干干净净直点头，夜里再没听见蚊子嗡嗡响。',
       },
       library_shelter: {
         label: '带着电脑躲进中央图书馆吹冷气刷题到晚间',
-        hint: '-6 精力，+4 技能，+2 健康',
+        hint: '-6 精力，+3 技能，+2 健康',
         narrative: '完美避开刺鼻烟雾，还顺手把整套高数作业写得干干净净。',
       },
     },
@@ -1629,12 +1629,12 @@ export const EVENTS_ZH: Record<
     choices: {
       attend_open_bar: {
         label: '点杯精酿苏打水，主动向三位主理人自荐',
-        hint: '-40 现金，-8 精力，+8 声望，克洛伊好感 +6',
+        hint: '-40 现金，-8 精力，+4 声望，克洛伊好感 +6',
         narrative: '散场前就有两位创始人找你要联系方式，克洛伊还把你引荐给了整桌圈内人。',
       },
       coffee_followup: {
         label: '避开昂贵酒水单，改约明早简短咖啡碰面',
-        hint: '-4 精力，+4 声望，克洛伊好感 +4',
+        hint: '-4 精力，+3 声望，克洛伊好感 +4',
         narrative: '清晨九点清醒深聊反而更让人印象深刻，花销还不到酒会零头。',
       },
       evening_walk: {
@@ -1666,7 +1666,7 @@ export const EVENTS_ZH: Record<
     choices: {
       order_kopi_c_kosong: {
         label: '一口气稳稳喊出“加淡奶无糖少冰打包”',
-        hint: '-2 现金，-6 压力，+8 心情，+5 声望',
+        hint: '-2 现金，-6 压力，+8 心情，+3 声望',
         narrative: '茶水阿叔挑起眉毛露出赞许神色，两新元就递来一杯冰爽顺滑的本地灵魂饮品。',
       },
       ask_bernard_tip: {
@@ -1761,7 +1761,7 @@ export const EVENTS_ZH: Record<
       },
       treat_parents_zichar: {
         label: '坚持掏出 28 新元请爸妈吃顿煮炒证明自己过得很好',
-        hint: '-28 现金，-8 压力，+12 心情，+5 声望',
+        hint: '-28 现金，-8 压力，+12 心情，+3 声望',
         narrative: '看着爸妈在你抢着买单时露出的骄傲笑容，加班再累也值了。',
       },
     },
@@ -1777,7 +1777,7 @@ export const EVENTS_ZH: Record<
       },
       split_supper_tab: {
         label: '凑 24 新元分摊烤魔鬼鱼和夜宵，顺便维系圈子',
-        hint: '-24 现金，+6 声望，+5 心情',
+        hint: '-24 现金，+3 声望，+5 心情',
         narrative: '闲聊间有位朋友顺手给你透了个靠谱外包和市场风向。',
       },
     },
@@ -1788,7 +1788,7 @@ export const EVENTS_ZH: Record<
     choices: {
       meal_prep_sunday: {
         label: '花一下午学备餐和自己烫衬衫，精打细算过日子',
-        hint: '-10 精力，+4 技能，-4 压力',
+        hint: '-10 精力，+3 技能，-4 压力',
         narrative: '认真当一回成熟大人后，下周的开销和时间都安排得明明白白。',
       },
       stock_up_tampines: {
@@ -1804,12 +1804,12 @@ export const EVENTS_ZH: Record<
     choices: {
       polish_portfolio: {
         label: '熬夜把作品集和履历改漂亮后立刻发过去',
-        hint: '-12 精力，+5 技能',
+        hint: '-12 精力，+3 技能',
         narrative: '你整理得清清楚楚的项目复盘直接被转发给了两位用人主管。',
       },
       coffee_with_kelvin: {
         label: '花 12 新元约凯文喝咖啡请教面试与谈薪技巧',
-        hint: '-12 现金，-6 压力，+4 技能，凯文好感 +6',
+        hint: '-12 现金，-6 压力，+3 技能，凯文好感 +6',
         narrative: '凯文一眼指出简历里的两个盲区，聊完底气足了不少。',
       },
     },
@@ -1820,7 +1820,7 @@ export const EVENTS_ZH: Record<
     choices: {
       chill_chore_chart: {
         label: '买 10 新元清洁湿巾，和气商量一张值日表',
-        hint: '-10 现金，-6 压力，+5 声望',
+        hint: '-10 现金，-6 压力，+3 声望',
         narrative: '用温和沟通代替生闷气，室友反而成了相互照应的好邻里。',
       },
       headphones_zen: {
@@ -1836,12 +1836,12 @@ export const EVENTS_ZH: Record<
     choices: {
       share_mohinga: {
         label: '花 10 新元拼碗鱼汤粉并交换本地求职门路',
-        hint: '-10 现金，-12 压力，+12 心情，+5 声望',
+        hint: '-10 现金，-12 压力，+12 心情，+3 声望',
         narrative: '熟悉的香茅鱼汤下肚，压在心口的大石终于松动了不少。',
       },
       help_translate_form: {
         label: '顺手帮刚抵新的一家子填写诊所登记表格',
-        hint: '-8 精力，+6 声望，+8 心情',
+        hint: '-8 精力，+3 声望，+8 心情',
         narrative: '对方红着眼眶连声道谢，拉别人一把也让你找回前行的力量。',
       },
     },
@@ -1884,7 +1884,7 @@ export const EVENTS_ZH: Record<
     choices: {
       host_corridor_tea: {
         label: '拌一盘正宗茶叶沙拉请室友们尝鲜',
-        hint: '-6 精力，-8 压力，+10 心情，+5 声望',
+        hint: '-6 精力，-8 压力，+10 心情，+3 声望',
         narrative: '室友们对香脆烤豆和茶叶沙拉赞不绝口，走廊气氛格外温暖。',
       },
       sell_spare_packs: {
@@ -1900,7 +1900,7 @@ export const EVENTS_ZH: Record<
     choices: {
       take_translation: {
         label: '熬一晚认真译完并收下 95 新元稿酬',
-        hint: '-14 精力，+95 现金，+4 技能',
+        hint: '-14 精力，+95 现金，+3 技能',
         narrative: '精准的译文顺利帮对方办妥手续，诊所感激地付给你 95 新元酬劳。',
       },
       decline_for_rest: {
@@ -2044,7 +2044,7 @@ export const EVENTS_ZH: Record<
       },
       commit_extra_hustle: {
         label: '表态周末多顶班，先稳稳保住续签名额',
-        hint: '-12 精力，+8 压力，+4 声望',
+        hint: '-12 精力，+8 压力，+3 声望',
         narrative: '准证续签材料顺利过关，只是接下来的班表压力明显大了些。',
       },
     },
@@ -2055,12 +2055,12 @@ export const EVENTS_ZH: Record<
     choices: {
       serve_and_network: {
         label: '爽快报到并与昔日同排战友叙旧联络感情',
-        hint: '-10 精力，+6 声望，+4 心情',
+        hint: '-10 精力，+3 声望，+4 心情',
         narrative: '和老战友在营区食堂喝咖啡聊近况，心情一下子舒畅了不少。',
       },
       prep_clean_handoff: {
         label: '报到前熬夜把工作交接清单整理得滴水不漏',
-        hint: '-14 精力，+4 声望',
+        hint: '-14 精力，+3 声望',
         narrative: '主管看着条理清晰的工作交接表直竖大拇指。',
       },
     },
@@ -2118,7 +2118,7 @@ export const EVENTS_ZH: Record<
       },
       share_with_flatmate: {
         label: '拎回住处和室友一人一半分享豪华夜宵',
-        hint: '+6 精力，-6 压力，+10 心情，+5 声望',
+        hint: '+6 精力，-6 压力，+10 心情，+3 声望',
         narrative: '分量十足的饭盒让疲惫的一晚瞬间变成室友欢乐聚餐。',
       },
     },
@@ -2129,12 +2129,12 @@ export const EVENTS_ZH: Record<
     choices: {
       share_table_ask: {
         label: '礼貌等对方回来问一声能不能拼桌同坐',
-        hint: '-4 压力，+6 心情，+4 声望',
+        hint: '-4 压力，+6 心情，+3 声望',
         narrative: '“可以呀坐吧！”邻桌上班族几句家常寒暄让拥挤的食阁暖意融融。',
       },
       respect_sacred_chope: {
         label: '严格尊重本地纸巾占座铁律，端着盘子靠柱子立食',
-        hint: '-4 精力，+5 声望，+3 心情',
+        hint: '-4 精力，+3 声望，+3 心情',
         narrative: '绝不触碰别人的占座纸巾——你的本地生活融入度又高了一截。',
       },
     },
@@ -2193,7 +2193,7 @@ export const EVENTS_ZH: Record<
     choices: {
       polite_nudge: {
         label: '礼貌探头请对方移步客厅小声聊',
-        hint: '-4 精力，+4 声望，-2 压力',
+        hint: '-4 精力，+3 声望，-2 压力',
         narrative: '对方连声道歉起身去了客厅——温和讲出底线其实很管用。',
       },
       silent_suffering: {
@@ -2209,7 +2209,7 @@ export const EVENTS_ZH: Record<
     choices: {
       join_bunk_supper: {
         label: '凑 3 新元一起蹲在塑料凳上边吃边聊近况',
-        hint: '-3 现金，+6 精力，-10 压力，+10 心情，+4 声望',
+        hint: '-3 现金，+6 精力，-10 压力，+10 心情，+3 声望',
         narrative: '三块钱的深夜泡面，让拥挤的合租上下铺瞬间有了家的温度。',
       },
       thank_and_sleep: {
@@ -2305,7 +2305,7 @@ export const EVENTS_ZH: Record<
     choices: {
       join_condo_bbq: {
         label: '花 18 新元买沙爹和饮料下楼凑热闹',
-        hint: '-18 现金，-6 压力，+10 心情，+5 声望',
+        hint: '-18 现金，-6 压力，+10 心情，+3 声望',
         narrative: '泳池边的串灯与轻松闲聊，让你瞬间觉得昂贵的公寓房租也算值回票价。',
       },
       quick_lap_only: {
@@ -2338,7 +2338,7 @@ export const EVENTS_ZH: Record<
     choices: {
       ask_colleague_translate: {
         label: '小声请教友善同事本地话里“苏东”和“占座”是什么意思',
-        hint: '-2 精力，+5 心情，+4 声望',
+        hint: '-2 精力，+5 心情，+3 声望',
         narrative: '原来“苏东”是迷糊得像乌贼。两人相视大笑，下午三点前顺利搞定准备。',
       },
       nod_and_guess: {
@@ -2377,7 +2377,7 @@ export const EVENTS_ZH: Record<
     choices: {
       reply_with_lah: {
         label: '入乡随俗回一句“好啊谢谢哈，晚点再通知我啦！”',
-        hint: '-3 压力，+5 心情，+4 声望',
+        hint: '-3 压力，+5 心情，+3 声望',
         narrative: '顺着对方加上本地语气词果然管用——下午四点半包裹准时送到。',
       },
       follow_up_formally: {
@@ -2416,7 +2416,7 @@ export const EVENTS_ZH: Record<
       },
       negotiate_reference_letter: {
         label: '向人事争取书面推荐信与 100 新元代通知金',
-        hint: '+100 现金，+10 压力，-6 心情，+4 声望，失去当前工作',
+        hint: '+100 现金，+10 压力，-6 心情，+3 声望，失去当前工作',
         narrative: '人事答应出具书面推荐信并补发一百新元代通知金——虽是安慰，下一轮面试总能用上。',
       },
     },
@@ -2639,12 +2639,12 @@ export const EVENTS_ZH: Record<
     choices: {
       chip_in_bbq_feast: {
         label: '凑 18 新元买沙爹、魔鬼鱼和冷饮，吹着海风烤到尽兴',
-        hint: '-18 现金，+12 心情，-12 压力，+6 精力，+4 声望',
+        hint: '-18 现金，+12 心情，-12 压力，+6 精力，+3 声望',
         narrative: '满身炭火味却吃得心满意足，海风配笑声就是最地道的新加坡周末疗愈。',
       },
       volunteer_fire_starter: {
         label: '不花钱凑份子，主动当起生火烤肉主力',
-        hint: '-6 精力，+8 心情，-6 压力，+6 声望',
+        hint: '-6 精力，+8 心情，-6 压力，+3 声望',
         narrative: '你十分钟搞定顽固炭火并稳稳掌勺，全场一致封你为烧烤炉主。',
       },
       skip_bbq_save_cash: {
@@ -2729,7 +2729,7 @@ export const EVENTS_ZH: Record<
     choices: {
       exchange_card_bernard: {
         label: '双手接过伯纳德的名片，简短聊聊职业规划',
-        hint: '+5 声望，+4 心情，解锁联系人：伯纳德',
+        hint: '+3 声望，+4 心情，解锁联系人：伯纳德',
         narrative: '伯纳德赞许地点点头存下你的号码——你在莱佛士坊金融区有了人脉！',
       },
       toast_and_connect_bernard: {
@@ -2831,7 +2831,7 @@ export const EVENTS_ZH: Record<
     choices: {
       bring_sweets_and_feast: {
         label: '买一盒 12 新元节日甜点礼盒登门共庆佳节',
-        hint: '-12 现金，+14 精力，+12 心情，-10 压力，+6 声望',
+        hint: '-12 现金，+14 精力，+12 心情，-10 压力，+3 声望',
         narrative: '同事一家像老友般热情款待你！在摇曳的油灯、飘香的香料饭和欢笑声中，这座城市突然有了家的温度。',
       },
       drop_by_warm_wishes: {
@@ -2853,7 +2853,7 @@ export const EVENTS_ZH: Record<
     choices: {
       bring_kuih_and_feast: {
         label: '带上一罐 12 新元节庆饼干礼盒登门共庆开斋节',
-        hint: '-12 现金，+14 精力，+12 心情，-10 压力，+6 声望',
+        hint: '-12 现金，+14 精力，+12 心情，-10 压力，+3 声望',
         narrative: '身着传统礼服的同事一家把你迎进客厅，醇香仁当牛肉配酥松黄梨挞，让你真切感受到狮城温暖的甘榜人情味。',
       },
       visit_warm_wishes: {
@@ -2875,7 +2875,7 @@ export const EVENTS_ZH: Record<
     choices: {
       bring_oranges_and_lohei: {
         label: '带上一份 12 新元柑橘肉干礼盒登门一起捞鱼生',
-        hint: '-12 现金，+14 精力，+12 心情，-10 压力，+6 声望',
+        hint: '-12 现金，+14 精力，+12 心情，-10 压力，+3 声望',
         narrative: '大家围着火锅高喊“发啊！”把鱼生捞得老高，长辈们笑逐颜开地不停给你夹菜，狮城的年味瞬间拉满。',
       },
       drop_by_cny_wishes: {
@@ -3067,12 +3067,12 @@ export const EVENTS_ZH: Record<
     choices: {
       volunteer_full_morning: {
         label: '与 iChamp 结对搭档，全程协助开放日园区导览',
-        hint: '-10 精力，+12 心情，-10 压力，+8 声望',
+        hint: '-10 精力，+12 心情，-10 压力，+4 声望',
         narrative: '看着 iChamp 自信大方地向访客介绍园区，你在一旁默契配合答疑与协调——真诚的掌声与笑容让你感受到新加坡最动人的温度。',
       },
       support_craft_bazaar: {
         label: '参加 iChamp 导览团，并花 15 新元支持开放日义卖手作',
-        hint: '-15 现金，+8 心情，-6 压力，+5 声望',
+        hint: '-15 现金，+8 心情，-6 压力，+3 声望',
         narrative: '你为 iChamp 精彩的园区讲解鼓掌喝彩，顺手挑了一个精致的手绘收纳袋，还和创作者们喝着冰咖啡聊得十分投缘。',
       },
       share_flyer_rest: {
@@ -3133,7 +3133,7 @@ export const EVENTS_ZH: Record<
     choices: {
       pay_dry_cleaning: {
         label: '诚恳道歉并主动掏出 35 新元作为加急干洗费',
-        hint: '-35 现金，-4 压力，+5 声望',
+        hint: '-35 现金，-4 压力，+3 声望',
         narrative: '高管瞬间消气，赞叹你的职业担当，离开前还特意给经理留了好评。',
       },
       comp_dessert_charm: {
@@ -3155,7 +3155,7 @@ export const EVENTS_ZH: Record<
     choices: {
       climb_stairs_hero: {
         label: '一口气狂奔爬上 15 楼，保证餐点热气腾腾送达',
-        hint: '-14 精力，+3 健康，+12 小费，+4 声望',
+        hint: '-14 精力，+3 健康，+12 小费，+3 声望',
         narrative: '小腿酸到发抖，但感动的客人直接塞给你 12 新元小费和一瓶冰镇运动饮料！',
       },
       call_customer_lobby: {
@@ -3172,7 +3172,7 @@ export const EVENTS_ZH: Record<
     choices: {
       laugh_and_upsell: {
         label: '笑着打圆场，顺势向安娣推荐三盒装超值优惠',
-        hint: '-6 精力，+20 提成，+3 技能，+3 心情',
+        hint: '-6 精力，+20 提成，+1 技能，+3 心情',
         narrative: '安娣被你的好脾气逗得合不拢嘴，一口气买了三套礼盒送亲戚——提成到手！',
       },
       restack_speedrun: {
@@ -3206,7 +3206,7 @@ export const EVENTS_ZH: Record<
     choices: {
       graceful_follow_up: {
         label: '大方补发一封幽默又专业的会议要点摘要巧妙救场',
-        hint: '-6 精力，+4 压力，+4 声望',
+        hint: '-6 精力，+4 压力，+3 声望',
         narrative: '半个办公室在私聊里给你点赞，连总监都回复：“说得有道理，感谢清晰的纪要！”',
       },
       treat_team_kopi: {
@@ -3279,7 +3279,7 @@ export const EVENTS_ZH: Record<
     choices: {
       nail_camera_service: {
         label: '摆盘做到极致，面带微笑大方介绍招牌菜的独家吃法',
-        hint: '-8 精力，+25 奖金小费，+6 声望，+5 心情',
+        hint: '-8 精力，+25 奖金小费，+3 声望，+5 心情',
         narrative: '视频当晚播放量破八万！老板笑得合不拢嘴，直接发了 25 新元奖金夸你给店里长脸。',
       },
       steady_sop_service: {
@@ -3313,7 +3313,7 @@ export const EVENTS_ZH: Record<
     choices: {
       stay_close_megasale: {
         label: '主动加班半小时，高效控场把整团大单全部拿下',
-        hint: '+42 提成，-10 精力，+4 技能',
+        hint: '+42 提成，-10 精力，+3 技能',
         narrative: '脚底板酸胀，但你一个人帮门店超额完成全天指标，直接入账 42 新元提成！',
       },
       close_on_time: {
@@ -3330,7 +3330,7 @@ export const EVENTS_ZH: Record<
     choices: {
       lead_express_unload: {
         label: '统筹托盘流转节奏，提前啃下加急卸货任务',
-        hint: '+35 奖金，-10 精力，+4 声望',
+        hint: '+35 奖金，-10 精力，+3 声望',
         narrative: '零拥堵、扫码零差错，午饭前稳稳把 35 新元现金奖金揣进口袋！',
       },
       steady_safe_pace: {
@@ -3347,7 +3347,7 @@ export const EVENTS_ZH: Record<
     choices: {
       airline_hotline_magic: {
         label: '火速打通航司专线抢到改签位，二十分钟内发好登机牌',
-        hint: '-8 精力，+40 奖励，+6 声望',
+        hint: '-8 精力，+40 奖励，+3 声望',
         narrative: '你硬生生完成了不可能的当天改签！总监发来 40 新元感谢红包并抄送 HR 表扬。',
       },
       escalate_travel_agency: {
@@ -3364,7 +3364,7 @@ export const EVENTS_ZH: Record<
     choices: {
       rapid_otter_graphic: {
         label: '二十分钟火速做出神梗海报，精准蹭上全岛热搜',
-        hint: '-8 精力，+45 奖金，+5 技能，+4 心情',
+        hint: '-8 精力，+45 奖金，+3 技能，+4 心情',
         narrative: '你的水獭梗图被三家本地新闻号转发！客户当场批了 45 新元创意奖金。',
       },
       focus_longterm_deck: {
@@ -3381,7 +3381,7 @@ export const EVENTS_ZH: Record<
     choices: {
       all_afternoon_packing_sprint: {
         label: '放起歌单火力全开，一口气把 42 个包裹今天全发完',
-        hint: '+85 利润，-12 精力，+5 声望，+5 心情',
+        hint: '+85 利润，-12 精力，+3 声望，+5 心情',
         narrative: '满屋气泡膜、手指酸痛，但 85 新元纯利加上满屏五星好评简直太爽了！',
       },
       cap_orders_paced: {
@@ -3678,7 +3678,7 @@ export const EVENTS_ZH: Record<
     choices: {
       volunteer_full_morning: {
         label: '花一上午时间分发餐点并陪长辈们聊天唱歌',
-        hint: '-2 行动力，-8 精力，-10 压力，+12 心情，+4 声望',
+        hint: '-2 行动力，-8 精力，-10 压力，+12 心情，+3 声望',
         narrative: '听着阿公阿嫲喝着热茶娓娓道来老新加坡的故事，一周打拼的疲惫一扫而空，离开义顺时心里暖洋洋的。',
       },
       donate_care_packs: {

@@ -75,11 +75,14 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
   const [lbTotal, setLbTotal] = useState(leaderboard.length);
   const [lbLoading, setLbLoading] = useState(false);
   const [myRankInfo, setMyRankInfo] = useState<PlayerRankLookup | null>(null);
+  const lbRequestIdRef = useRef(0);
 
   const loadPage = async (offset: number) => {
+    const reqId = ++lbRequestIdRef.current;
     const safeOffset = Math.max(0, offset);
     setLbLoading(true);
     const remote = await fetchLeaderboardPage(safeOffset, PAGE_SIZE);
+    if (reqId !== lbRequestIdRef.current) return;
     if (remote) {
       setLbEntries(remote.entries);
       setLbOffset(remote.offset);
@@ -132,6 +135,7 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
     void initLeaderboard();
     return () => {
       active = false;
+      lbRequestIdRef.current += 1;
     };
   }, [modalStage, ownEntryIds, leaderboard]);
 

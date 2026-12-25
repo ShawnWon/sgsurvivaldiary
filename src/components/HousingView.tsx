@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { CHARACTERS } from '../data/characters';
+import { CHARACTERS, DIFFICULTIES } from '../data/characters';
 import { HOUSING_ORDER, ROOM_GEAR } from '../data/items';
+import { LOCATIONS } from '../data/locations';
 import { getDailyExpensesBreakdown } from '../engine/economyEngine';
 import { getGearLocalized, getHousingLocalized, getLifestyleLocalized } from '../i18n/localize';
 import { UI_STRINGS, type Language } from '../i18n/ui';
@@ -36,6 +37,9 @@ export const HousingView: React.FC<HousingViewProps> = ({
   const [subTab, setSubTab] = useState<HousingSubTab>('lifestyle');
   const t = UI_STRINGS[lang];
   const expenses = getDailyExpensesBreakdown(state);
+  const diff = DIFFICULTIES[state.difficulty];
+  const currentLocRentMod = LOCATIONS[state.currentLocation]?.rentModifier ?? 1;
+  const homeLocRentMod = LOCATIONS[state.homeLocation]?.rentModifier ?? 1;
   const life = getLifestyleLocalized(lang);
   const minRemittance = CHARACTERS[state.characterId]?.dailyRemittanceObligation ?? 0;
 
@@ -220,20 +224,33 @@ export const HousingView: React.FC<HousingViewProps> = ({
                   key={mKey}
                   type="button"
                   onClick={() => onUpdateLifestyle({ meal: mKey })}
-                  className={`w-full text-left p-2.5 rounded-xl border text-xs cursor-pointer transition ${
+                  className={`w-full text-left p-2.5 rounded-xl border text-xs cursor-pointer transition flex items-start gap-2.5 ${
                     active
                       ? 'bg-rose-50/80 border-rose-500 ring-1 ring-rose-500/20'
                       : 'bg-white border-slate-200 hover:border-slate-300'
                   }`}
                 >
-                  <div className="flex justify-between font-bold text-slate-900">
-                    <span>{m.label}</span>
-                    <span className="font-mono-num">
-                      ${m.dailyCost}
-                      {t.perDay}
-                    </span>
+                  <div className="w-16 sm:w-20 aspect-[16/9] shrink-0 rounded-lg bg-slate-200 overflow-hidden border border-slate-200/80">
+                    <img
+                      src={`/lifestyle/${mKey}.jpg`}
+                      alt={m.label}
+                      onError={(e) => {
+                        const parent = e.currentTarget.parentElement;
+                        if (parent) parent.style.display = 'none';
+                      }}
+                      className="w-full h-full object-cover object-center"
+                    />
                   </div>
-                  <div className="text-[11px] text-slate-500 mt-0.5">{m.description}</div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex justify-between gap-1 font-bold text-slate-900">
+                      <span className="truncate">{m.label}</span>
+                      <span className="font-mono-num shrink-0">
+                        ${m.dailyCost}
+                        {t.perDay}
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-slate-500 mt-0.5 line-clamp-2">{m.description}</div>
+                  </div>
                 </button>
               );
             })}
@@ -252,20 +269,33 @@ export const HousingView: React.FC<HousingViewProps> = ({
                   key={tKey}
                   type="button"
                   onClick={() => onUpdateLifestyle({ transport: tKey })}
-                  className={`w-full text-left p-2.5 rounded-xl border text-xs cursor-pointer transition ${
+                  className={`w-full text-left p-2.5 rounded-xl border text-xs cursor-pointer transition flex items-start gap-2.5 ${
                     active
                       ? 'bg-rose-50/80 border-rose-500 ring-1 ring-rose-500/20'
                       : 'bg-white border-slate-200 hover:border-slate-300'
                   }`}
                 >
-                  <div className="flex justify-between font-bold text-slate-900">
-                    <span>{tr.label}</span>
-                    <span className="font-mono-num">
-                      ${tr.tripCost}
-                      {t.perTrip}
-                    </span>
+                  <div className="w-16 sm:w-20 aspect-[16/9] shrink-0 rounded-lg bg-slate-200 overflow-hidden border border-slate-200/80">
+                    <img
+                      src={`/lifestyle/${tKey}.jpg`}
+                      alt={tr.label}
+                      onError={(e) => {
+                        const parent = e.currentTarget.parentElement;
+                        if (parent) parent.style.display = 'none';
+                      }}
+                      className="w-full h-full object-cover object-center"
+                    />
                   </div>
-                  <div className="text-[11px] text-slate-500 mt-0.5">{tr.description}</div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex justify-between gap-1 font-bold text-slate-900">
+                      <span className="truncate">{tr.label}</span>
+                      <span className="font-mono-num shrink-0">
+                        ${tr.tripCost}
+                        {t.perTrip}
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-slate-500 mt-0.5 line-clamp-2">{tr.description}</div>
+                  </div>
                 </button>
               );
             })}
@@ -284,20 +314,33 @@ export const HousingView: React.FC<HousingViewProps> = ({
                   key={pKey}
                   type="button"
                   onClick={() => onUpdateLifestyle({ mobile: pKey })}
-                  className={`w-full text-left p-2.5 rounded-xl border text-xs cursor-pointer transition ${
+                  className={`w-full text-left p-2.5 rounded-xl border text-xs cursor-pointer transition flex items-start gap-2.5 ${
                     active
                       ? 'bg-rose-50/80 border-rose-500 ring-1 ring-rose-500/20'
                       : 'bg-white border-slate-200 hover:border-slate-300'
                   }`}
                 >
-                  <div className="flex justify-between font-bold text-slate-900">
-                    <span>{p.label}</span>
-                    <span className="font-mono-num">
-                      ${p.dailyCost}
-                      {t.perDay}
-                    </span>
+                  <div className="w-16 sm:w-20 aspect-[16/9] shrink-0 rounded-lg bg-slate-200 overflow-hidden border border-slate-200/80">
+                    <img
+                      src={`/lifestyle/${pKey}.jpg`}
+                      alt={p.label}
+                      onError={(e) => {
+                        const parent = e.currentTarget.parentElement;
+                        if (parent) parent.style.display = 'none';
+                      }}
+                      className="w-full h-full object-cover object-center"
+                    />
                   </div>
-                  <div className="text-[11px] text-slate-500 mt-0.5">{p.description}</div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex justify-between gap-1 font-bold text-slate-900">
+                      <span className="truncate">{p.label}</span>
+                      <span className="font-mono-num shrink-0">
+                        ${p.dailyCost}
+                        {t.perDay}
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-slate-500 mt-0.5 line-clamp-2">{p.description}</div>
+                  </div>
                 </button>
               );
             })}
@@ -348,11 +391,15 @@ export const HousingView: React.FC<HousingViewProps> = ({
               const isRestricted = Boolean(
                 tier.allowedCharacters && !tier.allowedCharacters.includes(state.characterId)
               );
+              const rentMod = isCurrent ? homeLocRentMod : currentLocRentMod;
+              const effectiveRent = Math.round(
+                tier.dailyRent * (0.7 + 0.3 * rentMod) * diff.expenseMultiplier
+              );
 
               return (
                 <div
                   key={hId}
-                  className={`p-4 rounded-xl border flex flex-col justify-between gap-2.5 ${
+                  className={`p-3.5 rounded-xl border flex flex-col justify-between gap-2.5 ${
                     isCurrent
                       ? 'bg-emerald-50/70 border-emerald-500 ring-1 ring-emerald-500/30'
                       : isRestricted
@@ -361,14 +408,29 @@ export const HousingView: React.FC<HousingViewProps> = ({
                   }`}
                 >
                   <div>
-                    <div className="flex justify-between items-start gap-2">
-                      <div className="font-bold text-sm text-slate-900">{tier.name}</div>
-                      <span className="font-mono-num text-xs font-bold text-rose-600 shrink-0">
-                        ${tier.dailyRent}
-                        {t.perDay}
-                      </span>
+                    <div className="flex items-start gap-3">
+                      <div className="w-24 sm:w-28 aspect-[16/9] shrink-0 rounded-lg bg-slate-200 overflow-hidden border border-slate-200/80 shadow-xs">
+                        <img
+                          src={`/housing/${hId}.jpg`}
+                          alt={tier.name}
+                          onError={(e) => {
+                            const parent = e.currentTarget.parentElement;
+                            if (parent) parent.style.display = 'none';
+                          }}
+                          className="w-full h-full object-cover object-center"
+                        />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex justify-between items-start gap-1.5">
+                          <div className="font-bold text-sm text-slate-900 leading-tight">{tier.name}</div>
+                          <span className="font-mono-num text-xs font-bold text-rose-600 shrink-0">
+                            ${effectiveRent}
+                            {t.perDay}
+                          </span>
+                        </div>
+                        <p className="text-xs text-slate-600 mt-1 line-clamp-2">{tier.description}</p>
+                      </div>
                     </div>
-                    <p className="text-xs text-slate-600 mt-1">{tier.description}</p>
                     <ul className="mt-2.5 space-y-1 text-xs text-slate-700 list-disc pl-4">
                       {tier.perks.map((perk) => (
                         <li key={perk}>{perk}</li>
@@ -376,26 +438,28 @@ export const HousingView: React.FC<HousingViewProps> = ({
                     </ul>
                   </div>
 
-                  {isCurrent ? (
-                    <div className="text-xs font-bold text-emerald-700 flex items-center gap-1 pt-2.5 border-t border-emerald-200">
-                      <Check className="w-4 h-4" /> {t.currentHome}
-                    </div>
-                  ) : isRestricted ? (
-                    <div className="text-[11px] font-semibold text-slate-500 pt-2.5 border-t border-slate-200">
-                      {lang === 'zh'
-                        ? '仅限马来西亚籍与新加坡公民'
-                        : 'Malaysian & Singaporean only'}
-                    </div>
-                  ) : (
-                    <button
-                      type="button"
-                      disabled={state.cash < deposit}
-                      onClick={() => onUpgradeHousing(hId)}
-                      className="win-btn w-full py-2 text-xs font-semibold cursor-pointer mt-1"
-                    >
-                      {isUpgrade ? `${t.upgradeDeposit} ($${deposit})` : t.downsizeFree}
-                    </button>
-                  )}
+                  <div>
+                    {isCurrent ? (
+                      <div className="text-xs font-bold text-emerald-700 flex items-center gap-1 pt-2.5 border-t border-emerald-200">
+                        <Check className="w-4 h-4" /> {t.currentHome}
+                      </div>
+                    ) : isRestricted ? (
+                      <div className="text-[11px] font-semibold text-slate-500 pt-2.5 border-t border-slate-200">
+                        {lang === 'zh'
+                          ? '仅限马来西亚籍与新加坡公民'
+                          : 'Malaysian & Singaporean only'}
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={state.cash < deposit}
+                        onClick={() => onUpgradeHousing(hId)}
+                        className="win-btn w-full py-2 text-xs font-semibold cursor-pointer mt-1"
+                      >
+                        {isUpgrade ? `${t.upgradeDeposit} ($${deposit})` : t.downsizeFree}
+                      </button>
+                    )}
+                  </div>
                 </div>
               );
             })}

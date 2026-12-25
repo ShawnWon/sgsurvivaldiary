@@ -173,6 +173,9 @@ export function pickRandomEvent(
     if (isLocationEvent && !options?.locationOnly) {
       base *= ev.isNegative ? 3.5 : 10;
     }
+    if (ev.requireJobCategories && ev.requireJobCategories.length > 0) {
+      base *= 2;
+    }
     return {
       ev,
       // Location-specific events repeat without penalty; non-location events are once-per-run
@@ -626,6 +629,16 @@ export function resolveEventChoice(
       resolvedOutcome: {
         ...outcome,
         cashDelta: effectiveCashDelta,
+        healthDelta: outcome.healthDelta ? nextStats.health - state.stats.health : outcome.healthDelta,
+        energyDelta: outcome.energyDelta ? nextStats.energy - state.stats.energy : outcome.energyDelta,
+        stressDelta: outcome.stressDelta ? nextStats.stress - state.stats.stress : outcome.stressDelta,
+        happinessDelta: outcome.happinessDelta
+          ? nextStats.happiness - state.stats.happiness
+          : outcome.happinessDelta,
+        skillsDelta: outcome.skillsDelta ? nextStats.skills - state.stats.skills : outcome.skillsDelta,
+        reputationDelta: outcome.reputationDelta
+          ? nextStats.reputation - state.stats.reputation
+          : outcome.reputationDelta,
         narrative: finalNarrative,
       },
     },

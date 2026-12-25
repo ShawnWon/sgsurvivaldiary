@@ -2,6 +2,7 @@ import { HOUSING_TIERS, MARKET_ITEMS_BY_ID, ROOM_GEAR } from '../data/items';
 import { getGearLocalized, getItemLocalized } from '../i18n/localize';
 import type { Language } from '../i18n/ui';
 import type { GameState } from '../types/game';
+import { applyStatsDelta, getStatCaps } from './characterEngine';
 import { getEffectiveBuyPrice, getEffectiveSellPrice } from './economyEngine';
 
 export function getMaxStorageCapacity(state: GameState): number {
@@ -310,9 +311,10 @@ export function buyRoomGear(
       ...state,
       cash: state.cash - gear.price,
       ownedGearIds: [...state.ownedGearIds, gearId],
-      stats: {
-        ...state.stats,
-        happiness: Math.min(100, state.stats.happiness + 4),
+      stats: applyStatsDelta(state.stats, { happiness: 4 }, getStatCaps(state)),
+      todayLedger: {
+        ...state.todayLedger,
+        expenseOther: state.todayLedger.expenseOther + gear.price,
       },
     },
     ok: true,

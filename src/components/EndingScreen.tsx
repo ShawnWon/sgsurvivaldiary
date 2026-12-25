@@ -124,7 +124,7 @@ export const EndingScreen: React.FC<EndingScreenProps> = ({
     setShareFeedback(null);
     try {
       const gameUrl =
-        typeof window !== 'undefined' ? window.location.origin : 'https://sgsurvivaldiary.pages.dev';
+        typeof window !== 'undefined' ? window.location.origin : 'https://sg-survival-diaries.pages.dev';
       const blob = await generateSummaryCardBlob({
         lang,
         playerName: state.playerName,
@@ -161,15 +161,7 @@ export const EndingScreen: React.FC<EndingScreenProps> = ({
           : `I finished Day ${state.day} in Singapore Survival Diaries with "${ending.title}" — Score: ${ending.score.toLocaleString()}${leaderboardRank ? ` (Rank #${leaderboardRank})` : ''}! Can you survive 40 days in the Lion City? ${gameUrl}`;
 
       const file = new File([blob], fileName, { type: 'image/png' });
-      if (typeof navigator !== 'undefined' && navigator.canShare?.({ files: [file] })) {
-        await navigator.share({
-          title: lang === 'zh' ? '新加坡浮生记 · 战绩分享' : 'Singapore Survival Diaries Summary',
-          text: shareText,
-          url: gameUrl,
-          files: [file],
-        });
-        setShareFeedback(lang === 'zh' ? '已调起分享！' : 'Shared!');
-      } else {
+      const downloadFallback = async () => {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
@@ -186,6 +178,23 @@ export const EndingScreen: React.FC<EndingScreenProps> = ({
         } catch {
           setShareFeedback(lang === 'zh' ? '战绩图已保存！' : 'Summary image saved!');
         }
+      };
+
+      if (typeof navigator !== 'undefined' && navigator.canShare?.({ files: [file] })) {
+        try {
+          // Omit `url` when sharing `files` so mobile/social apps share the PNG image instead of a link preview with og:image
+          await navigator.share({
+            title: lang === 'zh' ? '新加坡浮生记 · 战绩分享' : 'Singapore Survival Diaries Summary',
+            text: shareText,
+            files: [file],
+          });
+          setShareFeedback(lang === 'zh' ? '已调起战绩图分享！' : 'Summary image shared!');
+        } catch (err) {
+          if (err instanceof Error && err.name === 'AbortError') return;
+          await downloadFallback();
+        }
+      } else {
+        await downloadFallback();
       }
     } finally {
       setSharing(false);

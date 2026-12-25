@@ -1,8 +1,9 @@
 import { CHARACTER_LIST } from '../data/characters';
+import { HOUSING_ORDER } from '../data/items';
 import { LOCATION_LIST } from '../data/locations';
 import { NPCS } from '../data/npcs';
 
-const IMAGE_CACHE = 'sg-survival-images-v48';
+const IMAGE_CACHE = 'sg-survival-images-v51';
 
 const EVENT_IMAGE_IDS = [
   'eu_first_durian_dare',
@@ -89,9 +90,15 @@ function buildPrioritizedImageUrls(): string[] {
   }
   urls.push('/arrival_changi.jpg', '/arrival_causeway.jpg', '/arrival_local_grad.jpg');
 
-  // 2. All 12 Singapore district landmarks
+  // 2. All 12 Singapore district landmarks + 6 housing tiers
   for (const loc of LOCATION_LIST) {
     urls.push(`/locations/${loc.id}.jpg`);
+  }
+  for (const hId of HOUSING_ORDER) {
+    urls.push(`/housing/${hId}.jpg`);
+  }
+  for (const lifeId of ['hawker', 'food_court', 'restaurant', 'mrt_bus', 'grab_taxi', 'standard_5g']) {
+    urls.push(`/lifestyle/${lifeId}.jpg`);
   }
 
   // 3. All NPC portraits + favor portraits

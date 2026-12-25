@@ -493,7 +493,7 @@ export const SingaporeMapView: React.FC<SingaporeMapViewProps> = ({
           {subTab === 'activities' && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {currentLoc.actions.map((act) => {
-                const done = act.oncePerDay && state.actionsDoneToday.includes(act.id);
+                const done = state.actionsDoneToday.includes(act.id);
                 const cost =
                   act.specialEffect === 'causeway_visit' && state.characterId === 'malaysian'
                     ? Math.round(act.costCash * 0.5)

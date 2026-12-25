@@ -1,4 +1,4 @@
-const IMAGE_CACHE = 'sg-survival-images-v48';
+const IMAGE_CACHE = 'sg-survival-images-v51';
 
 self.addEventListener('install', () => {
   self.skipWaiting();
