@@ -14,7 +14,7 @@ import {
 import type { Language } from '../i18n/ui';
 import type { ActiveEventModal, GameEventDef, GameState } from '../types/game';
 import { applyStatsDelta, getEffectiveReputation, getStatCaps } from './characterEngine';
-import type { RngFn } from './economyEngine';
+import { calculateNetWorth, type RngFn } from './economyEngine';
 import { getMaxStorageCapacity, getUsedStorage } from './inventoryEngine';
 
 const MUTUALLY_EXCLUSIVE_FESTIVAL_EVENT_IDS = new Set([
@@ -273,6 +273,22 @@ export function buildEventModal(
         disabled = true;
         disabledReason =
           lang === 'zh' ? `需要压力 ≤ ${c.maxStress}` : `Need Stress ≤ ${c.maxStress}`;
+      } else if (
+        c.requireStudentClasses !== undefined &&
+        (state.studentClassesAttended ?? 0) < c.requireStudentClasses
+      ) {
+        disabled = true;
+        disabledReason =
+          lang === 'zh'
+            ? `需要上课打卡 ≥ ${c.requireStudentClasses} 次（当前 ${state.studentClassesAttended ?? 0} 次）`
+            : `Need ≥ ${c.requireStudentClasses} classes attended (have ${state.studentClassesAttended ?? 0})`;
+      } else if (
+        c.maxStudentClasses !== undefined &&
+        (state.studentClassesAttended ?? 0) > c.maxStudentClasses
+      ) {
+        disabled = true;
+        disabledReason =
+          lang === 'zh' ? '出勤已达标，无需选择未通过' : 'Attendance requirement already met';
       } else if (c.requireStat && state.stats[c.requireStat.key] < c.requireStat.min) {
         disabled = true;
         disabledReason =
@@ -334,6 +350,7 @@ export function resolveEventChoice(
     dailyPay: currentDailyPay,
     stats: state.stats,
     difficulty: state.difficulty,
+    studentClassesAttended: state.studentClassesAttended ?? 0,
   });
 
   const outcome = {
@@ -508,6 +525,44 @@ export function resolveEventChoice(
       nextReputationCap,
       Math.max(0, nextStats.reputation + outcome.reputationDelta)
     );
+  }
+
+  if (outcome.triggerStudentPassRevoked) {
+    const attended = state.studentClassesAttended ?? 0;
+    const netWorth = calculateNetWorth(state);
+    return {
+      ...state,
+      phase: 'ended',
+      pendingEvent: null,
+      queuedEvents: [],
+      seenEventIds: state.seenEventIds.includes(ev.id)
+        ? state.seenEventIds
+        : [...state.seenEventIds, ev.id],
+      ending: {
+        id: 'financial_disaster',
+        title:
+          lang === 'zh'
+            ? '期中出勤率不达标：学生准证被吊销'
+            : 'Mid-Term Audit Failed: Student Pass Revoked',
+        subtitle:
+          lang === 'zh'
+            ? `前 19 天仅上课打卡 ${attended} 次，未达 ICA 与校方最低出勤要求`
+            : `Only ${attended} class check-ins by mid-term — below ICA attendance requirements`,
+        badge: lang === 'zh' ? '🎓 准证吊销' : '🎓 Pass Revoked',
+        isVictory: false,
+        isEarlyGameOver: true,
+        finalNetWorth: netWorth,
+        score: Math.max(0, state.day * 15),
+        summary:
+          lang === 'zh'
+            ? `期中教学审查发现你仅完成了 ${attended} 次上课打卡（最低需 10 次）。校方按规定上报 ICA，你的学生准证被正式取消，不得不提前结束新加坡旅程。`
+            : `During the mid-term attendance audit, the university recorded only ${attended} class check-ins (minimum 10 required). Following ICA compliance rules, your Student Pass was revoked.`,
+        epilogue:
+          lang === 'zh'
+            ? '在樟宜机场办理登机时你暗下决心：拿学生准证留在新加坡，打工赚生活费固然重要，但千万不能忘了按时上课打卡。'
+            : 'At Changi departure hall, you realize a hard truth of Student Pass life in Singapore: hustling pays the bills, but showing up for class keeps you in the country.',
+      },
+    };
   }
 
   return {

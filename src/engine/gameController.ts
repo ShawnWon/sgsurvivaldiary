@@ -23,7 +23,6 @@ import type {
   TransportTier,
 } from '../types/game';
 import { applyStatsDelta, getEffectiveReputation, getStatCaps } from './characterEngine';
-import { calculateNetWorth } from './economyEngine';
 import { generateDailyMarkets, getDailyExpensesBreakdown, type RngFn } from './economyEngine';
 import { checkEarlyGameOver, evaluateDay40Ending } from './endingEngine';
 import { buildEventModal, pickRandomEvent } from './eventEngine';
@@ -578,54 +577,13 @@ export function advanceToNextDay(
 
   const nextDay = state.day + 1;
 
-  // Mid-term Student Pass attendance audit on Day 20 (silent until review; <10 classes = pass revoked)
+  // Mid-term Student Pass attendance audit happens via stu_midterm_attendance_audit event on Day 20
   if (state.characterId === 'intl_student' && nextDay === 20) {
     const attended = state.studentClassesAttended ?? 0;
-    if (attended < 10) {
-      const netWorth = calculateNetWorth(provisionalState);
-      return {
-        ...provisionalState,
-        day: nextDay,
-        phase: 'ended',
-        ending: {
-          id: 'financial_disaster',
-          title:
-            lang === 'zh'
-              ? '期中出勤率不达标：学生准证被吊销'
-              : 'Mid-Term Audit Failed: Student Pass Revoked',
-          subtitle:
-            lang === 'zh'
-              ? `前 19 天仅上课打卡 ${attended} 次，未达 ICA 与校方最低出勤要求`
-              : `Only ${attended} class check-ins by mid-term — below ICA attendance requirements`,
-          badge: lang === 'zh' ? '🎓 准证吊销' : '🎓 Pass Revoked',
-          isVictory: false,
-          isEarlyGameOver: true,
-          finalNetWorth: netWorth,
-          score: Math.max(0, state.day * 15),
-          summary:
-            lang === 'zh'
-              ? `期中教学审查发现你仅完成了 ${attended} 次上课打卡（最低需 10 次）。校方按规定上报 ICA，你的学生准证被正式取消，不得不提前结束新加坡旅程。`
-              : `During the mid-term attendance audit, the university recorded only ${attended} class check-ins (minimum 10 required). Following ICA compliance rules, your Student Pass was revoked.`,
-          epilogue:
-            lang === 'zh'
-              ? '在樟宜机场办理登机时你暗下决心：拿学生准证留在新加坡，打工赚生活费固然重要，但千万不能忘了按时上课打卡。'
-              : 'At Changi departure hall, you realize a hard truth of Student Pass life in Singapore: hustling pays the bills, but showing up for class keeps you in the country.',
-        },
-      };
-    }
     notes.push(
       lang === 'zh'
-        ? `🎓 期中出勤审查顺利通过（已上课 ${attended} 次）！心情 +5，压力 -5，声望 +2。`
-        : `🎓 Passed mid-term ICA attendance audit (${attended} classes attended)! +5 Happiness, -5 Stress, +2 Reputation.`
-    );
-    provisionalState.stats = applyStatsDelta(
-      provisionalState.stats,
-      {
-        happiness: 5,
-        stress: -5,
-        reputation: 2,
-      },
-      getStatCaps(provisionalState)
+        ? `🎓 第 20 天期中出勤审查：当前已上课打卡 ${attended} 次（最低要求 10 次），请前往教务处核验。`
+        : `🎓 Day 20 Mid-Term ICA Attendance Audit: ${attended} class check-ins recorded (minimum 10 required).`
     );
   }
 
@@ -678,6 +636,21 @@ export function advanceToNextDay(
     };
   } else {
     const nightEvents = [];
+    // 0) Enforced Day 20 Mid-Term Attendance Audit + Mid-Term Exam for Student Pass holders
+    if (nextState.characterId === 'intl_student' && nextDay === 20) {
+      if (!nextState.seenEventIds.includes('stu_midterm_attendance_audit')) {
+        const auditEv = GAME_EVENTS.find((ev) => ev.id === 'stu_midterm_attendance_audit');
+        if (auditEv) {
+          nightEvents.push(buildEventModal(nextState, auditEv, lang));
+        }
+      }
+      if (!nextState.seenEventIds.includes('stu_midterm_exam')) {
+        const midtermEv = GAME_EVENTS.find((ev) => ev.id === 'stu_midterm_exam');
+        if (midtermEv) {
+          nightEvents.push(buildEventModal(nextState, midtermEv, lang));
+        }
+      }
+    }
     // 1) Independent draw for location-specific event (35% chance if eligible)
     const locEv = pickRandomEvent(nextState, rng, { locationOnly: true });
     if (locEv && rng() < 0.35) {

@@ -354,7 +354,7 @@ describe('Singapore Survival Diaries Engines', () => {
     const personaEvents = GAME_EVENTS.filter(
       (ev) => ev.allowedCharacters && ev.allowedCharacters.length > 0
     );
-    expect(personaEvents.length).toBe(62);
+    expect(personaEvents.length).toBe(64);
 
     for (const char of CHARACTER_LIST) {
       const ownEvents = personaEvents.filter((ev) =>
@@ -386,6 +386,11 @@ describe('Singapore Survival Diaries Engines', () => {
         for (const choice of ev.choices) {
           const nextEn = resolveEventChoice(stateWithModalEn, choice.id, 'en');
           const nextZh = resolveEventChoice(stateWithModalZh, choice.id, 'zh');
+          if (nextEn.phase === 'ended') {
+            expect(nextEn.ending).toBeDefined();
+            expect(nextZh.ending).toBeDefined();
+            continue;
+          }
           expect(nextEn.pendingEvent?.resolvedOutcome).toBeDefined();
           expect(nextZh.pendingEvent?.resolvedOutcome).toBeDefined();
           expect(nextEn.pendingEvent?.resolvedOutcome?.narrative).toBeTruthy();

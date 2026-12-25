@@ -346,6 +346,7 @@ export interface EventOutcome {
   rentSpikeAmount?: number;
   travelBlockDays?: number;
   tradeBlockDays?: number;
+  triggerStudentPassRevoked?: boolean;
   marketShock?: { itemId: string; pct: number };
   loseJob?: boolean;
 }
@@ -364,6 +365,8 @@ export interface EventChoice {
   requireHealth?: number;
   requireHappiness?: number;
   maxStress?: number;
+  requireStudentClasses?: number;
+  maxStudentClasses?: number;
   requireStat?: { key: keyof PlayerStats; min: number };
   resolve: (ctx: {
     day: number;
@@ -373,6 +376,7 @@ export interface EventChoice {
   skillsCap?: number;
   reputationCap?: number;
     difficulty: DifficultyId;
+    studentClassesAttended?: number;
   }) => EventOutcome;
 }
 

@@ -4128,6 +4128,35 @@ export const EVENTS_ZH: Record<
       },
     },
   },
+  stu_midterm_exam: {
+    title: '期中大考：体育馆钟形曲线之战',
+    description:
+      '期中考试的清晨，巨大的大学综合体育馆里排满数百张静悄悄的考桌，监考老师在过道来回巡视——新加坡高校出了名的钟形曲线评分正等着检验你的实力。',
+    choices: {
+      ace_midterm_exam: {
+        label: '全神贯注硬核迎战两小时期中试卷，稳稳冲进高分段',
+        hint: '-2 行动力，-14 精力，+4 技能，+4 声望，+10 心情，-8 压力（需技能 ≥ 70）',
+        narrative: '平时攒下的笔记与刷题全派上了用场，你提前十分钟交卷走出考场，稳稳站在钟形曲线顶端！',
+      },
+      cram_and_survive_midterm: {
+        label: '临阵磨枪猛翻历年真题，硬着头皮惊险混过及格线',
+        hint: '-10 精力，+12 压力，-6 心情，+1 技能',
+        narrative: '靠着半熟不熟的公式在考场苦撑了两小时，走出体育馆时精疲力竭——还好有钟形曲线保底。',
+      },
+    },
+  },
+  stu_midterm_attendance_audit: {
+    title: '期中出勤审查：教务处合规核验',
+    description:
+      '一早来到学生事务处柜台，教务老师调出你的移民局期中出勤记录，逐项核查你是否达到上课打卡的硬性合规门槛。',
+    choices: {
+      verify_attendance_audit: {
+        label: '提交考勤记录进行移民局合规核验',
+        hint: '出勤达标即盖章通过，未达标将吊销学生准证',
+        narrative: '教务老师正在核验你的期中出勤记录。',
+      },
+    },
+  },
 };
 
 export const NEWS_ZH: string[] = [

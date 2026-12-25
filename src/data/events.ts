@@ -7869,4 +7869,88 @@ export const GAME_EVENTS: GameEventDef[] = [
       },
     ],
   },
+  {
+    id: 'stu_midterm_exam',
+    title: 'Mid-Term Exam Hall: The Bell Curve Reckoning',
+    category: 'Career',
+    triggerOnce: true,
+    allowedCharacters: ['intl_student'],
+    minDay: 20,
+    maxDay: 20,
+    description:
+      'It’s Mid-Term Exam morning inside the cavernous university multi-purpose sports hall—hundreds of silent desks, an invigilator pacing the aisles, and a merciless Singapore university bell curve waiting on your paper.',
+    weight: 0,
+    choices: [
+      {
+        id: 'ace_midterm_exam',
+        label: 'Stay sharp and crush the 2-hour mid-term paper with full preparation',
+        hint: '-2 AP, -14 Energy, +4 Skills, +4 Reputation, +10 Happiness, -8 Stress (Need Skills ≥ 70)',
+        requireSkills: 70,
+        requireEnergy: 14,
+        requireTime: 2,
+        resolve: () => ({
+          narrative:
+            'Every lecture note clicks into place—you finish with ten minutes to spare and walk out of the exam hall beaming above the bell curve!',
+          timeDelta: -2,
+          energyDelta: -14,
+          skillsDelta: 4,
+          reputationDelta: 4,
+          happinessDelta: 10,
+          stressDelta: -8,
+        }),
+      },
+      {
+        id: 'cram_and_survive_midterm',
+        label: 'Do a frantic last-minute past-year paper cram and scrape through',
+        hint: '-10 Energy, +12 Stress, -6 Happiness, +1 Skill',
+        resolve: () => ({
+          narrative:
+            'You survive the 2-hour blur of half-remembered formulas and walk out exhausted—thank goodness the pass mark is curved.',
+          energyDelta: -10,
+          stressDelta: 12,
+          happinessDelta: -6,
+          skillsDelta: 1,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'stu_midterm_attendance_audit',
+    title: 'Mid-Term ICA Attendance Audit: Clearance Counter',
+    category: 'Career',
+    triggerOnce: true,
+    allowedCharacters: ['intl_student'],
+    minDay: 20,
+    maxDay: 20,
+    description:
+      'At the Student Services counter, the registrar officer pulls up your mid-term ICA attendance log to verify whether you met the mandatory class attendance threshold.',
+    weight: 0,
+    choices: [
+      {
+        id: 'verify_attendance_audit',
+        label: 'Submit attendance record for ICA verification',
+        hint: 'Pass if attendance meets requirement; otherwise Student Pass is revoked',
+        resolve: ({ studentClassesAttended }) => {
+          if ((studentClassesAttended ?? 0) >= 10) {
+            return {
+              narrative:
+                'Stamp inked! Your attendance meets ICA compliance—the registrar hands back your green Student Pass with a reassuring smile.',
+              narrativeZh:
+                '红章落下！你的出勤率完全符合移民局规定，教务老师微笑着把学生准证递还给你。',
+              happinessDelta: 5,
+              stressDelta: -5,
+              reputationDelta: 2,
+            };
+          }
+          return {
+            narrative:
+              'Your attendance fell short of the mandatory ICA requirement. The university submits the compliance report and your Student Pass is revoked.',
+            narrativeZh:
+              '你的出勤记录未达移民局最低要求，校方按规定上报，你的学生准证被正式吊销。',
+            triggerStudentPassRevoked: true,
+          };
+        },
+      },
+    ],
+  },
 ];
