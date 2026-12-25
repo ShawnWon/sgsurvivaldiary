@@ -229,8 +229,15 @@ export default function App() {
             const relocalizedNarrative =
               nextLang === 'zh' && prevResolved.narrativeZh
                 ? prevResolved.narrativeZh
+                : nextLang === 'en' && prevResolved.narrativeEn
+                ? prevResolved.narrativeEn
                 : prevChoiceId
-                ? getEventChoiceNarrative(ev.id, prevChoiceId, prevResolved.narrative, nextLang)
+                ? getEventChoiceNarrative(
+                    ev.id,
+                    prevChoiceId,
+                    prevResolved.narrativeEn ?? prevResolved.narrative,
+                    nextLang
+                  )
                 : prevResolved.narrative;
             updated = {
               ...updated,

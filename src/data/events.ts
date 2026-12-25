@@ -3062,49 +3062,44 @@ export const GAME_EVENTS: GameEventDef[] = [
   // Funny Hawker / Cai Fan Meal-Specific Events
   {
     id: 'ev_caifan_fish_price',
-    title: 'The $12.50 "Wait, That Counts as Fish?!" Cai Fan',
+    title: 'The $16 "Wait, That Counts as Fish?!" Cai Fan',
     category: 'Funny',
+    isNegative: true,
+    triggerOnce: true,
     requireMeal: 'hawker',
     description:
-      'You innocently point at a tiny fillet bathed in curry gravy—and the stall auntie punches $12.50 into the calculator without blinking.',
+      'You innocently point at a tiny fillet bathed in curry gravy—and the stall auntie punches $16 into the calculator without blinking while twelve people queue right behind you.',
     weight: 8,
     choices: [
       {
         id: 'pay_silently',
-        label: 'Pay $12 with a stiff smile and remember never to point at fish',
-        hint: '-$12 cash, +5 Stress, +3 Happiness',
-        requireCash: 12,
-        resolve: () => ({
-          narrative:
-            'Expensive lesson in Singapore hawker economics—at least the curry fish tasted amazing.',
-          cashDelta: -12,
-          stressDelta: 5,
-          happinessDelta: 3,
-        }),
-      },
-      {
-        id: 'politely_swap',
-        label: 'Politely ask to swap for braised egg and tofu instead',
-        hint: '-$4 cash, +3 Reputation, +4 Happiness',
-        requireCash: 4,
-        resolve: () => ({
-          narrative:
-            'The auntie laughs and swaps it cleanly before ladling the gravy. Crisis averted at $4!',
-          cashDelta: -4,
-          reputationDelta: 3,
-          happinessDelta: 4,
-        }),
-      },
-      {
-        id: 'skip_meal_walk',
-        label: 'Back away slowly and just drink plain water at work',
-        hint: '-6 Energy, +4 Stress',
-        resolve: () => ({
-          narrative:
-            'Your wallet survives intact, though your stomach grumbles through the afternoon.',
-          energyDelta: -6,
-          stressDelta: 4,
-        }),
+        label: 'Swallow your pride and face the calculator',
+        hint: '',
+        resolve: (state) => {
+          const rep = state.effectiveReputation ?? state.stats.reputation;
+          if (rep > 100) {
+            const vipCost = Math.min(state.cash, 4);
+            return {
+              narrative:
+                'The auntie suddenly recognizes you from the neighbourhood! "Aiya, you ah! Regular price, $4 only!" She even scoops an extra spoon of curry gravy.',
+              narrativeZh:
+                '阿姨突然认出你是社区里的老熟人：“哎呀是你啊！熟客价，收你 4 块就好！”还顺手多淋了一勺咖喱汁！',
+              cashDelta: -vipCost,
+              happinessDelta: 4,
+              stressDelta: -3,
+            };
+          }
+          const loss = Math.min(state.cash, 16);
+          return {
+            narrative:
+              'Too paiseh to put it back with twelve people staring. Expensive lesson in Singapore hawker economics—your wallet weeps.',
+            narrativeZh:
+              '身后十几双眼睛盯着，实在不好意思退菜。这堂狮城杂菜饭经济学课实在太贵了，钱包当场大出血。',
+            cashDelta: -loss,
+            stressDelta: 12,
+            happinessDelta: -10,
+          };
+        },
       },
     ],
   },
@@ -5132,34 +5127,35 @@ export const GAME_EVENTS: GameEventDef[] = [
     isNegative: true,
     triggerOnce: true,
     description:
-      'A sudden wall of wind-driven tropical rain ambushes you between the bus stop and your block—your umbrella snaps inside out and you are soaked to the bone.',
+      'A sudden wall of wind-driven tropical rain ambushes you between the bus stop and your block—your umbrella snaps inside out and there is no sheltered linkway in sight.',
     weight: 10,
     choices: [
       {
-        id: 'dry_clothes_clinic',
-        label: 'Buy a dry shirt, hot soup, and cold medicine ($45)',
-        hint: '-$45 cash, -4 Health, +5 Stress',
-        requireCash: 45,
-        resolve: () => ({
-          narrative:
-            'Changing out of drenched clothes fast keeps the chill from turning into a full-blown fever.',
-          cashDelta: -45,
-          healthDelta: -4,
-          stressDelta: 5,
-        }),
-      },
-      {
         id: 'shiver_in_aircon',
-        label: 'Save money and sit through freezing MRT air-con wet',
-        hint: '-14 Health, -12 Energy, +10 Stress, -6 Happiness',
-        resolve: () => ({
-          narrative:
-            'By midnight you are sneezing nonstop with a pounding headache.',
-          healthDelta: -14,
-          energyDelta: -12,
-          stressDelta: 10,
-          happinessDelta: -6,
-        }),
+        label: 'Make a mad dash through the downpour',
+        hint: '',
+        resolve: (state) => {
+          if (state.stats.health >= 95 && state.stats.energy >= 85) {
+            return {
+              narrative:
+                'Peak conditioning pays off! You vault over puddles, reach shelter in record time, and shrug off the chill without even a sneeze.',
+              narrativeZh:
+                '好身体立大功！你一路跨过水洼百米冲刺躲进走廊，擦干后居然连个喷嚏都没打！',
+              energyDelta: -2,
+              happinessDelta: 4,
+            };
+          }
+          return {
+            narrative:
+              'You arrive soaked to the bone and shivering through freezing air-con—by midnight you are sneezing nonstop with a pounding headache.',
+            narrativeZh:
+              '你从头到脚淋成落汤鸡又吹了半天冷气，半夜喷嚏打个不停、头昏脑胀发起了低烧。',
+            healthDelta: -12,
+            energyDelta: -12,
+            stressDelta: 12,
+            happinessDelta: -8,
+          };
+        },
       },
     ],
   },
@@ -5290,29 +5286,31 @@ export const GAME_EVENTS: GameEventDef[] = [
     weight: 9,
     choices: [
       {
-        id: 'escape_to_cafe',
-        label: 'Flee to a quiet air-con cafe with coffee and lunch ($28)',
-        hint: '-$28 cash, -4 Energy, +4 Stress',
-        requireCash: 28,
-        resolve: () => ({
-          narrative:
-            'Peace and quiet costs $28 in overpriced lattes, but at least your eardrums survive.',
-          cashDelta: -28,
-          energyDelta: -4,
-          stressDelta: 4,
-        }),
-      },
-      {
         id: 'endure_drilling_noise',
-        label: 'Stuff tissues in your ears and try to endure it in your room',
-        hint: '-16 Energy, +14 Stress, -8 Happiness',
-        resolve: () => ({
-          narrative:
-            'Seven hours of bone-rattling concrete drilling leaves you exhausted and on edge.',
-          energyDelta: -16,
-          stressDelta: 14,
-          happinessDelta: -8,
-        }),
+        label: 'Pull the pillow over your head and endure the drilling',
+        hint: '',
+        resolve: (state) => {
+          if (state.stats.stress <= 15 && state.stats.energy >= 90) {
+            return {
+              narrative:
+                'Unshakeable inner zen! Your mind is so calm that the rhythmic drilling fades into white noise and you sleep right through it.',
+              narrativeZh:
+                '心态稳如泰山！有节奏的电钻声在你耳里自动变成白噪音，你居然一觉睡到自然醒！',
+              happinessDelta: 4,
+              stressDelta: -3,
+            };
+          }
+          return {
+            narrative:
+              'Seven hours of bone-rattling concrete drilling leaves your ears ringing, nerves frayed, and head throbbing.',
+            narrativeZh:
+              '整整七小时穿透耳膜的混凝土电钻声震得你耳鸣头疼、精疲力竭、烦躁透顶。',
+            energyDelta: -14,
+            stressDelta: 16,
+            happinessDelta: -10,
+            healthDelta: -4,
+          };
+        },
       },
     ],
   },
@@ -6447,9 +6445,13 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'approach_dr_wei',
         label: 'Walk over, say hi, and share a sharp technical insight',
-        hint: 'Outcome depends on your technical mastery — impress him for a rare breakthrough, or risk an awkward brush-off',
+        hint: 'Requires peak technical mastery AND a sharp, composed state of mind (Energy, low Stress, Happiness)',
         resolve: (state) => {
-          if (state.stats.skills > 95) {
+          const isComposed =
+            state.stats.energy >= 70 &&
+            state.stats.stress <= 35 &&
+            state.stats.happiness >= 70;
+          if (state.stats.skills > 95 && isComposed) {
             return {
               narrative:
                 'Dr. Wei’s eyes light up with quiet respect. One remark turns into a deep 40-minute architecture chat—his sharp feedback expands your technical ceiling (+20 Skill Cap & +6 Skills) and he connects you to a quick $220 advisory review.',
@@ -6460,6 +6462,18 @@ export const GAME_EVENTS: GameEventDef[] = [
               skillsDelta: 6,
               happinessDelta: 10,
               stressDelta: -8,
+            };
+          }
+          if (state.stats.skills > 95) {
+            return {
+              narrative:
+                'Your technical instincts are sharp, but burnout shows—you lose your train of thought mid-explanation. Dr. Wei gives a gentle nod: "Good ideas, but take care of yourself first. Rest up before we talk architecture."',
+              narrativeZh:
+                '你的技术直觉很敏锐，但疲惫与紧绷写在脸上，讲到一半竟断了思路。韦博士温和点头：“想法不错，但先把状态调好，养足精神下次再聊架构。”',
+              energyDelta: -6,
+              stressDelta: 8,
+              happinessDelta: -4,
+              reputationDelta: -2,
             };
           }
           return {
@@ -6706,9 +6720,14 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'approach_minister_tan',
         label: 'Step forward, introduce yourself, and share a thoughtful community idea',
-        hint: 'Outcome depends on your standing — earn her trust for a rare civic honour, or risk an awkward moment',
+        hint: 'Requires peak standing AND a poised, upbeat state of mind (Energy, low Stress, Happiness)',
         resolve: (state) => {
-          if (state.stats.reputation > 95) {
+          const rep = state.effectiveReputation ?? state.stats.reputation;
+          const isComposed =
+            state.stats.energy >= 70 &&
+            state.stats.stress <= 35 &&
+            state.stats.happiness >= 70;
+          if (rep > 95 && isComposed) {
             return {
               narrative:
                 'Minister Tan smiles warmly—she’s already heard glowing words about your reliability across the neighbourhood! Her public endorsement elevates your standing (+20 Reputation Cap & +6 Reputation) and includes a $150 community speaker honorarium.',
@@ -6719,6 +6738,18 @@ export const GAME_EVENTS: GameEventDef[] = [
               reputationDelta: 6,
               happinessDelta: 10,
               stressDelta: -8,
+            };
+          }
+          if (rep > 95) {
+            return {
+              narrative:
+                'Minister Tan recognizes your name, but you’re visibly exhausted and on edge—your pitch comes out rushed. She pats your shoulder kindly: "You’ve been working hard—get some proper rest first, we’ll catch up another time."',
+              narrativeZh:
+                '陈部长听过你的名字，但你神色疲惫、略显紧绷，表达显得有些仓促。她关切地拍了拍你的肩：“最近太拼了吧，先好好休息调整状态，改天再深聊。”',
+              energyDelta: -6,
+              stressDelta: 8,
+              happinessDelta: -4,
+              reputationDelta: -2,
             };
           }
           return {
@@ -7948,6 +7979,164 @@ export const GAME_EVENTS: GameEventDef[] = [
             narrativeZh:
               '你的出勤记录未达移民局最低要求，校方按规定上报，你的学生准证被正式吊销。',
             triggerStudentPassRevoked: true,
+          };
+        },
+      },
+    ],
+  },
+  {
+    id: 'ev_trap_hawker_mynah',
+    title: 'Hawker Centre Mynah Bird Ambush',
+    category: 'Funny',
+    isNegative: true,
+    triggerOnce: true,
+    description:
+      'You turn away for two seconds to grab chili sauce at the hawker centre—and a fearless Singapore mynah swoops straight onto your table, eyeing your freshly bought chicken rice!',
+    weight: 8,
+    choices: [
+      {
+        id: 'defend_hawker_tray',
+        label: 'Lunge back to defend your chicken rice tray',
+        hint: '',
+        resolve: (state) => {
+          if (state.stats.energy >= 90 && state.stats.stress <= 20) {
+            return {
+              narrative:
+                'Cat-like reflexes! You snap your tray out of harm’s way just in time—the startled mynah flutters off empty-beaked while the uncle at the next table gives you an approving nod.',
+              narrativeZh:
+                '反应神速！你一把端起托盘护住鸡饭，八哥扑了个空灰溜溜飞走，隔壁桌阿叔冲你竖起大拇指！',
+              happinessDelta: 6,
+              stressDelta: -4,
+            };
+          }
+          const loss = Math.min(state.cash, 8);
+          return {
+            narrative:
+              'Too slow! The mynah grabs a prime slice of chicken, knocks over your kopi-O, and struts away victorious. You have to buy a replacement lunch while everyone watches.',
+            narrativeZh:
+              '慢了一步！八哥叼走一大块鸡肉还顺脚打翻了你的冰咖啡，大摇大摆飞走。你只好顶着周围目光重新买一份午饭。',
+            cashDelta: -loss,
+            energyDelta: -8,
+            stressDelta: 12,
+            happinessDelta: -10,
+          };
+        },
+      },
+    ],
+  },
+  {
+    id: 'ev_trap_mrt_door_snag',
+    title: 'MRT Closing-Door Sprint & Bag Snag',
+    category: 'Funny',
+    isNegative: true,
+    triggerOnce: true,
+    description:
+      'The MRT chime blares "Doors are closing!" You make a heroic last-second dash onto the train—only for your bag strap to get wedged tightly in the rubber door seal as the entire peak-hour cabin stares in dead silence.',
+    weight: 8,
+    choices: [
+      {
+        id: 'yank_bag_free',
+        label: 'Yank the strap free and pretend nothing happened',
+        hint: '',
+        resolve: (state) => {
+          if (state.stats.energy >= 90 && state.stats.stress <= 20) {
+            return {
+              narrative:
+                'With one calm, effortless tug you slip the strap free before the train even moves—not a single eyebrow raised.',
+              narrativeZh:
+                '你面不改色顺势一抽，列车还没启动就把背包带稳稳抽了出来，丝毫不见慌乱！',
+              happinessDelta: 6,
+              stressDelta: -4,
+            };
+          }
+          return {
+            narrative:
+              'The strap refuses to budge! You wrestle it awkwardly for three agonizing stops while half the carriage films you on their phones.',
+            narrativeZh:
+              '背包带死死卡住！你满头大汗硬生生拽了整整三站，全车厢低头族齐刷刷抬头行注目礼，社死到脚趾抠地。',
+            energyDelta: -8,
+            stressDelta: 14,
+            happinessDelta: -10,
+            reputationDelta: -4,
+          };
+        },
+      },
+    ],
+  },
+  {
+    id: 'ev_trap_mall_massage_chair',
+    title: 'Mall Atrium "Free 5-Min Massage Chair" Hard-Sell',
+    category: 'Social',
+    isNegative: true,
+    triggerOnce: true,
+    description:
+      'Your legs are aching at a heartland mall atrium, so you sit in a "Free 5-Minute Demo" massage chair. The moment the rollers start, two hyper-enthusiastic salespeople flank you with a $3,888 installment brochure.',
+    weight: 8,
+    choices: [
+      {
+        id: 'escape_massage_chair',
+        label: 'Try to wriggle out of the demo politely',
+        hint: '',
+        resolve: (state) => {
+          const rep = state.effectiveReputation ?? state.stats.reputation;
+          if (rep > 100) {
+            return {
+              narrative:
+                'The supervisor recognizes your name from local community circles, waves the salespeople back immediately, and hands you a complimentary neck-pillow voucher instead.',
+              narrativeZh:
+                '主管一眼认出你是社区里的知名人物，立刻示意销售退下，还客气地送了你一张免费颈枕礼券。',
+              happinessDelta: 6,
+              stressDelta: -5,
+            };
+          }
+          return {
+            narrative:
+              'You’re pinned in the reclining chair for 35 minutes enduring relentless "today-only manager discount" pitches before finally escaping, mentally drained.',
+            narrativeZh:
+              '你被死死按在后仰按摩椅里听了整整 35 分钟“今天最后一天经理特批价”连环轰炸，好不容易脱身时整个人都被掏空了。',
+            energyDelta: -10,
+            stressDelta: 15,
+            happinessDelta: -10,
+          };
+        },
+      },
+    ],
+  },
+  {
+    id: 'ev_trap_bus_tapout_fail',
+    title: 'Double-Decker Bus Tap-Out Fail & Forgotten Umbrella',
+    category: 'Funny',
+    isNegative: true,
+    triggerOnce: true,
+    description:
+      'You hurry down the stairs of a double-decker bus and tap your card on the way out—only to hear a weird error beep as the bus pulls away, right when you realize your umbrella is still on the upper deck!',
+    weight: 8,
+    choices: [
+      {
+        id: 'accept_bus_loss',
+        label: 'Chase the bus or accept the max-fare hit',
+        hint: '',
+        resolve: (state) => {
+          if (state.stats.energy >= 90 && state.stats.happiness >= 85) {
+            return {
+              narrative:
+                'The traffic light turns red 30 metres ahead! You sprint up, the friendly bus captain opens the door, you grab your umbrella, and properly tap out with a grin.',
+              narrativeZh:
+                '前方三十米刚好红灯！你百米冲刺追上巴士，好心的车长重新开门让你拿回雨伞并补刷下车卡，虚惊一场！',
+              happinessDelta: 6,
+              stressDelta: -4,
+            };
+          }
+          const loss = Math.min(state.cash, 12);
+          return {
+            narrative:
+              'The bus vanishes into the green light. SimplyGo bills you the maximum route fare and you have to buy a replacement umbrella on the spot.',
+            narrativeZh:
+              '巴士一溜烟驶过绿灯。车资被按全程最高价扣款，你还得原地花钱买把新雨伞，血亏！',
+            cashDelta: -loss,
+            energyDelta: -8,
+            stressDelta: 12,
+            happinessDelta: -10,
           };
         },
       },

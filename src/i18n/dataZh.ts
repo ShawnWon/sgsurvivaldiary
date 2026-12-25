@@ -2088,22 +2088,12 @@ export const EVENTS_ZH: Record<
   },
   ev_caifan_fish_price: {
     title: '杂菜饭刺客：那块鱼到底算几块',
-    description: '你随手点了份淋满咖喱汁的小块蒸鱼，摊主阿姨面不改色在计算器上按出十二块五。',
+    description: '你随手点了份淋满咖喱汁的小块蒸鱼，摊主阿姨面不改色在计算器上按出十六块，身后还排着十二个人。',
     choices: {
       pay_silently: {
-        label: '忍痛掏出 12 新元结账，发誓以后绝不乱指鱼类',
-        hint: '-12 现金，+5 压力，+3 心情',
-        narrative: '用钱包交了一笔生动的狮城食阁经济学学费——好在咖喱鱼味道还真不错。',
-      },
-      politely_swap: {
-        label: '礼貌询问后趁没淋汁前换成卤蛋和豆腐',
-        hint: '-4 现金，+3 声望，+4 心情',
-        narrative: '阿姨笑着爽快帮你换掉，四新元稳稳保住钱包！',
-      },
-      skip_meal_walk: {
-        label: '默默退后一步回公司喝白开水垫肚子',
-        hint: '-6 精力，+4 压力',
-        narrative: '钱包一分没少，就是整个下午肚子一直咕咕抗议。',
+        label: '咽下委屈硬着头皮面对计算器',
+        hint: '',
+        narrative: '你硬着头皮看向阿姨手里的计算器。',
       },
     },
   },
@@ -2961,17 +2951,12 @@ export const EVENTS_ZH: Record<
   ev_sg_tropical_downpour_fever: {
     title: '突遇苏门答腊狂风暴雨',
     description:
-      '从巴士站走回组屋的半路突然狂风骤雨倾盆而下，雨伞瞬间被吹翻，你从头到脚淋成了落汤鸡。',
+      '从巴士站走回组屋的半路突然狂风骤雨倾盆而下，雨伞瞬间被吹翻，四周连个有盖走廊都找不到。',
     choices: {
-      dry_clothes_clinic: {
-        label: '花 45 新元买干衣服、喝热汤并备感冒药',
-        hint: '-45 现金，-4 健康，+5 压力',
-        narrative: '及时换掉湿衣服喝了热汤，勉强压住了寒气没发高烧。',
-      },
       shiver_in_aircon: {
-        label: '省钱忍着湿衣服钻进冰冷的地铁冷气房',
-        hint: '-14 健康，-12 精力，+10 压力，-6 心情',
-        narrative: '半夜开始喷嚏打个不停，头昏脑胀发起了低烧。',
+        label: '顶着暴雨一路狂奔回组屋',
+        hint: '',
+        narrative: '你咬紧牙关冲进了倾盆大雨中。',
       },
     },
   },
@@ -3031,15 +3016,10 @@ export const EVENTS_ZH: Record<
     description:
       '早上九点整，天花板正上方突然爆发出震耳欲聋的电钻敲墙声——楼上新邻居正式开工大装修了。',
     choices: {
-      escape_to_cafe: {
-        label: '逃到安静冷气咖啡馆点杯咖啡吃顿饭避难（28 新元）',
-        hint: '-28 现金，-4 精力，+4 压力',
-        narrative: '花 28 新元买了个清净，好歹保住了耳膜没被震穿。',
-      },
       endure_drilling_noise: {
-        label: '拿纸巾堵住耳朵窝在房里硬扛',
-        hint: '-16 精力，+14 压力，-8 心情',
-        narrative: '整整七小时穿透耳膜的混凝土电钻声让你精疲力竭、烦躁透顶。',
+        label: '拿枕头捂住耳朵窝在房里硬扛',
+        hint: '',
+        narrative: '你用枕头死死捂住耳朵试图熬过去。',
       },
     },
   },
@@ -3549,7 +3529,7 @@ export const EVENTS_ZH: Record<
     choices: {
       approach_dr_wei: {
         label: '走上前礼貌打招呼，顺便抛出一个硬核技术见解',
-        hint: '结果取决于你的技术功底——赢得赏识将有罕见突破，否则可能略显尴尬',
+        hint: '需要顶尖技术功底，且保持精力充沛、低压力、好心情的从容状态',
         narrative: '你深吸一口气走向角落，向这位狮城科技圈传奇人物递上了问候。',
       },
       admire_from_afar: {
@@ -3644,7 +3624,7 @@ export const EVENTS_ZH: Record<
     choices: {
       approach_minister_tan: {
         label: '走上前礼貌自我介绍，并分享一个务实的社区建议',
-        hint: '结果取决于你的个人声望——赢得认可将有罕见荣誉，否则可能略显局促',
+        hint: '需要顶尖社会声望，且保持精力充沛、低压力、好心情的从容状态',
         narrative: '你整理了一下衣领，大方走向陈部长递上问候。',
       },
       observe_townhall_quietly: {
@@ -4154,6 +4134,54 @@ export const EVENTS_ZH: Record<
         label: '提交考勤记录进行移民局合规核验',
         hint: '出勤达标即盖章通过，未达标将吊销学生准证',
         narrative: '教务老师正在核验你的期中出勤记录。',
+      },
+    },
+  },
+  ev_trap_hawker_mynah: {
+    title: '小贩中心八哥突袭抢鸡饭',
+    description:
+      '在小贩中心刚转身两秒钟去拿辣椒酱，一只胆大包天的新加坡本地八哥直接俯冲落在你桌上，死死盯住刚买好的海南鸡饭！',
+    choices: {
+      defend_hawker_tray: {
+        label: '立刻扑回去护住你的鸡饭托盘',
+        hint: '',
+        narrative: '你猛地转身冲回餐桌。',
+      },
+    },
+  },
+  ev_trap_mrt_door_snag: {
+    title: '地铁关门冲刺：背包带卡门社死',
+    description:
+      '“列车门即将关闭！”你在最后半秒极限冲进地铁，结果背包带死死夹在橡胶门缝里，整节早高峰车厢瞬间鸦雀无声齐刷刷盯着你。',
+    choices: {
+      yank_bag_free: {
+        label: '硬着头皮把背包带扯出来装作无事发生',
+        hint: '',
+        narrative: '你试图在众目睽睽下把背包带抽出来。',
+      },
+    },
+  },
+  ev_trap_mall_massage_chair: {
+    title: '商场中庭“免费试坐5分钟按摩椅”陷阱',
+    description:
+      '逛邻里商场逛得腿酸，你坐进中庭“免费体验5分钟”按摩椅。滚轮刚一启动，两名热情过头的销售立刻左右包抄递上 $3,888 分期宣传单。',
+    choices: {
+      escape_massage_chair: {
+        label: '礼貌周旋试图从按摩椅脱身',
+        hint: '',
+        narrative: '你试图找借口结束这场免费体验。',
+      },
+    },
+  },
+  ev_trap_bus_tapout_fail: {
+    title: '双层巴士下车刷卡失败＋雨伞忘在二楼',
+    description:
+      '你匆忙从双层巴士二楼冲下来刷卡下车，隐约听见一声异常报错嘀响——巴士刚开走，你猛然发现不仅没刷上卡，雨伞也落在了二楼！',
+    choices: {
+      accept_bus_loss: {
+        label: '追车或者认栽承受全程最高扣费',
+        hint: '',
+        narrative: '你望向刚刚驶离站台的双层巴士。',
       },
     },
   },

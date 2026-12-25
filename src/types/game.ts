@@ -321,6 +321,7 @@ export interface NpcState {
 
 export interface EventOutcome {
   narrative: string;
+  narrativeEn?: string;
   narrativeZh?: string;
   cashDelta?: number;
   bankDelta?: number;
@@ -373,6 +374,7 @@ export interface EventChoice {
     cash: number;
     dailyPay: number;
     stats: PlayerStats;
+    effectiveReputation?: number;
   skillsCap?: number;
   reputationCap?: number;
     difficulty: DifficultyId;

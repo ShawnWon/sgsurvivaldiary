@@ -365,12 +365,14 @@ export function resolveEventChoice(
     cash: state.cash,
     dailyPay: currentDailyPay,
     stats: state.stats,
+    effectiveReputation: getEffectiveReputation(state),
     difficulty: state.difficulty,
     studentClassesAttended: state.studentClassesAttended ?? 0,
   });
 
   const outcome = {
     ...rawOutcome,
+    narrativeEn: rawOutcome.narrativeEn ?? rawOutcome.narrative,
     narrative:
       lang === 'zh' && rawOutcome.narrativeZh
         ? rawOutcome.narrativeZh

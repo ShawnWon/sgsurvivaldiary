@@ -237,6 +237,16 @@ export function resolveStreetEncounterChoice(
   }
 
   if (choiceId === 'busy_errands') {
+    if (encounter.id === 'street_kopi_uncle_chess') {
+      return {
+        state,
+        ok: false,
+        message:
+          lang === 'zh'
+            ? '阿叔已经摆好棋盘拉住你了，这局必须下完！'
+            : 'The uncles already set the board and pulled up your stool—no walking away from this match!',
+      };
+    }
     return {
       state: {
         ...state,
@@ -284,8 +294,8 @@ export function resolveStreetEncounterChoice(
         ok: true,
         message:
           lang === 'zh'
-            ? '李显龙亲切地微笑停步，夸你精神不错还和蔼地叮嘱：“在新加坡打拼加油！”（+10 心情，+5 声望，-6 压力）'
-            : 'Lee Hsien Loong smiles warmly, chats for a moment, and encourages you: "Jia you, keep giving your best in Singapore!" (+10 Happiness, +5 Reputation, -6 Stress)',
+            ? '李显龙亲切地微笑停步，夸你精神不错还和蔼地叮嘱：“在新加坡打拼加油！”（+5 心情，+5 声望，-6 压力）'
+            : 'Lee Hsien Loong smiles warmly, chats for a moment, and encourages you: "Jia you, keep giving your best in Singapore!" (+5 Happiness, +5 Reputation, -6 Stress)',
       };
     }
 
@@ -310,8 +320,8 @@ export function resolveStreetEncounterChoice(
       ok: true,
       message:
         lang === 'zh'
-          ? '你礼貌地点头致意，不去打扰他和孙女难得的周末散步时光，他也微笑回礼。（+4 心情，+2 声望，-3 压力）'
-          : 'You offer a polite smile and give him space to enjoy quiet time with his granddaughter; he nods back warmly. (+4 Happiness, +2 Reputation, -3 Stress)',
+          ? '你礼貌地点头致意，不去打扰他和孙女难得的周末散步时光，他也微笑回礼。（+2 心情，+2 声望，-3 压力）'
+          : 'You offer a polite smile and give him space to enjoy quiet time with his granddaughter; he nods back warmly. (+2 Happiness, +2 Reputation, -3 Stress)',
     };
   }
 
@@ -354,8 +364,8 @@ export function resolveStreetEncounterChoice(
         ok: true,
         message:
           lang === 'zh'
-            ? 'Lady Gaga 戴着墨镜接过那盘 $5 海南鸡饭，连夸辣椒酱一绝，还笑着和你自拍留念！（-$5，+12 心情，+5 声望，-8 压力）'
-            : 'Lady Gaga laughs behind oversized sunglasses, loves the $5 chicken rice chili sauce, and snaps a quick selfie with you! (-$5, +12 Happiness, +5 Reputation, -8 Stress)',
+            ? 'Lady Gaga 戴着墨镜接过那盘 $5 海南鸡饭，连夸辣椒酱一绝，还笑着和你自拍留念！（-$5，+6 心情，+5 声望，-8 压力）'
+            : 'Lady Gaga laughs behind oversized sunglasses, loves the $5 chicken rice chili sauce, and snaps a quick selfie with you! (-$5, +6 Happiness, +5 Reputation, -8 Stress)',
       };
     }
 
@@ -380,8 +390,8 @@ export function resolveStreetEncounterChoice(
       ok: true,
       message:
         lang === 'zh'
-          ? '你酷酷地朝她微笑挥手，让她安心享受这顿地道小贩美食，她也摘下墨镜朝你比了个赞。（+5 心情，+2 声望，-4 压力）'
-          : 'You give a cool wave and let her enjoy her hawker meal in peace; she flashes a quick thumbs-up back. (+5 Happiness, +2 Reputation, -4 Stress)',
+          ? '你酷酷地朝她微笑挥手，让她安心享受这顿地道小贩美食，她也摘下墨镜朝你比了个赞。（+2 心情，+2 声望，-4 压力）'
+          : 'You give a cool wave and let her enjoy her hawker meal in peace; she flashes a quick thumbs-up back. (+2 Happiness, +2 Reputation, -4 Stress)',
     };
   }
 
@@ -411,32 +421,51 @@ export function resolveStreetEncounterChoice(
       ok: true,
       message:
         lang === 'zh'
-          ? '一整队本地野水獭摇摇摆摆穿过步道去河边晒太阳，路人都停下来会心一笑。（+7 心情，-6 压力）'
-          : 'A whole family of wild Singapore otters waddles across the path toward the water—everyone stops smiling. (+7 Happiness, -6 Stress)',
+          ? '一整队本地野水獭摇摇摆摆穿过步道去河边晒太阳，路人都停下来会心一笑。（+3 心情，-6 压力）'
+          : 'A whole family of wild Singapore otters waddles across the path toward the water—everyone stops smiling. (+3 Happiness, -6 Stress)',
     };
   }
 
-  // street_kopi_uncle_chess
-  if (state.timeRemaining < 1 || state.stats.energy < 4) {
+  // street_kopi_uncle_chess (0 AP, no walk-away; secret Skills > 100 grandmaster gate, otherwise heavy negative trap)
+  if (state.stats.skills > 100) {
     return {
-      state,
-      ok: false,
+      state: {
+        ...state,
+        cash: state.cash + 80,
+        actionsDoneToday: [...state.actionsDoneToday, STREET_ENCOUNTER_ACTION_ID],
+        stats: applyStatsDelta(
+          state.stats,
+          {
+            energy: -3,
+            happiness: 12,
+            stress: -10,
+            reputation: 6,
+          },
+          getStatCaps(state)
+        ),
+        todayLedger: {
+          ...state.todayLedger,
+          incomeOther: state.todayLedger.incomeOther + 80,
+        },
+      },
+      ok: true,
       message:
-        lang === 'zh' ? '需要至少 1 点行动力和 4 点精力。' : 'Need at least 1 AP and 4 Energy.',
+        lang === 'zh'
+          ? '你竟一步步拆解了组屋棋圣的杀招，绝地反杀！阿叔们拍案叫绝，不仅请喝冰咖啡还硬塞给你 $80 彩头！（+$80，-3 精力，+6 心情，-10 压力，+6 声望）'
+          : 'You dismantle the void-deck grandmaster’s trap and pull off a stunning checkmate! The uncles erupt in applause, treat you to kopi, and press $80 of side-pot winnings into your hand! (+$80, -3 Energy, +6 Happiness, -10 Stress, +6 Reputation)',
     };
   }
   return {
     state: {
       ...state,
-      timeRemaining: state.timeRemaining - 1,
       actionsDoneToday: [...state.actionsDoneToday, STREET_ENCOUNTER_ACTION_ID],
       stats: applyStatsDelta(
         state.stats,
         {
-          energy: -3,
-          happiness: 5,
-          stress: -6,
-          skills: 1,
+          energy: -10,
+          happiness: -12,
+          stress: 16,
+          reputation: -4,
         },
         getStatCaps(state)
       ),
@@ -444,8 +473,8 @@ export function resolveStreetEncounterChoice(
     ok: true,
     message:
       lang === 'zh'
-        ? '你在组屋楼下陪阿叔们杀了一盘象棋，听了几句人生江湖话，整个人神清气爽。（+5 心情，-6 压力，+1 技能）'
-        : 'You sit in for a lively void-deck Chinese chess match with the uncles and pick up sharp life tips. (+5 Happiness, -6 Stress, +1 Skill)',
+        ? '结果阿叔竟是组屋楼下隐世高手！七步将死后被围观街坊笑到怀疑人生……（-10 精力，+16 压力，-12 心情，-4 声望）'
+        : 'Turns out the uncle is a ruthless void-deck grandmaster! Checkmated in 7 moves while onlookers roar with laughter... (-10 Energy, +16 Stress, -12 Happiness, -4 Reputation)',
   };
 }
 

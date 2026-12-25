@@ -633,7 +633,11 @@ export const SingaporeMapView: React.FC<SingaporeMapViewProps> = ({
       {showEncounterModal && hasEncounterHere && (
         <div
           className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-3"
-          onClick={() => setShowEncounterModal(false)}
+          onClick={() => {
+            const isMandatoryTrap =
+              !hasUncleHere && activeSpecialEncounter?.id === 'street_kopi_uncle_chess';
+            if (!isMandatoryTrap) setShowEncounterModal(false);
+          }}
         >
           <div
             className="w-full max-w-lg max-h-[92vh] overflow-y-auto win-panel shadow-2xl"
@@ -716,13 +720,15 @@ export const SingaporeMapView: React.FC<SingaporeMapViewProps> = ({
                       <Sparkles className="w-4 h-4 text-amber-400" />
                       <span>{meta.title}</span>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => setShowEncounterModal(false)}
-                      className="text-xs text-slate-300 hover:text-white cursor-pointer"
-                    >
-                      {t.closeBtn}
-                    </button>
+                    {encId !== 'street_kopi_uncle_chess' && (
+                      <button
+                        type="button"
+                        onClick={() => setShowEncounterModal(false)}
+                        className="text-xs text-slate-300 hover:text-white cursor-pointer"
+                      >
+                        {t.closeBtn}
+                      </button>
+                    )}
                   </div>
 
                   <div className="p-5 space-y-4">
@@ -825,8 +831,8 @@ export const SingaporeMapView: React.FC<SingaporeMapViewProps> = ({
                                   ? '需要 1 点行动力和至少 3 点精力'
                                   : 'Requires 1 AP and at least 3 Energy'
                                 : lang === 'zh'
-                                ? `-1 ${apUnit}，-2 ${t.energy}，+10 心情，+8 声望，-6 压力`
-                                : `-1 ${apUnit}, -2 ${t.energy}, +10 Happiness, +8 Reputation, -6 Stress`}
+                                ? `-1 ${apUnit}，-2 ${t.energy}，+5 心情，+5 声望，-6 压力`
+                                : `-1 ${apUnit}, -2 ${t.energy}, +5 Happiness, +5 Reputation, -6 Stress`}
                             </div>
                           </button>
 
@@ -845,8 +851,8 @@ export const SingaporeMapView: React.FC<SingaporeMapViewProps> = ({
                             </div>
                             <div className="text-xs text-slate-500 mt-0.5">
                               {lang === 'zh'
-                                ? '不消耗行动力，+4 心情，+3 声望，-3 压力'
-                                : '0 AP cost, +4 Happiness, +3 Reputation, -3 Stress'}
+                                ? '不消耗行动力，+2 心情，+2 声望，-3 压力'
+                                : '0 AP cost, +2 Happiness, +2 Reputation, -3 Stress'}
                             </div>
                           </button>
 
@@ -898,8 +904,8 @@ export const SingaporeMapView: React.FC<SingaporeMapViewProps> = ({
                                   ? '需要 1 点行动力、3 点精力和 $5 现金'
                                   : 'Requires 1 AP, 3 Energy, and $5 cash'
                                 : lang === 'zh'
-                                ? `-1 ${apUnit}，-$5，-2 ${t.energy}，+12 心情，+10 声望，-8 压力`
-                                : `-1 ${apUnit}, -$5, -2 ${t.energy}, +12 Happiness, +10 Reputation, -8 Stress`}
+                                ? `-1 ${apUnit}，-$5，-2 ${t.energy}，+6 心情，+5 声望，-8 压力`
+                                : `-1 ${apUnit}, -$5, -2 ${t.energy}, +6 Happiness, +5 Reputation, -8 Stress`}
                             </div>
                           </button>
 
@@ -918,8 +924,8 @@ export const SingaporeMapView: React.FC<SingaporeMapViewProps> = ({
                             </div>
                             <div className="text-xs text-slate-500 mt-0.5">
                               {lang === 'zh'
-                                ? '不消耗行动力，+5 心情，+4 声望，-4 压力'
-                                : '0 AP cost, +5 Happiness, +4 Reputation, -4 Stress'}
+                                ? '不消耗行动力，+2 心情，+2 声望，-4 压力'
+                                : '0 AP cost, +2 Happiness, +2 Reputation, -4 Stress'}
                             </div>
                           </button>
 
@@ -952,8 +958,7 @@ export const SingaporeMapView: React.FC<SingaporeMapViewProps> = ({
                             <button
                               type="button"
                               disabled={
-                                state.timeRemaining < 1 ||
-                                (encId === 'street_kopi_uncle_chess' && state.stats.energy < 4)
+                                encId === 'street_otter_crossing' && state.timeRemaining < 1
                               }
                               onClick={() => {
                                 setShowEncounterModal(false);
@@ -977,33 +982,35 @@ export const SingaporeMapView: React.FC<SingaporeMapViewProps> = ({
                               <div className="text-xs text-slate-500 mt-0.5">
                                 {encId === 'street_otter_crossing'
                                   ? lang === 'zh'
-                                    ? `-1 ${apUnit}，-1 ${t.energy}，+7 心情，-6 压力`
-                                    : `-1 ${apUnit}, -1 ${t.energy}, +7 Happiness, -6 Stress`
+                                    ? `-1 ${apUnit}，-1 ${t.energy}，+3 心情，-6 压力`
+                                    : `-1 ${apUnit}, -1 ${t.energy}, +3 Happiness, -6 Stress`
                                   : lang === 'zh'
-                                  ? `-1 ${apUnit}，-3 ${t.energy}，+5 心情，-6 压力，+2 技能`
-                                  : `-1 ${apUnit}, -3 ${t.energy}, +5 Happiness, -6 Stress, +2 Skills`}
+                                  ? `0 ${apUnit}`
+                                  : `0 ${apUnit}`}
                               </div>
                             </button>
 
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setShowEncounterModal(false);
-                                onResolveStreetEncounter('busy_errands');
-                              }}
-                              className="win-btn w-full p-3.5 text-left cursor-pointer block"
-                            >
-                              <div className="font-semibold text-sm text-slate-900">
-                                {lang === 'zh'
-                                  ? '正忙着赶时间，实在抽不出空停下来'
-                                  : "I'm busy rushing for errands and can't stop right now"}
-                              </div>
-                              <div className="text-xs text-slate-500 mt-0.5">
-                                {lang === 'zh'
-                                  ? '不消耗行动力，继续忙自己的事'
-                                  : '0 AP cost, keep heading to your errands'}
-                              </div>
-                            </button>
+                            {encId === 'street_otter_crossing' && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setShowEncounterModal(false);
+                                  onResolveStreetEncounter('busy_errands');
+                                }}
+                                className="win-btn w-full p-3.5 text-left cursor-pointer block"
+                              >
+                                <div className="font-semibold text-sm text-slate-900">
+                                  {lang === 'zh'
+                                    ? '正忙着赶时间，实在抽不出空停下来'
+                                    : "I'm busy rushing for errands and can't stop right now"}
+                                </div>
+                                <div className="text-xs text-slate-500 mt-0.5">
+                                  {lang === 'zh'
+                                    ? '不消耗行动力，继续忙自己的事'
+                                    : '0 AP cost, keep heading to your errands'}
+                                </div>
+                              </button>
+                            )}
                           </>
                         )}
                     </div>

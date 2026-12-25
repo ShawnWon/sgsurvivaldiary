@@ -1979,4 +1979,179 @@ describe('Singapore Survival Diaries Engines', () => {
     expect(stuEndEn.earlyReason).toBe('student_attendance_revoked');
     expect(stuEndZh.title).not.toBe(stuEndEn.title);
   });
+
+  it('enforces Dr. Wei and Minister Tan composure gates (Energy>=70, Stress<=35, Happiness>=70) and effective reputation', () => {
+    const rng = createSeededRng(888);
+    const base = createNewGame('indian_it', 'normal', 'Arjun', rng);
+
+    const drWeiEv = GAME_EVENTS.find((e) => e.id === 'ev_meet_dr_wei_legend')!;
+    // High skills (>95) but stressed (>35) -> fails composure check, no cap increase
+    const burntOutState = {
+      ...base,
+      stats: { ...base.stats, skills: 98, energy: 80, stress: 40, happiness: 80 },
+    };
+    const drWeiFail = resolveEventChoice(
+      { ...burntOutState, pendingEvent: buildEventModal(burntOutState, drWeiEv, 'zh') },
+      'approach_dr_wei',
+      'zh'
+    );
+    expect(drWeiFail.skillsCap ?? 100).toBe(100);
+    expect(drWeiFail.pendingEvent?.resolvedOutcome?.narrativeZh).toContain('状态调好');
+    expect(drWeiFail.pendingEvent?.resolvedOutcome?.narrativeEn).toContain('burnout shows');
+
+    // High skills + composed -> succeeds (+20 Skill Cap)
+    const composedState = {
+      ...base,
+      stats: { ...base.stats, skills: 96, energy: 70, stress: 35, happiness: 70 },
+    };
+    const drWeiPass = resolveEventChoice(
+      { ...composedState, pendingEvent: buildEventModal(composedState, drWeiEv, 'en') },
+      'approach_dr_wei',
+      'en'
+    );
+    expect(drWeiPass.skillsCap).toBe(120);
+
+    // Minister Tan respects effective reputation (housing bonus pushes raw 93 + 5 condo -> 98 > 95)
+    const ministerEv = GAME_EVENTS.find((e) => e.id === 'ev_meet_minister_tan')!;
+    const condoRepState = {
+      ...base,
+      housingId: 'shared_condo' as const,
+      stats: { ...base.stats, reputation: 93, energy: 75, stress: 30, happiness: 75 },
+    };
+    const minPass = resolveEventChoice(
+      { ...condoRepState, pendingEvent: buildEventModal(condoRepState, ministerEv, 'en') },
+      'approach_minister_tan',
+      'en'
+    );
+    expect(minPass.reputationCap).toBe(120);
+
+    // Same effective rep but low happiness (<70) -> fails
+    const lowHappyState = {
+      ...condoRepState,
+      stats: { ...condoRepState.stats, happiness: 65 },
+    };
+    const minFail = resolveEventChoice(
+      { ...lowHappyState, pendingEvent: buildEventModal(lowHappyState, ministerEv, 'en') },
+      'approach_minister_tan',
+      'en'
+    );
+    expect(minFail.reputationCap ?? 100).toBe(100);
+  });
+
+  it('runs street_kopi_uncle_chess as a mandatory 0 AP trap with hidden Skills > 100 win', () => {
+    const rng = createSeededRng(889);
+    const base = createNewGame('malaysian', 'normal', 'Wei Jie', rng);
+    const chessState = {
+      ...base,
+      timeRemaining: 0,
+      stats: { ...base.stats, energy: 20, stress: 20, happiness: 50, reputation: 40, skills: 100 },
+      dailyStreetEncounter: {
+        id: 'street_kopi_uncle_chess' as const,
+        location: base.currentLocation,
+      },
+    };
+
+    // Cannot walk away from the chess trap
+    const walkAway = resolveStreetEncounterChoice(chessState, 'busy_errands', 'en');
+    expect(walkAway.ok).toBe(false);
+
+    // Works at 0 AP and inflicts heavy penalty when Skills <= 100
+    const lost = resolveStreetEncounterChoice(chessState, 'play_chess', 'en');
+    expect(lost.ok).toBe(true);
+    expect(lost.state.timeRemaining).toBe(0);
+    expect(lost.state.stats.energy).toBe(10);
+    expect(lost.state.stats.stress).toBe(36);
+    expect(lost.state.stats.happiness).toBe(38);
+    expect(lost.state.stats.reputation).toBe(36);
+
+    // Skills > 100 unlocks the secret win (+$80, +6 actual Happiness after halving)
+    const grandmasterState = {
+      ...chessState,
+      skillsCap: 120,
+      stats: { ...chessState.stats, skills: 105 },
+    };
+    const won = resolveStreetEncounterChoice(grandmasterState, 'play_chess', 'en');
+    expect(won.ok).toBe(true);
+    expect(won.state.cash).toBe(grandmasterState.cash + 80);
+    expect(won.state.stats.happiness).toBe(56);
+    expect(won.message).toContain('+6 Happiness');
+  });
+
+  it('enforces all 7 pure-trap events (single choice, penalty on fail, hidden escape) and 2x job-category boost', () => {
+    const rng = createSeededRng(890);
+    const base = createNewGame('indian_it', 'normal', 'Arjun', rng);
+    const trapIds = [
+      'ev_trap_hawker_mynah',
+      'ev_trap_mrt_door_snag',
+      'ev_trap_mall_massage_chair',
+      'ev_trap_bus_tapout_fail',
+      'ev_caifan_fish_price',
+      'ev_sg_tropical_downpour_fever',
+      'ev_sg_hdb_renovation_drill',
+    ];
+
+    for (const id of trapIds) {
+      const ev = GAME_EVENTS.find((e) => e.id === id)!;
+      expect(ev).toBeDefined();
+      expect(ev.isNegative).toBe(true);
+      expect(ev.triggerOnce).toBe(true);
+      expect(ev.choices).toHaveLength(1);
+      expect(ev.choices[0].hint).toBe('');
+
+      // Typical stats fail the trap
+      const normalState = {
+        ...base,
+        cash: 200,
+        stats: { health: 70, energy: 60, stress: 50, reputation: 60, skills: 60, happiness: 60 },
+      };
+      const failRes = resolveEventChoice(
+        { ...normalState, pendingEvent: buildEventModal(normalState, ev, 'en') },
+        ev.choices[0].id,
+        'en'
+      );
+      expect(failRes.stats.stress).toBeGreaterThan(normalState.stats.stress);
+
+      // Peak/breakthrough stats trigger the hidden escape
+      const peakState = {
+        ...base,
+        cash: 200,
+        reputationCap: 120,
+        housingId: 'shared_condo' as const,
+        stats: { health: 98, energy: 95, stress: 10, reputation: 98, skills: 95, happiness: 90 },
+      };
+      const passRes = resolveEventChoice(
+        { ...peakState, pendingEvent: buildEventModal(peakState, ev, 'en') },
+        ev.choices[0].id,
+        'en'
+      );
+      expect(passRes.stats.stress).toBeLessThanOrEqual(peakState.stats.stress);
+    }
+
+    // 2x job-category weight boost surfaces IT job events reliably
+    const itRng = createSeededRng(991);
+    const itState = {
+      ...base,
+      day: 5,
+      seenEventIds: [] as string[],
+      activeJob: {
+        jobId: 'job_software_dev',
+        daysWorked: 3,
+        shiftsCompletedTotal: 3,
+        salaryBonusPct: 0,
+        workedToday: false,
+        performanceScore: 80,
+        salaryDelayedDays: 0,
+        pendingDelayedPay: 0,
+        missedShiftsStreak: 0,
+      },
+    };
+    let itEventDraws = 0;
+    for (let i = 0; i < 300; i++) {
+      const picked = pickRandomEvent(itState, itRng, { excludeLocationEvents: true });
+      if (picked?.requireJobCategories?.includes('software_developer')) {
+        itEventDraws++;
+      }
+    }
+    expect(itEventDraws).toBeGreaterThan(35);
+  });
 });

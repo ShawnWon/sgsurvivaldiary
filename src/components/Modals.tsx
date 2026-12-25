@@ -84,9 +84,11 @@ export const EventModal: React.FC<EventModalProps> = ({
                   className="win-btn w-full p-3.5 text-left cursor-pointer block"
                 >
                   <div className="font-semibold text-sm text-slate-900">{c.label}</div>
-                  <div className="text-xs text-slate-500 mt-0.5">
-                    {c.disabled ? `${t.lockedPrefix} ${c.disabledReason}` : c.hint}
-                  </div>
+                  {(c.disabled || c.hint) && (
+                    <div className="text-xs text-slate-500 mt-0.5">
+                      {c.disabled ? `${t.lockedPrefix} ${c.disabledReason}` : c.hint}
+                    </div>
+                  )}
                 </button>
               ))}
             </div>
