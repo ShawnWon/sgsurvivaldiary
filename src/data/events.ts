@@ -14,6 +14,7 @@ export const GAME_EVENTS: GameEventDef[] = [
         id: 'pay_smile',
         label: 'Pay $5.50 quietly and learn the lingo',
         hint: '-$5 cash, +2 Reputation, +2 Happiness (sweet caffeine!) ',
+        requireCash: 5,
         resolve: () => ({
           narrative:
             'You sip the sugar-bomb quietly while rehearsing "kopi-C siew dai" in your head. The uncle nods approvingly at your humility.',
@@ -67,7 +68,6 @@ export const GAME_EVENTS: GameEventDef[] = [
         id: 'thank_colleague',
         label: 'Eat one plate and treat Mei Ling to kopi ($5)',
         hint: '-$5 cash, +12 Energy, +8 Relationship with Mei Ling',
-        requireCash: 5,
         resolve: () => ({
           narrative:
             '"Next time I show you the $2.50 wanton mee!" Mei Ling grins. Best $5 investment this week.',
@@ -662,6 +662,7 @@ export const GAME_EVENTS: GameEventDef[] = [
         id: 'exchange_linkedin',
         label: 'Catch up warmly and brainstorm her upcoming freelance drop',
         hint: '+6 Reputation, +6 Chloe rel',
+        requireReputation: 30,
         resolve: () => ({
           narrative:
             'By the time the train arrives, you’ve landed a warm contact and a neat $30 micro-referral.',
@@ -878,7 +879,6 @@ export const GAME_EVENTS: GameEventDef[] = [
         id: 'visit_muthu',
         label: 'Stop by Muthu’s stall for $3 Teh Tarik instead',
         hint: '-$3 cash, +10 Energy, +6 Muthu rel',
-        requireCash: 3,
         resolve: () => ({
           narrative:
             'Muthu laughs at your shopping restraint and pulls an extra-frothy cup.',
@@ -977,6 +977,7 @@ export const GAME_EVENTS: GameEventDef[] = [
         id: 'sharp_pitch',
         label: 'Deliver a crisp 20-second pitch',
         hint: '+6 Reputation, +5 Bernard rel',
+        requireSkills: 40,
         resolve: () => ({
           narrative:
             'They hand you a business card and invite you to message next time roles open.',
@@ -1052,6 +1053,7 @@ export const GAME_EVENTS: GameEventDef[] = [
         id: 'walk_causeway',
         label: 'Power-walk across the link and sprint for the MRT',
         hint: '-15 Energy, +5 Stress, +4 Reputation',
+        requireEnergy: 15,
         resolve: () => ({
           narrative:
             'You clear immigration on foot in humid air and still clock in before standup. Your boss nods with respect.',
@@ -1077,7 +1079,6 @@ export const GAME_EVENTS: GameEventDef[] = [
         id: 'honest_leave',
         label: 'Send a timestamped traffic photo and take half-day leave',
         hint: '-$35 cash, -6 Stress, +5 Happiness',
-        requireCash: 35,
         resolve: () => ({
           narrative:
             'Your manager accepts the photo proof. You grab slow kaya toast at Marsiling instead of stressing on the highway.',
@@ -1137,6 +1138,7 @@ export const GAME_EVENTS: GameEventDef[] = [
         id: 'solo_hotfix',
         label: 'Ship the hotfix solo overnight for an emergency bonus',
         hint: '-18 Energy, +12 Stress, +5 Skills, +$120 cash',
+        requireEnergy: 18,
         resolve: () => ({
           narrative:
             'You trace the connection pool leak at 3:40 AM and deploy a clean patch. Management sends a spot bonus.',
@@ -1317,6 +1319,7 @@ export const GAME_EVENTS: GameEventDef[] = [
         id: 'campus_tutoring',
         label: 'Keep shifts strictly within cap and tutor underclassmen',
         hint: '+$45 cash, -4 Stress, +4 Skills',
+        requireSkills: 35,
         resolve: () => ({
           narrative:
             'Your hour logs pass cleanly and your junior tutees gladly pay for a clean exam walkthrough.',
@@ -1343,7 +1346,6 @@ export const GAME_EVENTS: GameEventDef[] = [
         id: 'grind_labs',
         label: 'Pause side shifts and focus wholly on graded lab prep',
         hint: '-12 Energy, +6 Skills, +5 Stress',
-        requireEnergy: 12,
         resolve: () => ({
           narrative:
             'Intense library hours boost your technical mastery sharply, though your shoulders feel the tension.',
@@ -1455,6 +1457,8 @@ export const GAME_EVENTS: GameEventDef[] = [
         id: 'deliver_deck',
         label: 'Sprint an afternoon deck for an immediate consulting fee',
         hint: '-14 Energy, +$180 cash, +6 Reputation, +5 Chloe Affinity',
+        requireEnergy: 14,
+        requireSkills: 45,
         resolve: () => ({
           narrative:
             'Your clean typography lands the brief on the spot, and Chloe adds you to her go-to freelance roster.',
@@ -1494,6 +1498,7 @@ export const GAME_EVENTS: GameEventDef[] = [
         id: 'translate_orders',
         label: 'Translate their requests into crisp kopi-o kosong peng',
         hint: '-6 Energy, +6 Reputation, +8 Happiness, +5 Uncle Tan Affinity',
+        requireEnergy: 6,
         resolve: () => ({
           narrative:
             'The uncle grins at your speed and slips an extra piece of kaya toast onto your saucer.',
@@ -1508,7 +1513,6 @@ export const GAME_EVENTS: GameEventDef[] = [
         id: 'treat_teh_chat',
         label: 'Buy a $3 teh tarik and swap hometown banter with the uncle',
         hint: '-$3 cash, -8 Stress, +6 Happiness, +6 Uncle Tan Affinity',
-        requireCash: 3,
         resolve: () => ({
           narrative:
             'Five minutes of easy Hokkien-and-Malay banter feels just like home across the border.',
@@ -1712,6 +1716,8 @@ export const GAME_EVENTS: GameEventDef[] = [
         id: 'play_match',
         label: 'Bowl six brisk overs and sprint the boundary',
         hint: '-12 Energy, +6 Health, -14 Stress, +12 Happiness, +5 Muthu Affinity',
+        requireEnergy: 12,
+        requireHealth: 50,
         resolve: () => ({
           narrative:
             'Two diving catches draw loud cheers, and Muthu invites the whole squad for dosai afterwards.',
@@ -1727,7 +1733,6 @@ export const GAME_EVENTS: GameEventDef[] = [
         id: 'spectate_chai',
         label: 'Bring cold lime juice and keep score from the shade',
         hint: '-$10 cash, -8 Stress, +8 Happiness, +4 Muthu Affinity',
-        requireCash: 10,
         resolve: () => ({
           narrative:
             'Keeping the scoreboard lively under the trees feels refreshing without straining your knees.',
@@ -1754,6 +1759,7 @@ export const GAME_EVENTS: GameEventDef[] = [
         id: 'lead_floor',
         label: 'Take charge of express check-ins and earn overtime incentive',
         hint: '-16 Energy, +8 Stress, +$85 cash, +8 Reputation',
+        requireEnergy: 16,
         resolve: () => ({
           narrative:
             'Guests compliment your warmth by name, and the duty manager logs a crisp service bonus.',
@@ -2373,6 +2379,7 @@ export const GAME_EVENTS: GameEventDef[] = [
         id: 'meal_prep_sunday',
         label: 'Learn budget meal-prep and batch-iron your own shirts',
         hint: '-10 Energy, +4 Skills, -4 Stress',
+        requireEnergy: 10,
         resolve: () => ({
           narrative:
             'A Sunday afternoon of adulting leaves your week organized and your wallet intact.',
@@ -2385,7 +2392,6 @@ export const GAME_EVENTS: GameEventDef[] = [
         id: 'stock_up_tampines',
         label: 'Grab bulk household essentials at a heartland value store',
         hint: '-$32 cash, +1 Household Appliances',
-        requireCash: 32,
         resolve: () => ({
           narrative:
             'You score a clearance mini kettle and household bundle you can keep or flip uptown.',
@@ -2409,6 +2415,7 @@ export const GAME_EVENTS: GameEventDef[] = [
         id: 'polish_portfolio',
         label: 'Stay up late polishing your portfolio and send it over',
         hint: '-12 Energy, +5 Skills',
+        requireEnergy: 12,
         resolve: () => ({
           narrative:
             'Your clean case-study writeup gets shared straight to two hiring managers.',
@@ -2420,7 +2427,6 @@ export const GAME_EVENTS: GameEventDef[] = [
         id: 'coffee_with_kelvin',
         label: 'Meet Kelvin for $12 kopi and mock interview prep',
         hint: '-$12 cash, -6 Stress, +4 Skills, +6 Kelvin Affinity',
-        requireCash: 12,
         resolve: () => ({
           narrative:
             'Kelvin points out two blind spots in your resume and boosts your confidence.',
@@ -2519,6 +2525,7 @@ export const GAME_EVENTS: GameEventDef[] = [
         id: 'organize_docs',
         label: 'Scan and back up every document neatly, then sleep',
         hint: '-8 Energy, -8 Stress, +3 Skills',
+        requireEnergy: 8,
         resolve: () => ({
           narrative:
             'Having encrypted cloud copies and clean folders lets you finally exhale and rest.',
@@ -2940,6 +2947,7 @@ export const GAME_EVENTS: GameEventDef[] = [
         label: 'Present your strong local reputation & shift record (55+ Rep)',
         hint: 'Requires 55+ Reputation · +10% Salary, +6 Reputation, -6 Stress',
         requireStat: { key: 'reputation', min: 55 },
+        requireReputation: 55,
         resolve: () => ({
           narrative:
             'Your supervisor endorses your pass renewal with a clean 10% retention raise!',
@@ -2977,6 +2985,7 @@ export const GAME_EVENTS: GameEventDef[] = [
         id: 'serve_and_network',
         label: 'Report smoothly and reconnect with old squadmates',
         hint: '-10 Energy, +6 Reputation, +4 Happiness',
+        requireEnergy: 10,
         resolve: () => ({
           narrative:
             'Catching up over cookhouse kopi with your platoon mates lifts your spirits.',
@@ -4426,6 +4435,8 @@ export const GAME_EVENTS: GameEventDef[] = [
         id: 'hike_full_corridor',
         label: 'Power-hike the full 10 km stretch past the steel truss bridge',
         hint: '-10 Energy, +10 Health, -12 Stress, +9 Happiness',
+        requireEnergy: 10,
+        requireHealth: 55,
         resolve: () => ({
           narrative:
             'Your shirt is soaked through by the end, yet your mind feels clearer than it has all month.',
@@ -4439,7 +4450,6 @@ export const GAME_EVENTS: GameEventDef[] = [
         id: 'stroll_and_kopi',
         label: 'Take an easy stroll to Bukit Timah Station and grab a $4 iced kopi',
         hint: '-$4 cash, -3 Energy, +4 Health, -7 Stress, +6 Happiness',
-        requireCash: 4,
         resolve: () => ({
           narrative:
             'Golden light through the trees plus an ice-cold kopi peng—zero rush, pure heartland peace.',
@@ -5029,7 +5039,6 @@ export const GAME_EVENTS: GameEventDef[] = [
         id: 'pop_painkillers',
         label: 'Buy $12 pharmacy painkillers and try to tough it out',
         hint: '-$12 cash, -12 Health, +12 Stress, -8 Happiness',
-        requireCash: 12,
         resolve: () => ({
           narrative:
             'The dull ache lingers through every meal and drains your focus all day.',
@@ -5068,7 +5077,6 @@ export const GAME_EVENTS: GameEventDef[] = [
         id: 'haggle_aircon_bill',
         label: 'Dispute the chemical wash and only pay $40 for basic cleaning',
         hint: '-$40 cash, +10 Stress, -6 Uncle Tan Relationship',
-        requireCash: 40,
         resolve: () => ({
           narrative:
             'You save $35 after a tense hallway debate, though Uncle Tan grumbles about "stingy young tenants" for days.',
@@ -5259,7 +5267,6 @@ export const GAME_EVENTS: GameEventDef[] = [
         id: 'dispute_utility_meter',
         label: 'Ask to see the meter breakdown and pay $45 instead',
         hint: '-$45 cash, +11 Stress, -7 Uncle Tan Relationship',
-        requireCash: 45,
         resolve: () => ({
           narrative:
             'You trim the bill down to $45 after a tense hallway debate, though Uncle Tan glares at your air-con switch all week.',
@@ -5636,6 +5643,7 @@ export const GAME_EVENTS: GameEventDef[] = [
         id: 'rally_crew_laugh',
         label: 'Turn it into a 5-minute team pickup race and crack a joke',
         hint: '-6 Energy, +6 Happiness, -5 Stress, +3 Reputation',
+        requireEnergy: 6,
         resolve: () => ({
           narrative:
             'Even the stern warehouse supervisor cracks a grin while tossing squeaky durians back into the crate. Morale skyrockets!',
@@ -5797,6 +5805,7 @@ export const GAME_EVENTS: GameEventDef[] = [
         id: 'debug_espresso_valve',
         label: 'Read the manual, clear the jammed steam valve, and restore office caffeine',
         hint: '-5 Energy, +3 Skills, +5 Happiness',
+        requireEnergy: 5,
         resolve: () => ({
           narrative:
             'You clear the clog in four minutes flat. Coworkers cheer like you just saved Black Friday traffic.',
@@ -5809,7 +5818,6 @@ export const GAME_EVENTS: GameEventDef[] = [
         id: 'lead_kopi_peng_run',
         label: 'Lead a $18 kopi-peng rescue run to the downstairs kopitiam',
         hint: '-$18 cash, -3 Stress, +4 Reputation, +4 Happiness',
-        requireCash: 18,
         resolve: () => ({
           narrative:
             'Returning with a carrier of iced kopi-O kosong and teh-C siew dai makes you the undisputed MVP of the morning standup.',
@@ -5834,6 +5842,8 @@ export const GAME_EVENTS: GameEventDef[] = [
         id: 'nail_camera_service',
         label: 'Plate it to perfection with a warm smile and share the chef’s secret tip',
         hint: '-8 Energy, +$25 bonus tip, +6 Reputation, +5 Happiness',
+        requireEnergy: 8,
+        maxStress: 75,
         resolve: () => ({
           narrative:
             'The clip hits 80,000 views by evening! Your boss beams and slips you a $25 bonus for putting the shop on the map.',
@@ -5871,6 +5881,8 @@ export const GAME_EVENTS: GameEventDef[] = [
         id: 'grind_monsoon_surge',
         label: 'Zip up your raincoat and power through three back-to-back surge orders',
         hint: '+$58 cash, -12 Energy, -4 Health, +5 Stress',
+        requireEnergy: 12,
+        requireHealth: 45,
         resolve: () => ({
           narrative:
             'You’re soaked to the sneakers, but $58 in ninety minutes makes every puddle worth it.',
@@ -5884,7 +5896,6 @@ export const GAME_EVENTS: GameEventDef[] = [
         id: 'shelter_teh_halia',
         label: 'Wait out the worst squall at a void deck with a $3 hot teh halia',
         hint: '-$3 cash, +6 Energy, +3 Health, -5 Stress',
-        requireCash: 3,
         resolve: () => ({
           narrative:
             'Warm ginger milk tea while watching the rain sheet down—your health and bike brakes both stay safe.',
@@ -5985,6 +5996,8 @@ export const GAME_EVENTS: GameEventDef[] = [
         id: 'airline_hotline_magic',
         label: 'Work the airline hotline, rebook a seat, and email the boarding pass in 20 minutes',
         hint: '-8 Energy, +$40 spot bonus, +6 Reputation',
+        requireEnergy: 8,
+        maxStress: 75,
         resolve: () => ({
           narrative:
             'You pull off an impossible same-day seat transfer! The director sends a $40 thank-you voucher and CC’s HR on their praise.',
@@ -6057,6 +6070,7 @@ export const GAME_EVENTS: GameEventDef[] = [
         id: 'all_afternoon_packing_sprint',
         label: 'Put on a playlist and power through packing all 42 orders today',
         hint: '+$85 profit, -12 Energy, +5 Reputation, +5 Happiness',
+        requireEnergy: 12,
         resolve: () => ({
           narrative:
             'Bubble wrap everywhere and sore fingers—but $85 net profit and a wave of 5-star reviews feel incredible!',
@@ -6208,6 +6222,7 @@ export const GAME_EVENTS: GameEventDef[] = [
         id: 'post_on_reddit_sg',
         label: 'Share it humbly on r/singapore and local dev chats anyway',
         hint: '-6 Energy, +$5 kopi tip, +2 Skills, +5 Happiness',
+        requireEnergy: 6,
         resolve: () => ({
           narrative:
             'A handful of strangers try it and comment "wah this is weirdly accurate lah"—and one kind soul even clicks Buy Me a Coffee for $5!',
@@ -6941,6 +6956,7 @@ export const GAME_EVENTS: GameEventDef[] = [
         hint: '-1 AP, -6 Energy, -12 Stress, +14 Happiness, +4 Reputation',
         requireTime: 1,
         requireEnergy: 6,
+        requireHappiness: 35,
         resolve: () => ({
           narrative:
             'Voices rise softly in harmony beneath the tropical rain trees—for one evening, the distance from Yangon feels a little less heavy.',
@@ -7276,7 +7292,6 @@ export const GAME_EVENTS: GameEventDef[] = [
         id: 'settle_kaya_toast',
         label: 'Walk out and grab $3 kaya toast at the kopitiam instead',
         hint: '-$3 cash, +4 Stress, -3 Happiness',
-        requireCash: 3,
         resolve: () => ({
           narrative:
             'Smart budgeting, though the smell of fresh butter croissants lingers in your memory all morning.',
@@ -7302,6 +7317,7 @@ export const GAME_EVENTS: GameEventDef[] = [
         label: 'Apologize warmly, move aside, and treat the auntie to $6 iced lime juices',
         hint: '-$6 cash, -4 Stress, +8 Happiness, +3 Reputation',
         requireCash: 6,
+        requireHappiness: 35,
         resolve: () => ({
           narrative:
             'The auntie laughs and turns into an instant food tour guide, recommending the best chicken rice stall to your amazed European friends!',
@@ -7432,7 +7448,6 @@ export const GAME_EVENTS: GameEventDef[] = [
         id: 'stay_pod_grind',
         label: 'Stay behind in the quiet study pod and keep grinding past papers',
         hint: '-10 Energy, +6 Stress, +3 Skills',
-        requireEnergy: 10,
         resolve: () => ({
           narrative:
             'You finish two full past-year papers alone in the icy aircon—exhausted, yet sharper than ever for finals.',
@@ -7459,6 +7474,7 @@ export const GAME_EVENTS: GameEventDef[] = [
         hint: '-1 AP, -12 Energy; Health ≥ 80 earns +$300, +12 Happiness, -8 Stress, +3 Rep',
         requireTime: 1,
         requireEnergy: 12,
+        requireHealth: 50,
         resolve: (state) => {
           if (state.stats.health >= 80) {
             return {
@@ -7665,6 +7681,7 @@ export const GAME_EVENTS: GameEventDef[] = [
         hint: '-$12 cash, -2 AP, -12 Stress, +14 Happiness, +3 Reputation',
         requireCash: 12,
         requireTime: 2,
+        requireHappiness: 35,
         resolve: () => ({
           narrative:
             'Sea breeze, warm adobo, and acoustic harmonies under the casuarina trees—for a whole afternoon, Singapore feels just like Sunday back home.',
@@ -7721,6 +7738,133 @@ export const GAME_EVENTS: GameEventDef[] = [
             'You hang up after two minutes to finish your chores, feeling a heavy pang of homesickness in the quiet room.',
           stressDelta: 6,
           happinessDelta: -6,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'in_supervisor_filter_coffee',
+    title: '4 PM Filter Coffee Career Talk with Senior Lead',
+    category: 'Career',
+    triggerOnce: true,
+    requireEmployed: true,
+    requireJobCategories: ['software_developer', 'it_support'],
+    description:
+      'After a tough sprint demo at Changi Business Park, your respected Indian lady senior engineering manager, Priya, invites you downstairs for hot South Indian filter coffee in brass tumblers—and shares candid advice on EP renewals, tech visibility, and getting promoted in Singapore.',
+    weight: 9,
+    choices: [
+      {
+        id: 'join_filter_coffee_talk',
+        label: 'Treat Priya to $15 filter coffee & snacks for a deep 2-hour career talk',
+        hint: '-$15 cash, -2 AP, -12 Energy, -10 Stress, +10 Happiness, +3 Reputation, +2 Skills',
+        requireCash: 15,
+        requireTime: 2,
+        requireEnergy: 12,
+        resolve: () => ({
+          narrative:
+            'Over frothy filter coffee and crisp vadas, Priya maps out exactly how senior architects earn executive visibility in Singapore—you walk back upstairs feeling mentored and crystal clear.',
+          cashDelta: -15,
+          timeDelta: -2,
+          energyDelta: -12,
+          stressDelta: -10,
+          happinessDelta: 10,
+          reputationDelta: 3,
+          skillsDelta: 2,
+        }),
+      },
+      {
+        id: 'decline_back_to_tickets',
+        label: 'Politely decline to save your time & clear urgent backlog tickets',
+        hint: '+$35 spot bonus, +1 Skill, +6 Stress, -4 Happiness',
+        resolve: () => ({
+          narrative:
+            'You stay at your desk, knock out two urgent tickets for a quick $35 spot bonus, and save your afternoon—though you wonder what insider career advice you missed downstairs.',
+          cashDelta: 35,
+          skillsDelta: 1,
+          stressDelta: 6,
+          happinessDelta: -4,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'ev_job_it_priya_war_room_biryani',
+    title: 'Midnight Release War Room & Supervisor’s Tekka Biryani',
+    category: 'Career',
+    triggerOnce: true,
+    requireEmployed: true,
+    requireJobCategories: ['software_developer', 'it_support'],
+    description:
+      'A Friday regional production release drags past 9 PM. Instead of panicking, your unflappable Indian lady senior tech lead, Priya, calmly shields the squad from angry stakeholders—and orders steaming Dum Biryani from Little India for the entire war room!',
+    weight: 8,
+    choices: [
+      {
+        id: 'eat_biryani_ship_release',
+        label: 'Dig into the biryani & push the final hotfix with Priya’s squad',
+        hint: '-1 AP, -8 Energy, +$120 OT bonus, +3 Skills, +4 Reputation, +8 Happiness',
+        requireTime: 1,
+        requireEnergy: 8,
+        maxStress: 75,
+        resolve: () => ({
+          narrative:
+            'Fuelled by aromatic Dum Biryani and Priya’s calm leadership, the deployment turns green at 11:30 PM—and she personally signs off your $120 overtime bonus!',
+          timeDelta: -1,
+          energyDelta: -8,
+          cashDelta: 120,
+          skillsDelta: 3,
+          reputationDelta: 4,
+          happinessDelta: 8,
+        }),
+      },
+      {
+        id: 'handoff_go_home_early',
+        label: 'Hand off your deployment checklist and head home before last MRT',
+        hint: '-4 Stress, -2 Reputation',
+        resolve: () => ({
+          narrative:
+            'Priya nods understandingly as you pack up, though you hear the next morning that the late-night crew became legends with the VP.',
+          stressDelta: -4,
+          reputationDelta: -2,
+        }),
+      },
+    ],
+  },
+  {
+    id: 'stu_library_seat_wars',
+    title: 'Reading Week Library Seat "Hunger Games"',
+    category: 'Funny',
+    triggerOnce: true,
+    allowedCharacters: ['intl_student'],
+    description:
+      'It’s Reading Week at Central Library—every study desk is mysteriously "choped" with empty pencil cases, water bottles, and hoodies. The only unclaimed power outlet sits directly beneath a freezing 16°C aircon vent!',
+    weight: 9,
+    choices: [
+      {
+        id: 'brave_arctic_library_vent',
+        label: 'Zip up your jacket and brave the 16°C vent for a deep study sprint',
+        hint: '-1 AP, -12 Energy, +4 Skills, -4 Stress (Need Health ≥ 50)',
+        requireHealth: 50,
+        requireEnergy: 12,
+        requireTime: 1,
+        resolve: () => ({
+          narrative:
+            'Your fingers are numb, but with zero distractions and a dedicated power socket you crush three full chapters of revision!',
+          timeDelta: -1,
+          energyDelta: -12,
+          skillsDelta: 4,
+          stressDelta: -4,
+        }),
+      },
+      {
+        id: 'retreat_clementi_kopitiam',
+        label: 'Give up the seat war and study at a noisy Clementi coffeeshop instead',
+        hint: '-$4 cash, +1 Skill, +4 Stress',
+        resolve: () => ({
+          narrative:
+            'Between clattering kopi cups and loud uncles, you barely squeeze in one chapter—at least you’re warm.',
+          cashDelta: -4,
+          skillsDelta: 1,
+          stressDelta: 4,
         }),
       },
     ],

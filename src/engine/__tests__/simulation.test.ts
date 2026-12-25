@@ -354,7 +354,7 @@ describe('Singapore Survival Diaries Engines', () => {
     const personaEvents = GAME_EVENTS.filter(
       (ev) => ev.allowedCharacters && ev.allowedCharacters.length > 0
     );
-    expect(personaEvents.length).toBe(61);
+    expect(personaEvents.length).toBe(62);
 
     for (const char of CHARACTER_LIST) {
       const ownEvents = personaEvents.filter((ev) =>

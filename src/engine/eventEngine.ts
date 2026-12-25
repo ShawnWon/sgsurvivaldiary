@@ -36,6 +36,8 @@ const ILLUSTRATED_PERSONA_EVENT_IDS = new Set([
   'ph_manila_family_video_call',
   'ev_stu_nus_iss_capstone',
   'stu_utown_supper_run',
+  'ev_stu_group_project_english',
+  'stu_library_seat_wars',
   'eu_first_durian_dare',
   'eu_tiong_bahru_sourdough',
   'eu_visiting_friends_chope',
@@ -221,13 +223,7 @@ export function buildEventModal(
   lang: Language = 'en'
 ): ActiveEventModal {
   const locEv = getEventLocalized(ev.id, lang) ?? ev;
-  return {
-    eventId: ev.id,
-    title: locEv.title,
-    category: ev.category,
-    isNegative: ev.isNegative,
-    description: locEv.description,
-    choices: locEv.choices.map((c) => {
+  const choices = locEv.choices.map((c) => {
       let disabled = false;
       let disabledReason: string | undefined;
       if (c.requireCash !== undefined && state.cash < c.requireCash) {
@@ -250,6 +246,33 @@ export function buildEventModal(
         disabled = true;
         disabledReason =
           lang === 'zh' ? `需要 ${c.requireEnergy} 点精力` : `Need ${c.requireEnergy} Energy`;
+      } else if (c.requireSkills !== undefined && state.stats.skills < c.requireSkills) {
+        disabled = true;
+        disabledReason =
+          lang === 'zh' ? `需要技能 ≥ ${c.requireSkills}` : `Need Skills ≥ ${c.requireSkills}`;
+      } else if (
+        c.requireReputation !== undefined &&
+        getEffectiveReputation(state) < c.requireReputation
+      ) {
+        disabled = true;
+        disabledReason =
+          lang === 'zh'
+            ? `需要声望 ≥ ${c.requireReputation}`
+            : `Need Reputation ≥ ${c.requireReputation}`;
+      } else if (c.requireHealth !== undefined && state.stats.health < c.requireHealth) {
+        disabled = true;
+        disabledReason =
+          lang === 'zh' ? `需要健康 ≥ ${c.requireHealth}` : `Need Health ≥ ${c.requireHealth}`;
+      } else if (c.requireHappiness !== undefined && state.stats.happiness < c.requireHappiness) {
+        disabled = true;
+        disabledReason =
+          lang === 'zh'
+            ? `需要心情 ≥ ${c.requireHappiness}`
+            : `Need Happiness ≥ ${c.requireHappiness}`;
+      } else if (c.maxStress !== undefined && state.stats.stress > c.maxStress) {
+        disabled = true;
+        disabledReason =
+          lang === 'zh' ? `需要压力 ≤ ${c.maxStress}` : `Need Stress ≤ ${c.maxStress}`;
       } else if (c.requireStat && state.stats[c.requireStat.key] < c.requireStat.min) {
         disabled = true;
         disabledReason =
@@ -264,7 +287,24 @@ export function buildEventModal(
         disabled,
         disabledReason,
       };
-    }),
+    });
+
+  // Safety net: never allow all choices in an event modal to be disabled (prevents soft-locks)
+  if (choices.length > 0 && choices.every((c) => c.disabled)) {
+    choices[choices.length - 1] = {
+      ...choices[choices.length - 1],
+      disabled: false,
+      disabledReason: undefined,
+    };
+  }
+
+  return {
+    eventId: ev.id,
+    title: locEv.title,
+    category: ev.category,
+    isNegative: ev.isNegative,
+    description: locEv.description,
+    choices,
   };
 }
 

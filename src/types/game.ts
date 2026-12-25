@@ -359,6 +359,11 @@ export interface EventChoice {
   requireStorage?: number;
   requireTime?: number;
   requireEnergy?: number;
+  requireSkills?: number;
+  requireReputation?: number;
+  requireHealth?: number;
+  requireHappiness?: number;
+  maxStress?: number;
   requireStat?: { key: keyof PlayerStats; min: number };
   resolve: (ctx: {
     day: number;
