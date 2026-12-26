@@ -1,4 +1,5 @@
 import type { Language } from '../i18n/ui';
+import type { AchievementTier } from '../types/game';
 
 export interface ShareCardData {
   lang: Language;
@@ -21,11 +22,64 @@ export interface ShareCardData {
   leaderboardRank: number | null;
   totalSurvivors: number;
   bestFriendName: string | null;
+  bestFriendAvatarSrc?: string | null;
   topDistrictName: string;
+  topDistrictImgSrc?: string | null;
   topActivityName: string | null;
+  topActivityImgSrc?: string | null;
+  housingImgSrc?: string | null;
+  unlockedAchievements?: Array<{
+    icon: string;
+    title: string;
+    tier: AchievementTier;
+  }>;
   achievementsCount: number;
   totalAchievements: number;
   gameUrl?: string;
+}
+
+function drawImageCover(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  x: number,
+  y: number,
+  w: number,
+  h: number
+) {
+  const srcRatio = img.width / img.height;
+  const dstRatio = w / h;
+  let sx = 0;
+  let sy = 0;
+  let sw = img.width;
+  let sh = img.height;
+  if (srcRatio > dstRatio) {
+    sw = img.height * dstRatio;
+    sx = (img.width - sw) / 2;
+  } else {
+    sh = img.width / dstRatio;
+    sy = (img.height - sh) / 2;
+  }
+  ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+}
+
+function drawFittedText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  maxWidth: number,
+  startSize: number,
+  minSize: number,
+  fontFamily: string,
+  weight = 800
+) {
+  let size = startSize;
+  ctx.font = `${weight} ${size}px ${fontFamily}`;
+  while (size > minSize && ctx.measureText(text).width > maxWidth) {
+    size -= 2;
+    ctx.font = `${weight} ${size}px ${fontFamily}`;
+  }
+  ctx.fillText(text, x, y, maxWidth);
 }
 
 function loadImage(src: string): Promise<HTMLImageElement | null> {
@@ -98,15 +152,52 @@ function drawWrappedText(
 
 export async function generateSummaryCardBlob(data: ShareCardData): Promise<Blob | null> {
   const W = 1080;
-  const H = 1220;
+  const fontSans = "'Inter', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif";
+  const fontMono = "ui-monospace, 'JetBrains Mono', 'Cascadia Mono', monospace";
+
+  // Pre-layout achievement pills so canvas height dynamically fits all unlocked achievements
+  const achList = data.unlockedAchievements ?? [];
+  const cardX = 56;
+  const cardY = 56;
+  const cardW = W - 112;
+  const hlW = cardW - 88;
+  const pillAreaW = hlW - 60;
+  const pillH = 42;
+  const pillGapX = 12;
+  const pillGapY = 12;
+
+  const measureCanvas = document.createElement('canvas');
+  const mCtx = measureCanvas.getContext('2d');
+  const pillRows: Array<Array<{ icon: string; title: string; tier: AchievementTier; w: number }>> = [];
+  if (mCtx && achList.length > 0) {
+    mCtx.font = `700 17px ${fontSans}`;
+    let curRow: Array<{ icon: string; title: string; tier: AchievementTier; w: number }> = [];
+    let curW = 0;
+    for (const a of achList) {
+      const label = `${a.icon} ${a.title}`;
+      const w = Math.min(pillAreaW, Math.ceil(mCtx.measureText(label).width) + 32);
+      if (curRow.length > 0 && curW + pillGapX + w > pillAreaW) {
+        pillRows.push(curRow);
+        curRow = [{ ...a, w }];
+        curW = w;
+      } else {
+        curRow.push({ ...a, w });
+        curW = curRow.length === 1 ? w : curW + pillGapX + w;
+      }
+    }
+    if (curRow.length > 0) pillRows.push(curRow);
+  }
+
+  const achSectionH =
+    pillRows.length > 0 ? 48 + pillRows.length * pillH + (pillRows.length - 1) * pillGapY + 24 : 0;
+  const hlH = 326 + achSectionH;
+  const H = Math.max(1220, cardY + 320 + 148 + 28 + hlH + 116 + 56);
+
   const canvas = document.createElement('canvas');
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
-
-  const fontSans = "'Inter', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif";
-  const fontMono = "ui-monospace, 'JetBrains Mono', 'Cascadia Mono', monospace";
 
   // 1. Warm Singapore background canvas
   ctx.fillStyle = '#edeae4';
@@ -125,9 +216,6 @@ export async function generateSummaryCardBlob(data: ShareCardData): Promise<Blob
   ctx.fillRect(0, 0, W, H);
 
   // 2. Main Card Panel
-  const cardX = 56;
-  const cardY = 56;
-  const cardW = W - 112;
   const cardH = H - 112;
 
   ctx.save();
@@ -307,18 +395,23 @@ export async function generateSummaryCardBlob(data: ShareCardData): Promise<Blob
     ctx.fillText(m.label, bx + 22, gridY + 38);
 
     ctx.fillStyle = m.valColor;
-    ctx.font = `800 32px ${fontMono}`;
-    ctx.fillText(m.val, bx + 22, gridY + 86);
+    drawFittedText(ctx, m.val, bx + 22, gridY + 86, boxW - 44, 30, 20, fontMono, 800);
 
     ctx.fillStyle = '#475569';
     ctx.font = `500 17px ${fontSans}`;
     drawWrappedText(ctx, m.sub, bx + 22, gridY + 122, boxW - 44, 22, 1);
   });
 
-  // 7. Journey Highlights Box
-  const hlY = gridY + boxH + 34;
-  const hlH = 340;
-  drawRoundedRect(ctx, cardX + 44, hlY, cardW - 88, hlH, 24);
+  // 7. Visual Journey Highlights Grid (2x2 Thumbnail Cards)
+  const [friendImg, districtImg, activityImg, housingImg] = await Promise.all([
+    data.bestFriendAvatarSrc ? loadImage(data.bestFriendAvatarSrc) : Promise.resolve(null),
+    data.topDistrictImgSrc ? loadImage(data.topDistrictImgSrc) : Promise.resolve(null),
+    data.topActivityImgSrc ? loadImage(data.topActivityImgSrc) : Promise.resolve(null),
+    data.housingImgSrc ? loadImage(data.housingImgSrc) : Promise.resolve(null),
+  ]);
+
+  const hlY = gridY + boxH + 28;
+  drawRoundedRect(ctx, cardX + 44, hlY, hlW, hlH, 24);
   ctx.fillStyle = '#ffffff';
   ctx.fill();
   ctx.strokeStyle = '#e5e0d8';
@@ -329,57 +422,178 @@ export async function generateSummaryCardBlob(data: ShareCardData): Promise<Blob
   ctx.font = `800 22px ${fontSans}`;
   ctx.fillText(
     data.lang === 'zh' ? '✨ 狮城生存高光足迹' : '✨ LION CITY JOURNEY HIGHLIGHTS',
-    cardX + 76,
-    hlY + 52
+    cardX + 74,
+    hlY + 46
   );
 
-  const rows = [
+  // Right-aligned global rank badge (accurate — never says "of 10")
+  if (data.isVictory && data.leaderboardRank) {
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#0f766e';
+    ctx.font = `700 18px ${fontMono}`;
+    ctx.fillText(
+      data.lang === 'zh'
+        ? `全服风云榜 #${data.leaderboardRank}`
+        : `GLOBAL RANK #${data.leaderboardRank}`,
+      cardX + 44 + hlW - 30,
+      hlY + 45
+    );
+    ctx.textAlign = 'left';
+  }
+
+  const hlCards = [
     {
-      k: data.lang === 'zh' ? '最铁好友' : 'Best Friend',
-      v: data.bestFriendName ?? (data.lang === 'zh' ? '独行狮城' : 'Solo Wanderer'),
+      label: data.lang === 'zh' ? '最铁好友' : 'BEST FRIEND',
+      value: data.bestFriendName ?? (data.lang === 'zh' ? '独行狮城' : 'Solo Wanderer'),
+      img: friendImg,
+      isCircle: true,
+      fallbackEmoji: '🤝',
     },
     {
-      k: data.lang === 'zh' ? '最常造访街区' : 'Favorite District',
-      v: data.topDistrictName,
+      label: data.lang === 'zh' ? '最常造访街区' : 'FAVORITE DISTRICT',
+      value: data.topDistrictName,
+      img: districtImg,
+      isCircle: false,
+      fallbackEmoji: '📍',
     },
     {
-      k: data.lang === 'zh' ? '最常参与活动' : 'Signature Activity',
-      v: data.topActivityName ?? (data.lang === 'zh' ? '努力搬砖打拼' : 'Relentless Hustle'),
+      label: data.lang === 'zh' ? '最常参与活动' : 'SIGNATURE ACTIVITY',
+      value: data.topActivityName ?? (data.lang === 'zh' ? '努力搬砖打拼' : 'Relentless Hustle'),
+      img: activityImg,
+      isCircle: false,
+      fallbackEmoji: '⚡',
     },
     {
-      k: data.lang === 'zh' ? '全服幸存者排名' : 'Leaderboard Standing',
-      v:
-        data.isVictory && data.leaderboardRank
-          ? data.lang === 'zh'
-            ? `第 #${data.leaderboardRank} 名（共 ${data.totalSurvivors} 位通关幸存者）`
-            : `Ranked #${data.leaderboardRank} of ${data.totalSurvivors} Survivors`
-          : data.lang === 'zh'
-          ? '未完待续，下次再战！'
-          : 'Unfinished Run — Round Two Awaits!',
+      label: data.lang === 'zh' ? '最终落脚住所' : 'FINAL HOME',
+      value: data.housingName,
+      img: housingImg,
+      isCircle: false,
+      fallbackEmoji: '🏠',
     },
   ];
 
-  rows.forEach((row, idx) => {
-    const ry = hlY + 110 + idx * 58;
+  const tileGap = 16;
+  const tileW = (hlW - 60 - tileGap) / 2;
+  const tileH = 108;
+  const tileStartX = cardX + 74;
+  const tileStartY = hlY + 68;
+
+  hlCards.forEach((tile, idx) => {
+    const col = idx % 2;
+    const row = Math.floor(idx / 2);
+    const tx = tileStartX + col * (tileW + tileGap);
+    const ty = tileStartY + row * (tileH + tileGap);
+
+    drawRoundedRect(ctx, tx, ty, tileW, tileH, 16);
+    ctx.fillStyle = '#f8f6f1';
+    ctx.fill();
+    ctx.strokeStyle = '#e7e2d9';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    const thumbX = tx + 14;
+    const thumbY = ty + 14;
+    const thumbW = tile.isCircle ? 80 : 124;
+    const thumbH = 80;
+
+    if (tile.img) {
+      ctx.save();
+      if (tile.isCircle) {
+        ctx.beginPath();
+        ctx.arc(thumbX + thumbW / 2, thumbY + thumbH / 2, thumbH / 2, 0, Math.PI * 2);
+        ctx.closePath();
+      } else {
+        drawRoundedRect(ctx, thumbX, thumbY, thumbW, thumbH, 12);
+      }
+      ctx.clip();
+      drawImageCover(ctx, tile.img, thumbX, thumbY, thumbW, thumbH);
+      ctx.restore();
+    } else {
+      drawRoundedRect(ctx, thumbX, thumbY, thumbW, thumbH, tile.isCircle ? 40 : 12);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fill();
+      ctx.textAlign = 'center';
+      ctx.font = `700 32px ${fontSans}`;
+      ctx.fillStyle = '#475569';
+      ctx.fillText(tile.fallbackEmoji, thumbX + thumbW / 2, thumbY + 52);
+      ctx.textAlign = 'left';
+    }
+
+    const txtX = thumbX + thumbW + 16;
+    const txtW = tileW - (thumbW + 44);
     ctx.fillStyle = '#64748b';
-    ctx.font = `600 22px ${fontSans}`;
-    ctx.fillText(row.k, cardX + 76, ry);
+    ctx.font = `700 13px ${fontSans}`;
+    ctx.fillText(tile.label, txtX, ty + 34);
 
     ctx.fillStyle = '#0f172a';
-    ctx.font = `700 23px ${fontSans}`;
-    ctx.textAlign = 'right';
-    ctx.fillText(row.v, cardX + cardW - 76, ry);
-    ctx.textAlign = 'left';
-
-    if (idx < rows.length - 1) {
-      ctx.beginPath();
-      ctx.moveTo(cardX + 76, ry + 18);
-      ctx.lineTo(cardX + cardW - 76, ry + 18);
-      ctx.strokeStyle = '#f1ede6';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-    }
+    ctx.font = `700 20px ${fontSans}`;
+    drawWrappedText(ctx, tile.value, txtX, ty + 62, txtW, 25, 2);
   });
+
+  // 7b. All Unlocked Achievements Pills
+  if (pillRows.length > 0) {
+    const achHeaderY = tileStartY + 2 * tileH + tileGap + 24;
+    ctx.beginPath();
+    ctx.moveTo(tileStartX, achHeaderY - 12);
+    ctx.lineTo(tileStartX + pillAreaW, achHeaderY - 12);
+    ctx.strokeStyle = '#efeae2';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.fillStyle = '#b45309';
+    ctx.font = `800 16px ${fontSans}`;
+    ctx.fillText(
+      data.lang === 'zh'
+        ? `🏆 本局解锁成就 (${achList.length}/${data.totalAchievements})`
+        : `🏆 ACHIEVEMENTS UNLOCKED (${achList.length}/${data.totalAchievements})`,
+      tileStartX,
+      achHeaderY + 14
+    );
+
+    let py = achHeaderY + 32;
+    for (const row of pillRows) {
+      let px = tileStartX;
+      for (const a of row) {
+        const bg =
+          a.tier === 'legendary'
+            ? '#fef3c7'
+            : a.tier === 'epic'
+            ? '#ffe4e6'
+            : a.tier === 'rare'
+            ? '#e0f2fe'
+            : '#f1f5f9';
+        const border =
+          a.tier === 'legendary'
+            ? '#f59e0b'
+            : a.tier === 'epic'
+            ? '#fb7185'
+            : a.tier === 'rare'
+            ? '#38bdf8'
+            : '#cbd5e1';
+        const fg =
+          a.tier === 'legendary'
+            ? '#92400e'
+            : a.tier === 'epic'
+            ? '#9f1239'
+            : a.tier === 'rare'
+            ? '#075985'
+            : '#334155';
+
+        drawRoundedRect(ctx, px, py, a.w, pillH, 21);
+        ctx.fillStyle = bg;
+        ctx.fill();
+        ctx.strokeStyle = border;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = fg;
+        ctx.font = `700 17px ${fontSans}`;
+        ctx.fillText(`${a.icon} ${a.title}`, px + 16, py + 27, a.w - 32);
+        px += a.w + pillGapX;
+      }
+      py += pillH + pillGapY;
+    }
+  }
 
   // 8. Footer Callout + Game URL
   const footerY = cardY + cardH - 58;
@@ -388,8 +602,8 @@ export async function generateSummaryCardBlob(data: ShareCardData): Promise<Blob
   ctx.textAlign = 'center';
   ctx.fillText(
     data.lang === 'zh'
-      ? '《新加坡浮生记》— 你能在狮城撑过 40 天吗？'
-      : 'Singapore Survival Diaries — Can you survive 40 days in the Lion City?',
+      ? '《新加坡浮生记》— 你也会在里面看到一点自己的影子'
+      : 'You will see a little piece of your own story in it.',
     W / 2,
     footerY
   );

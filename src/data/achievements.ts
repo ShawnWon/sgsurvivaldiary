@@ -1,3 +1,4 @@
+import { ROOM_GEAR } from './items';
 import type { AchievementDef, GameState } from '../types/game';
 
 function isTopActivityOnVictory(state: GameState, targetIds: string[]): boolean {
@@ -6,19 +7,33 @@ function isTopActivityOnVictory(state: GameState, targetIds: string[]): boolean 
   const entries = Object.entries(counts).filter(([, count]) => count > 0);
   if (entries.length === 0) return false;
   const topEntry = entries.sort((a, b) => b[1] - a[1])[0];
-  return targetIds.includes(topEntry[0]);
+  return topEntry[1] >= 3 && targetIds.includes(topEntry[0]);
 }
 
 export const ACHIEVEMENTS: AchievementDef[] = [
   {
-    id: 'first_1500_deposit',
-    tier: 'rare',
-    icon: '🏠',
-    title: 'First Time Paying $1,500 Deposit',
+    id: 'capital_30k_tycoon',
+    tier: 'epic',
+    icon: '💰',
+    title: '$30K Lion City Nest Egg',
     description:
-      'Welcome to Singapore renting: your wallet just felt the weight of $1,500+ in rent and housing deposits.',
+      'Completed your 40-day Singapore journey with final net worth exceeding $30,000.',
+    check: (state) => {
+      const nw = state.ending?.finalNetWorth ?? 0;
+      return state.phase === 'ended' && Boolean(state.ending?.isVictory) && nw >= 30000 && nw < 100000;
+    },
+  },
+  {
+    id: 'capital_100k_towkay',
+    tier: 'legendary',
+    icon: '💎',
+    title: '$100K Crazy Rich Survivor',
+    description:
+      'Completed your 40-day Singapore journey with final net worth exceeding $100,000—true Lion City towkay status.',
     check: (state) =>
-      state.lifetimeStats.totalRentPaid >= 1500 || state.housingId === 'private_studio',
+      state.phase === 'ended' &&
+      Boolean(state.ending?.isVictory) &&
+      (state.ending?.finalNetWorth ?? 0) >= 100000,
   },
   {
     id: 'kopi_language_certified',
@@ -58,8 +73,11 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     icon: '👑',
     title: 'Singapore Permanent Resident of Your Favourite Hawker Stall',
     description:
-      'After 25+ hawker meals, the auntie already scoops extra chili before you sit down.',
-    check: (state) => state.lifetimeStats.hawkerMealsCount >= 25,
+      'Ate hawker meals on all 40 days of your Singapore run—the auntie already scoops extra chili before you sit down.',
+    check: (state) =>
+      state.phase === 'ended' &&
+      Boolean(state.ending?.isVictory) &&
+      state.lifetimeStats.hawkerMealsCount >= 40,
   },
   {
     id: 'cai_fan_economist',
@@ -68,7 +86,9 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     title: 'Cai Fan Economist',
     description:
       'Mastered 12+ economy rice meals without triggering "fish price".',
-    check: (state) => state.lifetimeStats.hawkerMealsCount >= 12,
+    check: (state) =>
+      state.lifetimeStats.hawkerMealsCount >= 12 &&
+      !state.seenEventIds.includes('ev_caifan_fish_price'),
   },
   {
     id: 'mrt_circle_tourist',
@@ -78,15 +98,6 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     description:
       'Visited at least 10 different Singapore districts without getting hopelessly lost at Dhoby Ghaut.',
     check: (state) => (state.lifetimeStats.visitedLocations?.length ?? 0) >= 10,
-  },
-  {
-    id: 'chope_specialist',
-    tier: 'common',
-    icon: '🧻',
-    title: 'Tissue Packet Chope Specialist',
-    description:
-      'Built 85+ local Reputation across Singapore food courts, offices, and neighborhood corridors.',
-    check: (state) => state.stats.reputation >= 85,
   },
   {
     id: 'carousell_flip_king',
@@ -131,13 +142,15 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     icon: '🏊',
     title: 'Condo Pool & BBQ Club',
     description:
-      'Upgraded out of shared bunks into a condominium suite or private studio apartment.',
+      'Completed your 40-day journey after spending more than half the run (21+ days) living in a Private Studio Apartment.',
     check: (state) =>
-      state.housingId === 'shared_condo' || state.housingId === 'private_studio',
+      state.phase === 'ended' &&
+      Boolean(state.ending?.isVictory) &&
+      (state.lifetimeStats.privateStudioDays ?? 0) > state.maxDays / 2,
   },
   {
     id: 'lion_city_survivor',
-    tier: 'legendary',
+    tier: 'rare',
     icon: '🏆',
     title: 'Lion City 40-Day Survivor',
     description:
@@ -162,6 +175,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
       'Clocked a full work shift on all 40 days of your Singapore run without missing a single day.',
     check: (state) =>
       state.phase === 'ended' &&
+      Boolean(state.ending?.isVictory) &&
       state.day >= state.maxDays &&
       state.lifetimeStats.shiftsWorked >= 40,
   },
@@ -186,6 +200,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
       'Checked in to class on all 40 days on a Student Pass—the undisputed Dean’s List Legend.',
     check: (state) =>
       state.phase === 'ended' &&
+      Boolean(state.ending?.isVictory) &&
       state.characterId === 'intl_student' &&
       (state.studentClassesAttended ?? 0) >= 40,
   },
@@ -220,10 +235,12 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     icon: '⚡',
     title: 'Beyond the Ceiling',
     description:
-      'Broke past the 100-point human limit in Skills or Reputation by the end of your 40-day run.',
+      'Broke past the 100-point human limit in both Skills and Reputation by the end of your 40-day run.',
     check: (state) =>
       state.phase === 'ended' &&
-      (state.stats.skills > 100 || state.stats.reputation > 100),
+      Boolean(state.ending?.isVictory) &&
+      state.stats.skills > 100 &&
+      state.stats.reputation > 100,
   },
   {
     id: 'dr_wei_endorsed',
@@ -316,6 +333,155 @@ export const ACHIEVEMENTS: AchievementDef[] = [
       'Completed your 40-day journey with People’s Park Foot Massage as your #1 most participated activity. The Chinatown auntie just points to your usual chair.',
     check: (state) => isTopActivityOnVictory(state, ['ev_chinatown_peoples_park_massage']),
   },
+  {
+    id: 'homebody_survivor',
+    tier: 'epic',
+    icon: '🛋️',
+    title: 'Heartland Homebody',
+    description:
+      'Won your 40-day run having visited 5 or fewer Singapore districts. Why leave your estate when downstairs already has cai png and kopi?',
+    check: (state) =>
+      state.phase === 'ended' &&
+      Boolean(state.ending?.isVictory) &&
+      (state.lifetimeStats.visitedLocations?.length ?? 1) <= 5,
+  },
+  {
+    id: 'broke_but_alive',
+    tier: 'epic',
+    icon: '💸',
+    title: 'Skin-of-Your-Teeth Survivor',
+    description:
+      'Won Day 40 with under $100 combined cash and bank savings. Made it to the finish line on loose change and pure vibes.',
+    check: (state) =>
+      state.phase === 'ended' &&
+      Boolean(state.ending?.isVictory) &&
+      state.cash + state.bankSavings < 100,
+  },
+  {
+    id: 'no_market_purist',
+    tier: 'rare',
+    icon: '🚫',
+    title: 'No-Flipping Purist',
+    description:
+      'Won Day 40 with zero market trades. Carousell flipping? Never touched it—honest hustle only.',
+    check: (state) =>
+      state.phase === 'ended' &&
+      Boolean(state.ending?.isVictory) &&
+      state.lifetimeStats.totalEarnedTrading === 0 &&
+      (state.lifetimeStats.totalTradingSpent ?? 0) === 0,
+  },
+  {
+    id: 'causeway_ironman',
+    tier: 'epic',
+    icon: '🚌',
+    title: 'Causeway Ironman',
+    description:
+      'Won Day 40 after spending more than half the run (21+ days) commuting from the JB Commute Flat. 5 AM Woodlands Checkpoint queues built character.',
+    check: (state) =>
+      state.phase === 'ended' &&
+      Boolean(state.ending?.isVictory) &&
+      (state.lifetimeStats.jbCommuteDays ?? 0) > state.maxDays / 2,
+  },
+  {
+    id: 'unbothered_legend',
+    tier: 'legendary',
+    icon: '🧊',
+    title: 'Unbothered in the Lion City',
+    description:
+      'Won Day 40 with Stress ≤ 10 and Happiness ≥ 90. Singapore is stressful? Couldn’t be you.',
+    check: (state) =>
+      state.phase === 'ended' &&
+      Boolean(state.ending?.isVictory) &&
+      state.stats.stress <= 10 &&
+      state.stats.happiness >= 90,
+  },
+  {
+    id: 'burnout_finisher',
+    tier: 'epic',
+    icon: '🔥',
+    title: 'Running on Kopi-O Gao',
+    description:
+      'Crossed the Day 40 victory line with Stress ≥ 85. Barely hanging on by caffeine and sheer stubbornness.',
+    check: (state) =>
+      state.phase === 'ended' &&
+      Boolean(state.ending?.isVictory) &&
+      state.stats.stress >= 85,
+  },
+  {
+    id: 'room_gear_hoarder',
+    tier: 'rare',
+    icon: '🛒',
+    title: 'Courts Megastore in 8m²',
+    description:
+      'Bought every single room gear item. Your tiny HDB room now has more appliances than an IKEA showroom.',
+    check: (state) => state.ownedGearIds.length >= ROOM_GEAR.length,
+  },
+  {
+    id: 'filial_remitter',
+    tier: 'epic',
+    icon: '💌',
+    title: 'Filial Piety Champion',
+    description:
+      'Won Day 40 after remitting $1,500+ home. Mum already bragged about you in the entire family WhatsApp group.',
+    check: (state) =>
+      state.phase === 'ended' &&
+      Boolean(state.ending?.isVictory) &&
+      state.lifetimeStats.totalRemitted >= 1500,
+  },
+  {
+    id: 'orchard_window_shopper',
+    tier: 'rare',
+    icon: '🛍️',
+    title: 'Orchard Road Window Shopper',
+    description:
+      'Won Day 40 with Orchard Road window-shopping or matcha breaks as your #1 activity. Walked past ION ten times, bought zero luxury bags.',
+    check: (state) =>
+      isTopActivityOnVictory(state, ['or_brand_showcase', 'or_cafe', 'ev_orchard_skincare_ambush']),
+  },
+  {
+    id: 'little_india_tekka_regular',
+    tier: 'rare',
+    icon: '🍛',
+    title: 'Little India & Tekka Regular',
+    description:
+      'Won Day 40 with Tekka Teh Tarik & Prata or Mustafa midnight runs as your #1 activity. You can navigate Mustafa at 2 AM blindfolded.',
+    check: (state) => isTopActivityOnVictory(state, ['li_teh_tarik', 'ev_loc_mustafa']),
+  },
+  {
+    id: 'bugis_bargain_hunter',
+    tier: 'rare',
+    icon: '🎧',
+    title: 'Bugis Street Bargain Hunter',
+    description:
+      'Won Day 40 with Haji Lane strolls or Bugis Street haggling as your #1 activity. Every stall uncle knows your opening counter-offer.',
+    check: (state) =>
+      isTopActivityOnVictory(state, ['bg_street_stroll', 'ev_bugis_street_earbuds_haggle']),
+  },
+  {
+    id: 'west_side_best_side',
+    tier: 'rare',
+    icon: '🌲',
+    title: 'West Side Best Side',
+    description:
+      'Won Day 40 with Jurong East or Clementi supper & heartland runs as your #1 activity. Proud defender of the Green Line West.',
+    check: (state) =>
+      isTopActivityOnVictory(state, [
+        'je_hawker',
+        'je_warehouse_temp',
+        'cl_supper',
+        'ev_jurong_east_imm_outlet_trap',
+      ]),
+  },
+  {
+    id: 'woodlands_causeway_gatekeeper',
+    tier: 'rare',
+    icon: '🌉',
+    title: 'Causeway Gatekeeper',
+    description:
+      'Won Day 40 with JB Causeway runs or Causeway Point kopi as your #1 activity. You check Checkpoint.sg before checking the weather.',
+    check: (state) =>
+      isTopActivityOnVictory(state, ['wd_causeway_trip', 'wd_kopitiam', 'ev_loc_woodlands_jam']),
+  },
 ];
 
 export const ACHIEVEMENTS_BY_ID: Record<string, AchievementDef> = Object.fromEntries(
@@ -324,6 +490,10 @@ export const ACHIEVEMENTS_BY_ID: Record<string, AchievementDef> = Object.fromEnt
 
 export const FINAL_ACHIEVEMENT_IDS = new Set<string>([
   'lion_city_survivor',
+  'capital_30k_tycoon',
+  'capital_100k_towkay',
+  'hawker_stall_pr',
+  'condo_pool_club',
   'full_duty_hero',
   'zero_duty_hero',
   'best_student_ever',
@@ -338,4 +508,16 @@ export const FINAL_ACHIEVEMENT_IDS = new Set<string>([
   'marina_bay_high_roller',
   'geylang_night_owl',
   'peoples_park_reflexology_vip',
+  'homebody_survivor',
+  'broke_but_alive',
+  'no_market_purist',
+  'causeway_ironman',
+  'unbothered_legend',
+  'burnout_finisher',
+  'filial_remitter',
+  'orchard_window_shopper',
+  'little_india_tekka_regular',
+  'bugis_bargain_hunter',
+  'west_side_best_side',
+  'woodlands_causeway_gatekeeper',
 ]);

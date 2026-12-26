@@ -118,6 +118,21 @@ export const EndingScreen: React.FC<EndingScreenProps> = ({
     : null;
   const totalSurvivors = Math.max(sortedLeaderboard.length, leaderboardRank ?? 0);
 
+  // All unlocked achievements sorted rarest-first for Share Card
+  const tierPriority: Record<string, number> = { legendary: 0, epic: 1, rare: 2, common: 3 };
+  const sortedUnlockedAchievements = (state.unlockedAchievements ?? [])
+    .map((id) => ACHIEVEMENTS.find((a) => a.id === id))
+    .filter((a): a is (typeof ACHIEVEMENTS)[number] => Boolean(a))
+    .map((a) => getAchievementLocalized(a, lang))
+    .sort((a, b) => (tierPriority[a.tier] ?? 9) - (tierPriority[b.tier] ?? 9));
+
+  const topActId = topActEntry?.[0] ?? null;
+  const topActivityImgSrc = topActId
+    ? topActId.startsWith('ev_')
+      ? `/events/${topActId}.jpg`
+      : `/activities/${topActId}.jpg`
+    : null;
+
   const handleShareSummary = async () => {
     if (sharing) return;
     setSharing(true);
@@ -143,11 +158,20 @@ export const EndingScreen: React.FC<EndingScreenProps> = ({
         skills: state.stats.skills,
         social,
         housingName: housing.name,
+        housingImgSrc: `/housing/${state.housingId}.jpg`,
         leaderboardRank,
         totalSurvivors,
         bestFriendName: bestFriendDef?.name ?? null,
+        bestFriendAvatarSrc: bestFriendEntry ? `/npcs/${bestFriendEntry[0]}.jpg` : null,
         topDistrictName: topLocName,
+        topDistrictImgSrc: `/locations/${topLocId}.jpg`,
         topActivityName: topActLabel,
+        topActivityImgSrc,
+        unlockedAchievements: sortedUnlockedAchievements.map((a) => ({
+          icon: a.icon,
+          title: a.title,
+          tier: a.tier,
+        })),
         achievementsCount: (state.unlockedAchievements ?? []).length,
         totalAchievements: ACHIEVEMENTS.length,
         gameUrl,
@@ -251,15 +275,15 @@ export const EndingScreen: React.FC<EndingScreenProps> = ({
                       : `Top #1 out of ${totalSurvivors} survivors with ${ending.score.toLocaleString()} pts — a true Lion City Legend!`
                     : leaderboardRank <= 3
                     ? lang === 'zh'
-                      ? `在 ${totalSurvivors} 位幸存者中跻身前三甲（${ending.score.toLocaleString()} 分），实力非凡！`
-                      : `Podium finish (#${leaderboardRank} of ${totalSurvivors}) with ${ending.score.toLocaleString()} pts!`
+                      ? `跻身全服风云榜前三甲（第 #${leaderboardRank} 名 · ${ending.score.toLocaleString()} 分），实力非凡！`
+                      : `Podium finish (#${leaderboardRank} on the Global Leaderboard) with ${ending.score.toLocaleString()} pts!`
                     : leaderboardRank <= 10
                     ? lang === 'zh'
-                      ? `在 ${totalSurvivors} 位幸存者中强势杀入前十（${ending.score.toLocaleString()} 分）！`
-                      : `Top 10 finish (#${leaderboardRank} of ${totalSurvivors}) with ${ending.score.toLocaleString()} pts!`
+                      ? `强势杀入全服风云榜前十（第 #${leaderboardRank} 名 · ${ending.score.toLocaleString()} 分）！`
+                      : `Top 10 finish (#${leaderboardRank} on the Global Leaderboard) with ${ending.score.toLocaleString()} pts!`
                     : lang === 'zh'
-                    ? `全服共 ${totalSurvivors} 位幸存者，你的狮城故事已被永久载入风云榜。`
-                    : `Recorded among ${totalSurvivors} survivors with ${ending.score.toLocaleString()} pts.`}
+                    ? `你的狮城故事已被永久载入风云榜（${ending.score.toLocaleString()} 分）。`
+                    : `Recorded on the Global Leaderboard with ${ending.score.toLocaleString()} pts.`}
                 </p>
               </div>
 

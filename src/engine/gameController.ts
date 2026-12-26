@@ -174,6 +174,8 @@ export function createNewGame(
       shiftsWorked: 0,
       gigsCompleted: 0,
       hawkerMealsCount: 0,
+      privateStudioDays: 0,
+      jbCommuteDays: 0,
       rentHikesSurvived: 0,
       visitedLocations: [char.startingLocation],
       locationVisitCounts: {},
@@ -550,7 +552,8 @@ export function advanceToNextDay(
 
   const nextTempDays = Math.max(0, state.tempRentSurchargeDays - 1);
   const nextTempAmount = nextTempDays === 0 ? 0 : state.tempRentSurcharge;
-  const survivedSurcharge = state.tempRentSurcharge > 0 && arrears === 0 ? 1 : 0;
+  const survivedSurcharge =
+    state.tempRentSurchargeDays === 1 && state.tempRentSurcharge > 0 && arrears === 0 ? 1 : 0;
   const hawkerMealToday = state.lifestyle.meal === 'hawker' ? 1 : 0;
 
   const provisionalState: GameState = {
@@ -573,6 +576,12 @@ export function advanceToNextDay(
       totalRentPaid: state.lifetimeStats.totalRentPaid + expenses.rent,
       totalRemitted: state.lifetimeStats.totalRemitted + paidRemittance,
       hawkerMealsCount: (state.lifetimeStats.hawkerMealsCount ?? 0) + hawkerMealToday,
+      privateStudioDays:
+        (state.lifetimeStats.privateStudioDays ?? 0) +
+        (state.housingId === 'private_studio' ? 1 : 0),
+      jbCommuteDays:
+        (state.lifetimeStats.jbCommuteDays ?? 0) +
+        (state.housingId === 'jb_commute_flat' ? 1 : 0),
       rentHikesSurvived: (state.lifetimeStats.rentHikesSurvived ?? 0) + survivedSurcharge,
       locationStayDays: {
         ...(state.lifetimeStats.locationStayDays ?? {}),

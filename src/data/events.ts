@@ -300,6 +300,7 @@ export const GAME_EVENTS: GameEventDef[] = [
     title: 'Landlord Mentions "Market Rates"',
     category: 'Financial',
     isNegative: true,
+    repeatable: true,
     description:
       'Your landlord casually sends a screenshot of property listings nearby. "Everything going up lah, next 5 days utility surcharge +$12/day unless we adjust."',
     weight: 7,
@@ -2225,6 +2226,7 @@ export const GAME_EVENTS: GameEventDef[] = [
     title: 'Mid-Lease Utility & Rent Adjustment',
     category: 'Housing',
     isNegative: true,
+    repeatable: true,
     minDay: 18,
     description:
       'Your landlord texts a utility tariff notice: electricity and air-con servicing jumped, and they want tenants to cover the difference.',

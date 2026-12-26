@@ -4304,9 +4304,13 @@ export const ENDINGS_ZH: Record<
 };
 
 export const ACHIEVEMENTS_ZH: Record<string, { title: string; description: string }> = {
-  first_1500_deposit: {
-    title: '首次缴交 1,500 新元押金',
-    description: '欢迎体验新加坡租房仪式：钱包刚刚领教了累计 1,500 新元房租与押金的威力。',
+  capital_30k_tycoon: {
+    title: '狮城三万小金库',
+    description: '完成四十天新加坡旅程，且最终净资产突破三万新元。',
+  },
+  capital_100k_towkay: {
+    title: '十万新元狮城大头家',
+    description: '完成四十天新加坡旅程，且最终净资产突破十万新元，堪称狮城传奇大头家。',
   },
   kopi_language_certified: {
     title: '咖啡店点单十级证书',
@@ -4322,7 +4326,7 @@ export const ACHIEVEMENTS_ZH: Record<string, { title: string; description: strin
   },
   hawker_stall_pr: {
     title: '最爱熟食摊的永久居民',
-    description: '吃了二十五顿以上熟食小贩餐，不用开口点单阿姨已经往你盘里多加招牌辣椒。',
+    description: '四十天全程顿顿吃熟食小贩餐，不用开口点单阿姨已经往你盘里多加招牌辣椒。',
   },
   cai_fan_economist: {
     title: '杂菜饭精算大师',
@@ -4331,10 +4335,6 @@ export const ACHIEVEMENTS_ZH: Record<string, { title: string; description: strin
   mrt_circle_tourist: {
     title: '全岛地铁换乘达人',
     description: '踏足至少十个新加坡街区，在多美歌换乘也没迷路。',
-  },
-  chope_specialist: {
-    title: '纸巾占座认证专员',
-    description: '深谙本地食阁规矩，在全岛街坊与职场圈攒出 85 点以上声望。',
   },
   carousell_flip_king: {
     title: '全岛倒卖小能手',
@@ -4354,7 +4354,7 @@ export const ACHIEVEMENTS_ZH: Record<string, { title: string; description: strin
   },
   condo_pool_club: {
     title: '公寓泳池自由',
-    description: '告别上下铺，住进带泳池安保的公寓套房或独立单间。',
+    description: '完成四十天旅程，且超过一半天数（21 天以上）住在独立精装公寓。',
   },
   lion_city_survivor: {
     title: '狮城四十天幸存者',
@@ -4386,7 +4386,7 @@ export const ACHIEVEMENTS_ZH: Record<string, { title: string; description: strin
   },
   beyond_the_ceiling: {
     title: '突破极限传奇',
-    description: '在四十天结束时，技能或声望成功突破 100 分人类天花板！',
+    description: '在四十天结束时，技能与声望双双突破 100 分人类天花板！',
   },
   dr_wei_endorsed: {
     title: '韦博士钦点技术传奇',
@@ -4427,5 +4427,57 @@ export const ACHIEVEMENTS_ZH: Record<string, { title: string; description: strin
   peoples_park_reflexology_vip: {
     title: '珍珠坊足疗至尊卡',
     description: '完成四十天新加坡旅程，且参与次数最多的活动是牛车水珍珠坊足底按摩。安娣看你进门直接指着老位子。',
+  },
+  homebody_survivor: {
+    title: '邻里宅神',
+    description: '四十天通关仅造访不超过五个街区。楼下既有杂菜饭又有咖啡店，何必出远门？',
+  },
+  broke_but_alive: {
+    title: '压线过关极限幸存者',
+    description: '四十天通关时现金加银行存款不足一百新元，全靠兜里零钱和一口仙气撑到终点。',
+  },
+  no_market_purist: {
+    title: '零倒卖纯打工派',
+    description: '四十天通关全程零集市交易，二手倒卖是什么？老老实实打工才是正道。',
+  },
+  causeway_ironman: {
+    title: '新柔长堤铁人',
+    description: '完成四十天旅程，且超过一半天数（21 天以上）住在跨境通勤公寓，硬生生扛过凌晨五点的兀兰关卡长龙。',
+  },
+  unbothered_legend: {
+    title: '狮城松弛感天花板',
+    description: '四十天通关时压力不超过十点且心情不低于九十点。新加坡压力大？与我无关。',
+  },
+  burnout_finisher: {
+    title: '全靠浓黑咖啡续命',
+    description: '顶着八十五点以上高压冲过第四十天终点线，全靠咖啡因和一股倔劲撑下来。',
+  },
+  room_gear_hoarder: {
+    title: '八平米家电样板间',
+    description: '买齐全部房间装备，你的小小租屋如今比家电卖场还齐全。',
+  },
+  filial_remitter: {
+    title: '狮城孝心榜样',
+    description: '四十天通关累计汇款回家超过一千五百新元，妈妈早已在家族群里把你夸上天。',
+  },
+  orchard_window_shopper: {
+    title: '乌节路橱窗常客',
+    description: '四十天通关且参与最多的活动是乌节路逛橱窗或抹茶小憩。路过奢侈品橱窗十回，钱包依旧稳如泰山。',
+  },
+  little_india_tekka_regular: {
+    title: '小印度竹脚熟客',
+    description: '四十天通关且参与最多的活动是竹脚拉茶煎饼或慕斯达法夜淘，凌晨两点闭着眼都能逛通。',
+  },
+  bugis_bargain_hunter: {
+    title: '武吉士砍价达人',
+    description: '四十天通关且参与最多的活动是哈芝巷漫步或武吉士砍价，整条街的摊主都摸清了你的起手式。',
+  },
+  west_side_best_side: {
+    title: '西部永远的神',
+    description: '四十天通关且参与最多的活动是裕廊东或金文泰宵夜与邻里打卡，东西线西段最忠实的守护者。',
+  },
+  woodlands_causeway_gatekeeper: {
+    title: '新柔长堤守门人',
+    description: '四十天通关且参与最多的活动是新山快闪或长堤坊喝咖啡，每天睁眼先看关卡路况再看天气预报。',
   },
 };

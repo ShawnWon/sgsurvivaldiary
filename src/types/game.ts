@@ -402,6 +402,7 @@ export interface GameEventDef {
   minSkills?: number;
   minReputation?: number;
   triggerOnce?: boolean;
+  repeatable?: boolean;
   isNegative?: boolean;
   weight: number;
   choices: EventChoice[];
@@ -594,6 +595,8 @@ export interface GameState {
     shiftsWorked: number;
     gigsCompleted: number;
     hawkerMealsCount: number;
+    privateStudioDays?: number;
+    jbCommuteDays?: number;
     rentHikesSurvived: number;
     visitedLocations: LocationId[];
     locationVisitCounts?: Partial<Record<LocationId, number>>;

@@ -96,8 +96,14 @@ export function pickRandomEvent(
     if (ev.minStress && state.stats.stress < ev.minStress) return false;
     if (ev.minSkills && state.stats.skills < ev.minSkills) return false;
     if (ev.minReputation && getEffectiveReputation(state) < ev.minReputation) return false;
-    // All non-location events are once-per-run; only location-specific events may repeat (unless triggerOnce is set)
-    if ((ev.triggerOnce || !isLocationEvent) && state.seenEventIds.includes(ev.id)) return false;
+    // Don't stack another repeatable rent-hike notice while a surcharge is already active
+    if (ev.repeatable && (ev.id === 'ev_rent_hike_notice' || ev.id === 'ev_lease_renewal_shock') && state.tempRentSurchargeDays > 0) {
+      return false;
+    }
+    // Non-location events are once-per-run unless marked repeatable; location events may repeat unless triggerOnce is set
+    if ((ev.triggerOnce || (!isLocationEvent && !ev.repeatable)) && state.seenEventIds.includes(ev.id)) {
+      return false;
+    }
     return true;
   });
 

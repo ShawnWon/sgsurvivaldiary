@@ -442,12 +442,24 @@ describe('Singapore Survival Diaries Engines', () => {
 
     const resEn = evaluateAchievements(state, 'en');
     const unlockedIds = resEn.newlyUnlocked.map((a) => a.id);
-    expect(unlockedIds).toContain('first_1500_deposit');
     expect(unlockedIds).toContain('kopi_language_certified');
     expect(unlockedIds).toContain('survived_rental_increase');
     expect(unlockedIds).toContain('salary_in_salary_gone');
-    expect(unlockedIds).toContain('hawker_stall_pr');
+    expect(unlockedIds).not.toContain('hawker_stall_pr');
     expect(resEn.state.unlockedAchievements.length).toBe(resEn.newlyUnlocked.length);
+
+    // hawker_stall_pr is a final achievement requiring all 40 days on hawker meals
+    const hawker40Res = evaluateAchievements(
+      {
+        ...resEn.state,
+        phase: 'ended',
+        day: 40,
+        ending: evaluateDay40Ending({ ...resEn.state, cash: 5000, debt: 0 }, 'en'),
+        lifetimeStats: { ...resEn.state.lifetimeStats, hawkerMealsCount: 40 },
+      },
+      'en'
+    );
+    expect(hawker40Res.newlyUnlocked.map((a) => a.id)).toContain('hawker_stall_pr');
 
     // Calling again should not duplicate already-unlocked achievements
     const secondPass = evaluateAchievements(resEn.state, 'en');
@@ -472,7 +484,7 @@ describe('Singapore Survival Diaries Engines', () => {
             isEarlyGameOver: false,
             summary: 'Home',
             epilogue: 'Home',
-            finalNetWorth: 8000,
+            finalNetWorth: ach.id === 'capital_30k_tycoon' ? 45000 : 120000,
             score: 10000,
           },
           day: 15,
@@ -488,7 +500,8 @@ describe('Singapore Survival Diaries Engines', () => {
             totalEarnedTrading: 4800,
             totalDebtPaid: 1000,
             shiftsWorked: 26,
-            hawkerMealsCount: 26,
+            hawkerMealsCount: 40,
+            privateStudioDays: 21,
             rentHikesSurvived: 2,
             visitedLocations: [
               'woodlands',
@@ -522,7 +535,20 @@ describe('Singapore Survival Diaries Engines', () => {
         ach.id === 'mom_favourite_visitor' ||
         ach.id === 'marina_bay_high_roller' ||
         ach.id === 'geylang_night_owl' ||
-        ach.id === 'peoples_park_reflexology_vip'
+        ach.id === 'peoples_park_reflexology_vip' ||
+        ach.id === 'homebody_survivor' ||
+        ach.id === 'broke_but_alive' ||
+        ach.id === 'no_market_purist' ||
+        ach.id === 'causeway_ironman' ||
+        ach.id === 'unbothered_legend' ||
+        ach.id === 'burnout_finisher' ||
+        ach.id === 'room_gear_hoarder' ||
+        ach.id === 'filial_remitter' ||
+        ach.id === 'orchard_window_shopper' ||
+        ach.id === 'little_india_tekka_regular' ||
+        ach.id === 'bugis_bargain_hunter' ||
+        ach.id === 'west_side_best_side' ||
+        ach.id === 'woodlands_causeway_gatekeeper'
       ) {
         continue;
       }
@@ -1912,7 +1938,7 @@ describe('Singapore Survival Diaries Engines', () => {
 
     // Even when all positive-weight general events have been seen, zero-weight events never fire
     const allPositiveSeen = GAME_EVENTS.filter((e) => e.weight > 0).map((e) => e.id);
-    const exhaustedState = { ...euState, seenEventIds: allPositiveSeen };
+    const exhaustedState = { ...euState, seenEventIds: allPositiveSeen, tempRentSurchargeDays: 5 };
     expect(pickRandomEvent(exhaustedState, () => 0, { excludeLocationEvents: true })).toBeNull();
 
     // Illegal work endings re-localize cleanly between English and Chinese
