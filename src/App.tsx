@@ -1022,6 +1022,10 @@ export default function App() {
             playSfx('click');
             setActiveTab('employment');
           }}
+          onOpenDiary={() => {
+            playSfx('click');
+            setActiveTab('diary');
+          }}
           onWorkShift={handleWorkShift}
           onAttendClass={handleAttendClass}
           guideStep={mainGuideStep}

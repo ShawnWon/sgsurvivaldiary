@@ -45,6 +45,7 @@ interface TopDashboardProps {
   onOpenSocial: () => void;
   onOpenMarket: () => void;
   onOpenEmployment: () => void;
+  onOpenDiary?: () => void;
   onWorkShift: () => void;
   onAttendClass?: () => void;
   actionBar?: React.ReactNode;
@@ -68,6 +69,7 @@ export const TopDashboard: React.FC<TopDashboardProps> = ({
   onOpenSocial,
   onOpenMarket,
   onOpenEmployment,
+  onOpenDiary,
   onWorkShift,
   onAttendClass,
   actionBar,
@@ -137,12 +139,19 @@ export const TopDashboard: React.FC<TopDashboardProps> = ({
       >
         <div className="win-titlebar px-4 py-2.5 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <PersonaAvatar
-              characterId={state.characterId}
-              alt={char.title}
-              size="sm"
-              className="w-8 h-8 sm:w-9 sm:h-9 shrink-0"
-            />
+            <button
+              type="button"
+              onClick={onOpenDiary}
+              title={lang === 'zh' ? '查看个人档案与浮生日记' : 'View Survivor Profile & Diary'}
+              className="rounded-full shrink-0 cursor-pointer hover:ring-2 hover:ring-amber-300/90 transition focus:outline-none focus:ring-2 focus:ring-amber-300"
+            >
+              <PersonaAvatar
+                characterId={state.characterId}
+                alt={char.title}
+                size="sm"
+                className="w-8 h-8 sm:w-9 sm:h-9 shrink-0"
+              />
+            </button>
             <span className="font-bold text-sm sm:text-base tracking-tight truncate">{t.appTitle}</span>
             <span
               className="hidden sm:inline-flex items-center gap-1.5 text-xs bg-white/15 backdrop-blur-sm px-2.5 py-0.5 rounded-full text-slate-100 shrink-0"

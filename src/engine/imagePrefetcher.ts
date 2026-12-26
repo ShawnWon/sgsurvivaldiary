@@ -3,7 +3,7 @@ import { HOUSING_ORDER } from '../data/items';
 import { LOCATION_LIST } from '../data/locations';
 import { NPCS } from '../data/npcs';
 
-const IMAGE_CACHE = 'sg-survival-images-v51';
+const IMAGE_CACHE = 'sg-survival-images-v52';
 
 const EVENT_IMAGE_IDS = [
   'eu_first_durian_dare',
@@ -11,6 +11,7 @@ const EVENT_IMAGE_IDS = [
   'eu_visiting_friends_chope',
   'ev_bugis_street_earbuds_haggle',
   'ev_bunk_toilet_siege',
+  'ev_caifan_fish_price',
   'ev_chinatown_peoples_park_massage',
   'ev_christmas_colleague_invite',
   'ev_cny_colleague_invite',
