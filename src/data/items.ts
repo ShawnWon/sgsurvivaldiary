@@ -314,15 +314,15 @@ export const MEAL_OPTIONS: Record<
   food_court: {
     label: 'Air-Con Food Court',
     dailyCost: 22,
-    healthDelta: 2,
-    happinessDelta: 3,
+    healthDelta: 1,
+    happinessDelta: 1,
     description: 'Air-conditioned comfort, bubble tea, and reliable nutrition.',
   },
   restaurant: {
     label: 'Cafes & Restaurants',
     dailyCost: 42,
-    healthDelta: 4,
-    happinessDelta: 7,
+    healthDelta: 2,
+    happinessDelta: 3,
     description: 'Artisanal brunch, craft coffee, and zero washing up — expensive!',
   },
 };

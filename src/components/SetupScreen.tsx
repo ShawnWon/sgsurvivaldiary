@@ -269,15 +269,14 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
               onSwiper={(swiper) => {
                 swiperRef.current = swiper;
               }}
-              centeredSlides
               grabCursor
               keyboard={{ enabled: true }}
               pagination={{ clickable: true }}
-              spaceBetween={16}
-              slidesPerView={1.5}
+              spaceBetween={14}
+              slidesPerView={1.15}
               breakpoints={{
-                640: { slidesPerView: 2.1 },
-                1024: { slidesPerView: 3 },
+                640: { slidesPerView: 1.75, spaceBetween: 16 },
+                1024: { slidesPerView: 2.35, spaceBetween: 18 },
               }}
               onSlideChange={(swiper) => {
                 const next = CHARACTER_LIST[swiper.activeIndex];
@@ -302,10 +301,10 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
                           handleOpenDetail(char.id, idx);
                         }
                       }}
-                      className={`w-full h-full min-h-[220px] text-left p-4 rounded-2xl cursor-pointer transition-all duration-200 border flex flex-col justify-between ${
+                      className={`w-full h-full min-h-[240px] text-left p-5 rounded-2xl cursor-pointer transition-all duration-200 border flex flex-col justify-between ${
                         isFocused
                           ? 'bg-white border-rose-500 ring-2 ring-rose-500/20 shadow-lg'
-                          : 'bg-slate-50/90 border-slate-200 opacity-80 hover:opacity-100 hover:bg-white hover:shadow-md'
+                          : 'bg-white/95 border-slate-200 hover:border-rose-300 hover:bg-white hover:shadow-md'
                       }`}
                     >
                       <div className="space-y-3">
@@ -323,16 +322,21 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
                           </span>
                         </div>
 
-                        {/* Row 2: Avatar + Title */}
-                        <div className="flex items-center gap-3">
-                          <PersonaAvatar characterId={char.id} alt={char.title} size="sm" />
-                          <div className="font-bold text-sm sm:text-base text-slate-900 leading-snug min-w-0">
-                            {char.title}
+                        {/* Row 2: Avatar + Title & Subtitle */}
+                        <div className="flex items-center gap-3.5">
+                          <PersonaAvatar
+                            characterId={char.id}
+                            alt={char.title}
+                            size="lg"
+                            className="shrink-0 shadow-sm"
+                          />
+                          <div className="min-w-0 space-y-1">
+                            <div className="font-bold text-base sm:text-lg text-slate-900 leading-snug">
+                              {char.title}
+                            </div>
+                            <p className="text-xs text-slate-600 leading-relaxed">{char.subtitle}</p>
                           </div>
                         </div>
-
-                        {/* Row 3: Subtitle */}
-                        <p className="text-xs text-slate-600 leading-relaxed">{char.subtitle}</p>
                       </div>
 
                       <div className="mt-4 pt-3 border-t border-slate-100 space-y-2.5">

@@ -284,7 +284,15 @@ export default function App() {
   useEffect(() => {
     if (!statusMessage) return;
     const timer = setTimeout(() => setStatusMessage(null), 2800);
-    return () => clearTimeout(timer);
+    const dismissOnPointerDown = () => setStatusMessage(null);
+    const attachTimer = setTimeout(() => {
+      window.addEventListener('pointerdown', dismissOnPointerDown, true);
+    }, 0);
+    return () => {
+      clearTimeout(timer);
+      clearTimeout(attachTimer);
+      window.removeEventListener('pointerdown', dismissOnPointerDown, true);
+    };
   }, [statusMessage]);
 
   useEffect(() => {
@@ -319,7 +327,18 @@ export default function App() {
     const timer = setTimeout(() => {
       setAchievementQueue((prev) => prev.slice(1));
     }, 4200);
-    return () => clearTimeout(timer);
+    const dismissOnPointerDown = (e: PointerEvent) => {
+      if (e.target instanceof Element && e.target.closest('[data-achievement-close]')) return;
+      setAchievementQueue((prev) => prev.slice(1));
+    };
+    const attachTimer = setTimeout(() => {
+      window.addEventListener('pointerdown', dismissOnPointerDown, true);
+    }, 0);
+    return () => {
+      clearTimeout(timer);
+      clearTimeout(attachTimer);
+      window.removeEventListener('pointerdown', dismissOnPointerDown, true);
+    };
   }, [achievementQueue]);
 
   useEffect(() => {
@@ -1044,7 +1063,7 @@ export default function App() {
           <div
             role="status"
             aria-live="polite"
-            className={`pointer-events-auto animate-toast-pop w-full max-w-md px-5 py-4 rounded-2xl text-sm sm:text-base font-bold border-2 flex items-center gap-3.5 shadow-2xl backdrop-blur-md ${
+            className={`pointer-events-auto cursor-pointer animate-toast-pop w-full max-w-md px-5 py-4 rounded-2xl text-sm sm:text-base font-bold border-2 flex items-center gap-3.5 shadow-2xl backdrop-blur-md ${
               statusMessage.tone === 'warn'
                 ? 'bg-rose-600/95 border-rose-200 text-white'
                 : 'bg-slate-900/95 border-emerald-400 text-white'
@@ -1832,7 +1851,7 @@ export default function App() {
             const isLegendary = ach.tier === 'legendary';
             return (
               <div
-                className={`rounded-2xl border-2 px-4 py-3.5 shadow-2xl backdrop-blur-md flex items-start gap-3 ${
+                className={`cursor-pointer rounded-2xl border-2 px-4 py-3.5 shadow-2xl backdrop-blur-md flex items-start gap-3 ${
                   isLegendary
                     ? 'bg-gradient-to-r from-amber-950 via-amber-900 to-stone-900 border-amber-400 text-amber-50'
                     : 'bg-slate-900/95 border-amber-300/80 text-white'
@@ -1855,6 +1874,7 @@ export default function App() {
                 </div>
                 <button
                   type="button"
+                  data-achievement-close="true"
                   aria-label="Dismiss achievement"
                   onClick={() => setAchievementQueue((prev) => prev.slice(1))}
                   className="p-1 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer shrink-0"
