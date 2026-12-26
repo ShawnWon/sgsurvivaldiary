@@ -650,8 +650,8 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
       {/* Popup 2: Difficulty Selection & Launch Modal */}
       {modalStage === 'difficulty' && (
         <div className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-3">
-          <div className="w-full max-w-lg max-h-[92vh] overflow-y-auto win-panel shadow-2xl">
-            <div className="win-titlebar-teal px-5 py-3 flex items-center justify-between sticky top-0 z-10">
+          <div className="w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden win-panel shadow-2xl">
+            <div className="win-titlebar-teal px-5 py-3 flex items-center justify-between shrink-0 z-10">
               <div className="font-bold text-sm sm:text-base">{t.selectDifficulty}</div>
               <button
                 type="button"
@@ -663,7 +663,7 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
               </button>
             </div>
 
-            <div className="p-5 space-y-4">
+            <div className="flex-1 overflow-y-auto p-5 space-y-4">
               <div className="win-panel-inset p-3.5 flex items-center justify-between gap-2">
                 <div>
                   <div className="text-[11px] text-slate-500">{t.selectedStoryLabel}</div>
@@ -755,25 +755,25 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
                   </span>
                 </div>
               </div>
+            </div>
 
-              <div className="flex flex-col-reverse sm:flex-row gap-2.5 pt-3 border-t border-slate-100">
-                <button
-                  type="button"
-                  onClick={() => setModalStage('detail')}
-                  className="win-btn px-4 py-2.5 text-sm font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
-                >
-                  <ArrowLeft className="w-4 h-4" />
-                  {t.backBtn}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onStartNew(focusedChar, difficulty, customName)}
-                  className="win-btn-primary flex-1 py-2.5 font-semibold text-base flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <Play className="w-4 h-4 fill-current" />
-                  {t.startDay1}
-                </button>
-              </div>
+            <div className="shrink-0 px-5 py-3.5 bg-white/95 backdrop-blur-sm border-t border-slate-200 flex flex-col-reverse sm:flex-row gap-2.5">
+              <button
+                type="button"
+                onClick={() => setModalStage('detail')}
+                className="win-btn px-4 py-2.5 text-sm font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                {t.backBtn}
+              </button>
+              <button
+                type="button"
+                onClick={() => onStartNew(focusedChar, difficulty, customName)}
+                className="win-btn-primary flex-1 px-4 py-2.5 font-semibold text-base flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <Play className="w-4 h-4 fill-current" />
+                {t.startDay1}
+              </button>
             </div>
           </div>
         </div>

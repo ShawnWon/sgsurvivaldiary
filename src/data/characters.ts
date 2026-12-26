@@ -17,7 +17,7 @@ export const DIFFICULTIES: Record<DifficultyId, DifficultyConfig> = {
   normal: {
     id: 'normal',
     label: 'Normal (Real Singapore)',
-    tagline: 'SGD $2,000 savings baseline, SGD $3,000 debt, realistic cost of living.',
+    tagline: 'Standard persona savings & debt, balanced pay, and realistic Singapore cost of living.',
     cashMultiplier: 1.0,
     debtMultiplier: 1.0,
     expenseMultiplier: 1.0,

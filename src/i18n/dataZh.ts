@@ -7,7 +7,7 @@ export const DIFFICULTIES_ZH: Record<DifficultyId, { label: string; tagline: str
   },
   normal: {
     label: '普通（真实新加坡）',
-    tagline: '约 2,000 新元积蓄与 3,000 新元债务起步，体验真实生活成本。',
+    tagline: '按角色默认存款与债务起步，收支平衡，体验真实新加坡生活成本。',
   },
   hard: {
     label: '困难（草根硬扛）',
