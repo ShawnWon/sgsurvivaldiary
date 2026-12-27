@@ -1157,22 +1157,6 @@ export const EVENTS_ZH: Record<
       },
     },
   },
-  ev_loc_orchard_sticker: {
-    title: '乌节路街头问卷突袭',
-    description: '商场外热情洋溢的推销员拦住你送“免费护肤小样”，话锋一转就是二十分钟贵宾套餐推销。',
-    choices: {
-      use_singapore_no: {
-        label: '使出本地绝学“赶时间先走啦！”，快步突围',
-        hint: '-4 精力，+4 压力',
-        narrative: '你低头快步绕过推销包围圈——钱包保住了，但一路躲避还是让人有些紧绷。',
-      },
-      observe_sales: {
-        label: '硬着头皮旁听五分钟，偷师对方销售话术',
-        hint: '-1 行动力，-5 精力，+5 压力，+2 技能',
-        narrative: '在强光下忍着推销听完五分钟着实心累，不过确实记下了几招实用沟通技巧。',
-      },
-    },
-  },
   ev_loc_woodlands_jam: {
     title: '长堤关卡外的低价转让',
     description: '刚过关的旅客行李超重，正在兀兰站外急着低价脱手未拆封的滋补礼盒。',
@@ -2126,22 +2110,6 @@ export const EVENTS_ZH: Record<
         label: '严格尊重本地纸巾占座铁律，端着盘子靠柱子立食',
         hint: '-4 精力，+3 声望，+3 心情',
         narrative: '绝不触碰别人的占座纸巾——你的本地生活融入度又高了一截。',
-      },
-    },
-  },
-  ev_caifan_curry_overflow: {
-    title: '打包杂菜饭咖喱汁在包里决堤',
-    description: '打包时特意跟阿姨说了句“多加咖喱汁”，结果挤地铁时塑料袋结松开，浓香咖喱在帆布包里缓缓漫开。',
-    choices: {
-      wet_wipes_rescue: {
-        label: '冲进便利店花 4 新元买湿巾抢救电脑和文件',
-        hint: '-4 现金，+4 压力，+2 技能',
-        narrative: '极限抢险保住了随身设备，只是背包一整周都飘着淡淡咖喱香。',
-      },
-      rinse_and_eat: {
-        label: '笑着拿茶水间纸巾擦干净，把剩饭照样吃光',
-        hint: '-6 精力，+5 压力，+4 心情',
-        narrative: '粒粒皆辛苦——擦干净袋子外沿后，这盒杂菜饭依然香喷喷。',
       },
     },
   },
@@ -4357,8 +4325,8 @@ export const ACHIEVEMENTS_ZH: Record<string, { title: string; description: strin
     description: '完成四十天旅程，且超过一半天数（21 天以上）住在独立精装公寓。',
   },
   lion_city_survivor: {
-    title: '狮城四十天幸存者',
-    description: '顶住高物价与生活起伏，圆满完成四十天生存挑战并迎来正向结局。',
+    title: '狮城十大幸存者',
+    description: '顶住高物价与生活起伏，圆满完成四十天生存挑战并强势跻身「十大幸存者风云榜」。',
   },
   toto_queue_survivor: {
     title: '六点五十五分冲进投注站',

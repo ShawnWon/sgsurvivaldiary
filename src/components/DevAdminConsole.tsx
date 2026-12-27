@@ -19,6 +19,7 @@ export function DevAdminConsole({
 }: DevAdminConsoleProps) {
   const [open, setOpen] = useState(false);
   const [eventFilter, setEventFilter] = useState('');
+  const [devNotice, setDevNotice] = useState<string | null>(null);
   const [selectedEventId, setSelectedEventId] = useState('ev_meet_dr_wei_legend');
 
   useEffect(() => {
@@ -332,6 +333,43 @@ export function DevAdminConsole({
               Minister Tan
             </button>
           </div>
+          <div className="grid grid-cols-4 gap-1 mb-1.5">
+            {(
+              [
+                ['street_lady_gaga_hawker', 'Lady Gaga'],
+                ['street_lhl_granddaughter', 'LHL'],
+                ['street_otter_crossing', 'Otters'],
+                ['street_kopi_uncle_chess', 'Chess'],
+              ] as const
+            ).map(([encId, label]) => (
+              <button
+                key={encId}
+                type="button"
+                onClick={() => {
+                  onUpdateState((prev) => ({
+                    ...prev,
+                    dailyStreetEncounter: { id: encId, location: prev.currentLocation },
+                    wanderingNpcLocation:
+                      prev.wanderingNpcLocation === prev.currentLocation
+                        ? undefined
+                        : prev.wanderingNpcLocation,
+                    actionsDoneToday: prev.actionsDoneToday.filter(
+                      (id) => id !== 'resolved_street_encounter'
+                    ),
+                  }));
+                  setDevNotice(`✓ ${label} spawned! Go to Map → click "Street Encounter"`);
+                }}
+                className="px-1.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 cursor-pointer truncate"
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          {devNotice && (
+            <div className="mb-1.5 px-2 py-1 rounded bg-emerald-950/90 border border-emerald-500/50 text-emerald-300 text-[11px]">
+              {devNotice}
+            </div>
+          )}
           <input
             type="text"
             placeholder="Filter events by id or title..."

@@ -893,42 +893,6 @@ export const GAME_EVENTS: GameEventDef[] = [
     ],
   },
   {
-    id: 'ev_loc_orchard_sticker',
-    title: 'Orchard Street Survey Ambush',
-    category: 'Funny',
-    locations: ['orchard', 'bugis'],
-    triggerOnce: true,
-    description:
-      'A hyper-enthusiastic promo team corners you outside Ngee Ann City offering a "free skincare sample" that turns into a 20-minute VIP package pitch.',
-    weight: 10,
-    choices: [
-      {
-        id: 'use_singapore_no',
-        label: 'Master the polite Singaporean "Cannot, rushing!" and power-walk away',
-        hint: '-4 Energy, +4 Stress',
-        resolve: () => ({
-          narrative:
-            'You weave briskly past the clipboard ambush—your wallet is safe, though dodging aggressive pitches leaves you tense.',
-          energyDelta: -4,
-          stressDelta: 4,
-        }),
-      },
-      {
-        id: 'observe_sales',
-        label: 'Endure the 5-minute pitch to study their persuasion tactics',
-        hint: '-1 AP, -5 Energy, +5 Stress, +2 Skills',
-        resolve: () => ({
-          narrative:
-            'Your patience is tested under bright mall spotlights, but you walk away with two sharp persuasion notes.',
-          timeDelta: -1,
-          energyDelta: -5,
-          stressDelta: 5,
-          skillsDelta: 2,
-        }),
-      },
-    ],
-  },
-  {
     id: 'ev_loc_woodlands_jam',
     title: 'Causeway Queue Intel',
     category: 'Financial',
@@ -969,6 +933,7 @@ export const GAME_EVENTS: GameEventDef[] = [
     title: 'Raffles Place Elevator Pitch',
     category: 'Career',
     locations: ['raffles_place', 'marina_bay'],
+    triggerOnce: true,
     requireUnlockedNpcId: 'bernard',
     description:
       'While waiting for coffee in a CBD lobby, Bernard introduces you to a visiting startup director and invites you to pitch what you’ve been building in Singapore.',
@@ -1008,6 +973,7 @@ export const GAME_EVENTS: GameEventDef[] = [
     title: 'Graduating Senior Moving-Out Sale',
     category: 'Financial',
     locations: ['clementi', 'jurong_east'],
+    triggerOnce: true,
     description:
       'An international senior flying home tomorrow posts on the dorm board: foldable bicycle + study gear going ultra-cheap tonight.',
     weight: 11,
@@ -3174,42 +3140,6 @@ export const GAME_EVENTS: GameEventDef[] = [
           energyDelta: -4,
           reputationDelta: 3,
           happinessDelta: 3,
-        }),
-      },
-    ],
-  },
-  {
-    id: 'ev_caifan_curry_overflow',
-    title: 'Extra Curry Tsunami in Your Bag',
-    category: 'Funny',
-    requireMeal: 'hawker',
-    description:
-      'You asked for "more curry zhup" on your takeaway cai fan, and the thin plastic knot pops loose inside your work bag on the MRT.',
-    weight: 7,
-    choices: [
-      {
-        id: 'wet_wipes_rescue',
-        label: 'Grab $4 wet wipes at the station mart and rescue your laptop',
-        hint: '-$4 cash, +4 Stress, +2 Skills',
-        requireCash: 4,
-        resolve: () => ({
-          narrative:
-            'Quick damage control saves your gear, though your tote smells faintly of laksa-curry all week.',
-          cashDelta: -4,
-          stressDelta: 4,
-          skillsDelta: 2,
-        }),
-      },
-      {
-        id: 'rinse_and_eat',
-        label: 'Laugh it off, wipe with pantry napkins, and eat the rice anyway',
-        hint: '-6 Energy, +5 Stress, +4 Happiness',
-        resolve: () => ({
-          narrative:
-            'Waste not, want not—the rice is still delicious even after a minor curry spill.',
-          energyDelta: -6,
-          stressDelta: 5,
-          happinessDelta: 4,
         }),
       },
     ],

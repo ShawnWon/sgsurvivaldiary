@@ -1,4 +1,6 @@
 import { ROOM_GEAR } from './items';
+import { loadLeaderboard } from '../engine/saveSystem';
+import { SEED_LEADERBOARD_ENTRIES } from '../engine/supabaseLeaderboard';
 import type { AchievementDef, GameState } from '../types/game';
 
 function isTopActivityOnVictory(state: GameState, targetIds: string[]): boolean {
@@ -150,12 +152,20 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   },
   {
     id: 'lion_city_survivor',
-    tier: 'rare',
+    tier: 'epic',
     icon: '🏆',
-    title: 'Lion City 40-Day Survivor',
+    title: 'Top 10 Lion City Survivor',
     description:
-      'Completed all 40 days in Singapore and achieved a victorious ending.',
-    check: (state) => state.phase === 'ended' && Boolean(state.ending?.isVictory),
+      'Completed all 40 days in Singapore and broke into the Top 10 Survivors leaderboard.',
+    check: (state) => {
+      if (state.phase !== 'ended' || !state.ending?.isVictory) return false;
+      const local = loadLeaderboard();
+      const board = (local.length >= 10 ? local : SEED_LEADERBOARD_ENTRIES)
+        .slice()
+        .sort((a, b) => b.score - a.score);
+      const tenthScore = board[9]?.score ?? 5000;
+      return state.ending.score >= tenthScore;
+    },
   },
   {
     id: 'toto_queue_survivor',

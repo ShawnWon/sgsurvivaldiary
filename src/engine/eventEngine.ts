@@ -203,7 +203,6 @@ const LOCATION_EVENT_PARTICIPATE_CHOICES: Record<string, Set<string>> = {
   ev_geylang_street_lamp: new Set(['follow_the_wink']),
   ev_geylang_street_lamp_female: new Set(['follow_the_wink']),
   ev_loc_mustafa: new Set(['flip_snack_box', 'visit_muthu']),
-  ev_loc_orchard_sticker: new Set(['observe_sales']),
   ev_loc_woodlands_jam: new Set(['buy_excess']),
   ev_loc_cbd_pitch: new Set(['sharp_pitch', 'humble_chat']),
   ev_loc_clementi_grad: new Set(['snag_bike', 'help_pack_free']),

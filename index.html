@@ -1,20 +1,6 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <!-- Google Tag Manager -->
-    <script>
-      (function (w, d, s, l, i) {
-        w[l] = w[l] || [];
-        w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
-        var f = d.getElementsByTagName(s)[0],
-          j = d.createElement(s),
-          dl = l != 'dataLayer' ? '&l=' + l : '';
-        j.async = true;
-        j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
-        f.parentNode.insertBefore(j, f);
-      })(window, document, 'script', 'dataLayer', 'GTM-N75NW3NP');
-    </script>
-    <!-- End Google Tag Manager -->
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Singapore Survival Diaries — 新加坡浮生记 | 40-Day Life &amp; Hustle Sim</title>
@@ -31,12 +17,6 @@
     <meta name="theme-color" content="#d92638" />
     <link rel="canonical" href="https://sg-survival-diaries.pages.dev/" />
 
-    <!-- Icons & Web App Manifest -->
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-    <link rel="manifest" href="/site.webmanifest" />
-
     <!-- Open Graph / Social Sharing -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Singapore Survival Diaries" />
@@ -49,6 +29,7 @@
       content="You will see a little piece of your own story in it. Pick from 7 personas, survive 40 days across 12 MRT districts, and live real Lion City stories. Free in English &amp; 简体中文."
     />
     <meta property="og:image" content="https://sg-survival-diaries.pages.dev/og-image.jpg" />
+    <meta property="og:image:secure_url" content="https://sg-survival-diaries.pages.dev/og-image.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -70,6 +51,27 @@
       content="Singapore Survival Diaries — 40 Days to Build Your Life in the Lion City"
     />
 
+    <!-- Icons & Web App Manifest -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <!-- Google Tag Manager -->
+    <script>
+      (function (w, d, s, l, i) {
+        w[l] = w[l] || [];
+        w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+        var f = d.getElementsByTagName(s)[0],
+          j = d.createElement(s),
+          dl = l != 'dataLayer' ? '&l=' + l : '';
+        j.async = true;
+        j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
+        f.parentNode.insertBefore(j, f);
+      })(window, document, 'script', 'dataLayer', 'GTM-N75NW3NP');
+    </script>
+    <!-- End Google Tag Manager -->
+
     <!-- Structured Data for Search Engines -->
     <script type="application/ld+json">
       {
@@ -89,6 +91,10 @@
     </script>
   </head>
   <body class="bg-[#ece6d8] text-[#1c1917] antialiased selection:bg-[#d92638] selection:text-white">
+    <!-- WeChat in-app browser share thumbnail fallback (>= 300x300) -->
+    <div style="width: 0; height: 0; overflow: hidden; position: absolute" aria-hidden="true">
+      <img src="/og-image.jpg" alt="Singapore Survival Diaries" width="400" height="400" />
+    </div>
     <!-- Google Tag Manager (noscript) -->
     <noscript>
       <iframe
