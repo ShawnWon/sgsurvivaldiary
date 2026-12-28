@@ -89,6 +89,118 @@
         "inLanguage": ["en", "zh-Hans"]
       }
     </script>
+    <style>
+      #sg-global-loader {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background:
+          radial-gradient(circle at 20% 18%, rgba(225, 29, 72, 0.14), transparent 46%),
+          radial-gradient(circle at 82% 22%, rgba(13, 148, 136, 0.16), transparent 48%),
+          radial-gradient(circle at 50% 85%, rgba(245, 158, 11, 0.12), transparent 50%),
+          #ece6d8;
+        font-family: 'Inter', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+        cursor: pointer;
+        user-select: none;
+        transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1), transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      #sg-global-loader.sg-loader-exit {
+        opacity: 0;
+        transform: scale(1.03);
+        pointer-events: none;
+      }
+      .sg-loader-orbit {
+        position: relative;
+        width: 92px;
+        height: 92px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 22px;
+      }
+      .sg-loader-ring-outer {
+        position: absolute;
+        inset: 0;
+        border-radius: 9999px;
+        border: 3px solid rgba(15, 23, 42, 0.08);
+        border-top-color: #e11d48;
+        border-right-color: #f59e0b;
+        animation: sg-spin 1.15s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite;
+      }
+      .sg-loader-ring-inner {
+        position: absolute;
+        inset: 10px;
+        border-radius: 9999px;
+        border: 2.5px solid rgba(15, 23, 42, 0.06);
+        border-bottom-color: #0d9488;
+        border-left-color: #0f766e;
+        animation: sg-spin-rev 1.5s linear infinite;
+      }
+      .sg-loader-emblem {
+        width: 54px;
+        height: 54px;
+        border-radius: 18px;
+        background: linear-gradient(135deg, #ffffff, #faf6ee);
+        border: 1.5px solid rgba(15, 23, 42, 0.1);
+        box-shadow: 0 10px 28px -6px rgba(15, 23, 42, 0.16);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 26px;
+        animation: sg-float 2s ease-in-out infinite;
+      }
+      .sg-loader-bar-track {
+        width: min(260px, 72vw);
+        height: 5px;
+        border-radius: 9999px;
+        background: rgba(15, 23, 42, 0.1);
+        overflow: hidden;
+        margin-top: 20px;
+      }
+      .sg-loader-bar-fill {
+        width: 45%;
+        height: 100%;
+        border-radius: 9999px;
+        background: linear-gradient(90deg, #e11d48, #f59e0b, #0d9488);
+        animation: sg-shimmer 1.25s ease-in-out infinite;
+      }
+      @keyframes sg-spin {
+        to { transform: rotate(360deg); }
+      }
+      @keyframes sg-spin-rev {
+        to { transform: rotate(-360deg); }
+      }
+      @keyframes sg-float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-3px); }
+      }
+      @keyframes sg-shimmer {
+        0% { transform: translateX(-110%); }
+        100% { transform: translateX(260%); }
+      }
+      @keyframes sg-pulse-cta {
+        0%, 100% { opacity: 0.72; transform: scale(1); }
+        50% { opacity: 1; transform: scale(1.03); }
+      }
+      #sg-loader-prompt {
+        margin-top: 22px;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        color: #0f766e;
+        padding: 8px 20px;
+        border-radius: 9999px;
+        background: rgba(255, 255, 255, 0.78);
+        border: 1.5px solid rgba(13, 148, 136, 0.28);
+        box-shadow: 0 6px 18px -6px rgba(15, 23, 42, 0.14);
+        animation: sg-pulse-cta 1.6s ease-in-out infinite;
+      }
+    </style>
   </head>
   <body class="bg-[#ece6d8] text-[#1c1917] antialiased selection:bg-[#d92638] selection:text-white">
     <!-- WeChat in-app browser share thumbnail fallback (>= 300x300) -->
@@ -105,6 +217,26 @@
       ></iframe>
     </noscript>
     <!-- End Google Tag Manager (noscript) -->
+    <div id="sg-global-loader" role="status" aria-label="Loading Singapore Survival Diaries">
+      <div class="sg-loader-orbit">
+        <div class="sg-loader-ring-outer"></div>
+        <div class="sg-loader-ring-inner"></div>
+        <div class="sg-loader-emblem">🇸🇬</div>
+      </div>
+      <div style="font-weight: 800; font-size: 20px; letter-spacing: -0.02em; color: #0f172a; text-align: center">
+        Singapore Survival Diaries
+      </div>
+      <div style="font-weight: 700; font-size: 13px; color: #0f766e; margin-top: 3px; letter-spacing: 0.08em">
+        新加坡浮生记 · 40 DAYS IN THE LION CITY
+      </div>
+      <div style="font-size: 12px; color: #64748b; margin-top: 10px; font-style: italic; text-align: center">
+        “You will see a little piece of your own story in it.”
+      </div>
+      <div class="sg-loader-bar-track">
+        <div class="sg-loader-bar-fill"></div>
+      </div>
+      <div id="sg-loader-prompt">Loading Lion City… · 正在加载狮城…</div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

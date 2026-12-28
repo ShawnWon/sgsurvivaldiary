@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Swiper, SwiperSlide } from 'swiper/react';
-import { A11y, Keyboard, Navigation, Pagination } from 'swiper/modules';
+import { A11y, EffectCoverflow, Keyboard, Navigation, Pagination } from 'swiper/modules';
 import type { Swiper as SwiperInstance } from 'swiper';
 import 'swiper/css';
+import 'swiper/css/effect-coverflow';
 import 'swiper/css/navigation';
 import 'swiper/css/pagination';
 import { CHARACTER_LIST, DIFFICULTIES } from '../data/characters';
@@ -195,41 +196,35 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
         </div>
 
         <div className="p-4 sm:p-6 space-y-6">
-          {/* Hero Header */}
-          <div className="win-panel-inset p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-gradient-to-br from-slate-50 to-rose-50/40">
-            <div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
-                {t.appTitle}{' '}
-                <span className="text-rose-600 text-lg sm:text-xl font-bold">• {t.appSubtitle}</span>
-              </h1>
-              <p className="text-sm sm:text-base text-slate-600 mt-1.5">{t.tagline}</p>
-            </div>
-            {import.meta.env.DEV && onMockEnding && (
-              <button
-                type="button"
-                onClick={onMockEnding}
-                className="px-3 py-2 rounded-xl border border-dashed border-amber-400 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold shrink-0 cursor-pointer transition"
-              >
-                🧪 {lang === 'zh' ? '模拟结局总结 (Dev)' : 'Mock Ending (Dev)'}
-              </button>
-            )}
-            {hasSavedGame && savedSummary && (
-              <button
-                onClick={onContinueSaved}
-                className="win-btn-primary px-4 py-2.5 text-sm font-semibold flex items-center gap-2.5 shrink-0 cursor-pointer"
-              >
-                <RotateCcw className="w-4 h-4" />
-                <div className="text-left">
-                  <div>{t.continueSaved}</div>
-                  <div className="text-[11px] font-normal opacity-90">
-                    {savedSummary.playerName} •{' '}
-                    {lang === 'zh' ? `第${savedSummary.day}/40天` : `Day ${savedSummary.day}/40`} •{' '}
-                    {t.netShort} ${savedSummary.netWorth}
+          {((hasSavedGame && savedSummary) || (import.meta.env.DEV && onMockEnding)) && (
+            <div className="flex flex-wrap items-center justify-end gap-2.5">
+              {import.meta.env.DEV && onMockEnding && (
+                <button
+                  type="button"
+                  onClick={onMockEnding}
+                  className="px-3 py-2 rounded-xl border border-dashed border-amber-400 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold shrink-0 cursor-pointer transition"
+                >
+                  🧪 {lang === 'zh' ? '模拟结局总结 (Dev)' : 'Mock Ending (Dev)'}
+                </button>
+              )}
+              {hasSavedGame && savedSummary && (
+                <button
+                  onClick={onContinueSaved}
+                  className="win-btn-primary px-4 py-2.5 text-sm font-semibold flex items-center gap-2.5 shrink-0 cursor-pointer"
+                >
+                  <RotateCcw className="w-4 h-4" />
+                  <div className="text-left">
+                    <div>{t.continueSaved}</div>
+                    <div className="text-[11px] font-normal opacity-90">
+                      {savedSummary.playerName} •{' '}
+                      {lang === 'zh' ? `第${savedSummary.day}/40天` : `Day ${savedSummary.day}/40`} •{' '}
+                      {t.netShort} ${savedSummary.netWorth}
+                    </div>
                   </div>
-                </div>
-              </button>
-            )}
-          </div>
+                </button>
+              )}
+            </div>
+          )}
 
           {/* Character Selection Carousel (Swiper.js) */}
           <div>
@@ -265,19 +260,28 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
 
             <Swiper
               className="story-swiper"
-              modules={[Navigation, Pagination, Keyboard, A11y]}
+              effect="coverflow"
+              modules={[EffectCoverflow, Navigation, Pagination, Keyboard, A11y]}
+              centeredSlides
+              spaceBetween={18}
+              slidesPerView={1.2}
+              breakpoints={{
+                640: { slidesPerView: 1.8, spaceBetween: 20 },
+                1024: { slidesPerView: 2.35, spaceBetween: 24 },
+              }}
+              coverflowEffect={{
+                rotate: 18,
+                stretch: 0,
+                depth: 120,
+                modifier: 1,
+                slideShadows: false,
+              }}
               onSwiper={(swiper) => {
                 swiperRef.current = swiper;
               }}
               grabCursor
               keyboard={{ enabled: true }}
               pagination={{ clickable: true }}
-              spaceBetween={14}
-              slidesPerView={1.15}
-              breakpoints={{
-                640: { slidesPerView: 1.75, spaceBetween: 16 },
-                1024: { slidesPerView: 2.35, spaceBetween: 18 },
-              }}
               onSlideChange={(swiper) => {
                 const next = CHARACTER_LIST[swiper.activeIndex];
                 if (next && next.id !== focusedChar) {
@@ -290,7 +294,7 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
                 const loc = getLocationLocalized(char.startingLocation, lang);
                 const isFocused = char.id === focusedChar;
                 return (
-                  <SwiperSlide key={char.id} className="!h-auto flex">
+                  <SwiperSlide key={char.id} className="!h-auto flex rounded-2xl">
                     <div
                       role="button"
                       tabIndex={0}

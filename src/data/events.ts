@@ -2802,12 +2802,16 @@ export const GAME_EVENTS: GameEventDef[] = [
       {
         id: 'buy_quick_pick',
         label: 'Queue up and buy a $10 Quick Pick ticket for the thrill',
-        hint: '-$10 cash, +6 Happiness, -4 Stress',
+        hint: '-1 AP, -12 Energy, -$10 cash, +6 Happiness, -4 Stress',
         requireCash: 10,
+        requireTime: 1,
+        requireEnergy: 12,
         resolve: () => ({
           narrative:
-            'No $8M mansion tonight—though matching two numbers lands a $25 mini consolation (+$15 net) and peak Singapore bonding!',
+            'Your legs ache from standing in the humid 40-person queue, and no $8M mansion tonight—though matching two numbers lands a $25 mini consolation (+$15 net) and peak Singapore bonding!',
           cashDelta: 15,
+          timeDelta: -1,
+          energyDelta: -12,
           happinessDelta: 6,
           stressDelta: -4,
         }),

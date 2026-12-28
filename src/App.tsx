@@ -1,5 +1,5 @@
 import { AlertTriangle, CheckCircle2, Trophy, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AchievementsView } from './components/AchievementsView';
 import { BankView } from './components/BankView';
 import { Day40FinaleSequence } from './components/Day40FinaleSequence';
@@ -128,6 +128,9 @@ export default function App() {
     text: string;
     tone: 'ok' | 'warn';
   } | null>(null);
+  const [welcomeToast, setWelcomeToast] = useState(false);
+  const [welcomeToastLeaving, setWelcomeToastLeaving] = useState(false);
+  const welcomeReadyAtRef = useRef(0);
   const [saveFeedback, setSaveFeedback] = useState<string | null>(null);
   const [showNightModal, setShowNightModal] = useState(false);
   const [showFullApEndConfirm, setShowFullApEndConfirm] = useState(false);
@@ -280,6 +283,37 @@ export default function App() {
   const notify = (text: string, tone: 'ok' | 'warn' = 'ok') => {
     setStatusMessage({ id: Date.now() + Math.random(), text, tone });
   };
+
+  useEffect(() => {
+    const onLoaderDismissed = () => {
+      welcomeReadyAtRef.current = Date.now() + 350;
+      setWelcomeToastLeaving(false);
+      setWelcomeToast(true);
+    };
+    window.addEventListener('sg-loader-dismissed', onLoaderDismissed);
+    return () => window.removeEventListener('sg-loader-dismissed', onLoaderDismissed);
+  }, []);
+
+  const dismissWelcomeToast = () => {
+    if (welcomeToastLeaving || Date.now() < welcomeReadyAtRef.current) return;
+    setWelcomeToastLeaving(true);
+    window.setTimeout(() => {
+      setWelcomeToast(false);
+      setWelcomeToastLeaving(false);
+    }, 450);
+  };
+
+  useEffect(() => {
+    if (!welcomeToast || welcomeToastLeaving) return;
+    const onKeyDown = () => dismissWelcomeToast();
+    const attachTimer = setTimeout(() => {
+      window.addEventListener('keydown', onKeyDown, true);
+    }, 0);
+    return () => {
+      clearTimeout(attachTimer);
+      window.removeEventListener('keydown', onKeyDown, true);
+    };
+  }, [welcomeToast, welcomeToastLeaving]);
 
   useEffect(() => {
     if (!statusMessage) return;
@@ -557,17 +591,74 @@ export default function App() {
         : null;
 
     return (
-      <SetupScreen
-        lang={lang}
-        onToggleLang={handleToggleLang}
-        hasSavedGame={Boolean(summary)}
-        savedSummary={summary}
-        ownEntryIds={ownEntryIds}
-        leaderboard={leaderboard}
-        onStartNew={handleStartNew}
-        onContinueSaved={handleContinueSaved}
-        onMockEnding={import.meta.env.DEV ? handleMockEnding : undefined}
-      />
+      <>
+        <SetupScreen
+          lang={lang}
+          onToggleLang={handleToggleLang}
+          hasSavedGame={Boolean(summary)}
+          savedSummary={summary}
+          ownEntryIds={ownEntryIds}
+          leaderboard={leaderboard}
+          onStartNew={handleStartNew}
+          onContinueSaved={handleContinueSaved}
+          onMockEnding={import.meta.env.DEV ? handleMockEnding : undefined}
+        />
+        {welcomeToast && (
+          <div
+            onClick={dismissWelcomeToast}
+            role="dialog"
+            aria-modal="true"
+            aria-label={t.appTitle}
+            className={`fixed inset-0 z-[100] flex flex-col items-center justify-center p-6 text-slate-900 cursor-pointer select-none ${
+              welcomeToastLeaving
+                ? 'animate-finale-dissolve-out pointer-events-none'
+                : ''
+            }`}
+            style={{
+              backgroundColor: '#f5f3ef',
+              backgroundImage:
+                'radial-gradient(at 18% 15%, rgba(225, 29, 72, 0.09) 0px, transparent 50%), radial-gradient(at 84% 12%, rgba(13, 148, 136, 0.11) 0px, transparent 50%), radial-gradient(at 50% 95%, rgba(245, 158, 11, 0.11) 0px, transparent 54%)',
+            }}
+          >
+            <div
+              className={`relative overflow-hidden backdrop-blur-md rounded-3xl shadow-[0_20px_60px_-15px_rgba(15,23,42,0.16)] max-w-xl w-full text-center space-y-4 px-7 py-8 sm:px-10 sm:py-10 bg-gradient-to-b from-amber-50/65 via-stone-50/95 to-teal-50/75 border border-stone-200/90 ${
+                welcomeToastLeaving
+                  ? 'animate-finale-toast-out-slow'
+                  : 'animate-finale-toast'
+              }`}
+            >
+              {/* Signature Singapore sunset-to-bay top accent bar */}
+              <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-rose-500 via-amber-400 to-teal-500" />
+
+              <div className="flex justify-center">
+                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-white/90 border-4 border-white shadow-lg ring-2 ring-teal-500/25 flex items-center justify-center text-4xl sm:text-5xl">
+                  🇸🇬
+                </div>
+              </div>
+
+              <div>
+                <span className="inline-flex items-center px-3 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-[0.18em] border bg-teal-50 text-teal-700 border-teal-200/80">
+                  {lang === 'zh' ? '40 天生存挑战 · 新加坡' : '40-DAY CHALLENGE · SINGAPORE'}
+                </span>
+              </div>
+
+              <h2 className="text-xl sm:text-3xl font-extrabold tracking-tight leading-snug text-slate-900">
+                {t.tagline}
+              </h2>
+
+              <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+                {lang === 'zh'
+                  ? '在这里，你会看到一点属于自己的故事。'
+                  : 'You will see a little piece of your own story in it.'}
+              </p>
+            </div>
+
+            <div className="absolute bottom-14 text-xs text-slate-500 font-medium">
+              {lang === 'zh' ? '点击任意处继续' : 'Click anywhere to continue'}
+            </div>
+          </div>
+        )}
+      </>
     );
   }
 
