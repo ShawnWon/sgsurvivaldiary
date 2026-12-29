@@ -548,7 +548,13 @@ describe('Singapore Survival Diaries Engines', () => {
         ach.id === 'little_india_tekka_regular' ||
         ach.id === 'bugis_bargain_hunter' ||
         ach.id === 'west_side_best_side' ||
-        ach.id === 'woodlands_causeway_gatekeeper'
+        ach.id === 'woodlands_causeway_gatekeeper' ||
+        ach.id === 'grab_whale' ||
+        ach.id === 'atas_foodie' ||
+        ach.id === 'job_hopper' ||
+        ach.id === 'still_in_debt_survivor' ||
+        ach.id === 'professional_napper' ||
+        ach.id === 'void_deck_chess_grandmaster'
       ) {
         continue;
       }

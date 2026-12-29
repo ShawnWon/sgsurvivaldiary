@@ -597,6 +597,11 @@ export interface GameState {
     hawkerMealsCount: number;
     privateStudioDays?: number;
     jbCommuteDays?: number;
+    grabTaxiDays?: number;
+    restaurantDays?: number;
+    restActionsCount?: number;
+    jobsHeldIds?: string[];
+    chessUncleBeaten?: boolean;
     rentHikesSurvived: number;
     visitedLocations: LocationId[];
     locationVisitCounts?: Partial<Record<LocationId, number>>;

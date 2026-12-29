@@ -4448,4 +4448,28 @@ export const ACHIEVEMENTS_ZH: Record<string, { title: string; description: strin
     title: '新柔长堤守门人',
     description: '四十天通关且参与最多的活动是新山快闪或长堤坊喝咖啡，每天睁眼先看关卡路况再看天气预报。',
   },
+  grab_whale: {
+    title: 'Grab 尊贵大户',
+    description: '四十天通关且超过一半天数（21天以上）选择打车出行，地铁卡至今还没拆封。',
+  },
+  atas_foodie: {
+    title: '精致餐厅美食家',
+    description: '四十天通关且超过一半天数（21天以上）在餐厅用餐。杂菜饭？那是什么？',
+  },
+  job_hopper: {
+    title: '年度跳槽之王',
+    description: '四十天内入职过 3 份及以上不同工作并顺利通关，领英上 HR 最爱点开的动态就是你。',
+  },
+  still_in_debt_survivor: {
+    title: '机票钱还没还清',
+    description: '四十天通关时仍背负 $1,000 及以上债务，在新加坡待了四十天，银行催款短信依然最先问候你。',
+  },
+  professional_napper: {
+    title: '首席午睡顾问',
+    description: '四十天通关且回房小憩 15 次及以上。工作生活平衡？不如说是睡眠生活平衡。',
+  },
+  void_deck_chess_grandmaster: {
+    title: '组屋底层象棋宗师',
+    description: '凭 100+ 技能正面击败组屋咖啡叔象棋残局，阿叔盯着棋盘发呆十分钟，最后喊了你一声“师父”。',
+  },
 };

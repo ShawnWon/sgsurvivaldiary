@@ -176,6 +176,10 @@ export function createNewGame(
       hawkerMealsCount: 0,
       privateStudioDays: 0,
       jbCommuteDays: 0,
+      grabTaxiDays: 0,
+      restaurantDays: 0,
+      restActionsCount: 0,
+      jobsHeldIds: [],
       rentHikesSurvived: 0,
       visitedLocations: [char.startingLocation],
       locationVisitCounts: {},
@@ -582,6 +586,12 @@ export function advanceToNextDay(
       jbCommuteDays:
         (state.lifetimeStats.jbCommuteDays ?? 0) +
         (state.housingId === 'jb_commute_flat' ? 1 : 0),
+      grabTaxiDays:
+        (state.lifetimeStats.grabTaxiDays ?? 0) +
+        (state.lifestyle.transport === 'grab_taxi' ? 1 : 0),
+      restaurantDays:
+        (state.lifetimeStats.restaurantDays ?? 0) +
+        (state.lifestyle.meal === 'restaurant' ? 1 : 0),
       rentHikesSurvived: (state.lifetimeStats.rentHikesSurvived ?? 0) + survivedSurcharge,
       locationStayDays: {
         ...(state.lifetimeStats.locationStayDays ?? {}),

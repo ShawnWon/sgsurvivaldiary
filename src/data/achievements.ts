@@ -178,7 +178,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   },
   {
     id: 'full_duty_hero',
-    tier: 'legendary',
+    tier: 'rare',
     icon: '🦾',
     title: 'Full Duty Hero',
     description:
@@ -492,6 +492,75 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     check: (state) =>
       isTopActivityOnVictory(state, ['wd_causeway_trip', 'wd_kopitiam', 'ev_loc_woodlands_jam']),
   },
+  {
+    id: 'grab_whale',
+    tier: 'rare',
+    icon: '🚗',
+    title: 'Grab Whale',
+    description:
+      'Won Day 40 after taking Grab/Taxi for more than half the run (21+ days). Your EZ-Link card is still sealed in plastic.',
+    check: (state) =>
+      state.phase === 'ended' &&
+      Boolean(state.ending?.isVictory) &&
+      (state.lifetimeStats.grabTaxiDays ?? 0) > state.maxDays / 2,
+  },
+  {
+    id: 'atas_foodie',
+    tier: 'epic',
+    icon: '🍽️',
+    title: 'Restaurant Atas Foodie',
+    description:
+      'Won Day 40 after dining at restaurants for more than half the run (21+ days). Cai fan? Never heard of her.',
+    check: (state) =>
+      state.phase === 'ended' &&
+      Boolean(state.ending?.isVictory) &&
+      (state.lifetimeStats.restaurantDays ?? 0) > state.maxDays / 2,
+  },
+  {
+    id: 'job_hopper',
+    tier: 'rare',
+    icon: '🦘',
+    title: 'Job Hopper of the Year',
+    description:
+      'Won Day 40 after holding 3 or more different jobs in 40 days. HR’s favourite LinkedIn notification.',
+    check: (state) =>
+      state.phase === 'ended' &&
+      Boolean(state.ending?.isVictory) &&
+      (state.lifetimeStats.jobsHeldIds?.length ?? 0) >= 3,
+  },
+  {
+    id: 'still_in_debt_survivor',
+    tier: 'rare',
+    icon: '✈️',
+    title: 'Still Paying Off the Flight',
+    description:
+      'Won Day 40 while still carrying $1,000+ in debt. 40 days in Singapore and the bank still texts you first.',
+    check: (state) =>
+      state.phase === 'ended' &&
+      Boolean(state.ending?.isVictory) &&
+      state.debt >= 1000,
+  },
+  {
+    id: 'professional_napper',
+    tier: 'rare',
+    icon: '😴',
+    title: 'Professional Napping Consultant',
+    description:
+      'Won Day 40 after taking 15+ power naps in your room. Work-life balance? More like sleep-life balance.',
+    check: (state) =>
+      state.phase === 'ended' &&
+      Boolean(state.ending?.isVictory) &&
+      (state.lifetimeStats.restActionsCount ?? 0) >= 15,
+  },
+  {
+    id: 'void_deck_chess_grandmaster',
+    tier: 'epic',
+    icon: '♟️',
+    title: 'Void-Deck Chess Grandmaster',
+    description:
+      'Beat the Void-Deck Kopi Uncle at Chinese Chess with Skills > 100. He stared at the board for ten minutes and called you "sifu".',
+    check: (state) => Boolean(state.lifetimeStats.chessUncleBeaten),
+  },
 ];
 
 export const ACHIEVEMENTS_BY_ID: Record<string, AchievementDef> = Object.fromEntries(
@@ -530,4 +599,9 @@ export const FINAL_ACHIEVEMENT_IDS = new Set<string>([
   'bugis_bargain_hunter',
   'west_side_best_side',
   'woodlands_causeway_gatekeeper',
+  'grab_whale',
+  'atas_foodie',
+  'job_hopper',
+  'still_in_debt_survivor',
+  'professional_napper',
 ]);

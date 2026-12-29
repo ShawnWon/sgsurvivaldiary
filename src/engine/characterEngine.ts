@@ -91,6 +91,10 @@ export function restInRoom(
         },
         getStatCaps(state)
       ),
+      lifetimeStats: {
+        ...state.lifetimeStats,
+        restActionsCount: (state.lifetimeStats.restActionsCount ?? 0) + 1,
+      },
     },
     ok: true,
     message:

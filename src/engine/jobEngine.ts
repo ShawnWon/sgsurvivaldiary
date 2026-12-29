@@ -356,6 +356,10 @@ export function finalizeInterviewOffer(
       missedShiftsTotal: 0,
     },
     stats: applyStatsDelta(state.stats, { happiness: 10, reputation: 4, stress: -6 }, getStatCaps(state)),
+    lifetimeStats: {
+      ...state.lifetimeStats,
+      jobsHeldIds: Array.from(new Set([...(state.lifetimeStats.jobsHeldIds ?? []), job.id])),
+    },
     pendingInterview: {
       ...modal,
       stage: 'result',

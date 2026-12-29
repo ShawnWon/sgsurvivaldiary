@@ -447,6 +447,10 @@ export function resolveStreetEncounterChoice(
           ...state.todayLedger,
           incomeOther: state.todayLedger.incomeOther + 80,
         },
+        lifetimeStats: {
+          ...state.lifetimeStats,
+          chessUncleBeaten: true,
+        },
       },
       ok: true,
       message:
