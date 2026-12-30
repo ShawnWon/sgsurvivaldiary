@@ -82,6 +82,7 @@ import {
   fetchRemoteLeaderboard,
   submitVictoryToRemoteLeaderboard,
 } from './engine/supabaseLeaderboard';
+import { generateSessionId, syncSessionToSupabase } from './engine/supabaseSessions';
 import { GAME_EVENTS } from './data/events';
 import { LOCATIONS } from './data/locations';
 import { NPCS } from './data/npcs';
@@ -428,6 +429,30 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [activityAnim]);
 
+  const latestSessionRef = useRef<{ state: GameState | null; lang: Language }>({
+    state: null,
+    lang: 'en',
+  });
+  latestSessionRef.current = { state: gameState, lang };
+
+  useEffect(() => {
+    const syncIfPlaying = () => {
+      const { state, lang: currentLang } = latestSessionRef.current;
+      if (state && state.phase === 'playing' && state.sessionId) {
+        void syncSessionToSupabase(state, currentLang, fetch, undefined, { keepalive: true });
+      }
+    };
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') syncIfPlaying();
+    };
+    window.addEventListener('pagehide', syncIfPlaying);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      window.removeEventListener('pagehide', syncIfPlaying);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, []);
+
   const commitState = (nextState: GameState): GameState => {
     const { state: withNpcs, newlyUnlockedIds } = evaluateNpcUnlocks(nextState);
     const { state: withAch, newlyUnlocked } = evaluateAchievements(withNpcs, lang);
@@ -441,6 +466,9 @@ export default function App() {
     }
     setGameState(finalState);
     saveGameToStorage(finalState);
+    if (finalState.phase === 'ended') {
+      void syncSessionToSupabase(finalState, lang);
+    }
     if (newlyUnlocked.length > 0) {
       setAchievementQueue((prev) => [...prev, ...newlyUnlocked]);
       playSfx('achievement');
@@ -472,14 +500,22 @@ export default function App() {
     playSfx('happyEvent');
     notify(t.welcomeToast, 'ok');
     saveGameToStorage(fresh);
+    void syncSessionToSupabase(fresh, lang);
   };
 
   const handleContinueSaved = () => {
     const loaded = loadGameFromStorage();
     if (loaded) {
-      setGameState(loaded);
+      const resumed = loaded.sessionId
+        ? loaded
+        : { ...loaded, sessionId: generateSessionId() };
+      if (!loaded.sessionId) {
+        saveGameToStorage(resumed);
+      }
+      setGameState(resumed);
       setActiveTab(null);
       notify(t.loadedToast, 'ok');
+      void syncSessionToSupabase(resumed, lang);
     }
   };
 
@@ -570,6 +606,7 @@ export default function App() {
     if (!gameState) return;
     const ok = saveGameToStorage(gameState);
     setSaveFeedback(ok ? t.saved : t.saveFailed);
+    void syncSessionToSupabase(gameState, lang);
   };
 
   const handleRestartToSetup = () => {
@@ -1034,6 +1071,9 @@ export default function App() {
     const next = advanceToNextDay(gameState, Math.random, lang);
     const committed = commitState(next);
     saveGameToStorage(committed);
+    if (committed.phase !== 'ended') {
+      void syncSessionToSupabase(committed, lang);
+    }
     if (committed.phase === 'ended') {
       playSfx(committed.ending?.isVictory ? 'achievement' : 'warning');
       if (!committed.ending?.isEarlyGameOver) {

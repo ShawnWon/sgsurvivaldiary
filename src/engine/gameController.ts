@@ -9,6 +9,7 @@ import {
 } from '../data/items';
 import { NPCS } from '../data/npcs';
 import { getCharLocalized, getHousingLocalized } from '../i18n/localize';
+import { generateSessionId } from './supabaseSessions';
 import type { Language } from '../i18n/ui';
 import type {
   CharacterId,
@@ -112,6 +113,7 @@ export function createNewGame(
 
   return {
     version: 1,
+    sessionId: generateSessionId(),
     phase: 'playing',
     playerName: finalName,
     characterId,

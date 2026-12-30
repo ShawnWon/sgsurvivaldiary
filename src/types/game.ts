@@ -514,6 +514,7 @@ export interface LeaderboardEntry {
 
 export interface GameState {
   version: number;
+  sessionId?: string;
   phase: 'setup' | 'playing' | 'ended';
   playerName: string;
   characterId: CharacterId;

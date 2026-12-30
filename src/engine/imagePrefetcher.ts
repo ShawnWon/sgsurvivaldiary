@@ -3,9 +3,10 @@ import { HOUSING_ORDER } from '../data/items';
 import { LOCATION_LIST } from '../data/locations';
 import { NPCS } from '../data/npcs';
 
-const IMAGE_CACHE = 'sg-survival-images-v52';
+const IMAGE_CACHE = 'sg-survival-images-v54';
 
 const EVENT_IMAGE_IDS = [
+  'eu_aircon_shock',
   'eu_first_durian_dare',
   'eu_tiong_bahru_sourdough',
   'eu_visiting_friends_chope',
@@ -33,6 +34,7 @@ const EVENT_IMAGE_IDS = [
   'ev_job_it_stealth_ai_recruiter',
   'ev_job_it_works_on_my_machine',
   'ev_jurong_east_imm_outlet_trap',
+  'ev_kopi_order',
   'ev_loc_mustafa',
   'ev_marina_bay_casino_loss',
   'ev_meet_chloe_bugis',
@@ -52,6 +54,7 @@ const EVENT_IMAGE_IDS = [
   'ev_sg_sree_narayana_mission',
   'ev_shared_condo_pool_bbq',
   'ev_singapore_marathon_invite',
+  'ev_singlish_walao_sotong',
   'ev_spass_to_ep_upgrade',
   'ev_stu_group_project_english',
   'ev_stu_nus_iss_capstone',

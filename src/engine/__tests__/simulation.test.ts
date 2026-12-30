@@ -40,6 +40,7 @@ import {
   findPlayerBestRankOffset,
   submitVictoryToRemoteLeaderboard,
 } from '../supabaseLeaderboard';
+import { generateSessionId, syncSessionToSupabase } from '../supabaseSessions';
 import { detectSystemLanguage } from '../../i18n/ui';
 
 function createSeededRng(seed = 42): () => number {
@@ -2185,5 +2186,62 @@ describe('Singapore Survival Diaries Engines', () => {
       }
     }
     expect(itEventDraws).toBeGreaterThan(35);
+  });
+
+  it('syncs Day 1 and latest session status via Supabase RPC with earlyReason and keepalive', async () => {
+    const rng = createSeededRng(777);
+    const day1 = createNewGame('intl_student', 'normal', 'Jia Yi', rng);
+    expect(day1.sessionId).toMatch(/^sess_/);
+    expect(generateSessionId().length).toBeGreaterThanOrEqual(16);
+
+    const calls: Array<{ url: string; init?: RequestInit }> = [];
+    const mockFetch = (async (url: RequestInfo | URL, init?: RequestInit) => {
+      calls.push({ url: String(url), init });
+      return new Response(null, { status: 204 });
+    }) as typeof fetch;
+
+    const cfg = {
+      url: 'https://example.supabase.co',
+      anonKey: 'anon-key-test',
+      rpc: 'upsert_sg_survival_session',
+    };
+
+    const okDay1 = await syncSessionToSupabase(day1, 'en', mockFetch, cfg);
+    expect(okDay1).toBe(true);
+    expect(calls).toHaveLength(1);
+    expect(calls[0].url).toBe('https://example.supabase.co/rest/v1/rpc/upsert_sg_survival_session');
+    const body1 = JSON.parse(String(calls[0].init?.body));
+    expect(body1.p_session_id).toBe(day1.sessionId);
+    expect(body1.p_day).toBe(1);
+    expect(body1.p_phase).toBe('playing');
+    expect(body1.p_ending_id).toBeNull();
+    expect(body1.p_early_reason).toBeNull();
+    expect(body1.p_is_victory).toBeNull();
+
+    // Ended session with earlyReason and keepalive
+    const evicted = {
+      ...day1,
+      day: 14,
+      phase: 'ended' as const,
+      ending: buildIllegalWorkEnding(day1, 'illegal_student_fulltime', 'zh'),
+    };
+    const okEnd = await syncSessionToSupabase(evicted, 'zh', mockFetch, cfg, { keepalive: true });
+    expect(okEnd).toBe(true);
+    expect(calls[1].init?.keepalive).toBe(true);
+    const body2 = JSON.parse(String(calls[1].init?.body));
+    expect(body2.p_day).toBe(14);
+    expect(body2.p_phase).toBe('ended');
+    expect(body2.p_lang).toBe('zh');
+    expect(body2.p_ending_id).toBe('financial_disaster');
+    expect(body2.p_early_reason).toBe('illegal_student_fulltime');
+    expect(body2.p_is_victory).toBe(false);
+
+    // Skips setup phase, missing sessionId, and swallows network failures gracefully
+    expect(await syncSessionToSupabase({ ...day1, phase: 'setup' }, 'en', mockFetch, cfg)).toBe(false);
+    expect(await syncSessionToSupabase({ ...day1, sessionId: undefined }, 'en', mockFetch, cfg)).toBe(false);
+    const failFetch = (async () => {
+      throw new Error('offline');
+    }) as typeof fetch;
+    expect(await syncSessionToSupabase(day1, 'en', failFetch, cfg)).toBe(false);
   });
 });
