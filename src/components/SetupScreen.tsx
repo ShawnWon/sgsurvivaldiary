@@ -13,6 +13,7 @@ import {
   type PlayerRankLookup,
 } from '../engine/supabaseLeaderboard';
 import { getCharLocalized, getDifficultyLocalized, getLocationLocalized } from '../i18n/localize';
+import { trackFunnelEvent } from '../engine/analytics';
 import { UI_STRINGS, type Language } from '../i18n/ui';
 import type { CharacterId, DifficultyId, LeaderboardEntry } from '../types/game';
 import { PersonaAvatar } from './PersonaAvatar';
@@ -157,6 +158,7 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
     handleFocusChar(id);
     swiperRef.current?.slideTo(idx);
     setModalStage('detail');
+    trackFunnelEvent('story_inspected', { character_id: id, lang });
   };
 
   const handleToggleLanguage = () => {

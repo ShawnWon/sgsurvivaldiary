@@ -1,5 +1,5 @@
 import { AlertTriangle, CheckCircle2, Trophy, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AchievementsView } from './components/AchievementsView';
 import { BankView } from './components/BankView';
 import { Day40FinaleSequence } from './components/Day40FinaleSequence';
@@ -83,6 +83,7 @@ import {
   submitVictoryToRemoteLeaderboard,
 } from './engine/supabaseLeaderboard';
 import { generateSessionId, syncSessionToSupabase } from './engine/supabaseSessions';
+import { trackFunnelEvent } from './engine/analytics';
 import { GAME_EVENTS } from './data/events';
 import { LOCATIONS } from './data/locations';
 import { NPCS } from './data/npcs';
@@ -290,19 +291,21 @@ export default function App() {
       welcomeReadyAtRef.current = Date.now() + 350;
       setWelcomeToastLeaving(false);
       setWelcomeToast(true);
+      trackFunnelEvent('loader_dismissed');
     };
     window.addEventListener('sg-loader-dismissed', onLoaderDismissed);
     return () => window.removeEventListener('sg-loader-dismissed', onLoaderDismissed);
   }, []);
 
-  const dismissWelcomeToast = () => {
+  const dismissWelcomeToast = useCallback(() => {
     if (welcomeToastLeaving || Date.now() < welcomeReadyAtRef.current) return;
+    trackFunnelEvent('welcome_dismissed');
     setWelcomeToastLeaving(true);
     window.setTimeout(() => {
       setWelcomeToast(false);
       setWelcomeToastLeaving(false);
     }, 450);
-  };
+  }, [welcomeToastLeaving]);
 
   useEffect(() => {
     if (!welcomeToast || welcomeToastLeaving) return;
@@ -314,7 +317,7 @@ export default function App() {
       clearTimeout(attachTimer);
       window.removeEventListener('keydown', onKeyDown, true);
     };
-  }, [welcomeToast, welcomeToastLeaving]);
+  }, [welcomeToast, welcomeToastLeaving, dismissWelcomeToast]);
 
   useEffect(() => {
     if (!statusMessage) return;
@@ -433,7 +436,9 @@ export default function App() {
     state: null,
     lang: 'en',
   });
-  latestSessionRef.current = { state: gameState, lang };
+  useEffect(() => {
+    latestSessionRef.current = { state: gameState, lang };
+  }, [gameState, lang]);
 
   useEffect(() => {
     const syncIfPlaying = () => {
@@ -501,6 +506,7 @@ export default function App() {
     notify(t.welcomeToast, 'ok');
     saveGameToStorage(fresh);
     void syncSessionToSupabase(fresh, lang);
+    trackFunnelEvent('game_started', { character_id: characterId, difficulty, lang });
   };
 
   const handleContinueSaved = () => {
@@ -516,6 +522,11 @@ export default function App() {
       setActiveTab(null);
       notify(t.loadedToast, 'ok');
       void syncSessionToSupabase(resumed, lang);
+      trackFunnelEvent('game_resumed', {
+        character_id: resumed.characterId,
+        day: resumed.day,
+        lang,
+      });
     }
   };
 
